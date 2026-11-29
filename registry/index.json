@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T11:23:30.949Z",
-  "totalComponents": 96,
+  "updatedAt": "2026-11-29T11:24:35.918Z",
+  "totalComponents": 97,
   "components": [
     {
       "id": "comp-1794925219975-ryx72",
@@ -10,8 +10,8 @@
       "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
       "category": "Custom",
       "isBuiltIn": false,
-      "updatedAt": 1795951402527,
-      "lastRepoSyncAt": 1795951410816,
+      "updatedAt": 1795951466009,
+      "lastRepoSyncAt": 1795951475614,
       "path": "registry/components/photo-box",
       "files": [
         "component.tsx",
@@ -20,7 +20,71 @@
         "manifest.json",
         "preview.png"
       ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "ascii-editorial-showcase",
+      "slug": "ascii-editorial-showcase",
+      "name": "AsciiEditorialShowcase",
+      "description": "Full-bleed responsive 60fps cellular ASCII fire effect with upward heat-advection flame physics, organically mixed brand glyphs, dark inner flame eddies, rising sparks, interactive pointer wind stoking, and an optional minimalist live-clock header overlay.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1795950936082,
+      "lastRepoSyncAt": 1795950947221,
+      "path": "registry/components/ascii-editorial-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
       "dependencies": []
+    },
+    {
+      "id": "matrix-reveal-grid",
+      "slug": "matrix-reveal-grid",
+      "name": "MatrixRevealGrid",
+      "description": "Architectural 3-column integration showcase grid where hovering or focusing each card triggers a 60fps radial dot-matrix canvas wave, crossfading monochrome wireframe marks into full-color emblems with an optical lift and label reveal.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1795884959809,
+      "lastRepoSyncAt": 1795884968065,
+      "path": "registry/components/matrix-reveal-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "avatar-gender-toggle",
+      "slug": "avatar-gender-toggle",
+      "name": "AvatarGenderToggle",
+      "description": "An expressive vertical avatar toggle where an illustrated face slides between female and male states with morphing bangs, hair color crossfades, synchronized vertical-wipe labels, and subtle idle micro-animations.",
+      "category": "Forms",
+      "isBuiltIn": false,
+      "updatedAt": 1795883974931,
+      "lastRepoSyncAt": 1795883989936,
+      "path": "registry/components/avatar-gender-toggle",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
     },
     {
       "id": "pocket-assistant-cards",
@@ -84,27 +148,6 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
-      ]
-    },
-    {
-      "id": "avatar-gender-toggle",
-      "slug": "avatar-gender-toggle",
-      "name": "AvatarGenderToggle",
-      "description": "An expressive vertical avatar toggle where an illustrated face slides between female and male states with morphing bangs, hair color crossfades, synchronized vertical-wipe labels, and subtle idle micro-animations.",
-      "category": "Forms",
-      "isBuiltIn": false,
-      "updatedAt": 1795877567462,
-      "lastRepoSyncAt": 1795877760871,
-      "path": "registry/components/avatar-gender-toggle",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
       ]
     },
     {
@@ -217,27 +260,6 @@
         "framer-motion",
         "clsx",
         "tailwind-merge"
-      ]
-    },
-    {
-      "id": "matrix-reveal-grid",
-      "slug": "matrix-reveal-grid",
-      "name": "MatrixRevealGrid",
-      "description": "Architectural 3-column integration showcase grid where hovering or focusing each card triggers a 60fps radial dot-matrix canvas wave, crossfading monochrome wireframe marks into full-color emblems with an optical lift and label reveal.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1795874682478,
-      "lastRepoSyncAt": 1795874688675,
-      "path": "registry/components/matrix-reveal-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
       ]
     },
     {
