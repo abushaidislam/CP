@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T15:33:04.842Z",
-  "totalComponents": 102,
+  "updatedAt": "2026-11-29T15:37:09.174Z",
+  "totalComponents": 99,
   "components": [
     {
       "id": "kinetic-echo-text",
@@ -10,13 +10,15 @@
       "description": "Infinite telescopic kinetic typography effect that renders luminous Gaussian inner-glow glyph echoes expanding seamlessly from alternating corners at 60fps on HTML5 Canvas with zero external dependencies.",
       "category": "Effects",
       "isBuiltIn": false,
-      "updatedAt": 1795966384576,
-      "lastRepoSyncAt": 1795966384576,
+      "updatedAt": 1795966616610,
+      "lastRepoSyncAt": 1795966628833,
       "path": "registry/components/kinetic-echo-text",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": []
     },
@@ -43,6 +45,70 @@
       ]
     },
     {
+      "id": "isometric-brand-plinth",
+      "slug": "isometric-brand-plinth",
+      "name": "IsometricBrandPlinth",
+      "description": "Dual-theme 2:1 isometric floating brand plinth with real-time 4-tier vector ASCII fire burning on a machined obsidian cap, native light/dark ceramic-slate materials, and 60fps 360-degree rounded-square orbiting typography underneath.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1795965598524,
+      "lastRepoSyncAt": 1795965610409,
+      "path": "registry/components/isometric-brand-plinth",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "luminous-split-button",
+      "slug": "luminous-split-button",
+      "name": "LuminousSplitButton",
+      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1795965536784,
+      "lastRepoSyncAt": 1795965545712,
+      "path": "registry/components/luminous-split-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "liquid-home-button",
+      "slug": "liquid-home-button",
+      "name": "LiquidHomeButton",
+      "description": "Spatial liquid-glass pill button featuring a concentric chromatic dispersion prism ring, orbiting white-hot caustic light arcs, and brushed-silver Home iconography with tactile spring feedback.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1795965171476,
+      "lastRepoSyncAt": 1795965186901,
+      "path": "registry/components/liquid-home-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
       "id": "tactile-media-transport",
       "slug": "tactile-media-transport",
       "name": "TactileMediaTransport",
@@ -55,7 +121,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -68,8 +136,8 @@
       "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
       "category": "Custom",
       "isBuiltIn": false,
-      "updatedAt": 1795951402527,
-      "lastRepoSyncAt": 1795951410816,
+      "updatedAt": 1795951553696,
+      "lastRepoSyncAt": 1795951562111,
       "path": "registry/components/photo-box",
       "files": [
         "component.tsx",
@@ -78,17 +146,20 @@
         "manifest.json",
         "preview.png"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     },
     {
       "id": "ascii-editorial-showcase",
       "slug": "ascii-editorial-showcase",
       "name": "AsciiEditorialShowcase",
-      "description": "Full-bleed responsive 60fps cellular ASCII fire effect with upward heat-advection flame physics, organically mixed brand glyphs, dark inner flame eddies, rising sparks, interactive pointer wind stoking, and an optional minimalist live-clock header overlay.",
-      "category": "Effects",
+      "description": "CAD-inspired monochrome editorial app footer aligned to a 48rem bordered rail with diagonal striped divider, 2-to-4 column metadata grid, outlined architectural site title, light/dark semantic theming, and a live 2D cellular ASCII fire canvas along the bottom stage.",
+      "category": "Navigation",
       "isBuiltIn": false,
-      "updatedAt": 1795950936082,
-      "lastRepoSyncAt": 1795950947221,
+      "updatedAt": 1795951543652,
+      "lastRepoSyncAt": 1795951553566,
       "path": "registry/components/ascii-editorial-showcase",
       "files": [
         "component.tsx",
@@ -339,48 +410,6 @@
       ]
     },
     {
-      "id": "luminous-split-button",
-      "slug": "luminous-split-button",
-      "name": "LuminousSplitButton",
-      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1795701035081,
-      "lastRepoSyncAt": 1795701035081,
-      "path": "registry/components/luminous-split-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "isometric-brand-plinth",
-      "slug": "isometric-brand-plinth",
-      "name": "IsometricBrandPlinth",
-      "description": "Dual-theme 2:1 isometric floating brand plinth with real-time 4-tier vector ASCII fire burning on a machined obsidian cap, native light/dark ceramic-slate materials, and 60fps 360-degree rounded-square orbiting typography underneath.",
-      "category": "Effects",
-      "isBuiltIn": false,
-      "updatedAt": 1795621684380,
-      "lastRepoSyncAt": 1795621691818,
-      "path": "registry/components/isometric-brand-plinth",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
       "id": "ascii-spotlight-error",
       "slug": "ascii-spotlight-error",
       "name": "AsciiSpotlightError",
@@ -483,27 +512,6 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
-      ]
-    },
-    {
-      "id": "liquid-home-button",
-      "slug": "liquid-home-button",
-      "name": "LiquidHomeButton",
-      "description": "Spatial liquid-glass pill button featuring a concentric chromatic dispersion prism ring, orbiting white-hot caustic light arcs, and brushed-silver Home iconography with tactile spring feedback.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1795588944672,
-      "lastRepoSyncAt": 1795588949593,
-      "path": "registry/components/liquid-home-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
       ]
     },
     {
@@ -2006,63 +2014,6 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
-      ]
-    },
-    {
-      "id": "live-ping-status-pill",
-      "slug": "live-ping-status-pill",
-      "name": "Live Telemetry Health Pill",
-      "description": "Real-time service health pill with animated beacon ping, latency counter, and status indicator.",
-      "category": "Badges",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795880473977,
-      "path": "registry/components/live-ping-status-pill",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "bento-metric-grid",
-      "slug": "bento-metric-grid",
-      "name": "Bento Metric Showcase Card",
-      "description": "Bento-style card showcasing real-time metrics, interactive sparkline charts, and micro-hover states.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795880473977,
-      "path": "registry/components/bento-metric-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "neon-glow-button",
-      "slug": "neon-glow-button",
-      "name": "Neon Glow Interactive Button",
-      "description": "Cyberpunk-inspired interactive button with luminous border glow, particle pulse, and ripple feedback.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795880473977,
-      "path": "registry/components/neon-glow-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
       ]
     }
   ]

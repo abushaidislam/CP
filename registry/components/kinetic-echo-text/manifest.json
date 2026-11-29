@@ -6,10 +6,10 @@
   "category": "Effects",
   "isBuiltIn": false,
   "createdAt": 1795966384576,
-  "updatedAt": 1795966384576,
-  "lastRepoSyncAt": 1795966384576,
+  "updatedAt": 1795966616610,
+  "lastRepoSyncAt": 1795966628833,
   "dependencies": [],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",
