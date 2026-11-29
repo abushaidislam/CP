@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T15:20:10.562Z",
+  "updatedAt": "2026-11-29T15:20:44.636Z",
   "totalComponents": 97,
   "components": [
     {
-      "id": "isometric-brand-plinth",
-      "slug": "isometric-brand-plinth",
-      "name": "IsometricBrandPlinth",
-      "description": "Dual-theme 2:1 isometric floating brand plinth with real-time 4-tier vector ASCII fire burning on a machined obsidian cap, native light/dark ceramic-slate materials, and 60fps 360-degree rounded-square orbiting typography underneath.",
-      "category": "Effects",
+      "id": "liquid-morph-footer",
+      "slug": "liquid-morph-footer",
+      "name": "Liquid Morph Footer",
+      "description": "Minimalist editorial footer block anchored by an interactive monumental LiquidMorphText brand wordmark with real-time Gaussian metaball hover physics, an inline-validated newsletter capsule, structured navigation columns, and theme-aware styling.",
+      "category": "Navigation",
       "isBuiltIn": false,
-      "updatedAt": 1795965598524,
-      "lastRepoSyncAt": 1795965610409,
-      "path": "registry/components/isometric-brand-plinth",
+      "updatedAt": 1795965635100,
+      "lastRepoSyncAt": 1795965644535,
+      "path": "registry/components/liquid-morph-footer",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,7 +21,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -323,6 +324,27 @@
       ]
     },
     {
+      "id": "isometric-brand-plinth",
+      "slug": "isometric-brand-plinth",
+      "name": "IsometricBrandPlinth",
+      "description": "Dual-theme 2:1 isometric floating brand plinth with real-time 4-tier vector ASCII fire burning on a machined obsidian cap, native light/dark ceramic-slate materials, and 60fps 360-degree rounded-square orbiting typography underneath.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1795621684380,
+      "lastRepoSyncAt": 1795621691818,
+      "path": "registry/components/isometric-brand-plinth",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
       "id": "ascii-spotlight-error",
       "slug": "ascii-spotlight-error",
       "name": "AsciiSpotlightError",
@@ -360,28 +382,6 @@
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "liquid-morph-footer",
-      "slug": "liquid-morph-footer",
-      "name": "Liquid Morph Footer",
-      "description": "Minimalist editorial footer block anchored by an interactive monumental LiquidMorphText brand wordmark with real-time Gaussian metaball hover physics, an inline-validated newsletter capsule, structured navigation columns, and theme-aware styling.",
-      "category": "Navigation",
-      "isBuiltIn": false,
-      "updatedAt": 1795592313097,
-      "lastRepoSyncAt": 1795592318116,
-      "path": "registry/components/liquid-morph-footer",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
