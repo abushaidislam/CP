@@ -6,8 +6,8 @@
   "category": "Navigation",
   "isBuiltIn": false,
   "createdAt": 1795289091184,
-  "updatedAt": 1795289376946,
-  "lastRepoSyncAt": 1795289381909,
+  "updatedAt": 1795968324782,
+  "lastRepoSyncAt": 1795968336605,
   "dependencies": [
     "framer-motion",
     "lucide-react"

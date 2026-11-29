@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T16:05:02.988Z",
+  "updatedAt": "2026-11-29T16:05:36.748Z",
   "totalComponents": 98,
   "components": [
     {
-      "id": "comp-1794925219975-ryx72",
-      "slug": "photo-box",
-      "name": "PhotoBox",
-      "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
-      "category": "Custom",
+      "id": "aurora-cta-footer",
+      "slug": "aurora-cta-footer",
+      "name": "AuroraCtaFooter",
+      "description": "A telehealth and SaaS closing CTA section paired with a floating frosted-glass footer over a soft pastel periwinkle-to-cyan aurora backdrop, featuring dual pill CTAs, an inline-validated newsletter form, a 12-spoke SVG starburst brand mark, and a 5-column responsive navigation grid.",
+      "category": "Navigation",
       "isBuiltIn": false,
-      "updatedAt": 1795968294314,
-      "lastRepoSyncAt": 1795968302819,
-      "path": "registry/components/photo-box",
+      "updatedAt": 1795968324782,
+      "lastRepoSyncAt": 1795968336605,
+      "path": "registry/components/aurora-cta-footer",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -130,6 +130,28 @@
       ],
       "dependencies": [
         "framer-motion"
+      ]
+    },
+    {
+      "id": "comp-1794925219975-ryx72",
+      "slug": "photo-box",
+      "name": "PhotoBox",
+      "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
+      "category": "Custom",
+      "isBuiltIn": false,
+      "updatedAt": 1795951553696,
+      "lastRepoSyncAt": 1795951562111,
+      "path": "registry/components/photo-box",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -587,28 +609,6 @@
       "updatedAt": 1795335103144,
       "lastRepoSyncAt": 1795335109638,
       "path": "registry/components/project-workflow-tree",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "aurora-cta-footer",
-      "slug": "aurora-cta-footer",
-      "name": "AuroraCtaFooter",
-      "description": "A telehealth and SaaS closing CTA section paired with a floating frosted-glass footer over a soft pastel periwinkle-to-cyan aurora backdrop, featuring dual pill CTAs, an inline-validated newsletter form, a 12-spoke SVG starburst brand mark, and a 5-column responsive navigation grid.",
-      "category": "Navigation",
-      "isBuiltIn": false,
-      "updatedAt": 1795289376946,
-      "lastRepoSyncAt": 1795289381909,
-      "path": "registry/components/aurora-cta-footer",
       "files": [
         "component.tsx",
         "default.tsx",
