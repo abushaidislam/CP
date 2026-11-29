@@ -9,129 +9,28 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
 
 function cn(...classes: Array<string | undefined | null | false>): string {
   return classes.filter(Boolean).join(" ");
 }
 
-export interface EditorialLink {
-  label: string;
-  href: string;
-}
-
-export interface CapabilityGroup {
-  items: string[];
-}
-
-export interface AsciiEditorialShowcaseProps
+export interface AsciiFireCanvasProps
   extends React.HTMLAttributes<HTMLDivElement> {
-  /** Studio or brand name used in the header, ASCII ramp, giant marquee, and footer */
+  /** Brand name whose letters are woven into the mid-density ASCII flame ramp and optional top bar */
   brandName?: string;
-  /** Copyable domain or ENS handle displayed in the footer pill button */
-  ensHandle?: string;
-  /** Footer status headline */
-  statusLabel?: string;
-  /** Ambient "Now Playing" caption in the footer */
-  nowPlaying?: string;
-  /** Copyright year displayed in the footer right corner */
-  copyrightYear?: string;
-  /** Three manifesto paragraphs rendered in the upper white rounded sheet */
-  manifestoColumns?: [string, string, string];
-  /** Four capability groups arranged in a 2x2 Swiss grid */
-  capabilityGroups?: [
-    CapabilityGroup,
-    CapabilityGroup,
-    CapabilityGroup,
-    CapabilityGroup,
-  ];
-  /** Stacked social/contact links in the footer */
-  links?: EditorialLink[];
-  /** Animation speed multiplier for the procedural ASCII terrain wave (0.2 to 3) */
-  waveSpeed?: number;
-  /** Normalized maximum peak height of the ASCII wave in the hero (0.25 to 0.85) */
-  waveHeight?: number;
-  /** Optional container height; set to "auto" for full-page scroll or a CSS height for a self-contained scrollable viewport */
-  viewportHeight?: string;
+  /** Flame height and heat intensity (0.25 to 1.0) */
+  intensity?: number;
+  /** Animation speed multiplier for flame rise and turbulence (0.2 to 2.5) */
+  speed?: number;
+  /** Toggle the minimal top metadata bar (brand, live clock, pause toggle) */
+  showHeader?: boolean;
+  /** Optional interactive pointer wind/heat stoking */
+  interactive?: boolean;
+  /** Color theme: "dark" matches the pure black reference, "light" renders ink-on-paper, "auto" follows Tailwind dark mode */
+  theme?: "dark" | "light" | "auto";
+  /** Optional custom characters appended to the dense flame core */
+  customCharset?: string;
 }
-
-const DEFAULT_MANIFESTO: [string, string, string] = [
-  "BUREAU FOR CREATIVE TECHNOLOGY & COMPUTATIONAL DESIGN SPECIALIZED IN THE DESIGN & DEVELOPMENT OF BOTH SELF INITIATED AND CLIENT PROJECTS. WE ARE INSPIRED BY HOW FORM AND FUNCTION ARE USED TO COMMUNICATE AN IDEA, AND STRIVE FOR A CRISP AND MINIMALIST AESTHETIC THAT ALLOWS OUR PRODUCTS TO STAND THE TEST OF TIME.",
-  "WE ARE A DIVERSE COMMUNITY OF TALENT WITH SKILLS RANGING FROM DIGITAL DESIGN TO BRANDING TO WEB DEVELOPMENT AND BEYOND. WE BELIEVE IT TAKES A DIVERSE AND MULTIFACETED PERSPECTIVE TO SUCCEED IN OUR CONNECTED WORLD. WE USE THE LATEST TECHNOLOGIES TO BUILD DIGITAL EXPERIENCES THAT ARE BEAUTIFUL, USABLE, FAST AND SCALABLE AT THEIR CORE.",
-  "OUR APPROACH HAS TWO SIMPLE RULES, HEADLESS AND MODULAR. WITH HEADLESS, WE CAN FOCUS ON BUILDING FAST, DEVICE OPTIMIZED VISUAL INTERFACES WITHOUT WORRYING ABOUT THE CURRENT BACKEND STACK. WITH MODULAR, WE CAN FOCUS ON DELIVERING TO OUR CLIENT BACK-END EXPERIENCES THAT ARE TAILOR-MADE, EASY TO USE AND, YOU GUESSED IT, MODULAR.",
-];
-
-const DEFAULT_CAPABILITIES: [
-  CapabilityGroup,
-  CapabilityGroup,
-  CapabilityGroup,
-  CapabilityGroup,
-] = [
-  {
-    items: [
-      "FRONTEND DEVELOPMENT",
-      "BACKEND DEVELOPMENT",
-      "ECOMMERCE DEVELOPMENT",
-      "API DEVELOPMENT",
-      "TECHNICAL CONSULTING",
-      "PROJECT SCOPING",
-      "RFP DEVELOPMENT",
-      "DEVICE TESTING",
-      "UX DESIGN",
-    ],
-  },
-  {
-    items: [
-      "BRAND STRATEGY",
-      "VISUAL IDENTITY",
-      "COPYWRITING",
-      "CREATIVE DIRECTION",
-      "ADVERTISING",
-      "PRINT",
-      "SOCIAL MEDIA",
-      "PHOTOGRAPHY & FILM",
-    ],
-  },
-  {
-    items: [
-      "STATIC WEBSITES",
-      "HEADLESS WEBSITES",
-      "SHOPIFY + API-BASED E-COMMERCE",
-      "MARKETING WEBSITES",
-      "EDITORIAL WEBSITES",
-      "MICROSITES",
-      "WEB3 / DAPPS",
-      "SANITY / CONTENTFUL / PRISMIC",
-      "CUSTOM HEADLESS CMS",
-    ],
-  },
-  {
-    items: [
-      "DIGITAL DESIGN",
-      "MOTION DESIGN",
-      "TYPE DESIGN",
-      "AUGMENTED REALITY",
-      "DIGITAL EXPERIENCES",
-      "DATA VISUALIZATIONS",
-      "INSTALLATIONS",
-      "INTERACTIVE 3D",
-    ],
-  },
-];
-
-const DEFAULT_LINKS: EditorialLink[] = [
-  { label: "MAIL", href: "mailto:hello@nuvora.studio" },
-  { label: "DISCORD", href: "#discord" },
-  { label: "GITHUB", href: "#github" },
-  { label: "INSTAGRAM", href: "#instagram" },
-  { label: "TWITTER", href: "#twitter" },
-];
 
 function formatEditorialDate(date: Date): string {
   const dd = String(date.getDate()).padStart(2, "0");
@@ -149,33 +48,98 @@ function formatEditorialTime(date: Date): string {
   return `${hours12}:${mins}:${secs} ${suffix}`;
 }
 
-interface AsciiTerrainCanvasProps {
-  brandName: string;
-  waveSpeed: number;
-  waveHeight: number;
-  paused: boolean;
-  reducedMotion: boolean;
+// Fast deterministic 2D value noise for organic turbulent flame pockets
+function hash2(ix: number, iy: number): number {
+  const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+  return n - Math.floor(n);
 }
 
-function AsciiTerrainCanvas({
-  brandName,
-  waveSpeed,
-  waveHeight,
-  paused,
-  reducedMotion,
-}: AsciiTerrainCanvasProps) {
+function smoothNoise(x: number, y: number): number {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+
+  const a = hash2(ix, iy);
+  const b = hash2(ix + 1, iy);
+  const c = hash2(ix, iy + 1);
+  const d = hash2(ix + 1, iy + 1);
+
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+
+function fbmFire(x: number, y: number): number {
+  let value = 0;
+  let amp = 0.55;
+  let freq = 1;
+  for (let i = 0; i < 4; i++) {
+    value += amp * smoothNoise(x * freq, y * freq);
+    freq *= 2.02;
+    amp *= 0.48;
+  }
+  return value;
+}
+
+export const AsciiEditorialShowcase = forwardRef<
+  HTMLDivElement,
+  AsciiFireCanvasProps
+>(function AsciiEditorialShowcase(
+  {
+    brandName = "NUVORA",
+    intensity = 0.72,
+    speed = 1,
+    showHeader = true,
+    interactive = true,
+    theme = "dark",
+    customCharset,
+    className,
+    style,
+    ...rest
+  },
+  forwardedRef
+) {
+  const uid = useId().replace(/:/g, "");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef({ x: -1, y: -1, active: false });
-  const riseRef = useRef(reducedMotion ? 1 : 0.14);
+  const riseRef = useRef(0.12);
 
+  const [now, setNow] = useState<Date>(() => new Date());
+  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  // Respect prefers-reduced-motion without requiring external animation libs
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Live 1-second clock when header is visible
+  useEffect(() => {
+    if (!showHeader) return;
+    const interval = window.setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [showHeader]);
+
+  // Build ASCII density ramp weaving the brand letters into the mid-hot flame body
   const ramp = useMemo(() => {
+    if (customCharset && customCharset.length >= 4) {
+      return ` ${customCharset}`;
+    }
     const cleanBrand = brandName
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, "")
       .slice(0, 6);
-    const brandLetters = cleanBrand.length > 0 ? cleanBrand : "NUVORA";
-    return ` .:-=+*\\/${brandLetters}##`;
-  }, [brandName]);
+    const brandGlyphs = cleanBrand.length > 0 ? cleanBrand : "NUVORA";
+    return ` .:-=+*\\/${brandGlyphs}###`;
+  }, [brandName, customCharset]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -186,6 +150,18 @@ function AsciiTerrainCanvas({
     let rafId = 0;
     let time = 0;
     let lastTs = performance.now();
+
+    const clampedIntensity = Math.max(0.25, Math.min(1, intensity));
+    const clampedSpeed = Math.max(0.2, Math.min(2.5, speed));
+
+    const resolveIsDark = () => {
+      if (theme === "dark") return true;
+      if (theme === "light") return false;
+      if (typeof document !== "undefined") {
+        return document.documentElement.classList.contains("dark");
+      }
+      return true;
+    };
 
     const resize = () => {
       const parent = canvas.parentElement;
@@ -204,13 +180,13 @@ function AsciiTerrainCanvas({
       ro.observe(canvas.parentElement);
     }
 
-    const drawFrame = (now: number) => {
-      const dt = Math.min((now - lastTs) / 1000, 0.05);
-      lastTs = now;
+    const drawFrame = (ts: number) => {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
 
       if (!paused && !reducedMotion) {
-        time += dt * waveSpeed;
-        riseRef.current = Math.min(1, riseRef.current + dt * 0.58);
+        time += dt * clampedSpeed;
+        riseRef.current = Math.min(1, riseRef.current + dt * 0.55);
       } else if (reducedMotion) {
         riseRef.current = 1;
       }
@@ -220,10 +196,11 @@ function AsciiTerrainCanvas({
       const width = parent.clientWidth;
       const height = parent.clientHeight;
 
-      ctx.fillStyle = "#000000";
+      const isDark = resolveIsDark();
+      ctx.fillStyle = isDark ? "#000000" : "#FAFAFA";
       ctx.fillRect(0, 0, width, height);
 
-      const cellW = width < 520 ? 6.5 : 7.4;
+      const cellW = width < 520 ? 6.4 : 7.3;
       const cellH = width < 520 ? 10 : 11;
       const cols = Math.ceil(width / cellW);
       const rows = Math.ceil(height / cellH);
@@ -231,78 +208,81 @@ function AsciiTerrainCanvas({
       ctx.font = `500 ${cellH - 1}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
       ctx.textBaseline = "top";
 
+      // Smooth cubic ease-out rise on initial mount (matches video 00:00 -> 00:01.5)
       const easedRise = 1 - Math.pow(1 - riseRef.current, 3);
-      const maxAmp = Math.max(0.22, Math.min(0.85, waveHeight)) * easedRise;
+      const effectiveReach = (0.28 + clampedIntensity * 0.64) * easedRise;
       const ptr = pointerRef.current;
 
-      for (let c = 0; c < cols; c++) {
-        const nx = c / Math.max(1, cols - 1);
+      for (let r = 0; r < rows; r++) {
+        // ny = 0 at bottom fire bed, 1 at top edge
+        const ny = (rows - 1 - r) / Math.max(1, rows - 1);
+        if (ny > effectiveReach + 0.24) continue;
 
-        const ridgePrimary =
-          Math.sin(nx * 11.2 + time * 0.72) * 0.28 +
-          Math.sin(nx * 23.5 - time * 0.48 + 1.4) * 0.16 +
-          Math.cos(nx * 6.4 + time * 0.31) * 0.22 +
-          Math.sin(nx * 39.0 + time * 1.15) * 0.07;
+        for (let c = 0; c < cols; c++) {
+          const nx = c / Math.max(1, cols - 1);
 
-        const ridgeSecondary =
-          Math.sin(nx * 15.8 - time * 0.62 + 2.7) * 0.18 +
-          Math.cos(nx * 31.2 + time * 0.85) * 0.09;
+          // Upward-advected turbulent fBm fire plume field
+          const sway = Math.sin(ny * 5.5 - time * 2.4 + nx * 4.0) * 0.14 * ny;
+          const baseNoise = fbmFire(
+            (nx + sway) * 6.8,
+            ny * 4.2 - time * 2.15
+          );
+          const detailNoise = smoothNoise(
+            nx * 18.0 + Math.sin(time * 1.4) * 0.8,
+            ny * 12.0 - time * 4.3
+          );
 
-        let pointerBoost = 0;
-        if (ptr.active) {
-          const dx = nx - ptr.x;
-          pointerBoost = Math.exp(-(dx * dx) * 32) * 0.12;
-        }
+          // Multi-plume horizontal modulation creating distinct licking flame peaks
+          const plumeMask =
+            0.55 +
+            0.25 * Math.sin(nx * 10.5 + time * 0.55) +
+            0.2 * Math.cos(nx * 17.3 - time * 0.82 + 1.1);
 
-        const normalizedRidge = Math.max(
-          0.08,
-          Math.min(
-            0.98,
-            0.56 + ridgePrimary * 0.55 + ridgeSecondary * 0.35 + pointerBoost
-          )
-        );
-        const surfaceRow = rows - Math.floor(rows * maxAmp * normalizedRidge);
+          // Interactive pointer stoking & draft boost
+          let pointerHeat = 0;
+          if (interactive && ptr.active) {
+            const dx = nx - ptr.x;
+            const dy = ny - (1 - ptr.y);
+            const distSq = dx * dx * 18 + dy * dy * 10;
+            pointerHeat = Math.exp(-distSq) * 0.34;
+          }
 
-        for (let r = Math.max(2, surfaceRow - 5); r < rows; r++) {
-          const depth = r - surfaceRow;
-          const localTurbulence =
-            Math.sin(c * 0.42 + r * 0.27 + time * 1.65) * 0.5 +
-            Math.cos(c * 0.19 - r * 0.38 - time * 1.1) * 0.5;
+          // Vertical cooling gradient with turbulent inner pockets
+          const verticalFalloff = ny / Math.max(0.08, effectiveReach * plumeMask);
+          const rawHeat =
+            1.16 -
+            verticalFalloff +
+            (baseNoise - 0.44) * 0.92 +
+            (detailNoise - 0.5) * 0.34 +
+            pointerHeat;
 
-          if (depth < 0) {
-            const sparkThreshold = 0.82 + Math.abs(depth) * 0.045;
-            if (localTurbulence > sparkThreshold) {
-              ctx.fillStyle = "rgba(255,255,255,0.68)";
-              ctx.fillText(depth < -2 ? "." : ":", c * cellW, r * cellH);
+          // Sparse floating sparks above flame tips
+          if (rawHeat <= 0.08) {
+            if (
+              rawHeat > -0.14 &&
+              detailNoise > 0.89 &&
+              baseNoise > 0.56
+            ) {
+              ctx.fillStyle = isDark
+                ? "rgba(255,255,255,0.62)"
+                : "rgba(20,20,20,0.58)";
+              ctx.fillText(detailNoise > 0.94 ? ":" : ".", c * cellW, r * cellH);
             }
             continue;
           }
 
-          const depthRatio = Math.min(
-            1,
-            depth / Math.max(6, (rows - surfaceRow) * 0.92)
-          );
-          const densityValue = Math.max(
-            0,
-            Math.min(
-              1,
-              depthRatio * 0.86 +
-                localTurbulence * 0.22 -
-                (depth < 3 ? 0.15 : 0)
-            )
-          );
-
-          if (densityValue < 0.09) continue;
-
+          const heat = Math.max(0, Math.min(1, rawHeat));
           const charIdx = Math.min(
             ramp.length - 1,
-            Math.max(1, Math.floor(densityValue * (ramp.length - 1)))
+            Math.max(1, Math.floor(heat * (ramp.length - 1)))
           );
           const ch = ramp[charIdx];
           if (ch === " ") continue;
 
-          const alpha = 0.45 + densityValue * 0.55;
-          ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+          const alpha = 0.42 + heat * 0.58;
+          ctx.fillStyle = isDark
+            ? `rgba(255,255,255,${alpha.toFixed(2)})`
+            : `rgba(18,18,18,${alpha.toFixed(2)})`;
           ctx.fillText(ch, c * cellW, r * cellH);
         }
       }
@@ -318,10 +298,11 @@ function AsciiTerrainCanvas({
       cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [ramp, waveSpeed, waveHeight, paused, reducedMotion]);
+  }, [ramp, intensity, speed, paused, reducedMotion, interactive, theme]);
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
+      if (!interactive) return;
       const rect = e.currentTarget.getBoundingClientRect();
       pointerRef.current = {
         x: (e.clientX - rect.left) / Math.max(1, rect.width),
@@ -329,297 +310,83 @@ function AsciiTerrainCanvas({
         active: true,
       };
     },
-    []
+    [interactive]
   );
 
   const handlePointerLeave = useCallback(() => {
     pointerRef.current.active = false;
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      aria-hidden="true"
-      className="block h-full w-full"
-    />
-  );
-}
-
-export const AsciiEditorialShowcase = forwardRef<
-  HTMLDivElement,
-  AsciiEditorialShowcaseProps
->(function AsciiEditorialShowcase(
-  {
-    brandName = "NUVORA",
-    ensHandle = "NUVORA.ETH",
-    statusLabel = "FULL SITE COMING SOON",
-    nowPlaying = "SOLARIS DRIFT BY K. VANCE.",
-    copyrightYear = "2026",
-    manifestoColumns = DEFAULT_MANIFESTO,
-    capabilityGroups = DEFAULT_CAPABILITIES,
-    links = DEFAULT_LINKS,
-    waveSpeed = 1,
-    waveHeight = 0.62,
-    viewportHeight = "auto",
-    className,
-    style,
-    ...rest
-  },
-  forwardedRef
-) {
-  const uid = useId().replace(/:/g, "");
-  const prefersReducedMotion = Boolean(useReducedMotion());
-
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const marqueeSectionRef = useRef<HTMLElement | null>(null);
-
-  const [now, setNow] = useState<Date>(() => new Date());
-  const [wavePaused, setWavePaused] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const isContainedScroll = viewportHeight !== "auto";
-
-  const { scrollYProgress } = useScroll({
-    container: isContainedScroll ? scrollContainerRef : undefined,
-    target: marqueeSectionRef,
-    offset: ["start end", "end start"],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 26,
-    mass: 0.35,
-  });
-
-  const marqueeX = useTransform(
-    smoothProgress,
-    [0, 1],
-    prefersReducedMotion ? ["0%", "0%"] : ["14%", "-34%"]
-  );
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setNow(new Date());
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, []);
-
-  const handleCopyEns = useCallback(() => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(ensHandle).catch(() => {});
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  }, [ensHandle]);
-
-  const setMergedRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      scrollContainerRef.current = node;
-      if (typeof forwardedRef === "function") {
-        forwardedRef(node);
-      } else if (forwardedRef) {
-        forwardedRef.current = node;
-      }
-    },
-    [forwardedRef]
-  );
-
+  const displayBrand = brandName.trim() || "NUVORA";
   const formattedDate = formatEditorialDate(now);
   const formattedTime = formatEditorialTime(now);
-  const displayBrand = brandName.trim() || "NUVORA";
+
+  const rootThemeClass =
+    theme === "dark"
+      ? "bg-black text-white"
+      : theme === "light"
+        ? "bg-[#FAFAFA] text-neutral-900"
+        : "bg-[#FAFAFA] text-neutral-900 dark:bg-black dark:text-white";
+
+  const headerMutedClass =
+    theme === "dark"
+      ? "text-neutral-400"
+      : theme === "light"
+        ? "text-neutral-500"
+        : "text-neutral-500 dark:text-neutral-400";
 
   return (
     <div
-      ref={setMergedRef}
-      id={`ascii-editorial-${uid}`}
-      style={{
-        height: isContainedScroll ? viewportHeight : undefined,
-        ...style,
-      }}
+      ref={forwardedRef}
+      id={`ascii-fire-${uid}`}
+      role="region"
+      aria-label={`${displayBrand} procedural ASCII fire effect`}
+      style={style}
       className={cn(
-        "relative w-full bg-black dark:bg-black text-white dark:text-white antialiased selection:bg-white selection:text-black",
-        isContainedScroll && "overflow-y-auto overflow-x-hidden scroll-smooth",
-        !isContainedScroll && "overflow-x-clip",
+        "relative flex h-full min-h-[420px] w-full flex-col overflow-hidden antialiased select-none",
+        rootThemeClass,
         className
       )}
       {...rest}
     >
-      {/* SECTION 1: FULL-BLEED BLACK HERO WITH PROCEDURAL ASCII TERRAIN */}
-      <section
-        aria-label={`${displayBrand} generative ASCII terrain hero`}
-        className={cn(
-          "relative flex w-full flex-col justify-between bg-black",
-          isContainedScroll ? "min-h-full h-full" : "min-h-[82vh]"
-        )}
-      >
-        {/* Top Metadata Header */}
-        <header className="relative z-10 flex w-full items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.06em] text-neutral-300">
-          <span className="font-medium text-neutral-200">{displayBrand}</span>
+      {showHeader && (
+        <header className="relative z-10 flex w-full items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.06em]">
+          <span className="font-medium">{displayBrand}</span>
 
           <time
             dateTime={now.toISOString()}
-            className="tabular-nums text-neutral-400"
+            className={cn("tabular-nums", headerMutedClass)}
           >
             {formattedDate}{" "}
-            <span className="mx-1 text-neutral-600">&middot;</span>{" "}
-            {formattedTime}
+            <span className="mx-1 opacity-50">&middot;</span> {formattedTime}
           </time>
 
           <button
             type="button"
-            onClick={() => setWavePaused((prev) => !prev)}
-            aria-pressed={wavePaused}
+            onClick={() => setPaused((prev) => !prev)}
+            aria-pressed={paused}
             aria-label={
-              wavePaused
-                ? "Resume ASCII terrain animation"
-                : "Pause ASCII terrain animation"
+              paused ? "Resume ASCII fire animation" : "Pause ASCII fire animation"
             }
-            title={wavePaused ? "Resume ASCII wave" : "Pause ASCII wave"}
-            className="inline-flex items-center justify-center px-1 py-0.5 text-neutral-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/80"
+            title={paused ? "Resume fire" : "Pause fire"}
+            className={cn(
+              "inline-flex items-center justify-center px-1 py-0.5 transition-opacity hover:opacity-100 opacity-80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current"
+            )}
           >
-            <span>[{wavePaused ? " " : "·"}]</span>
+            <span>[{paused ? " " : "·"}]</span>
           </button>
         </header>
+      )}
 
-        {/* Live 60fps ASCII Wave Canvas */}
-        <div className="relative flex-1 w-full min-h-[320px]">
-          <AsciiTerrainCanvas
-            brandName={displayBrand}
-            waveSpeed={waveSpeed}
-            waveHeight={waveHeight}
-            paused={wavePaused}
-            reducedMotion={prefersReducedMotion}
-          />
-        </div>
-      </section>
-
-      {/* SECTION 2: ROUNDED WHITE EDITORIAL MANIFESTO SHEET */}
-      <motion.section
-        aria-label="Studio manifesto"
-        initial={prefersReducedMotion ? false : { opacity: 0.92, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full rounded-[14px] sm:rounded-[18px] bg-[#FAFAFA] dark:bg-[#F5F5F5] px-4 py-14 sm:px-6 sm:py-20 md:py-24 text-[#1C1C1C]"
-      >
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-3 md:gap-8 font-mono text-[10px] sm:text-[10.5px] leading-[1.55] tracking-[0.04em] uppercase">
-          {manifestoColumns.map((paragraph, idx) => (
-            <p key={idx} className="text-[#262626]">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-      </motion.section>
-
-      {/* SECTION 3: MONUMENTAL BLACK KINETIC WORDMARK BAND */}
-      <section
-        ref={marqueeSectionRef}
-        aria-label={`${displayBrand} kinetic wordmark`}
-        className="relative flex w-full items-center overflow-hidden bg-black py-6 sm:py-10 md:py-12"
-      >
-        <motion.div
-          style={{ x: marqueeX }}
-          className="flex whitespace-nowrap will-change-transform"
-        >
-          <span className="font-sans text-[clamp(120px,31vw,340px)] font-normal uppercase leading-[0.82] tracking-[-0.03em] text-white select-none">
-            {displayBrand}
-          </span>
-        </motion.div>
-      </section>
-
-      {/* SECTION 4: ROUNDED WHITE CAPABILITIES MATRIX SHEET */}
-      <motion.section
-        aria-label="Capabilities and services"
-        initial={prefersReducedMotion ? false : { opacity: 0.92, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full rounded-[14px] sm:rounded-[18px] bg-[#FAFAFA] dark:bg-[#F5F5F5] px-4 py-8 sm:px-6 sm:py-10 text-[#1A1A1A]"
-      >
-        <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 sm:gap-y-12 font-mono text-[10px] sm:text-[10.5px] leading-[1.52] tracking-[0.04em] uppercase">
-          {capabilityGroups.map((group, groupIdx) => (
-            <ul key={groupIdx} className="space-y-0.5">
-              {group.items.map((item) => (
-                <li
-                  key={item}
-                  className="text-[#262626] transition-colors duration-150 hover:text-black"
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </motion.section>
-
-      {/* SECTION 5: ROUNDED WHITE FOOTER SHEET (WITH BLACK CORNER-NOTCH SEAM) */}
-      <footer
-        aria-label="Studio status and links"
-        className="relative z-10 mt-[1px] w-full rounded-[14px] sm:rounded-[18px] bg-[#FAFAFA] dark:bg-[#F5F5F5] px-4 pt-5 pb-16 sm:px-6 sm:pt-6 sm:pb-24 text-[#1A1A1A]"
-      >
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 font-mono text-[10px] sm:text-[10.5px] leading-[1.52] tracking-[0.04em] uppercase">
-          {/* Left Column: Identity, Live Clock & Now Playing */}
-          <div className="flex flex-col justify-between space-y-5">
-            <div>
-              <div className="font-medium text-[#141414]">{displayBrand}</div>
-              <div className="tabular-nums text-[#333333]">{formattedDate}</div>
-              <div className="tabular-nums text-[#333333]">{formattedTime}</div>
-            </div>
-
-            <p className="max-w-[260px] text-[#333333]">
-              NOW PLAYING: {nowPlaying}
-            </p>
-          </div>
-
-          {/* Right Column: Status, Links, ENS Pill & Micro-Glyph Mark */}
-          <div className="flex flex-col justify-between">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-4">
-                <div className="text-[#141414]">{statusLabel}</div>
-
-                <nav aria-label="Studio social links">
-                  <ul className="space-y-0.5">
-                    {links.map((link) => (
-                      <li key={link.label}>
-                        <a
-                          href={link.href}
-                          className="inline-block text-[#262626] transition-opacity duration-150 hover:underline hover:opacity-70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-black"
-                        >
-                          {link.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={handleCopyEns}
-                    aria-label={`Copy ${ensHandle} to clipboard`}
-                    className="inline-flex items-center justify-center rounded-full border border-[#222222] px-3.5 py-1 text-[10px] tracking-[0.06em] text-[#141414] transition-colors duration-150 hover:bg-[#141414] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
-                  >
-                    {copied ? "COPIED" : ensHandle}
-                  </button>
-                </div>
-              </div>
-
-              {/* Micro-Glyph & Year Stamp */}
-              <div
-                aria-label={`Copyright ${copyrightYear}`}
-                className="flex shrink-0 items-center gap-1.5 text-[10px] text-[#222222] select-none"
-              >
-                <span aria-hidden="true" className="tracking-[0.02em]">
-                  &#9679;&#9678;&#9673;*
-                </span>
-                <span className="tabular-nums">{copyrightYear}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <div className="relative flex-1 w-full">
+        <canvas
+          ref={canvasRef}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+          aria-hidden="true"
+          className="block h-full w-full"
+        />
+      </div>
     </div>
   );
 });
