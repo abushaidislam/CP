@@ -4,11 +4,15 @@ import React from "react";
 import { AsciiEditorialShowcase } from "@/components/ui/component";
 
 const settings = {
-  brandName: "NUVORA",
-  intensity: 0.72,
-  speed: 1,
-  showHeader: false,
+  brandName: "SYED",
+  fireIntensity: 0.68,
+  fireSpeed: 1,
+  showFire: true,
+  theme: "auto",
 };
+
+const VALID_THEMES = ["auto", "light", "dark"] as const;
+type ThemeOption = (typeof VALID_THEMES)[number];
 
 export default function AsciiEditorialShowcaseDemo(
   props: Partial<typeof settings>
@@ -20,29 +24,32 @@ export default function AsciiEditorialShowcaseDemo(
       ? config.brandName
       : settings.brandName;
 
-  const intensity =
-    typeof config.intensity === "number" && Number.isFinite(config.intensity)
-      ? Math.max(0.25, Math.min(1, config.intensity))
-      : settings.intensity;
+  const fireIntensity =
+    typeof config.fireIntensity === "number" &&
+    Number.isFinite(config.fireIntensity)
+      ? Math.max(0.25, Math.min(1, config.fireIntensity))
+      : settings.fireIntensity;
 
-  const speed =
-    typeof config.speed === "number" && Number.isFinite(config.speed)
-      ? Math.max(0.25, Math.min(2.5, config.speed))
-      : settings.speed;
+  const fireSpeed =
+    typeof config.fireSpeed === "number" && Number.isFinite(config.fireSpeed)
+      ? Math.max(0.25, Math.min(2.5, config.fireSpeed))
+      : settings.fireSpeed;
 
-  const showHeader =
-    typeof config.showHeader === "boolean"
-      ? config.showHeader
-      : settings.showHeader;
+  const showFire =
+    typeof config.showFire === "boolean" ? config.showFire : settings.showFire;
+
+  const theme: ThemeOption = VALID_THEMES.includes(config.theme as ThemeOption)
+    ? (config.theme as ThemeOption)
+    : "auto";
 
   return (
-    <div className="w-full h-screen min-h-[100dvh] overflow-hidden">
+    <div className="w-full min-h-[100dvh] flex flex-col justify-end">
       <AsciiEditorialShowcase
         brandName={brandName}
-        intensity={intensity}
-        speed={speed}
-        showHeader={showHeader}
-        theme="dark"
+        fireIntensity={fireIntensity}
+        fireSpeed={fireSpeed}
+        showFire={showFire}
+        theme={theme}
       />
     </div>
   );

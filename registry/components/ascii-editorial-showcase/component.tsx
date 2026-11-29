@@ -9,44 +9,79 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { cn } from "@/lib/utils";
 
-function cn(...classes: Array<string | undefined | null | false>): string {
-  return classes.filter(Boolean).join(" ");
+export interface FooterLinkItem {
+  label: string;
+  href: string;
+  external?: boolean;
 }
 
-export interface AsciiFireCanvasProps
-  extends React.HTMLAttributes<HTMLDivElement> {
-  /** Brand name whose letters are organically mixed into the bright mid-flame ASCII body */
+export interface FooterMetaItem {
+  label: string;
+  value: string;
+  href?: string;
+}
+
+export interface AsciiEditorialShowcaseProps
+  extends React.HTMLAttributes<HTMLElement> {
+  /** Brand or developer name used in the outlined CAD signature, copyright, and ASCII flame glyph pool */
   brandName?: string;
-  /** Flame reach and thermal energy (0.25 to 1.0) */
-  intensity?: number;
+  /** Short subtitle / technical role line */
+  tagline?: string;
+  /** Copyright year */
+  copyrightYear?: string;
+  /** Primary site navigation links */
+  siteLinks?: FooterLinkItem[];
+  /** Social & contact links */
+  connectLinks?: FooterLinkItem[];
+  /** Agent-facing & technical endpoints */
+  endpointLinks?: FooterLinkItem[];
+  /** Compact technical stack / license metadata fields */
+  systemMeta?: FooterMetaItem[];
+  /** Enable or hide the bottom procedural ASCII fire canvas */
+  showFire?: boolean;
+  /** Flame height and heat energy (0.25 to 1.0) */
+  fireIntensity?: number;
   /** Simulation tick speed multiplier (0.25 to 2.5) */
-  speed?: number;
-  /** Optional minimal top metadata bar (brand, live clock, pause toggle) */
-  showHeader?: boolean;
-  /** Enable interactive pointer wind & heat stoking */
-  interactive?: boolean;
-  /** Color theme: "dark" matches the pure black reference, "light" renders ink-on-paper, "auto" follows Tailwind dark mode */
-  theme?: "dark" | "light" | "auto";
+  fireSpeed?: number;
+  /** Interactive pointer wind/heat stoking on the ASCII fire canvas */
+  interactiveFire?: boolean;
+  /** Color theme: "auto" follows Tailwind dark mode, or force "light" / "dark" */
+  theme?: "auto" | "light" | "dark";
+  /** Optional additional CSS classes merged onto the root footer element */
+  className?: string;
 }
 
-function formatEditorialDate(date: Date): string {
-  const dd = String(date.getDate()).padStart(2, "0");
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const yyyy = date.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
-}
+const DEFAULT_SITE_LINKS: FooterLinkItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Components", href: "/components" },
+  { label: "Blocks", href: "/blocks" },
+  { label: "Blog", href: "/blog" },
+  { label: "Craft", href: "/craft" },
+];
 
-function formatEditorialTime(date: Date): string {
-  const hours24 = date.getHours();
-  const suffix = hours24 >= 12 ? "PM" : "AM";
-  const hours12 = hours24 % 12 || 12;
-  const mins = String(date.getMinutes()).padStart(2, "0");
-  const secs = String(date.getSeconds()).padStart(2, "0");
-  return `${hours12}:${mins}:${secs} ${suffix}`;
-}
+const DEFAULT_CONNECT_LINKS: FooterLinkItem[] = [
+  { label: "GitHub", href: "https://github.com", external: true },
+  { label: "X / Twitter", href: "https://x.com", external: true },
+  { label: "LinkedIn", href: "https://linkedin.com", external: true },
+  { label: "Email", href: "mailto:hello@syed.dev" },
+];
 
-// Fast integer hash for crisp organic glyph mixing (eliminates horizontal alphabet banding)
+const DEFAULT_ENDPOINT_LINKS: FooterLinkItem[] = [
+  { label: "llms.txt", href: "/llms.txt" },
+  { label: "rss.xml", href: "/rss.xml" },
+  { label: "registry.json", href: "/r/registry.json" },
+  { label: "sitemap.xml", href: "/sitemap.xml" },
+];
+
+const DEFAULT_SYSTEM_META: FooterMetaItem[] = [
+  { label: "Stack", value: "Next.js 16 · React 19" },
+  { label: "Styling", value: "Tailwind CSS v4" },
+  { label: "Registry", value: "shadcn/ui compatible" },
+  { label: "License", value: "MIT" },
+];
+
 function fastHash(x: number, y: number, seed: number): number {
   let h = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -57,54 +92,66 @@ const SPARK_CHARS = [".", ".", ":", "."];
 const WISP_CHARS = [".", ":", "/", "\\", "-", ":"];
 const EDGE_CHARS = ["/", "\\", "+", "*", "=", ":", "/", "\\"];
 
-export const AsciiEditorialShowcase = forwardRef<
-  HTMLDivElement,
-  AsciiFireCanvasProps
->(function AsciiEditorialShowcase(
-  {
-    brandName = "NUVORA",
-    intensity = 0.72,
-    speed = 1,
-    showHeader = false,
-    interactive = true,
-    theme = "dark",
-    className,
-    style,
-    ...rest
-  },
-  forwardedRef
-) {
-  const uid = useId().replace(/:/g, "");
+function formatClock(date: Date): string {
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
+  const ss = String(date.getSeconds()).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+
+interface FooterAsciiFireProps {
+  brandName: string;
+  intensity: number;
+  speed: number;
+  paused: boolean;
+  interactive: boolean;
+  reducedMotion: boolean;
+  theme: "auto" | "light" | "dark";
+}
+
+function FooterAsciiFire({
+  brandName,
+  intensity,
+  speed,
+  paused,
+  interactive,
+  reducedMotion,
+  theme,
+}: FooterAsciiFireProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef({ x: -1, y: -1, active: false });
+  const [detectedDark, setDetectedDark] = useState(false);
 
-  const [now, setNow] = useState<Date>(() => new Date());
-  const [paused, setPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
+  // Observe document dark class so "auto" theme updates the canvas immediately
   useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    if (typeof document === "undefined") return;
+    const checkDark = () => {
+      const root = document.documentElement;
+      if (root.classList.contains("dark")) return true;
+      if (root.classList.contains("light")) return false;
+      return (
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+      );
+    };
+    setDetectedDark(checkDark());
+
+    const observer = new MutationObserver(() => setDetectedDark(checkDark()));
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme"],
+    });
+    return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!showHeader) return;
-    const interval = window.setInterval(() => {
-      setNow(new Date());
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [showHeader]);
+  const isDark = theme === "dark" ? true : theme === "light" ? false : detectedDark;
 
   const brandPool = useMemo(() => {
     const letters = brandName
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, "")
       .split("");
-    return letters.length > 0 ? letters : ["N", "U", "V", "O", "R", "A"];
+    return letters.length > 0 ? letters : ["S", "Y", "E", "D"];
   }, [brandName]);
 
   useEffect(() => {
@@ -118,45 +165,24 @@ export const AsciiEditorialShowcase = forwardRef<
     let accumulator = 0;
     let tickCount = 0;
     let simTime = 0;
-    let riseProgress = reducedMotion ? 1 : 0.08;
+    let riseProgress = reducedMotion ? 1 : 0.14;
 
     const clampedIntensity = Math.max(0.25, Math.min(1, intensity));
     const clampedSpeed = Math.max(0.25, Math.min(2.5, speed));
 
     let cols = 0;
     let rows = 0;
-    let cellW = 7.2;
-    let cellH = 11.2;
+    let cellW = 7.0;
+    let cellH = 10.8;
     let heat = new Float32Array(0);
     let nextHeat = new Float32Array(0);
 
-    const resolveIsDark = () => {
-      if (theme === "dark") return true;
-      if (theme === "light") return false;
-      if (typeof document !== "undefined") {
-        return document.documentElement.classList.contains("dark");
-      }
-      return true;
-    };
-
     const allocateGrid = (width: number, height: number) => {
-      // Responsive monospace cell sizing across mobile, tablet, desktop, and 4K
-      if (width < 480) {
-        cellW = 6.2;
-        cellH = 9.8;
-      } else if (width < 900) {
-        cellW = 6.8;
-        cellH = 10.6;
-      } else if (width < 1500) {
-        cellW = 7.3;
-        cellH = 11.4;
-      } else {
-        cellW = 8.0;
-        cellH = 12.4;
-      }
+      cellW = width < 480 ? 6.2 : 7.0;
+      cellH = width < 480 ? 9.6 : 10.8;
 
       const newCols = Math.max(24, Math.ceil(width / cellW));
-      const newRows = Math.max(18, Math.ceil(height / cellH));
+      const newRows = Math.max(12, Math.ceil(height / cellH));
 
       if (newCols !== cols || newRows !== rows) {
         cols = newCols;
@@ -171,59 +197,56 @@ export const AsciiEditorialShowcase = forwardRef<
 
       tickCount += 1;
       simTime += dtStep;
-      riseProgress = Math.min(1, riseProgress + dtStep * 0.72);
+      riseProgress = Math.min(1, riseProgress + dtStep * 0.85);
 
       const easedRise = 1 - Math.pow(1 - riseProgress, 3);
-      // Target flame reach normalized to total grid rows so flames scale identically at any viewport height
       const targetReachRows = Math.max(
-        8,
-        rows * (0.24 + clampedIntensity * 0.62) * easedRise
+        6,
+        rows * (0.34 + clampedIntensity * 0.56) * easedRise
       );
-      const baseCooling = 1.08 / targetReachRows;
+      const baseCooling = 1.06 / targetReachRows;
 
       const ptr = pointerRef.current;
       const ptrCol = ptr.active ? Math.floor(ptr.x * cols) : -1;
       const ptrRow = ptr.active ? Math.floor(ptr.y * rows) : -1;
 
-      // 1. Seed bottom 2 rows with turbulent, shifting hot pockets (irregular multi-plume fire bed)
+      // Seed bottom ember bed with multi-plume shifting turbulence
       for (let c = 0; c < cols; c++) {
         const nx = c / Math.max(1, cols - 1);
         const plumeWave =
-          0.52 +
-          0.22 * Math.sin(nx * 14.5 + simTime * 1.45) +
-          0.16 * Math.cos(nx * 29.0 - simTime * 2.1 + 0.8) +
-          0.12 * Math.sin(nx * 47.0 + simTime * 3.2);
+          0.54 +
+          0.22 * Math.sin(nx * 13.0 + simTime * 1.4) +
+          0.15 * Math.cos(nx * 27.0 - simTime * 2.0 + 0.7) +
+          0.1 * Math.sin(nx * 44.0 + simTime * 3.1);
 
-        const flicker = fastHash(c, tickCount, 11);
+        const flicker = fastHash(c, tickCount, 13);
         const bedHeat = Math.min(
           1,
-          Math.max(0.28, (plumeWave * 0.82 + flicker * 0.42) * easedRise)
+          Math.max(0.26, (plumeWave * 0.82 + flicker * 0.4) * easedRise)
         );
 
-        const bottomIdx = (rows - 1) * cols + c;
-        heat[bottomIdx] = bedHeat;
-
+        heat[(rows - 1) * cols + c] = bedHeat;
         if (rows > 2) {
-          const aboveIdx = (rows - 2) * cols + c;
-          heat[aboveIdx] = Math.max(
-            heat[aboveIdx] * 0.45,
-            bedHeat * (0.82 + fastHash(c, tickCount, 23) * 0.24)
+          const idx2 = (rows - 2) * cols + c;
+          heat[idx2] = Math.max(
+            heat[idx2] * 0.45,
+            bedHeat * (0.8 + fastHash(c, tickCount, 29) * 0.25)
           );
         }
       }
 
-      // 2. Interactive pointer heat injection & updraft stoking
+      // Pointer heat & draft stoking
       if (interactive && ptr.active && ptrCol >= 0 && ptrRow >= 0) {
-        const radius = Math.max(3, Math.floor(cols * 0.045));
+        const radius = Math.max(3, Math.floor(cols * 0.055));
         for (let dy = -radius; dy <= radius; dy++) {
           const r = ptrRow + dy;
-          if (r < 2 || r >= rows) continue;
+          if (r < 1 || r >= rows) continue;
           for (let dx = -radius; dx <= radius; dx++) {
             const c = ptrCol + dx;
             if (c < 0 || c >= cols) continue;
             const d2 = dx * dx + dy * dy;
             if (d2 <= radius * radius) {
-              const boost = (1 - d2 / (radius * radius)) * 0.65;
+              const boost = (1 - d2 / (radius * radius)) * 0.62;
               const idx = r * cols + c;
               heat[idx] = Math.min(1, Math.max(heat[idx], boost));
             }
@@ -231,29 +254,17 @@ export const AsciiEditorialShowcase = forwardRef<
         }
       }
 
-      // 3. Upward cellular advection with stochastic lateral scatter & turbulent cooling pockets
+      // Cellular upward advection with stochastic wind & cooling pockets
       for (let r = 0; r < rows - 1; r++) {
         const heightRatio = (rows - 1 - r) / Math.max(1, rows - 1);
         for (let c = 0; c < cols; c++) {
           const rndWind = fastHash(c, r, tickCount * 3 + 7);
           const rndDecay = fastHash(c, r, tickCount * 5 + 19);
 
-          // Subtle horizontal sway + stochastic flame lick direction (-1, 0, +1)
-          const breeze = Math.sin(simTime * 1.1 + r * 0.12) * 0.22;
+          const breeze = Math.sin(simTime * 1.15 + r * 0.14) * 0.2;
           let srcCol = c;
           if (rndWind + breeze < 0.31) srcCol = c - 1;
           else if (rndWind + breeze > 0.69) srcCol = c + 1;
-
-          // Pull flames slightly toward pointer when hovering nearby
-          if (interactive && ptr.active && ptrCol >= 0) {
-            const distC = ptrCol - c;
-            const distR = ptrRow - r;
-            if (Math.abs(distC) < cols * 0.14 && Math.abs(distR) < rows * 0.25) {
-              if (rndWind > 0.55) {
-                srcCol += distC > 0 ? -1 : 1;
-              }
-            }
-          }
 
           if (srcCol < 0) srcCol = 0;
           else if (srcCol >= cols) srcCol = cols - 1;
@@ -263,24 +274,20 @@ export const AsciiEditorialShowcase = forwardRef<
           const below2 =
             r + 2 < rows ? heat[(r + 2) * cols + c] : belowCenter;
 
-          // Weighted upward advection preserves sharp jagged tongues while keeping dark inner eddies
           const advected = below * 0.62 + belowCenter * 0.24 + below2 * 0.14;
-
-          // Non-uniform turbulent cooling creates hollow pockets and crackling tips
-          const eddyPocket =
-            Math.sin(c * 0.28 + simTime * 1.8) *
-            Math.cos(r * 0.24 - simTime * 2.6);
+          const eddy =
+            Math.sin(c * 0.28 + simTime * 1.7) *
+            Math.cos(r * 0.24 - simTime * 2.5);
           const cooling =
             baseCooling *
-            (0.45 + rndDecay * 1.25 + (eddyPocket > 0.35 ? 0.55 : 0)) *
-            (1 + heightRatio * 0.45);
+            (0.45 + rndDecay * 1.2 + (eddy > 0.35 ? 0.5 : 0)) *
+            (1 + heightRatio * 0.42);
 
           const v = advected - cooling;
           nextHeat[r * cols + c] = v > 0.015 ? v : 0;
         }
       }
 
-      // Preserve bottom row in nextHeat and swap buffers
       for (let c = 0; c < cols; c++) {
         nextHeat[(rows - 1) * cols + c] = heat[(rows - 1) * cols + c];
       }
@@ -294,11 +301,8 @@ export const AsciiEditorialShowcase = forwardRef<
       if (!parent || cols === 0 || rows === 0) return;
       const width = parent.clientWidth;
       const height = parent.clientHeight;
-      const isDark = resolveIsDark();
 
-      ctx.fillStyle = isDark ? "#000000" : "#FAFAFA";
-      ctx.fillRect(0, 0, width, height);
-
+      ctx.clearRect(0, 0, width, height);
       ctx.font = `500 ${Math.round(cellH - 1.5)}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
       ctx.textBaseline = "top";
 
@@ -317,21 +321,17 @@ export const AsciiEditorialShowcase = forwardRef<
           let alpha = 1;
 
           if (h < 0.15) {
-            // Sparse drifting sparks above the flame tips
-            if (pick < 0.58) continue;
+            if (pick < 0.56) continue;
             ch = SPARK_CHARS[Math.floor(pick * SPARK_CHARS.length) % SPARK_CHARS.length];
-            alpha = 0.52 + h * 1.8;
+            alpha = 0.38 + h * 1.6;
           } else if (h < 0.30) {
-            // Wispy outer flame tendrils
             if (pick < 0.14) continue;
             ch = WISP_CHARS[Math.floor(pick * WISP_CHARS.length) % WISP_CHARS.length];
-            alpha = 0.62 + h * 1.1;
+            alpha = 0.48 + h * 1.05;
           } else if (h < 0.50) {
-            // Flickering flame edges (/, \, +, *, =)
             ch = EDGE_CHARS[Math.floor(pick * EDGE_CHARS.length) % EDGE_CHARS.length];
-            alpha = 0.78 + h * 0.4;
+            alpha = 0.68 + h * 0.4;
           } else if (h < 0.76) {
-            // Bright turbulent flame body: organically mixed brand letters + structural slashes
             if (pick < 0.16) {
               ch = pick < 0.08 ? "/" : "\\";
             } else if (pick < 0.24) {
@@ -342,9 +342,8 @@ export const AsciiEditorialShowcase = forwardRef<
                 brandPool.length;
               ch = brandPool[bIdx];
             }
-            alpha = 0.92;
+            alpha = 0.86;
           } else {
-            // White-hot core pockets at the base (# blocks with occasional brand glyph)
             if (pick < 0.78) {
               ch = "#";
             } else {
@@ -353,12 +352,12 @@ export const AsciiEditorialShowcase = forwardRef<
                 brandPool.length;
               ch = brandPool[bIdx];
             }
-            alpha = 1;
+            alpha = 0.96;
           }
 
           ctx.fillStyle = isDark
-            ? `rgba(255,255,255,${Math.min(1, alpha).toFixed(2)})`
-            : `rgba(18,18,18,${Math.min(1, alpha).toFixed(2)})`;
+            ? `rgba(244,244,245,${Math.min(1, alpha).toFixed(2)})`
+            : `rgba(24,24,27,${Math.min(0.88, alpha * 0.88).toFixed(2)})`;
           ctx.fillText(ch, c * cellW, py);
         }
       }
@@ -380,7 +379,7 @@ export const AsciiEditorialShowcase = forwardRef<
 
       if (reducedMotion) {
         riseProgress = 1;
-        for (let i = 0; i < 45; i++) {
+        for (let i = 0; i < 40; i++) {
           stepFire(1 / 28);
         }
         renderGrid();
@@ -393,8 +392,7 @@ export const AsciiEditorialShowcase = forwardRef<
       ro.observe(canvas.parentElement);
     }
 
-    const fixedStep = 1 / 28; // Authentic ~28fps crisp ASCII cinema cadence
-
+    const fixedStep = 1 / 28;
     const loop = (ts: number) => {
       const dt = Math.min((ts - lastTs) / 1000, 0.08);
       lastTs = ts;
@@ -423,7 +421,7 @@ export const AsciiEditorialShowcase = forwardRef<
       cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [brandPool, intensity, speed, paused, reducedMotion, interactive, theme]);
+  }, [brandPool, intensity, speed, paused, reducedMotion, interactive, isDark]);
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -442,75 +440,425 @@ export const AsciiEditorialShowcase = forwardRef<
     pointerRef.current.active = false;
   }, []);
 
-  const displayBrand = brandName.trim() || "NUVORA";
-  const formattedDate = formatEditorialDate(now);
-  const formattedTime = formatEditorialTime(now);
+  return (
+    <canvas
+      ref={canvasRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      aria-hidden="true"
+      className="block h-full w-full"
+    />
+  );
+}
 
-  const rootThemeClass =
-    theme === "dark"
-      ? "bg-black text-white"
-      : theme === "light"
-        ? "bg-[#FAFAFA] text-neutral-900"
-        : "bg-[#FAFAFA] text-neutral-900 dark:bg-black dark:text-white";
+export const AsciiEditorialShowcase = forwardRef<
+  HTMLElement,
+  AsciiEditorialShowcaseProps
+>(function AsciiEditorialShowcase(
+  {
+    brandName = "SYED",
+    tagline = "Personal developer portfolio, MDX documentation, and open-source component registry.",
+    copyrightYear = "2026",
+    siteLinks = DEFAULT_SITE_LINKS,
+    connectLinks = DEFAULT_CONNECT_LINKS,
+    endpointLinks = DEFAULT_ENDPOINT_LINKS,
+    systemMeta = DEFAULT_SYSTEM_META,
+    showFire = true,
+    fireIntensity = 0.68,
+    fireSpeed = 1,
+    interactiveFire = true,
+    theme = "auto",
+    className,
+    style,
+    ...rest
+  },
+  forwardedRef
+) {
+  const uid = useId().replace(/:/g, "");
+  const [clock, setClock] = useState<string>(() => formatClock(new Date()));
+  const [firePaused, setFirePaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
-  const headerMutedClass =
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setClock(formatClock(new Date()));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const handleScrollTop = useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
+  }, [reducedMotion]);
+
+  const displayBrand = brandName.trim() || "SYED";
+
+  // Explicit theme classes honoring DESIGN.md zinc paper-and-ink semantics
+  const surfaceClass =
     theme === "dark"
-      ? "text-neutral-400"
+      ? "bg-zinc-950 text-zinc-50"
       : theme === "light"
-        ? "text-neutral-500"
-        : "text-neutral-500 dark:text-neutral-400";
+        ? "bg-white text-zinc-950"
+        : "bg-white text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50";
+
+  const lineBorderClass =
+    theme === "dark"
+      ? "border-zinc-800/80"
+      : theme === "light"
+        ? "border-zinc-200/90"
+        : "border-zinc-200/90 dark:border-zinc-800/80";
+
+  const mutedTextClass =
+    theme === "dark"
+      ? "text-zinc-400"
+      : theme === "light"
+        ? "text-zinc-500"
+        : "text-zinc-500 dark:text-zinc-400";
+
+  const hoverBgClass =
+    theme === "dark"
+      ? "hover:bg-zinc-900/70"
+      : theme === "light"
+        ? "hover:bg-zinc-100/70"
+        : "hover:bg-zinc-100/70 dark:hover:bg-zinc-900/70";
+
+  const stripeColor =
+    theme === "dark"
+      ? "rgba(255,255,255,0.06)"
+      : theme === "light"
+        ? "rgba(24,24,27,0.06)"
+        : "color-mix(in oklab, currentColor 7%, transparent)";
 
   return (
-    <div
+    <footer
       ref={forwardedRef}
-      id={`ascii-fire-${uid}`}
-      role="region"
-      aria-label={`${displayBrand} procedural ASCII fire effect`}
+      id={`site-footer-cad-${uid}`}
+      aria-label={`${displayBrand} site footer`}
       style={style}
       className={cn(
-        "relative flex h-full w-full min-h-[320px] flex-col overflow-hidden antialiased select-none",
-        rootThemeClass,
+        "relative w-full overflow-x-clip px-2 antialiased transition-colors duration-200",
+        surfaceClass,
         className
       )}
       {...rest}
     >
-      {showHeader && (
-        <header className="pointer-events-auto absolute inset-x-0 top-0 z-10 flex w-full items-center justify-between px-4 py-3 sm:px-6 sm:py-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.06em]">
-          <span className="font-medium truncate max-w-[30%]">{displayBrand}</span>
-
-          <time
-            dateTime={now.toISOString()}
-            className={cn("tabular-nums whitespace-nowrap", headerMutedClass)}
-          >
-            {formattedDate}{" "}
-            <span className="mx-1 opacity-50">&middot;</span> {formattedTime}
-          </time>
-
-          <button
-            type="button"
-            onClick={() => setPaused((prev) => !prev)}
-            aria-pressed={paused}
-            aria-label={
-              paused ? "Resume ASCII fire animation" : "Pause ASCII fire animation"
-            }
-            title={paused ? "Resume fire" : "Pause fire"}
-            className="inline-flex items-center justify-center px-1.5 py-0.5 opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current"
-          >
-            <span>[{paused ? " " : "·"}]</span>
-          </button>
-        </header>
-      )}
-
-      <div className="relative h-full w-full flex-1">
-        <canvas
-          ref={canvasRef}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
+      {/* FULL-BLEED TOP SCREEN RULE + STRIPED DIVIDER RAIL */}
+      <div className={cn("w-full border-t", lineBorderClass)}>
+        <div
           aria-hidden="true"
-          className="block h-full w-full"
+          className={cn("mx-auto h-8 w-full border-x md:max-w-3xl", lineBorderClass)}
+          style={{
+            backgroundImage: `repeating-linear-gradient(-45deg, ${stripeColor} 0, ${stripeColor} 1px, transparent 1px, transparent 10px)`,
+          }}
         />
       </div>
-    </div>
+
+      {/* CAD METADATA 2-COL (MOBILE) -> 4-COL (MD+) FIELD GRID */}
+      <div className={cn("w-full border-t", lineBorderClass)}>
+        <div
+          className={cn(
+            "mx-auto grid w-full grid-cols-2 border-x md:max-w-3xl md:grid-cols-4",
+            lineBorderClass
+          )}
+        >
+          {/* Field 01: Site Navigation */}
+          <div
+            className={cn(
+              "flex flex-col gap-3 border-r border-b p-4 md:border-b-0",
+              lineBorderClass
+            )}
+          >
+            <h2
+              className={cn(
+                "font-mono text-[0.625rem]/4 font-medium uppercase tracking-wider",
+                mutedTextClass
+              )}
+            >
+              Index
+            </h2>
+            <nav aria-label="Footer navigation">
+              <ul className="space-y-1.5 text-sm">
+                {siteLinks.map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-sm transition-colors duration-150 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40",
+                        mutedTextClass,
+                        theme === "dark"
+                          ? "hover:text-zinc-50"
+                          : theme === "light"
+                            ? "hover:text-zinc-950"
+                            : "hover:text-zinc-950 dark:hover:text-zinc-50"
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+
+          {/* Field 02: Connect */}
+          <div
+            className={cn(
+              "flex flex-col gap-3 border-b p-4 md:border-r md:border-b-0",
+              lineBorderClass
+            )}
+          >
+            <h2
+              className={cn(
+                "font-mono text-[0.625rem]/4 font-medium uppercase tracking-wider",
+                mutedTextClass
+              )}
+            >
+              Connect
+            </h2>
+            <ul className="space-y-1.5 text-sm">
+              {connectLinks.map((item) => (
+                <li key={item.label}>
+                  <a
+                    href={item.href}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noreferrer noopener" : undefined}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-sm transition-colors duration-150 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40",
+                      mutedTextClass,
+                      theme === "dark"
+                        ? "hover:text-zinc-50"
+                        : theme === "light"
+                          ? "hover:text-zinc-950"
+                          : "hover:text-zinc-950 dark:hover:text-zinc-50"
+                    )}
+                  >
+                    <span>{item.label}</span>
+                    {item.external && (
+                      <span
+                        aria-hidden="true"
+                        className="font-mono text-[10px] opacity-60"
+                      >
+                        &#8599;
+                      </span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Field 03: Technical System Specs */}
+          <div
+            className={cn(
+              "flex flex-col gap-3 border-r p-4",
+              lineBorderClass
+            )}
+          >
+            <h2
+              className={cn(
+                "font-mono text-[0.625rem]/4 font-medium uppercase tracking-wider",
+                mutedTextClass
+              )}
+            >
+              System
+            </h2>
+            <dl className="space-y-2">
+              {systemMeta.map((meta) => (
+                <div key={meta.label} className="flex flex-col">
+                  <dt
+                    className={cn(
+                      "font-mono text-[0.625rem]/3.5 uppercase tracking-wider opacity-75",
+                      mutedTextClass
+                    )}
+                  >
+                    {meta.label}
+                  </dt>
+                  <dd className="font-mono text-xs/5 tracking-tight">
+                    {meta.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* Field 04: Agent & Machine Endpoints */}
+          <div className="flex flex-col gap-3 p-4">
+            <h2
+              className={cn(
+                "font-mono text-[0.625rem]/4 font-medium uppercase tracking-wider",
+                mutedTextClass
+              )}
+            >
+              Endpoints
+            </h2>
+            <ul className="space-y-1.5 font-mono text-xs/5">
+              {endpointLinks.map((item) => (
+                <li key={item.label}>
+                  <a
+                    href={item.href}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-sm transition-colors duration-150 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40",
+                      mutedTextClass,
+                      theme === "dark"
+                        ? "hover:text-zinc-50"
+                        : theme === "light"
+                          ? "hover:text-zinc-950"
+                          : "hover:text-zinc-950 dark:hover:text-zinc-50"
+                    )}
+                  >
+                    /{item.label.replace(/^\//, "")}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* RULED TECHNICAL BUILD & CONTROL BAR */}
+      <div className={cn("w-full border-t", lineBorderClass)}>
+        <div
+          className={cn(
+            "mx-auto flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 border-x px-4 py-3 md:max-w-3xl",
+            lineBorderClass
+          )}
+        >
+          <p className={cn("text-xs text-pretty max-w-md", mutedTextClass)}>
+            {tagline}
+          </p>
+
+          <div className="flex items-center gap-2 font-mono text-[11px]">
+            <span className={cn("tabular-nums", mutedTextClass)}>
+              &copy; {copyrightYear} {displayBrand}
+            </span>
+
+            <span aria-hidden="true" className={cn("opacity-40", mutedTextClass)}>
+              /
+            </span>
+
+            <time
+              aria-label="Current local time"
+              className={cn("tabular-nums", mutedTextClass)}
+            >
+              {clock}
+            </time>
+
+            {showFire && (
+              <button
+                type="button"
+                onClick={() => setFirePaused((prev) => !prev)}
+                aria-pressed={firePaused}
+                aria-label={
+                  firePaused ? "Resume ASCII fire effect" : "Pause ASCII fire effect"
+                }
+                title={firePaused ? "Resume ASCII fire" : "Pause ASCII fire"}
+                className={cn(
+                  "inline-flex h-6 items-center justify-center rounded-md border px-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40",
+                  lineBorderClass,
+                  hoverBgClass
+                )}
+              >
+                {firePaused ? "Play" : "Pause"}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleScrollTop}
+              aria-label="Scroll back to top"
+              title="Back to top"
+              className={cn(
+                "inline-flex h-6 items-center justify-center rounded-md border px-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40",
+                lineBorderClass,
+                hoverBgClass
+              )}
+            >
+              Top &uarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* SIGNATURE CAD OUTLINED TITLE + PROCEDURAL ASCII FIRE STAGE */}
+      <div className={cn("w-full border-t border-b", lineBorderClass)}>
+        <div
+          className={cn(
+            "relative mx-auto w-full overflow-hidden border-x md:max-w-3xl",
+            showFire ? "h-48 sm:h-56 md:h-64" : "py-8 sm:py-10",
+            lineBorderClass
+          )}
+        >
+          {/* CAD Corner Registration Marks */}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute top-2 left-3 z-20 font-mono text-[10px] uppercase tracking-widest opacity-55",
+              mutedTextClass
+            )}
+          >
+            + 00.FTR
+          </span>
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute top-2 right-3 z-20 font-mono text-[10px] uppercase tracking-widest opacity-55",
+              mutedTextClass
+            )}
+          >
+            {showFire ? (firePaused ? "ASCII.IDLE" : "ASCII.LIVE") : "CAD.STATIC"} +
+          </span>
+
+          {/* Large Outlined Architectural Site Title */}
+          <div
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none flex w-full items-center justify-center px-4 select-none",
+              showFire ? "absolute inset-0 z-10 pb-6" : "relative"
+            )}
+          >
+            <span
+              className="font-sans text-[clamp(3.75rem,14vw,7.5rem)] font-semibold uppercase leading-none tracking-[-0.04em] text-transparent opacity-30 dark:opacity-25"
+              style={{
+                WebkitTextStroke: "1px currentColor",
+              }}
+            >
+              {displayBrand}
+            </span>
+          </div>
+
+          {/* Rising Cellular ASCII Fire Layer */}
+          {showFire && (
+            <div className="relative z-20 h-full w-full">
+              <FooterAsciiFire
+                brandName={displayBrand}
+                intensity={fireIntensity}
+                speed={fireSpeed}
+                paused={firePaused}
+                interactive={interactiveFire}
+                reducedMotion={reducedMotion}
+                theme={theme}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* BOTTOM SAFE-AREA SPACER FOR MOBILE FLOATING NAV */}
+      <div aria-hidden="true" className="h-6 sm:h-4" />
+    </footer>
   );
 });
 
