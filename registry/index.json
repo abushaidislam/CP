@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T16:05:36.748Z",
+  "updatedAt": "2026-11-29T16:09:27.699Z",
   "totalComponents": 98,
   "components": [
     {
-      "id": "aurora-cta-footer",
-      "slug": "aurora-cta-footer",
-      "name": "AuroraCtaFooter",
-      "description": "A telehealth and SaaS closing CTA section paired with a floating frosted-glass footer over a soft pastel periwinkle-to-cyan aurora backdrop, featuring dual pill CTAs, an inline-validated newsletter form, a 12-spoke SVG starburst brand mark, and a 5-column responsive navigation grid.",
-      "category": "Navigation",
+      "id": "obsidian-calligraphic-icon",
+      "slug": "obsidian-calligraphic-icon",
+      "name": "ObsidianCalligraphicIcon",
+      "description": "An animated anodized obsidian squircle app icon featuring sequential calligraphic brushstroke reveal, living ambient levitation, macOS dock bounce, and critically damped 3D pointer tilt.",
+      "category": "Effects",
       "isBuiltIn": false,
-      "updatedAt": 1795968324782,
-      "lastRepoSyncAt": 1795968336605,
-      "path": "registry/components/aurora-cta-footer",
+      "updatedAt": 1795968558442,
+      "lastRepoSyncAt": 1795968567277,
+      "path": "registry/components/obsidian-calligraphic-icon",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,8 +21,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
@@ -432,27 +431,6 @@
       "dependencies": []
     },
     {
-      "id": "obsidian-calligraphic-icon",
-      "slug": "obsidian-calligraphic-icon",
-      "name": "ObsidianCalligraphicIcon",
-      "description": "An anodized grainy obsidian squircle app icon featuring a sculpted brushed-platinum calligraphic mark, metallic bezel specular rim, and critically damped 3D pointer tilt with cursor-tracked sheen.",
-      "category": "Effects",
-      "isBuiltIn": false,
-      "updatedAt": 1795597913556,
-      "lastRepoSyncAt": 1795597918882,
-      "path": "registry/components/obsidian-calligraphic-icon",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
       "id": "liquid-morph-text",
       "slug": "liquid-morph-text",
       "name": "LiquidMorphText",
@@ -609,6 +587,28 @@
       "updatedAt": 1795335103144,
       "lastRepoSyncAt": 1795335109638,
       "path": "registry/components/project-workflow-tree",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "aurora-cta-footer",
+      "slug": "aurora-cta-footer",
+      "name": "AuroraCtaFooter",
+      "description": "A telehealth and SaaS closing CTA section paired with a floating frosted-glass footer over a soft pastel periwinkle-to-cyan aurora backdrop, featuring dual pill CTAs, an inline-validated newsletter form, a 12-spoke SVG starburst brand mark, and a 5-column responsive navigation grid.",
+      "category": "Navigation",
+      "isBuiltIn": false,
+      "updatedAt": 1795289376946,
+      "lastRepoSyncAt": 1795289381909,
+      "path": "registry/components/aurora-cta-footer",
       "files": [
         "component.tsx",
         "default.tsx",
