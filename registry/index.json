@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T16:04:38.393Z",
+  "updatedAt": "2026-11-29T16:05:02.988Z",
   "totalComponents": 98,
   "components": [
     {
-      "id": "luminous-split-button",
-      "slug": "luminous-split-button",
-      "name": "LuminousSplitButton",
-      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
-      "category": "Buttons",
+      "id": "comp-1794925219975-ryx72",
+      "slug": "photo-box",
+      "name": "PhotoBox",
+      "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
+      "category": "Custom",
       "isBuiltIn": false,
-      "updatedAt": 1795968268301,
-      "lastRepoSyncAt": 1795968278041,
-      "path": "registry/components/luminous-split-button",
+      "updatedAt": 1795968294314,
+      "lastRepoSyncAt": 1795968302819,
+      "path": "registry/components/photo-box",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -69,6 +69,28 @@
       ]
     },
     {
+      "id": "luminous-split-button",
+      "slug": "luminous-split-button",
+      "name": "LuminousSplitButton",
+      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1795965536784,
+      "lastRepoSyncAt": 1795965545712,
+      "path": "registry/components/luminous-split-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
       "id": "liquid-home-button",
       "slug": "liquid-home-button",
       "name": "LiquidHomeButton",
@@ -108,28 +130,6 @@
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "comp-1794925219975-ryx72",
-      "slug": "photo-box",
-      "name": "PhotoBox",
-      "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
-      "category": "Custom",
-      "isBuiltIn": false,
-      "updatedAt": 1795951553696,
-      "lastRepoSyncAt": 1795951562111,
-      "path": "registry/components/photo-box",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
