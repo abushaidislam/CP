@@ -7,7 +7,7 @@ const settings = {
   brandName: "NUVORA",
   intensity: 0.72,
   speed: 1,
-  showHeader: true,
+  showHeader: false,
 };
 
 export default function AsciiEditorialShowcaseDemo(
@@ -27,7 +27,7 @@ export default function AsciiEditorialShowcaseDemo(
 
   const speed =
     typeof config.speed === "number" && Number.isFinite(config.speed)
-      ? Math.max(0.2, Math.min(2.5, config.speed))
+      ? Math.max(0.25, Math.min(2.5, config.speed))
       : settings.speed;
 
   const showHeader =
@@ -36,16 +36,14 @@ export default function AsciiEditorialShowcaseDemo(
       : settings.showHeader;
 
   return (
-    <div className="w-full min-h-[520px] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-[960px] h-[540px] overflow-hidden rounded-[20px] border border-neutral-200 dark:border-neutral-800/80 shadow-2xl">
-        <AsciiEditorialShowcase
-          brandName={brandName}
-          intensity={intensity}
-          speed={speed}
-          showHeader={showHeader}
-          theme="dark"
-        />
-      </div>
+    <div className="w-full h-screen min-h-[100dvh] overflow-hidden">
+      <AsciiEditorialShowcase
+        brandName={brandName}
+        intensity={intensity}
+        speed={speed}
+        showHeader={showHeader}
+        theme="dark"
+      />
     </div>
   );
 }

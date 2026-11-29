@@ -16,20 +16,18 @@ function cn(...classes: Array<string | undefined | null | false>): string {
 
 export interface AsciiFireCanvasProps
   extends React.HTMLAttributes<HTMLDivElement> {
-  /** Brand name whose letters are woven into the mid-density ASCII flame ramp and optional top bar */
+  /** Brand name whose letters are organically mixed into the bright mid-flame ASCII body */
   brandName?: string;
-  /** Flame height and heat intensity (0.25 to 1.0) */
+  /** Flame reach and thermal energy (0.25 to 1.0) */
   intensity?: number;
-  /** Animation speed multiplier for flame rise and turbulence (0.2 to 2.5) */
+  /** Simulation tick speed multiplier (0.25 to 2.5) */
   speed?: number;
-  /** Toggle the minimal top metadata bar (brand, live clock, pause toggle) */
+  /** Optional minimal top metadata bar (brand, live clock, pause toggle) */
   showHeader?: boolean;
-  /** Optional interactive pointer wind/heat stoking */
+  /** Enable interactive pointer wind & heat stoking */
   interactive?: boolean;
   /** Color theme: "dark" matches the pure black reference, "light" renders ink-on-paper, "auto" follows Tailwind dark mode */
   theme?: "dark" | "light" | "auto";
-  /** Optional custom characters appended to the dense flame core */
-  customCharset?: string;
 }
 
 function formatEditorialDate(date: Date): string {
@@ -48,39 +46,16 @@ function formatEditorialTime(date: Date): string {
   return `${hours12}:${mins}:${secs} ${suffix}`;
 }
 
-// Fast deterministic 2D value noise for organic turbulent flame pockets
-function hash2(ix: number, iy: number): number {
-  const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
-  return n - Math.floor(n);
+// Fast integer hash for crisp organic glyph mixing (eliminates horizontal alphabet banding)
+function fastHash(x: number, y: number, seed: number): number {
+  let h = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-function smoothNoise(x: number, y: number): number {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const ux = fx * fx * (3 - 2 * fx);
-  const uy = fy * fy * (3 - 2 * fy);
-
-  const a = hash2(ix, iy);
-  const b = hash2(ix + 1, iy);
-  const c = hash2(ix, iy + 1);
-  const d = hash2(ix + 1, iy + 1);
-
-  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-}
-
-function fbmFire(x: number, y: number): number {
-  let value = 0;
-  let amp = 0.55;
-  let freq = 1;
-  for (let i = 0; i < 4; i++) {
-    value += amp * smoothNoise(x * freq, y * freq);
-    freq *= 2.02;
-    amp *= 0.48;
-  }
-  return value;
-}
+const SPARK_CHARS = [".", ".", ":", "."];
+const WISP_CHARS = [".", ":", "/", "\\", "-", ":"];
+const EDGE_CHARS = ["/", "\\", "+", "*", "=", ":", "/", "\\"];
 
 export const AsciiEditorialShowcase = forwardRef<
   HTMLDivElement,
@@ -90,10 +65,9 @@ export const AsciiEditorialShowcase = forwardRef<
     brandName = "NUVORA",
     intensity = 0.72,
     speed = 1,
-    showHeader = true,
+    showHeader = false,
     interactive = true,
     theme = "dark",
-    customCharset,
     className,
     style,
     ...rest
@@ -103,13 +77,11 @@ export const AsciiEditorialShowcase = forwardRef<
   const uid = useId().replace(/:/g, "");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef({ x: -1, y: -1, active: false });
-  const riseRef = useRef(0.12);
 
   const [now, setNow] = useState<Date>(() => new Date());
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  // Respect prefers-reduced-motion without requiring external animation libs
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -119,7 +91,6 @@ export const AsciiEditorialShowcase = forwardRef<
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // Live 1-second clock when header is visible
   useEffect(() => {
     if (!showHeader) return;
     const interval = window.setInterval(() => {
@@ -128,18 +99,13 @@ export const AsciiEditorialShowcase = forwardRef<
     return () => window.clearInterval(interval);
   }, [showHeader]);
 
-  // Build ASCII density ramp weaving the brand letters into the mid-hot flame body
-  const ramp = useMemo(() => {
-    if (customCharset && customCharset.length >= 4) {
-      return ` ${customCharset}`;
-    }
-    const cleanBrand = brandName
+  const brandPool = useMemo(() => {
+    const letters = brandName
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 6);
-    const brandGlyphs = cleanBrand.length > 0 ? cleanBrand : "NUVORA";
-    return ` .:-=+*\\/${brandGlyphs}###`;
-  }, [brandName, customCharset]);
+      .split("");
+    return letters.length > 0 ? letters : ["N", "U", "V", "O", "R", "A"];
+  }, [brandName]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -148,11 +114,21 @@ export const AsciiEditorialShowcase = forwardRef<
     if (!ctx) return;
 
     let rafId = 0;
-    let time = 0;
     let lastTs = performance.now();
+    let accumulator = 0;
+    let tickCount = 0;
+    let simTime = 0;
+    let riseProgress = reducedMotion ? 1 : 0.08;
 
     const clampedIntensity = Math.max(0.25, Math.min(1, intensity));
-    const clampedSpeed = Math.max(0.2, Math.min(2.5, speed));
+    const clampedSpeed = Math.max(0.25, Math.min(2.5, speed));
+
+    let cols = 0;
+    let rows = 0;
+    let cellW = 7.2;
+    let cellH = 11.2;
+    let heat = new Float32Array(0);
+    let nextHeat = new Float32Array(0);
 
     const resolveIsDark = () => {
       if (theme === "dark") return true;
@@ -163,15 +139,252 @@ export const AsciiEditorialShowcase = forwardRef<
       return true;
     };
 
+    const allocateGrid = (width: number, height: number) => {
+      // Responsive monospace cell sizing across mobile, tablet, desktop, and 4K
+      if (width < 480) {
+        cellW = 6.2;
+        cellH = 9.8;
+      } else if (width < 900) {
+        cellW = 6.8;
+        cellH = 10.6;
+      } else if (width < 1500) {
+        cellW = 7.3;
+        cellH = 11.4;
+      } else {
+        cellW = 8.0;
+        cellH = 12.4;
+      }
+
+      const newCols = Math.max(24, Math.ceil(width / cellW));
+      const newRows = Math.max(18, Math.ceil(height / cellH));
+
+      if (newCols !== cols || newRows !== rows) {
+        cols = newCols;
+        rows = newRows;
+        heat = new Float32Array(cols * rows);
+        nextHeat = new Float32Array(cols * rows);
+      }
+    };
+
+    const stepFire = (dtStep: number) => {
+      if (cols === 0 || rows === 0) return;
+
+      tickCount += 1;
+      simTime += dtStep;
+      riseProgress = Math.min(1, riseProgress + dtStep * 0.72);
+
+      const easedRise = 1 - Math.pow(1 - riseProgress, 3);
+      // Target flame reach normalized to total grid rows so flames scale identically at any viewport height
+      const targetReachRows = Math.max(
+        8,
+        rows * (0.24 + clampedIntensity * 0.62) * easedRise
+      );
+      const baseCooling = 1.08 / targetReachRows;
+
+      const ptr = pointerRef.current;
+      const ptrCol = ptr.active ? Math.floor(ptr.x * cols) : -1;
+      const ptrRow = ptr.active ? Math.floor(ptr.y * rows) : -1;
+
+      // 1. Seed bottom 2 rows with turbulent, shifting hot pockets (irregular multi-plume fire bed)
+      for (let c = 0; c < cols; c++) {
+        const nx = c / Math.max(1, cols - 1);
+        const plumeWave =
+          0.52 +
+          0.22 * Math.sin(nx * 14.5 + simTime * 1.45) +
+          0.16 * Math.cos(nx * 29.0 - simTime * 2.1 + 0.8) +
+          0.12 * Math.sin(nx * 47.0 + simTime * 3.2);
+
+        const flicker = fastHash(c, tickCount, 11);
+        const bedHeat = Math.min(
+          1,
+          Math.max(0.28, (plumeWave * 0.82 + flicker * 0.42) * easedRise)
+        );
+
+        const bottomIdx = (rows - 1) * cols + c;
+        heat[bottomIdx] = bedHeat;
+
+        if (rows > 2) {
+          const aboveIdx = (rows - 2) * cols + c;
+          heat[aboveIdx] = Math.max(
+            heat[aboveIdx] * 0.45,
+            bedHeat * (0.82 + fastHash(c, tickCount, 23) * 0.24)
+          );
+        }
+      }
+
+      // 2. Interactive pointer heat injection & updraft stoking
+      if (interactive && ptr.active && ptrCol >= 0 && ptrRow >= 0) {
+        const radius = Math.max(3, Math.floor(cols * 0.045));
+        for (let dy = -radius; dy <= radius; dy++) {
+          const r = ptrRow + dy;
+          if (r < 2 || r >= rows) continue;
+          for (let dx = -radius; dx <= radius; dx++) {
+            const c = ptrCol + dx;
+            if (c < 0 || c >= cols) continue;
+            const d2 = dx * dx + dy * dy;
+            if (d2 <= radius * radius) {
+              const boost = (1 - d2 / (radius * radius)) * 0.65;
+              const idx = r * cols + c;
+              heat[idx] = Math.min(1, Math.max(heat[idx], boost));
+            }
+          }
+        }
+      }
+
+      // 3. Upward cellular advection with stochastic lateral scatter & turbulent cooling pockets
+      for (let r = 0; r < rows - 1; r++) {
+        const heightRatio = (rows - 1 - r) / Math.max(1, rows - 1);
+        for (let c = 0; c < cols; c++) {
+          const rndWind = fastHash(c, r, tickCount * 3 + 7);
+          const rndDecay = fastHash(c, r, tickCount * 5 + 19);
+
+          // Subtle horizontal sway + stochastic flame lick direction (-1, 0, +1)
+          const breeze = Math.sin(simTime * 1.1 + r * 0.12) * 0.22;
+          let srcCol = c;
+          if (rndWind + breeze < 0.31) srcCol = c - 1;
+          else if (rndWind + breeze > 0.69) srcCol = c + 1;
+
+          // Pull flames slightly toward pointer when hovering nearby
+          if (interactive && ptr.active && ptrCol >= 0) {
+            const distC = ptrCol - c;
+            const distR = ptrRow - r;
+            if (Math.abs(distC) < cols * 0.14 && Math.abs(distR) < rows * 0.25) {
+              if (rndWind > 0.55) {
+                srcCol += distC > 0 ? -1 : 1;
+              }
+            }
+          }
+
+          if (srcCol < 0) srcCol = 0;
+          else if (srcCol >= cols) srcCol = cols - 1;
+
+          const below = heat[(r + 1) * cols + srcCol];
+          const belowCenter = heat[(r + 1) * cols + c];
+          const below2 =
+            r + 2 < rows ? heat[(r + 2) * cols + c] : belowCenter;
+
+          // Weighted upward advection preserves sharp jagged tongues while keeping dark inner eddies
+          const advected = below * 0.62 + belowCenter * 0.24 + below2 * 0.14;
+
+          // Non-uniform turbulent cooling creates hollow pockets and crackling tips
+          const eddyPocket =
+            Math.sin(c * 0.28 + simTime * 1.8) *
+            Math.cos(r * 0.24 - simTime * 2.6);
+          const cooling =
+            baseCooling *
+            (0.45 + rndDecay * 1.25 + (eddyPocket > 0.35 ? 0.55 : 0)) *
+            (1 + heightRatio * 0.45);
+
+          const v = advected - cooling;
+          nextHeat[r * cols + c] = v > 0.015 ? v : 0;
+        }
+      }
+
+      // Preserve bottom row in nextHeat and swap buffers
+      for (let c = 0; c < cols; c++) {
+        nextHeat[(rows - 1) * cols + c] = heat[(rows - 1) * cols + c];
+      }
+      const tmp = heat;
+      heat = nextHeat;
+      nextHeat = tmp;
+    };
+
+    const renderGrid = () => {
+      const parent = canvas.parentElement;
+      if (!parent || cols === 0 || rows === 0) return;
+      const width = parent.clientWidth;
+      const height = parent.clientHeight;
+      const isDark = resolveIsDark();
+
+      ctx.fillStyle = isDark ? "#000000" : "#FAFAFA";
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.font = `500 ${Math.round(cellH - 1.5)}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+      ctx.textBaseline = "top";
+
+      const glyphTick = Math.floor(tickCount / 2);
+
+      for (let r = 0; r < rows; r++) {
+        const py = r * cellH;
+        const rowOffset = r * cols;
+
+        for (let c = 0; c < cols; c++) {
+          const h = heat[rowOffset + c];
+          if (h < 0.065) continue;
+
+          const pick = fastHash(c, r, glyphTick);
+          let ch = " ";
+          let alpha = 1;
+
+          if (h < 0.15) {
+            // Sparse drifting sparks above the flame tips
+            if (pick < 0.58) continue;
+            ch = SPARK_CHARS[Math.floor(pick * SPARK_CHARS.length) % SPARK_CHARS.length];
+            alpha = 0.52 + h * 1.8;
+          } else if (h < 0.30) {
+            // Wispy outer flame tendrils
+            if (pick < 0.14) continue;
+            ch = WISP_CHARS[Math.floor(pick * WISP_CHARS.length) % WISP_CHARS.length];
+            alpha = 0.62 + h * 1.1;
+          } else if (h < 0.50) {
+            // Flickering flame edges (/, \, +, *, =)
+            ch = EDGE_CHARS[Math.floor(pick * EDGE_CHARS.length) % EDGE_CHARS.length];
+            alpha = 0.78 + h * 0.4;
+          } else if (h < 0.76) {
+            // Bright turbulent flame body: organically mixed brand letters + structural slashes
+            if (pick < 0.16) {
+              ch = pick < 0.08 ? "/" : "\\";
+            } else if (pick < 0.24) {
+              ch = "*";
+            } else {
+              const bIdx =
+                Math.floor(fastHash(c, r, glyphTick + 97) * brandPool.length) %
+                brandPool.length;
+              ch = brandPool[bIdx];
+            }
+            alpha = 0.92;
+          } else {
+            // White-hot core pockets at the base (# blocks with occasional brand glyph)
+            if (pick < 0.78) {
+              ch = "#";
+            } else {
+              const bIdx =
+                Math.floor(fastHash(c, r, glyphTick + 41) * brandPool.length) %
+                brandPool.length;
+              ch = brandPool[bIdx];
+            }
+            alpha = 1;
+          }
+
+          ctx.fillStyle = isDark
+            ? `rgba(255,255,255,${Math.min(1, alpha).toFixed(2)})`
+            : `rgba(18,18,18,${Math.min(1, alpha).toFixed(2)})`;
+          ctx.fillText(ch, c * cellW, py);
+        }
+      }
+    };
+
     const resize = () => {
       const parent = canvas.parentElement;
       if (!parent) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = parent.clientWidth;
       const height = parent.clientHeight;
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
+      if (width <= 0 || height <= 0) return;
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      allocateGrid(width, height);
+
+      if (reducedMotion) {
+        riseProgress = 1;
+        for (let i = 0; i < 45; i++) {
+          stepFire(1 / 28);
+        }
+        renderGrid();
+      }
     };
 
     resize();
@@ -180,125 +393,37 @@ export const AsciiEditorialShowcase = forwardRef<
       ro.observe(canvas.parentElement);
     }
 
-    const drawFrame = (ts: number) => {
-      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    const fixedStep = 1 / 28; // Authentic ~28fps crisp ASCII cinema cadence
+
+    const loop = (ts: number) => {
+      const dt = Math.min((ts - lastTs) / 1000, 0.08);
       lastTs = ts;
 
       if (!paused && !reducedMotion) {
-        time += dt * clampedSpeed;
-        riseRef.current = Math.min(1, riseRef.current + dt * 0.55);
-      } else if (reducedMotion) {
-        riseRef.current = 1;
-      }
-
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const width = parent.clientWidth;
-      const height = parent.clientHeight;
-
-      const isDark = resolveIsDark();
-      ctx.fillStyle = isDark ? "#000000" : "#FAFAFA";
-      ctx.fillRect(0, 0, width, height);
-
-      const cellW = width < 520 ? 6.4 : 7.3;
-      const cellH = width < 520 ? 10 : 11;
-      const cols = Math.ceil(width / cellW);
-      const rows = Math.ceil(height / cellH);
-
-      ctx.font = `500 ${cellH - 1}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
-      ctx.textBaseline = "top";
-
-      // Smooth cubic ease-out rise on initial mount (matches video 00:00 -> 00:01.5)
-      const easedRise = 1 - Math.pow(1 - riseRef.current, 3);
-      const effectiveReach = (0.28 + clampedIntensity * 0.64) * easedRise;
-      const ptr = pointerRef.current;
-
-      for (let r = 0; r < rows; r++) {
-        // ny = 0 at bottom fire bed, 1 at top edge
-        const ny = (rows - 1 - r) / Math.max(1, rows - 1);
-        if (ny > effectiveReach + 0.24) continue;
-
-        for (let c = 0; c < cols; c++) {
-          const nx = c / Math.max(1, cols - 1);
-
-          // Upward-advected turbulent fBm fire plume field
-          const sway = Math.sin(ny * 5.5 - time * 2.4 + nx * 4.0) * 0.14 * ny;
-          const baseNoise = fbmFire(
-            (nx + sway) * 6.8,
-            ny * 4.2 - time * 2.15
-          );
-          const detailNoise = smoothNoise(
-            nx * 18.0 + Math.sin(time * 1.4) * 0.8,
-            ny * 12.0 - time * 4.3
-          );
-
-          // Multi-plume horizontal modulation creating distinct licking flame peaks
-          const plumeMask =
-            0.55 +
-            0.25 * Math.sin(nx * 10.5 + time * 0.55) +
-            0.2 * Math.cos(nx * 17.3 - time * 0.82 + 1.1);
-
-          // Interactive pointer stoking & draft boost
-          let pointerHeat = 0;
-          if (interactive && ptr.active) {
-            const dx = nx - ptr.x;
-            const dy = ny - (1 - ptr.y);
-            const distSq = dx * dx * 18 + dy * dy * 10;
-            pointerHeat = Math.exp(-distSq) * 0.34;
-          }
-
-          // Vertical cooling gradient with turbulent inner pockets
-          const verticalFalloff = ny / Math.max(0.08, effectiveReach * plumeMask);
-          const rawHeat =
-            1.16 -
-            verticalFalloff +
-            (baseNoise - 0.44) * 0.92 +
-            (detailNoise - 0.5) * 0.34 +
-            pointerHeat;
-
-          // Sparse floating sparks above flame tips
-          if (rawHeat <= 0.08) {
-            if (
-              rawHeat > -0.14 &&
-              detailNoise > 0.89 &&
-              baseNoise > 0.56
-            ) {
-              ctx.fillStyle = isDark
-                ? "rgba(255,255,255,0.62)"
-                : "rgba(20,20,20,0.58)";
-              ctx.fillText(detailNoise > 0.94 ? ":" : ".", c * cellW, r * cellH);
-            }
-            continue;
-          }
-
-          const heat = Math.max(0, Math.min(1, rawHeat));
-          const charIdx = Math.min(
-            ramp.length - 1,
-            Math.max(1, Math.floor(heat * (ramp.length - 1)))
-          );
-          const ch = ramp[charIdx];
-          if (ch === " ") continue;
-
-          const alpha = 0.42 + heat * 0.58;
-          ctx.fillStyle = isDark
-            ? `rgba(255,255,255,${alpha.toFixed(2)})`
-            : `rgba(18,18,18,${alpha.toFixed(2)})`;
-          ctx.fillText(ch, c * cellW, r * cellH);
+        accumulator += dt * clampedSpeed;
+        let steps = 0;
+        while (accumulator >= fixedStep && steps < 3) {
+          stepFire(fixedStep);
+          accumulator -= fixedStep;
+          steps += 1;
         }
+        renderGrid();
       }
 
       if (!reducedMotion) {
-        rafId = requestAnimationFrame(drawFrame);
+        rafId = requestAnimationFrame(loop);
       }
     };
 
-    rafId = requestAnimationFrame(drawFrame);
+    if (!reducedMotion) {
+      rafId = requestAnimationFrame(loop);
+    }
 
     return () => {
       cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [ramp, intensity, speed, paused, reducedMotion, interactive, theme]);
+  }, [brandPool, intensity, speed, paused, reducedMotion, interactive, theme]);
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -343,19 +468,19 @@ export const AsciiEditorialShowcase = forwardRef<
       aria-label={`${displayBrand} procedural ASCII fire effect`}
       style={style}
       className={cn(
-        "relative flex h-full min-h-[420px] w-full flex-col overflow-hidden antialiased select-none",
+        "relative flex h-full w-full min-h-[320px] flex-col overflow-hidden antialiased select-none",
         rootThemeClass,
         className
       )}
       {...rest}
     >
       {showHeader && (
-        <header className="relative z-10 flex w-full items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.06em]">
-          <span className="font-medium">{displayBrand}</span>
+        <header className="pointer-events-auto absolute inset-x-0 top-0 z-10 flex w-full items-center justify-between px-4 py-3 sm:px-6 sm:py-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.06em]">
+          <span className="font-medium truncate max-w-[30%]">{displayBrand}</span>
 
           <time
             dateTime={now.toISOString()}
-            className={cn("tabular-nums", headerMutedClass)}
+            className={cn("tabular-nums whitespace-nowrap", headerMutedClass)}
           >
             {formattedDate}{" "}
             <span className="mx-1 opacity-50">&middot;</span> {formattedTime}
@@ -369,16 +494,14 @@ export const AsciiEditorialShowcase = forwardRef<
               paused ? "Resume ASCII fire animation" : "Pause ASCII fire animation"
             }
             title={paused ? "Resume fire" : "Pause fire"}
-            className={cn(
-              "inline-flex items-center justify-center px-1 py-0.5 transition-opacity hover:opacity-100 opacity-80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current"
-            )}
+            className="inline-flex items-center justify-center px-1.5 py-0.5 opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-current"
           >
             <span>[{paused ? " " : "·"}]</span>
           </button>
         </header>
       )}
 
-      <div className="relative flex-1 w-full">
+      <div className="relative h-full w-full flex-1">
         <canvas
           ref={canvasRef}
           onPointerMove={handlePointerMove}
