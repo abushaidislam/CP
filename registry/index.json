@@ -1,8 +1,46 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T11:26:02.238Z",
-  "totalComponents": 97,
+  "updatedAt": "2026-11-29T15:10:41.741Z",
+  "totalComponents": 101,
   "components": [
+    {
+      "id": "tactile-media-transport",
+      "slug": "tactile-media-transport",
+      "name": "TactileMediaTransport",
+      "description": "Braun-inspired tactile 5-key mechanical media transport deck with sculpted concave brushed-aluminum keycaps, depressed under-bezel bounce glow, latching/momentary switch physics, keyboard roving focus, and synthesized Web Audio clicks.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1795965041475,
+      "lastRepoSyncAt": 1795965041475,
+      "path": "registry/components/tactile-media-transport",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "ascii-editorial-showcase",
+      "slug": "ascii-editorial-showcase",
+      "name": "AsciiEditorialShowcase",
+      "description": "Premium CAD-inspired editorial app footer adhering to a 48rem bordered rail with clean sans-serif typography, diagonal stripe divider, isometric brand mark, live local status & one-click copy email, numbered 01-04 Swiss link matrix, hardware colophon spec strip, 8px dot-grid outlined wordmark, and rising cellular ASCII fire stage with calibrated Day/Night contrast.",
+      "category": "Navigation",
+      "isBuiltIn": false,
+      "updatedAt": 1795951806875,
+      "lastRepoSyncAt": 1795951806875,
+      "path": "registry/components/ascii-editorial-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
     {
       "id": "comp-1794925219975-ryx72",
       "slug": "photo-box",
@@ -10,8 +48,8 @@
       "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
       "category": "Custom",
       "isBuiltIn": false,
-      "updatedAt": 1795951553696,
-      "lastRepoSyncAt": 1795951562111,
+      "updatedAt": 1795951402527,
+      "lastRepoSyncAt": 1795951410816,
       "path": "registry/components/photo-box",
       "files": [
         "component.tsx",
@@ -20,71 +58,7 @@
         "manifest.json",
         "preview.png"
       ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "ascii-editorial-showcase",
-      "slug": "ascii-editorial-showcase",
-      "name": "AsciiEditorialShowcase",
-      "description": "Full-bleed responsive 60fps cellular ASCII fire effect with upward heat-advection flame physics, organically mixed brand glyphs, dark inner flame eddies, rising sparks, interactive pointer wind stoking, and an optional minimalist live-clock header overlay.",
-      "category": "Effects",
-      "isBuiltIn": false,
-      "updatedAt": 1795950936082,
-      "lastRepoSyncAt": 1795950947221,
-      "path": "registry/components/ascii-editorial-showcase",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
       "dependencies": []
-    },
-    {
-      "id": "matrix-reveal-grid",
-      "slug": "matrix-reveal-grid",
-      "name": "MatrixRevealGrid",
-      "description": "Architectural 3-column integration showcase grid where hovering or focusing each card triggers a 60fps radial dot-matrix canvas wave, crossfading monochrome wireframe marks into full-color emblems with an optical lift and label reveal.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1795884959809,
-      "lastRepoSyncAt": 1795884968065,
-      "path": "registry/components/matrix-reveal-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
-      "id": "avatar-gender-toggle",
-      "slug": "avatar-gender-toggle",
-      "name": "AvatarGenderToggle",
-      "description": "An expressive vertical avatar toggle where an illustrated face slides between female and male states with morphing bangs, hair color crossfades, synchronized vertical-wipe labels, and subtle idle micro-animations.",
-      "category": "Forms",
-      "isBuiltIn": false,
-      "updatedAt": 1795883974931,
-      "lastRepoSyncAt": 1795883989936,
-      "path": "registry/components/avatar-gender-toggle",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
     },
     {
       "id": "pocket-assistant-cards",
@@ -148,6 +122,27 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "avatar-gender-toggle",
+      "slug": "avatar-gender-toggle",
+      "name": "AvatarGenderToggle",
+      "description": "An expressive vertical avatar toggle where an illustrated face slides between female and male states with morphing bangs, hair color crossfades, synchronized vertical-wipe labels, and subtle idle micro-animations.",
+      "category": "Forms",
+      "isBuiltIn": false,
+      "updatedAt": 1795877567462,
+      "lastRepoSyncAt": 1795877760871,
+      "path": "registry/components/avatar-gender-toggle",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -260,6 +255,27 @@
         "framer-motion",
         "clsx",
         "tailwind-merge"
+      ]
+    },
+    {
+      "id": "matrix-reveal-grid",
+      "slug": "matrix-reveal-grid",
+      "name": "MatrixRevealGrid",
+      "description": "Architectural 3-column integration showcase grid where hovering or focusing each card triggers a 60fps radial dot-matrix canvas wave, crossfading monochrome wireframe marks into full-color emblems with an optical lift and label reveal.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1795874682478,
+      "lastRepoSyncAt": 1795874688675,
+      "path": "registry/components/matrix-reveal-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -1973,6 +1989,63 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
+      ]
+    },
+    {
+      "id": "bento-metric-grid",
+      "slug": "bento-metric-grid",
+      "name": "Bento Metric Showcase Card",
+      "description": "Bento-style card showcasing real-time metrics, interactive sparkline charts, and micro-hover states.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795880473977,
+      "path": "registry/components/bento-metric-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "neon-glow-button",
+      "slug": "neon-glow-button",
+      "name": "Neon Glow Interactive Button",
+      "description": "Cyberpunk-inspired interactive button with luminous border glow, particle pulse, and ripple feedback.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795880473977,
+      "path": "registry/components/neon-glow-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "live-ping-status-pill",
+      "slug": "live-ping-status-pill",
+      "name": "Live Telemetry Health Pill",
+      "description": "Real-time service health pill with animated beacon ping, latency counter, and status indicator.",
+      "category": "Badges",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795880473977,
+      "path": "registry/components/live-ping-status-pill",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
       ]
     }
   ]
