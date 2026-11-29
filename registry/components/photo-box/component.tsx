@@ -13,7 +13,7 @@ export interface PhotoBoxPrint {
   caption: string;
   title: string;
   subtitle: string;
-  /** Optional monospace metadata label (e.g. year, format, or location) */
+  /** Optional monospace specimen tag (e.g. "FIG. 01") */
   meta?: string;
   imageSrc?: string;
   artwork?: "sea" | "cat" | "torii";
@@ -23,7 +23,7 @@ export interface PhotoBoxProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** Primary title displayed on the archival slipcase */
   title?: string;
-  /** Secondary label displayed before the print count */
+  /** Secondary label displayed below the title */
   subtitle?: string;
   /** Top-left monospace archive identifier */
   archiveLabel?: string;
@@ -35,18 +35,16 @@ export interface PhotoBoxProps
   defaultOpen?: boolean;
   /** Callback fired when the tray opens or closes */
   onOpenChange?: (open: boolean) => void;
-  /** Optional subtle accent color for the status dot and pull tab */
-  accentColor?: string;
-  /** Optional theme override; inherits document theme when omitted */
-  theme?: "light" | "dark";
+  /** Optional theme mode; defaults to "auto" to follow document light/dark mode */
+  theme?: "auto" | "light" | "dark";
 }
 
 const DEFAULT_PRINTS: PhotoBoxPrint[] = [
   {
     id: "summer-sea",
-    caption: "Sea",
+    caption: "Horizon",
     title: "Summer ocean at dusk",
-    subtitle: "Horizon study, 35mm contact print",
+    subtitle: "Horizon study, 35mm silver print",
     meta: "FIG. 01",
     artwork: "sea",
   },
@@ -60,7 +58,7 @@ const DEFAULT_PRINTS: PhotoBoxPrint[] = [
   },
   {
     id: "torii-journey",
-    caption: "Torii",
+    caption: "Gate",
     title: "Hilltop torii gate",
     subtitle: "Field notes, morning overcast",
     meta: "FIG. 03",
@@ -100,37 +98,46 @@ function PrintArtwork({
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#EE8B53" />
-            <stop offset="55%" stopColor="#F5BA7A" />
-            <stop offset="100%" stopColor="#FCE0A2" />
+            <stop offset="0%" stopColor="#D6CFC4" />
+            <stop offset="60%" stopColor="#E9E3D9" />
+            <stop offset="100%" stopColor="#F4EFE6" />
           </linearGradient>
         </defs>
-        <rect width="160" height="102" fill={`url(#${gradId})`} />
+        <rect width="160" height="100" fill={`url(#${gradId})`} />
+        <circle cx="80" cy="96" r="21" fill="#D97B4A" opacity="0.92" />
         <path
-          d="M108 38 Q113 33 118 37 Q123 33 128 38"
+          d="M106 38 Q111 33 116 37 Q121 33 126 38"
           fill="none"
-          stroke="#4E3833"
-          strokeWidth="2.4"
+          stroke="#27272A"
+          strokeWidth="1.6"
           strokeLinecap="round"
         />
-        <circle cx="80" cy="102" r="24" fill="#FFF7D6" />
-        <rect y="102" width="160" height="58" fill="#2A3B5C" />
+        <rect y="100" width="160" height="60" fill="#1F2937" />
         <line
-          x1="46"
+          x1="0"
+          y1="100"
+          x2="160"
+          y2="100"
+          stroke="#F4EFE6"
+          strokeWidth="0.75"
+          opacity="0.6"
+        />
+        <line
+          x1="44"
           y1="112"
-          x2="114"
+          x2="116"
           y2="112"
-          stroke="#E8C587"
-          strokeWidth="2.4"
+          stroke="#E5B98A"
+          strokeWidth="1.8"
           strokeLinecap="round"
         />
         <line
-          x1="56"
+          x1="54"
           y1="121"
-          x2="104"
+          x2="106"
           y2="121"
-          stroke="#D4B582"
-          strokeWidth="2"
+          stroke="#C9B090"
+          strokeWidth="1.5"
           strokeLinecap="round"
         />
         <line
@@ -138,17 +145,17 @@ function PrintArtwork({
           y1="130"
           x2="96"
           y2="130"
-          stroke="#8FA3C4"
-          strokeWidth="1.8"
+          stroke="#94A3B8"
+          strokeWidth="1.4"
           strokeLinecap="round"
         />
         <line
-          x1="71"
+          x1="72"
           y1="139"
-          x2="89"
+          x2="88"
           y2="139"
-          stroke="#7288AD"
-          strokeWidth="1.6"
+          stroke="#64748B"
+          strokeWidth="1.2"
           strokeLinecap="round"
         />
       </svg>
@@ -162,20 +169,34 @@ function PrintArtwork({
         className="h-full w-full select-none"
         aria-hidden="true"
       >
-        <rect width="160" height="160" fill="#A8D0F4" />
-        <ellipse cx="42" cy="40" rx="18" ry="8" fill="#F2F8FE" />
-        <ellipse cx="118" cy="36" rx="20" ry="9" fill="#F2F8FE" />
-        <path d="M0 116 Q80 94 160 118 L160 160 L0 160 Z" fill="#5FA67A" />
-        <path
-          d="M36 58 Q80 65 124 58 L120 66 Q80 71 40 66 Z"
-          fill="#E5492E"
+        <rect width="160" height="160" fill="#E4E8EC" />
+        <line
+          x1="16"
+          y1="32"
+          x2="58"
+          y2="32"
+          stroke="#CBD5E1"
+          strokeWidth="1.5"
         />
-        <rect x="48" y="75" width="64" height="7" rx="1.5" fill="#E5492E" />
-        <rect x="76" y="65" width="8" height="12" fill="#C93B23" />
-        <rect x="56" y="65" width="9" height="54" rx="1.5" fill="#E5492E" />
-        <rect x="95" y="65" width="9" height="54" rx="1.5" fill="#E5492E" />
-        <rect x="54" y="114" width="13" height="6" rx="1" fill="#3B3A3D" />
-        <rect x="93" y="114" width="13" height="6" rx="1" fill="#3B3A3D" />
+        <line
+          x1="102"
+          y1="40"
+          x2="144"
+          y2="40"
+          stroke="#CBD5E1"
+          strokeWidth="1.5"
+        />
+        <path d="M0 118 Q80 98 160 120 L160 160 L0 160 Z" fill="#3F4D44" />
+        <path
+          d="M36 58 Q80 64 124 58 L120 65 Q80 70 40 65 Z"
+          fill="#B9382C"
+        />
+        <rect x="48" y="74" width="64" height="6" rx="1" fill="#B9382C" />
+        <rect x="76" y="65" width="8" height="11" fill="#992B21" />
+        <rect x="57" y="65" width="8" height="54" fill="#B9382C" />
+        <rect x="95" y="65" width="8" height="54" fill="#B9382C" />
+        <rect x="55" y="114" width="12" height="6" fill="#18181B" />
+        <rect x="93" y="114" width="12" height="6" fill="#18181B" />
       </svg>
     );
   }
@@ -186,76 +207,75 @@ function PrintArtwork({
       className="h-full w-full select-none"
       aria-hidden="true"
     >
-      <rect width="160" height="160" fill="#C8E0D6" />
+      <rect width="160" height="160" fill="#E6E7E2" />
       <rect
-        x="98"
+        x="96"
         y="18"
         width="44"
         height="44"
-        rx="4"
-        fill="#E8F3EE"
-        stroke="#AFCBC0"
-        strokeWidth="2.5"
+        fill="#F8F9F7"
+        stroke="#A1A1AA"
+        strokeWidth="1.5"
       />
       <line
-        x1="120"
+        x1="118"
         y1="18"
-        x2="120"
+        x2="118"
         y2="62"
-        stroke="#AFCBC0"
-        strokeWidth="2.2"
+        stroke="#A1A1AA"
+        strokeWidth="1.2"
       />
       <line
-        x1="98"
+        x1="96"
         y1="40"
-        x2="142"
+        x2="140"
         y2="40"
-        stroke="#AFCBC0"
-        strokeWidth="2.2"
+        stroke="#A1A1AA"
+        strokeWidth="1.2"
       />
       <path
-        d="M32 160 L32 104 L42 66 L62 84 Q80 81 98 84 L118 66 L128 104 L128 160 Z"
-        fill="#4D4D56"
+        d="M34 160 L34 104 L44 68 L63 85 Q80 82 97 85 L116 68 L126 104 L126 160 Z"
+        fill="#27272A"
       />
-      <ellipse cx="62" cy="111" rx="10.5" ry="7.5" fill="#F2C94C" />
-      <ellipse cx="98" cy="111" rx="10.5" ry="7.5" fill="#F2C94C" />
-      <rect x="60.5" y="104.5" width="3" height="13" rx="1.5" fill="#1E1E24" />
-      <rect x="96.5" y="104.5" width="3" height="13" rx="1.5" fill="#1E1E24" />
-      <polygon points="76,123 84,123 80,129" fill="#F29CA3" />
+      <ellipse cx="62" cy="111" rx="9.5" ry="6.5" fill="#D4A74A" />
+      <ellipse cx="98" cy="111" rx="9.5" ry="6.5" fill="#D4A74A" />
+      <rect x="60.7" y="105.5" width="2.6" height="11" rx="1.2" fill="#09090B" />
+      <rect x="96.7" y="105.5" width="2.6" height="11" rx="1.2" fill="#09090B" />
+      <polygon points="77,123 83,123 80,127.5" fill="#A1A1AA" />
       <line
         x1="24"
         y1="124"
-        x2="45"
+        x2="46"
         y2="127"
-        stroke="#F4F6F8"
-        strokeWidth="2.2"
+        stroke="#D4D4D8"
+        strokeWidth="1.4"
         strokeLinecap="round"
       />
       <line
         x1="24"
-        y1="133"
-        x2="45"
-        y2="132"
-        stroke="#F4F6F8"
-        strokeWidth="2.2"
+        y1="132"
+        x2="46"
+        y2="131"
+        stroke="#D4D4D8"
+        strokeWidth="1.4"
         strokeLinecap="round"
       />
       <line
         x1="136"
         y1="124"
-        x2="115"
+        x2="114"
         y2="127"
-        stroke="#F4F6F8"
-        strokeWidth="2.2"
+        stroke="#D4D4D8"
+        strokeWidth="1.4"
         strokeLinecap="round"
       />
       <line
         x1="136"
-        y1="133"
-        x2="115"
-        y2="132"
-        stroke="#F4F6F8"
-        strokeWidth="2.2"
+        y1="132"
+        x2="114"
+        y2="131"
+        stroke="#D4D4D8"
+        strokeWidth="1.4"
         strokeLinecap="round"
       />
     </svg>
@@ -264,7 +284,7 @@ function PrintArtwork({
 
 const SPRING_TRAY = {
   type: "spring" as const,
-  stiffness: 300,
+  stiffness: 310,
   damping: 32,
   mass: 0.9,
 };
@@ -281,13 +301,12 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
     {
       title = "Photo Box",
       subtitle = "Contact Sheet",
-      archiveLabel = "ARCHIVE / 01",
+      archiveLabel = "ARCHIVE · 01",
       prints = DEFAULT_PRINTS,
       open: controlledOpen,
       defaultOpen = false,
       onOpenChange,
-      accentColor,
-      theme,
+      theme = "auto",
       className,
       ...rest
     },
@@ -370,15 +389,15 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
     const getCardTransform = (idx: number, total: number, hovered: boolean) => {
       const center = (total - 1) / 2;
       const offset = idx - center;
-      const baseRotate = offset * 5.5;
+      const baseRotate = offset * 5.2;
       const baseX = offset * 70;
       const baseY = Math.abs(offset) * 5;
 
       if (!isOpen) {
         return {
-          x: offset * 26,
+          x: offset * 24,
           y: 26,
-          rotate: offset * 1.5,
+          rotate: offset * 1.4,
           scale: 0.9,
           opacity: 0.85,
         };
@@ -421,7 +440,7 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
       <div
         ref={ref}
         className={cn(
-          "relative flex w-full items-center justify-center py-12 font-sans text-foreground select-none",
+          "relative flex w-full items-center justify-center py-12 font-sans text-zinc-950 select-none dark:text-zinc-50",
           theme === "dark" && "dark",
           className
         )}
@@ -430,7 +449,7 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
         {/* Stage container */}
         <div
           className={cn(
-            "relative flex h-[224px] w-[280px] items-center justify-center transition-transform duration-200 ease-out sm:w-[300px]",
+            "relative flex h-[228px] w-[280px] items-center justify-center transition-transform duration-200 ease-out sm:w-[300px]",
             isOpen && "max-sm:scale-[0.74]"
           )}
         >
@@ -441,31 +460,27 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
               x: isOpen ? 108 : 0,
             }}
             transition={trayTransition}
-            className="relative h-[180px] w-[276px] sm:h-[188px] sm:w-[292px]"
+            className="relative h-[182px] w-[276px] sm:h-[188px] sm:w-[292px]"
           >
-            {/* Right Pull Tab */}
+            {/* Right Pull Tab (high-contrast monochrome ink) */}
             <button
               type="button"
               onClick={() => setOpen(!isOpen)}
               aria-expanded={isOpen}
               aria-label={isOpen ? `Close ${title}` : `Open ${title}`}
-              style={accentColor ? { backgroundColor: accentColor } : undefined}
-              className={cn(
-                "absolute top-1/2 -right-3.5 z-10 flex h-12 w-3.5 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-r-lg border border-l-0 border-border shadow-xs transition-transform duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                !accentColor && "bg-primary text-primary-foreground"
-              )}
+              className="absolute top-1/2 -right-3.5 z-10 flex h-12 w-3.5 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-1 rounded-r-md border border-l-0 border-zinc-900 bg-zinc-950 text-zinc-50 transition-transform duration-200 ease-out hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:focus-visible:outline-zinc-100"
             >
               <span
-                className="h-3.5 w-px bg-current opacity-40"
+                className="h-4 w-px bg-current opacity-40"
                 aria-hidden="true"
               />
             </button>
 
             {/* Tray Back Wall */}
-            <div className="relative h-full w-full rounded-xl border border-border bg-muted shadow-xs">
-              {/* Subtle 8px dot-grid scaffolding inside tray */}
+            <div className="relative h-full w-full rounded-xl border border-zinc-200 bg-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
+              {/* 8px dot-grid scaffolding inside tray */}
               <div
-                className="pointer-events-none absolute inset-0 rounded-xl opacity-[0.14]"
+                className="pointer-events-none absolute inset-0 rounded-xl text-zinc-950 opacity-[0.12] dark:text-zinc-50 dark:opacity-[0.14]"
                 style={{
                   backgroundImage:
                     "radial-gradient(circle, currentColor 0.85px, transparent 0.85px)",
@@ -511,20 +526,20 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
                         zIndex: isHovered ? 45 : 15 + idx,
                       }}
                       className={cn(
-                        "group absolute flex w-[92px] flex-col rounded-lg border border-border bg-card p-1.5 pb-2 text-left shadow-xs transition-[border-color,box-shadow] duration-200 ease-out hover:border-foreground/30 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-[98px]",
+                        "group absolute flex w-[92px] flex-col rounded-md border border-zinc-200 bg-white p-1.5 pb-2 text-left shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-zinc-400 hover:shadow-[0_8px_20px_rgba(0,0,0,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-[0_4px_12px_rgba(0,0,0,0.5)] dark:hover:border-zinc-600 dark:focus-visible:outline-zinc-100 sm:w-[98px]",
                         isOpen ? "cursor-pointer" : "pointer-events-none"
                       )}
                     >
-                      <div className="aspect-square w-full overflow-hidden rounded-sm ring-1 ring-inset ring-foreground/10">
+                      <div className="aspect-square w-full overflow-hidden rounded-[3px] ring-1 ring-inset ring-zinc-950/10 dark:ring-white/10">
                         <div className="h-full w-full grayscale transition-[filter] duration-300 ease-out group-hover:grayscale-0 group-focus-visible:grayscale-0">
                           <PrintArtwork print={print} uid={`${uid}-${idx}`} />
                         </div>
                       </div>
                       <div className="mt-1.5 flex w-full items-center justify-between gap-1 px-0.5">
-                        <span className="font-mono text-[8.5px] font-medium tracking-wider text-muted-foreground/75 tabular-nums">
+                        <span className="font-mono text-[8.5px] font-medium tracking-wider text-zinc-400 tabular-nums dark:text-zinc-500">
                           {formatIndex(idx)}
                         </span>
-                        <span className="truncate font-mono text-[9px] font-medium tracking-wider text-foreground uppercase">
+                        <span className="truncate font-mono text-[8.5px] font-medium tracking-wider text-zinc-700 uppercase dark:text-zinc-300">
                           {print.caption}
                         </span>
                       </div>
@@ -546,21 +561,21 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
                 >
                   <path
                     d="M0 0 H122 A24 22 0 0 0 170 0 H292 V73 A11 11 0 0 1 281 84 H11 A11 11 0 0 1 0 73 Z"
-                    className="fill-card"
+                    className="fill-zinc-50 dark:fill-zinc-900"
                   />
                   <path
                     d="M0 0.5 H122 A24 22 0 0 0 170 0.5 H292"
-                    className="fill-none stroke-border"
+                    className="fill-none stroke-zinc-200 dark:stroke-zinc-800"
                     strokeWidth="1"
                   />
                 </svg>
 
-                {/* Pocket metadata footer */}
-                <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex items-center justify-between border-t border-dashed border-border/70 pt-2">
-                  <span className="font-mono text-[0.625rem]/4 font-medium tracking-wider text-muted-foreground uppercase">
+                {/* Pocket CAD metadata footer */}
+                <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex items-center justify-between border-t border-dashed border-zinc-200 pt-2 dark:border-zinc-800">
+                  <span className="font-mono text-[10px]/4 font-medium tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
                     Index
                   </span>
-                  <span className="font-mono text-[0.625rem]/4 font-medium tracking-wider text-muted-foreground uppercase tabular-nums">
+                  <span className="font-mono text-[10px]/4 font-medium tracking-wider text-zinc-500 uppercase tabular-nums dark:text-zinc-400">
                     {String(printCount).padStart(2, "0")}{" "}
                     {printCount === 1 ? "print" : "prints"}
                   </span>
@@ -569,7 +584,7 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
             </div>
           </motion.div>
 
-          {/* Outer Monochrome Editorial Slipcase (slides left when opened) */}
+          {/* Outer Monochrome Swiss Editorial Slipcase (slides left when opened) */}
           <motion.button
             type="button"
             onClick={() => setOpen(!isOpen)}
@@ -584,84 +599,84 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
               x: isOpen ? -108 : 0,
             }}
             transition={trayTransition}
-            className="group absolute z-40 flex h-[184px] w-[280px] cursor-pointer flex-col justify-between overflow-hidden rounded-xl border border-border bg-card text-left text-card-foreground shadow-xs transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-foreground/25 hover:bg-accent/30 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:h-[192px] sm:w-[296px]"
+            className="group absolute z-40 flex h-[186px] w-[280px] cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-white text-left text-zinc-950 shadow-[0_10px_28px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-zinc-300 hover:bg-zinc-50/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50 dark:shadow-[0_14px_34px_rgba(0,0,0,0.55),0_1px_2px_rgba(0,0,0,0.4)] dark:hover:border-zinc-700 dark:hover:bg-zinc-900/70 dark:focus-visible:outline-zinc-100 sm:h-[192px] sm:w-[296px]"
           >
-            {/* Top striped archival header bar */}
-            <div className="relative flex w-full items-center justify-between border-b border-dashed border-border/80 px-4 py-2.5">
+            {/* Left 10px diagonal-stripe spine rail (DESIGN.md stripe-divider) */}
+            <div
+              className="relative w-5 shrink-0 border-r border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60"
+              aria-hidden="true"
+            >
               <div
-                className="pointer-events-none absolute inset-0 opacity-[0.06]"
+                className="absolute inset-0 text-zinc-950 opacity-[0.09] dark:text-zinc-50 dark:opacity-[0.12]"
                 style={{
                   backgroundImage:
                     "repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 10px)",
                 }}
-                aria-hidden="true"
               />
-              <span className="relative font-mono text-[0.625rem]/4 font-medium tracking-wider text-muted-foreground uppercase">
-                {archiveLabel}
-              </span>
-              <span className="relative inline-flex items-center gap-1.5 font-mono text-[0.625rem]/4 font-medium tracking-wider text-muted-foreground uppercase">
-                <span
-                  style={
-                    accentColor && isOpen
-                      ? { backgroundColor: accentColor }
-                      : undefined
-                  }
-                  className={cn(
-                    "size-1.5 rounded-full transition-colors duration-200",
-                    isOpen
-                      ? !accentColor && "bg-foreground"
-                      : "bg-muted-foreground/40"
-                  )}
-                  aria-hidden="true"
-                />
-                {isOpen ? "Open" : "Closed"}
-              </span>
             </div>
 
-            {/* Middle subtle dot-grid field with corner registration marks */}
-            <div
-              className="pointer-events-none relative flex-1"
-              aria-hidden="true"
-            >
-              <div
-                className="absolute inset-0 opacity-[0.08]"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(circle, currentColor 0.85px, transparent 0.85px)",
-                  backgroundSize: "8px 8px",
-                }}
-              />
-              <span className="absolute top-2.5 left-4 h-2 w-px bg-border" />
-              <span className="absolute top-2.5 left-4 h-px w-2 bg-border" />
-              <span className="absolute top-2.5 right-4 h-2 w-px bg-border" />
-              <span className="absolute top-2.5 right-4 h-px w-2 bg-border" />
-            </div>
-
-            {/* Bottom editorial title block & twin rules */}
-            <div className="relative flex w-full flex-col border-t border-border/70 bg-card px-4 pt-3 pb-3.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-heading text-lg/snug font-medium tracking-tight text-foreground text-balance">
-                  {title}
+            {/* Main ruled slipcase face */}
+            <div className="flex flex-1 flex-col justify-between">
+              {/* Top CAD metadata rail */}
+              <div className="flex w-full items-center justify-between border-b border-dashed border-zinc-200 px-3.5 py-2 dark:border-zinc-800">
+                <span className="font-mono text-[10px]/4 font-medium tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
+                  {archiveLabel}
                 </span>
-                <span className="shrink-0 font-mono text-[0.625rem]/4 font-medium tracking-wider text-muted-foreground uppercase tabular-nums">
-                  {String(printCount).padStart(2, "0")}{" "}
-                  {printCount === 1 ? "print" : "prints"}
+                <span className="font-mono text-[10px]/4 font-medium tracking-wider text-zinc-400 uppercase tabular-nums dark:text-zinc-500">
+                  296×192
                 </span>
               </div>
-              <span className="mt-0.5 font-mono text-[0.625rem]/4 tracking-wider text-muted-foreground uppercase">
-                {subtitle}
-              </span>
 
-              {/* Twin horizontal ruled stationery lines */}
-              <div className="mt-2.5 flex flex-col gap-1" aria-hidden="true">
-                <div className="h-px w-full bg-border" />
-                <div className="w-full border-t border-dashed border-border/70" />
+              {/* Center dot-grid scaffolding with hairline registration corners */}
+              <div
+                className="pointer-events-none relative flex-1"
+                aria-hidden="true"
+              >
+                <div
+                  className="absolute inset-0 text-zinc-950 opacity-[0.07] dark:text-zinc-50 dark:opacity-[0.1]"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(circle, currentColor 0.85px, transparent 0.85px)",
+                    backgroundSize: "8px 8px",
+                  }}
+                />
+                {/* Corner registration ticks */}
+                <span className="absolute top-2.5 left-3.5 h-2 w-px bg-zinc-300 dark:bg-zinc-700" />
+                <span className="absolute top-2.5 left-3.5 h-px w-2 bg-zinc-300 dark:bg-zinc-700" />
+                <span className="absolute top-2.5 right-3.5 h-2 w-px bg-zinc-300 dark:bg-zinc-700" />
+                <span className="absolute top-2.5 right-3.5 h-px w-2 bg-zinc-300 dark:bg-zinc-700" />
+                <span className="absolute bottom-2.5 left-3.5 h-2 w-px bg-zinc-300 dark:bg-zinc-700" />
+                <span className="absolute bottom-2.5 left-3.5 h-px w-2 bg-zinc-300 dark:bg-zinc-700" />
+                <span className="absolute right-3.5 bottom-2.5 h-2 w-px bg-zinc-300 dark:bg-zinc-700" />
+                <span className="absolute right-3.5 bottom-2.5 h-px w-2 bg-zinc-300 dark:bg-zinc-700" />
+              </div>
+
+              {/* Bottom editorial title block & twin rules */}
+              <div className="flex w-full flex-col border-t border-zinc-200 bg-white px-3.5 pt-2.5 pb-3 transition-colors duration-200 group-hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950 dark:group-hover:bg-zinc-900/70">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[17px]/snug font-medium tracking-tight text-zinc-950 dark:text-zinc-50">
+                    {title}
+                  </span>
+                  <span className="shrink-0 font-mono text-[10px]/4 font-medium tracking-wider text-zinc-500 uppercase tabular-nums dark:text-zinc-400">
+                    {String(printCount).padStart(2, "0")}{" "}
+                    {printCount === 1 ? "print" : "prints"}
+                  </span>
+                </div>
+                <span className="mt-0.5 font-mono text-[10px]/4 tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
+                  {subtitle}
+                </span>
+
+                {/* Twin editorial rules */}
+                <div className="mt-2.5 flex flex-col gap-1" aria-hidden="true">
+                  <div className="h-px w-full bg-zinc-200 dark:bg-zinc-800" />
+                  <div className="w-full border-t border-dashed border-zinc-200 dark:border-zinc-800" />
+                </div>
               </div>
             </div>
           </motion.button>
         </div>
 
-        {/* Expanded Print Detail Dialog */}
+        {/* Expanded Specimen Print Viewer Dialog */}
         <AnimatePresence>
           {activePrint && selectedIndex !== null && (
             <motion.div
@@ -678,7 +693,7 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
                   : { duration: 0.18, ease: "easeOut" }
               }
               onClick={closeModal}
-              className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-background/85 p-4 backdrop-blur-xs sm:p-6"
+              className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-white/80 p-4 backdrop-blur-sm dark:bg-zinc-950/80 sm:p-6"
             >
               <motion.div
                 initial={
@@ -694,11 +709,19 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
                 }
                 transition={cardTransition}
                 onClick={(e) => e.stopPropagation()}
-                className="relative flex w-full max-w-[340px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-md"
+                className="relative flex w-full max-w-[356px] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_20px_50px_rgba(0,0,0,0.12)] dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
               >
-                {/* Dialog top metadata & close bar */}
-                <div className="flex items-center justify-between border-b border-dashed border-border/80 px-4 py-2.5">
-                  <span className="font-mono text-[0.625rem]/4 font-medium tracking-wider text-muted-foreground uppercase tabular-nums">
+                {/* Dialog top striped header bar */}
+                <div className="relative flex items-center justify-between border-b border-dashed border-zinc-200 px-4 py-2.5 dark:border-zinc-800">
+                  <div
+                    className="pointer-events-none absolute inset-0 text-zinc-950 opacity-[0.04] dark:text-zinc-50 dark:opacity-[0.06]"
+                    style={{
+                      backgroundImage:
+                        "repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 10px)",
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span className="relative font-mono text-[10px]/4 font-medium tracking-wider text-zinc-500 uppercase tabular-nums dark:text-zinc-400">
                     {activePrint.meta ?? `FIG. ${formatIndex(selectedIndex)}`} ·{" "}
                     {formatIndex(selectedIndex)} /{" "}
                     {String(printCount).padStart(2, "0")}
@@ -708,15 +731,15 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
                     type="button"
                     onClick={closeModal}
                     aria-label="Close print preview"
-                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors duration-150 hover:border-border hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition-colors duration-150 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100"
                   >
-                    <X className="size-4" aria-hidden="true" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
-                {/* Print image frame */}
-                <div className="p-4">
-                  <div className="aspect-square w-full overflow-hidden rounded-lg ring-1 ring-inset ring-foreground/10">
+                {/* Recessed mat & print plate */}
+                <div className="bg-zinc-50/80 p-4 dark:bg-zinc-900/50">
+                  <div className="aspect-square w-full overflow-hidden rounded-lg bg-white ring-1 ring-inset ring-zinc-950/10 dark:bg-zinc-950 dark:ring-white/10">
                     <PrintArtwork
                       print={activePrint}
                       uid={`${uid}-modal-${activePrint.id}`}
@@ -724,43 +747,49 @@ export const PhotoBox = React.forwardRef<HTMLDivElement, PhotoBoxProps>(
                   </div>
                 </div>
 
-                {/* Caption, metadata & keyboard-accessible navigation */}
-                <div className="flex items-end justify-between gap-3 border-t border-border/80 px-4 py-3.5">
+                {/* CAD metadata & keyboard-accessible controls */}
+                <div className="flex items-end justify-between gap-3 border-t border-zinc-200 px-4 py-3.5 dark:border-zinc-800">
                   <div className="min-w-0">
                     <h3
                       id={`${uid}-dialog-title`}
-                      className="font-heading text-base/snug font-medium tracking-tight text-foreground text-balance"
+                      className="text-base/snug font-medium tracking-tight text-zinc-950 dark:text-zinc-50"
                     >
                       {activePrint.title}
                     </h3>
                     <p
                       id={`${uid}-dialog-subtitle`}
-                      className="mt-0.5 text-sm text-muted-foreground text-pretty"
+                      className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400"
                     >
                       {activePrint.subtitle}
                     </p>
                   </div>
 
                   {printCount > 1 && (
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         type="button"
                         onClick={showPrev}
                         aria-label="Previous print"
-                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground shadow-xs transition-colors duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-950 transition-colors duration-150 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 active:scale-[0.98] dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50 dark:hover:bg-zinc-900 dark:focus-visible:outline-zinc-100"
                       >
-                        <ChevronLeft className="size-4" aria-hidden="true" />
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={showNext}
                         aria-label="Next print"
-                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground shadow-xs transition-colors duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-950 transition-colors duration-150 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950 active:scale-[0.98] dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50 dark:hover:bg-zinc-900 dark:focus-visible:outline-zinc-100"
                       >
-                        <ChevronRight className="size-4" aria-hidden="true" />
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                   )}
+                </div>
+
+                {/* Subtle keyboard navigation footer */}
+                <div className="flex items-center justify-between border-t border-dashed border-zinc-200 px-4 py-2 font-mono text-[9.5px]/4 tracking-wider text-zinc-400 uppercase dark:border-zinc-800 dark:text-zinc-500">
+                  <span>← / → Navigate</span>
+                  <span>Esc Close</span>
                 </div>
               </motion.div>
             </motion.div>
