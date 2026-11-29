@@ -31,9 +31,9 @@ export interface IsometricBrandPlinthProps
   endMonogram?: string;
   /** Stacked descriptor lines (pipe-separated string, e.g. "design | systems | academy", or string array). */
   subtitle?: string | string[];
-  /** Toggles the live animated ASCII fire burning on top of the isometric cap. */
+  /** Toggles the live full-surface ASCII fire burning across the entire top isometric cap. */
   showAsciiFire?: boolean;
-  /** Controls flame height and ember density (0.3 to 1.0). */
+  /** Controls flame heat and ember density (0.3 to 1.0). */
   fireIntensity?: number;
   /** Color theme handling: "auto" adapts materials and fire palette to Tailwind dark mode, or lock to "light" / "dark". */
   theme?: IsometricBrandPlinthTheme;
@@ -54,9 +54,9 @@ export interface IsometricBrandPlinthProps
 }
 
 const VIEWBOX_W = 600;
-const VIEWBOX_H = 540;
+const VIEWBOX_H = 470;
 const CX = 300;
-const CY_TOP = 228;
+const CY_TOP = 162;
 const PLATE_OFFSET_Y = 124;
 const RIBBON_OFFSET_Y = 84;
 const CAP_THICKNESS = 11;
@@ -71,12 +71,27 @@ const ARC_LEN = (Math.PI / 2) * CORNER_R;
 const QUARTER_LEN = STRAIGHT_LEN + ARC_LEN;
 const LOOP_LEN = QUARTER_LEN * 4;
 
-// ASCII Fire Simulation Grid
-const FIRE_COLS = 30;
-const FIRE_ROWS = 13;
+// Full-bleed ASCII Fire Grid (80x28 overflows the 480x240 diamond so clipPath trims 100% flush into all 4 corners)
+const FIRE_COLS = 80;
+const FIRE_ROWS = 28;
 const NBSP = "\u00A0";
 const FIRE_CHARS = [NBSP, ".", ":", "-", "=", "+", "*", "#", "%", "@"];
 const FIRE_ROW_INDICES = Array.from({ length: FIRE_ROWS }, (_, i) => i);
+
+// Diamond bottom V-edge stoke row for each column (clamped cleanly at the far-left & far-right corners)
+const STOKE_ROWS = Array.from({ length: FIRE_COLS }, (_, c) => {
+  const nx = Math.min(
+    1,
+    Math.abs((c - (FIRE_COLS - 1) / 2) / ((FIRE_COLS - 1) * 0.44))
+  );
+  return Math.min(
+    FIRE_ROWS - 1,
+    Math.max(
+      Math.floor(FIRE_ROWS * 0.5),
+      Math.round((FIRE_ROWS - 1) * (1 - 0.48 * nx))
+    )
+  );
+});
 
 function isoPoint(
   x: number,
@@ -120,11 +135,6 @@ interface LoopSample {
   b: number;
 }
 
-/**
- * Samples any point s along the closed 4-sided rounded-square perimeter (0..LOOP_LEN).
- * C1-continuous across all 4 straight faces and all 4 rounded corners.
- * When a >= 0 the surface faces the viewer (front); when a < 0 it faces away (back).
- */
 function sampleClosedPerimeter(sInput: number, cy: number): LoopSample {
   const s = ((sInput % LOOP_LEN) + LOOP_LEN) % LOOP_LEN;
   const r = CORNER_R;
@@ -227,17 +237,21 @@ interface OrbitGlyphSpec {
 
 function createInitialFireBuffer(intensity: number): Float32Array {
   const buf = new Float32Array(FIRE_ROWS * FIRE_COLS);
-  const center = (FIRE_COLS - 1) / 2;
-  for (let r = 0; r < FIRE_ROWS; r++) {
-    const verticalFalloff = (r + 1) / FIRE_ROWS;
-    for (let c = 0; c < FIRE_COLS; c++) {
-      const dist = Math.abs(c - center) / center;
-      const cone = Math.max(0, 1 - dist * (1.28 - verticalFalloff * 0.48));
-      const wave =
-        0.5 + 0.5 * Math.sin(c * 0.72 + r * 0.45) * Math.cos(c * 0.31 - r * 0.3);
-      const heat =
-        cone * Math.pow(verticalFalloff, 1.15) * (0.7 + 0.3 * wave) * intensity;
-      buf[r * FIRE_COLS + c] = Math.max(0, Math.min(1, heat));
+  for (let c = 0; c < FIRE_COLS; c++) {
+    const sr = STOKE_ROWS[c];
+    for (let r = 0; r < FIRE_ROWS; r++) {
+      if (r >= sr) {
+        buf[r * FIRE_COLS + c] = Math.min(1, 0.96 * intensity);
+      } else {
+        const distUp = (sr - r) / Math.max(1, sr);
+        const wave =
+          0.74 +
+          0.26 *
+            Math.sin(c * 0.38 + r * 0.42) *
+            Math.cos(c * 0.19 - r * 0.28);
+        const heat = Math.max(0.18, (1 - distUp * 0.68) * wave * intensity);
+        buf[r * FIRE_COLS + c] = Math.min(1, heat);
+      }
     }
   }
   return buf;
@@ -252,7 +266,7 @@ export const IsometricBrandPlinth = React.forwardRef<
     endMonogram = "A",
     subtitle = "design | systems | academy",
     showAsciiFire = true,
-    fireIntensity = 0.85,
+    fireIntensity = 0.9,
     theme = "auto",
     orbitSpeed = 12,
     orbitDirection = "left",
@@ -278,7 +292,7 @@ export const IsometricBrandPlinth = React.forwardRef<
   const baseRimGradId = `iso-base-rim-${safeId}`;
   const emberGlowGradId = `iso-ember-glow-${safeId}`;
   const baseClipId = `iso-base-clip-${safeId}`;
-  const capClipId = `iso-cap-clip-${safeId}`;
+  const capInnerClipId = `iso-cap-inner-clip-${safeId}`;
   const shadowFilterId = `iso-soft-shadow-${safeId}`;
 
   const prefersReducedMotion = useReducedMotion();
@@ -297,7 +311,7 @@ export const IsometricBrandPlinth = React.forwardRef<
 
   const clampedIntensity = useMemo(() => {
     if (typeof fireIntensity !== "number" || !Number.isFinite(fireIntensity)) {
-      return 0.85;
+      return 0.9;
     }
     return Math.max(0.3, Math.min(1, fireIntensity));
   }, [fireIntensity]);
@@ -384,9 +398,12 @@ export const IsometricBrandPlinth = React.forwardRef<
     [interactive, toggleExploded, onKeyDown]
   );
 
-  // Machined 3D isometric slab paths
   const topCapSurfacePath = useMemo(
     () => buildIsoRoundedSquarePath(CY_TOP),
+    []
+  );
+  const topCapInnerPath = useMemo(
+    () => buildIsoRoundedSquarePath(CY_TOP, 0.985),
     []
   );
   const topCapBevelPath = useMemo(
@@ -437,7 +454,6 @@ export const IsometricBrandPlinth = React.forwardRef<
     return [];
   }, [subtitle]);
 
-  // Build 2 diametrically-opposed copies around the full 4-sided closed rounded loop
   const orbitGlyphs = useMemo<OrbitGlyphSpec[]>(() => {
     const specs: OrbitGlyphSpec[] = [];
     const chars = Array.from(normalizedBrandCode);
@@ -517,7 +533,6 @@ export const IsometricBrandPlinth = React.forwardRef<
     return specs;
   }, [normalizedBrandCode, subtitleLines, normalizedEndMonogram]);
 
-  // Apply 360-degree orbiting glyph transforms directly to SVG DOM nodes at 60fps
   const applyGlyphFrame = useCallback(
     (phase: number) => {
       const cyRibbon = CY_TOP + RIBBON_OFFSET_Y;
@@ -541,7 +556,7 @@ export const IsometricBrandPlinth = React.forwardRef<
             backEl.setAttribute("opacity", "0");
           }
         } else {
-          const backOpacity = Math.min(0.14, (Math.abs(sample.a) / 0.85) * 0.14);
+          const backOpacity = Math.min(0.09, (Math.abs(sample.a) / 0.85) * 0.09);
           if (frontEl) {
             frontEl.setAttribute("opacity", "0");
           }
@@ -558,7 +573,6 @@ export const IsometricBrandPlinth = React.forwardRef<
     [orbitGlyphs]
   );
 
-  // Paint 4 color-bucketed ASCII fire tiers directly to SVG textContent using NBSP for exact column lock
   const paintFireBuffer = useCallback((buf: Float32Array) => {
     for (let r = 0; r < FIRE_ROWS; r++) {
       let tier0 = "";
@@ -569,7 +583,7 @@ export const IsometricBrandPlinth = React.forwardRef<
 
       for (let c = 0; c < FIRE_COLS; c++) {
         const h = buf[rowOffset + c];
-        if (h < 0.14) {
+        if (h < 0.06) {
           tier0 += NBSP;
           tier1 += NBSP;
           tier2 += NBSP;
@@ -591,7 +605,7 @@ export const IsometricBrandPlinth = React.forwardRef<
           tier1 += NBSP;
           tier2 += ch;
           tier3 += NBSP;
-        } else if (h >= 0.32) {
+        } else if (h >= 0.3) {
           tier0 += NBSP;
           tier1 += ch;
           tier2 += NBSP;
@@ -658,7 +672,7 @@ export const IsometricBrandPlinth = React.forwardRef<
     applyGlyphFrame,
   ]);
 
-  // Real-time Cellular Automata ASCII Fire simulation loop (~24fps crisp flame flicker)
+  // 100% Corner-to-Corner Full-Diamond ASCII Fire Simulation (~25fps)
   useEffect(() => {
     if (!showAsciiFire) return;
 
@@ -671,56 +685,77 @@ export const IsometricBrandPlinth = React.forwardRef<
     let rafId = 0;
     let lastStep = performance.now();
     let tickCount = 0;
-    const center = (FIRE_COLS - 1) / 2;
 
     const stepFire = (now: number) => {
-      if (now - lastStep >= 42) {
+      if (now - lastStep >= 40) {
         lastStep = now;
         tickCount += 1;
+        const t = tickCount * 0.16;
 
-        // Stoke bottom row with sculpted ember profile matching the isometric cap width
-        const baseRow = (FIRE_ROWS - 1) * FIRE_COLS;
+        // Stoke every column along the diamond's full bottom V-edge including far-left & far-right tips
         for (let c = 0; c < FIRE_COLS; c++) {
-          const dist = Math.abs(c - center) / center;
-          const footprint = Math.max(0, 1 - Math.pow(dist, 1.55) * 1.12);
-          const pulse =
-            0.74 +
-            0.26 * Math.sin(tickCount * 0.24 + c * 0.58) * Math.cos(c * 0.27);
-          const spark = 0.72 + Math.random() * 0.42;
-          buf[baseRow + c] = Math.min(
+          const sr = STOKE_ROWS[c];
+          const wave =
+            0.78 +
+            0.22 *
+              Math.sin(t * 1.4 + c * 0.32) *
+              Math.cos(t * 0.9 - c * 0.21);
+          const flicker =
+            Math.random() > 0.12 ? 0.9 + Math.random() * 0.24 : 0.62;
+          const baseHeat = Math.min(
             1,
-            footprint * pulse * spark * clampedIntensity * 1.2
+            wave * flicker * clampedIntensity * 1.22
           );
+          for (let r = sr; r < FIRE_ROWS; r++) {
+            buf[r * FIRE_COLS + c] = baseHeat;
+          }
         }
 
-        // Propagate heat upward with gentle organic turbulence & cooling
+        // Propagate heat upward with low cooling + rolling ember turbulence
         for (let r = 0; r < FIRE_ROWS - 1; r++) {
           const rowStart = r * FIRE_COLS;
           const belowStart = (r + 1) * FIRE_COLS;
           const below2Start = Math.min(FIRE_ROWS - 1, r + 2) * FIRE_COLS;
+          const windBias = Math.sin(t * 0.8 + r * 0.3) * 0.45;
 
           for (let c = 0; c < FIRE_COLS; c++) {
-            const cLeft = Math.max(0, c - 1);
-            const cRight = Math.min(FIRE_COLS - 1, c + 1);
+            if (r >= STOKE_ROWS[c]) {
+              next[rowStart + c] = buf[rowStart + c];
+              continue;
+            }
+            const drift = Math.round(windBias + (Math.random() - 0.5) * 0.85);
+            const srcC = Math.max(0, Math.min(FIRE_COLS - 1, c + drift));
+            const cL = Math.max(0, srcC - 1);
+            const cR = Math.min(FIRE_COLS - 1, srcC + 1);
+
             const avg =
-              buf[belowStart + cLeft] * 0.22 +
-              buf[belowStart + c] * 0.44 +
-              buf[belowStart + cRight] * 0.22 +
-              buf[below2Start + c] * 0.12;
+              buf[belowStart + cL] * 0.22 +
+              buf[belowStart + srcC] * 0.46 +
+              buf[belowStart + cR] * 0.22 +
+              buf[below2Start + srcC] * 0.1;
 
-            const edgeDist = Math.abs(c - center) / center;
             const cooling =
-              0.068 +
-              (1 - clampedIntensity) * 0.055 +
-              edgeDist * 0.048 +
-              Math.random() * 0.075;
+              0.011 +
+              (1 - clampedIntensity) * 0.022 +
+              Math.random() * 0.025;
 
-            next[rowStart + c] = Math.max(0, Math.min(1, avg - cooling));
+            const thermalRipple =
+              0.055 *
+              (0.5 + 0.5 * Math.sin(c * 0.28 + r * 0.35 - t * 1.35)) *
+              clampedIntensity;
+
+            next[rowStart + c] = Math.max(
+              0,
+              Math.min(1, avg - cooling + thermalRipple * 0.35)
+            );
           }
         }
 
-        for (let i = 0; i < baseRow; i++) {
-          buf[i] = next[i];
+        for (let r = 0; r < FIRE_ROWS - 1; r++) {
+          const rowStart = r * FIRE_COLS;
+          for (let c = 0; c < FIRE_COLS; c++) {
+            buf[rowStart + c] = next[rowStart + c];
+          }
         }
 
         paintFireBuffer(buf);
@@ -748,14 +783,14 @@ export const IsometricBrandPlinth = React.forwardRef<
     }));
   }, []);
 
-  // Dual-theme CSS variable tokens so Day (Light) & Night (Dark) both look flagship-grade
+  // Dual-theme CSS variable tokens for Day (Light) & Night (Dark)
   const themeTokenClasses = useMemo(() => {
     const lightTokens = [
       "[--plinth-cap-1:#27272a]",
       "[--plinth-cap-2:#141417]",
       "[--plinth-cap-3:#09090b]",
       "[--plinth-cap-bevel:#030406]",
-      "[--plinth-cap-rim:rgba(255,255,255,0.28)]",
+      "[--plinth-cap-rim:rgba(251,146,60,0.42)]",
       "[--plinth-base-1:#ffffff]",
       "[--plinth-base-2:#f4f4f6]",
       "[--plinth-base-3:#e2e4ea]",
@@ -765,12 +800,13 @@ export const IsometricBrandPlinth = React.forwardRef<
       "[--plinth-guide:rgba(9,9,11,0.18)]",
       "[--plinth-cast-opacity:0.15]",
       "[--plinth-ground-opacity:0.12]",
-      "[--plinth-ember-core:rgba(249,115,22,0.34)]",
-      "[--plinth-ember-edge:rgba(234,88,12,0)]",
-      "[--fire-t0:#9a3412]",
-      "[--fire-t1:#dc2626]",
-      "[--fire-t2:#ea580c]",
-      "[--fire-t3:#f59e0b]",
+      "[--plinth-ember-core:rgba(249,115,22,0.42)]",
+      "[--plinth-ember-mid:rgba(234,88,12,0.2)]",
+      "[--plinth-ember-edge:rgba(154,52,18,0.06)]",
+      "[--fire-t0:#c2410c]",
+      "[--fire-t1:#ea580c]",
+      "[--fire-t2:#fb923c]",
+      "[--fire-t3:#fef08a]",
     ].join(" ");
 
     const darkTokens = [
@@ -778,7 +814,7 @@ export const IsometricBrandPlinth = React.forwardRef<
       "[--plinth-cap-2:#151923]",
       "[--plinth-cap-3:#090b10]",
       "[--plinth-cap-bevel:#040508]",
-      "[--plinth-cap-rim:rgba(255,255,255,0.24)]",
+      "[--plinth-cap-rim:rgba(251,146,60,0.38)]",
       "[--plinth-base-1:#2b3142]",
       "[--plinth-base-2:#1b1f2b]",
       "[--plinth-base-3:#11141d]",
@@ -788,9 +824,10 @@ export const IsometricBrandPlinth = React.forwardRef<
       "[--plinth-guide:rgba(255,255,255,0.22)]",
       "[--plinth-cast-opacity:0.42]",
       "[--plinth-ground-opacity:0.35]",
-      "[--plinth-ember-core:rgba(251,146,60,0.42)]",
-      "[--plinth-ember-edge:rgba(234,88,12,0)]",
-      "[--fire-t0:#b91c1c]",
+      "[--plinth-ember-core:rgba(251,146,60,0.46)]",
+      "[--plinth-ember-mid:rgba(234,88,12,0.22)]",
+      "[--plinth-ember-edge:rgba(154,52,18,0.08)]",
+      "[--fire-t0:#c2410c]",
       "[--fire-t1:#f97316]",
       "[--fire-t2:#fbbf24]",
       "[--fire-t3:#fffbeb]",
@@ -801,7 +838,7 @@ export const IsometricBrandPlinth = React.forwardRef<
       "dark:[--plinth-cap-2:#151923]",
       "dark:[--plinth-cap-3:#090b10]",
       "dark:[--plinth-cap-bevel:#040508]",
-      "dark:[--plinth-cap-rim:rgba(255,255,255,0.24)]",
+      "dark:[--plinth-cap-rim:rgba(251,146,60,0.38)]",
       "dark:[--plinth-base-1:#2b3142]",
       "dark:[--plinth-base-2:#1b1f2b]",
       "dark:[--plinth-base-3:#11141d]",
@@ -811,9 +848,10 @@ export const IsometricBrandPlinth = React.forwardRef<
       "dark:[--plinth-guide:rgba(255,255,255,0.22)]",
       "dark:[--plinth-cast-opacity:0.42]",
       "dark:[--plinth-ground-opacity:0.35]",
-      "dark:[--plinth-ember-core:rgba(251,146,60,0.42)]",
-      "dark:[--plinth-ember-edge:rgba(234,88,12,0)]",
-      "dark:[--fire-t0:#b91c1c]",
+      "dark:[--plinth-ember-core:rgba(251,146,60,0.46)]",
+      "dark:[--plinth-ember-mid:rgba(234,88,12,0.22)]",
+      "dark:[--plinth-ember-edge:rgba(154,52,18,0.08)]",
+      "dark:[--fire-t0:#c2410c]",
       "dark:[--fire-t1:#f97316]",
       "dark:[--fire-t2:#fbbf24]",
       "dark:[--fire-t3:#fffbeb]",
@@ -869,37 +907,33 @@ export const IsometricBrandPlinth = React.forwardRef<
       >
         <title id={titleId}>{accessibleLabel}</title>
         <desc id={descId}>
-          Dual-theme isometric brand plinth with animated ASCII fire burning on
-          top of a machined obsidian slab and 360-degree rounded-square orbiting
-          typography underneath.
+          Dual-theme isometric brand plinth with 100% corner-to-corner animated
+          ASCII fire across the top machined diamond cap and 360-degree
+          rounded-square orbiting typography underneath.
           {interactive
             ? " Hover to slow orbit and elevate cap; activate to toggle exploded architectural layer view."
             : ""}
         </desc>
 
         <defs>
-          {/* Top Machined Obsidian Surface Gradient */}
           <linearGradient id={capGradId} x1="12%" y1="0%" x2="88%" y2="100%">
             <stop offset="0%" stopColor="var(--plinth-cap-1)" />
             <stop offset="52%" stopColor="var(--plinth-cap-2)" />
             <stop offset="100%" stopColor="var(--plinth-cap-3)" />
           </linearGradient>
 
-          {/* Crisp 1px Specular Rim Highlight on Top Cap */}
           <linearGradient id={capRimGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="var(--plinth-cap-rim)" />
-            <stop offset="55%" stopColor="rgba(255,255,255,0.06)" />
-            <stop offset="100%" stopColor="rgba(255,255,255,0.14)" />
+            <stop offset="0%" stopColor="rgba(255,255,255,0.28)" />
+            <stop offset="55%" stopColor="var(--plinth-cap-rim)" />
+            <stop offset="100%" stopColor="rgba(251,146,60,0.2)" />
           </linearGradient>
 
-          {/* Bottom Architectural Ceramic / Slate Base Gradient */}
           <linearGradient id={baseGradId} x1="10%" y1="0%" x2="90%" y2="100%">
             <stop offset="0%" stopColor="var(--plinth-base-1)" />
             <stop offset="50%" stopColor="var(--plinth-base-2)" />
             <stop offset="100%" stopColor="var(--plinth-base-3)" />
           </linearGradient>
 
-          {/* Crisp 1px Specular Rim Highlight on Base Plate */}
           <linearGradient
             id={baseRimGradId}
             x1="0%"
@@ -912,10 +946,9 @@ export const IsometricBrandPlinth = React.forwardRef<
             <stop offset="100%" stopColor="rgba(255,255,255,0.2)" />
           </linearGradient>
 
-          {/* Subtle Warm Ember Reflection Seated on Top Cap Under ASCII Fire */}
-          <radialGradient id={emberGlowGradId} cx="50%" cy="50%" r="50%">
+          <radialGradient id={emberGlowGradId} cx="50%" cy="55%" r="68%">
             <stop offset="0%" stopColor="var(--plinth-ember-core)" />
-            <stop offset="65%" stopColor="rgba(249,115,22,0.1)" />
+            <stop offset="58%" stopColor="var(--plinth-ember-mid)" />
             <stop offset="100%" stopColor="var(--plinth-ember-edge)" />
           </radialGradient>
 
@@ -923,8 +956,8 @@ export const IsometricBrandPlinth = React.forwardRef<
             <path d={baseSurfacePath} />
           </clipPath>
 
-          <clipPath id={capClipId}>
-            <path d={topCapSurfacePath} />
+          <clipPath id={capInnerClipId}>
+            <path d={topCapInnerPath} />
           </clipPath>
 
           <filter
@@ -973,16 +1006,13 @@ export const IsometricBrandPlinth = React.forwardRef<
             transition={springTransition}
             style={{ transformOrigin: `${CX}px ${CY_TOP + PLATE_OFFSET_Y}px` }}
           >
-            {/* 3D Extruded Bevel Lip */}
             <path d={baseBevelPath} fill="var(--plinth-base-bevel)" />
-            {/* Top Satin Surface */}
             <path
               d={baseSurfacePath}
               fill={`url(#${baseGradId})`}
               stroke={`url(#${baseRimGradId})`}
               strokeWidth="1.25"
             />
-            {/* Projected Depth Shadow Cast by Floating Top Cap */}
             <g clipPath={`url(#${baseClipId})`} className="pointer-events-none">
               <motion.path
                 d={castShadowPath}
@@ -1129,7 +1159,7 @@ export const IsometricBrandPlinth = React.forwardRef<
           </motion.g>
         </motion.g>
 
-        {/* LAYER 3: Top Machined Obsidian Cap + Seated Real-Time ASCII Fire */}
+        {/* LAYER 3: Top Machined Obsidian Cap + 100% Corner-to-Corner ASCII Fire */}
         <motion.g
           style={
             interactive && !prefersReducedMotion
@@ -1153,10 +1183,8 @@ export const IsometricBrandPlinth = React.forwardRef<
                   : { duration: 0.2 }
               }
             >
-              {/* 3D Machined Bottom Bevel */}
               <path d={topCapBevelPath} fill="var(--plinth-cap-bevel)" />
 
-              {/* Top Matte Directional Surface + 1px Specular Rim */}
               <path
                 d={topCapSurfacePath}
                 fill={`url(#${capGradId})`}
@@ -1164,85 +1192,81 @@ export const IsometricBrandPlinth = React.forwardRef<
                 strokeWidth="1.25"
               />
 
-              {/* Warm Ember Reflection on Cap Surface Underneath the Fire */}
-              {showAsciiFire ? (
-                <g clipPath={`url(#${capClipId})`} className="pointer-events-none">
-                  <ellipse
-                    cx={CX}
-                    cy={CY_TOP - 8}
-                    rx={145}
-                    ry={68}
-                    fill={`url(#${emberGlowGradId})`}
-                  />
-                </g>
-              ) : null}
-
-              {/* Real-Time 4-Tier Multi-Color Vector ASCII Fire */}
+              {/* Full-Diamond Clipped Ember Glow + Corner-to-Corner ASCII Fire */}
               {showAsciiFire ? (
                 <g
+                  clipPath={`url(#${capInnerClipId})`}
                   className="pointer-events-none"
                   aria-hidden="true"
-                  fontFamily="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace"
-                  fontSize={13.5}
-                  fontWeight={700}
-                  textAnchor="middle"
-                  style={{ whiteSpace: "pre" }}
                 >
-                  {FIRE_ROW_INDICES.map((r) => {
-                    const rowY = CY_TOP - 178 + r * 14.5;
-                    return (
-                      <g key={`fire-row-${r}`}>
-                        <text
-                          ref={(el) => {
-                            const key = `f-${r}-0`;
-                            if (el) fireNodesRef.current.set(key, el);
-                            else fireNodesRef.current.delete(key);
-                          }}
-                          x={CX}
-                          y={rowY}
-                          fill="var(--fire-t0)"
-                          opacity={0.72}
-                          xmlSpace="preserve"
-                        />
-                        <text
-                          ref={(el) => {
-                            const key = `f-${r}-1`;
-                            if (el) fireNodesRef.current.set(key, el);
-                            else fireNodesRef.current.delete(key);
-                          }}
-                          x={CX}
-                          y={rowY}
-                          fill="var(--fire-t1)"
-                          opacity={0.92}
-                          xmlSpace="preserve"
-                        />
-                        <text
-                          ref={(el) => {
-                            const key = `f-${r}-2`;
-                            if (el) fireNodesRef.current.set(key, el);
-                            else fireNodesRef.current.delete(key);
-                          }}
-                          x={CX}
-                          y={rowY}
-                          fill="var(--fire-t2)"
-                          opacity={0.98}
-                          xmlSpace="preserve"
-                        />
-                        <text
-                          ref={(el) => {
-                            const key = `f-${r}-3`;
-                            if (el) fireNodesRef.current.set(key, el);
-                            else fireNodesRef.current.delete(key);
-                          }}
-                          x={CX}
-                          y={rowY}
-                          fill="var(--fire-t3)"
-                          opacity={1}
-                          xmlSpace="preserve"
-                        />
-                      </g>
-                    );
-                  })}
+                  <path
+                    d={topCapInnerPath}
+                    fill={`url(#${emberGlowGradId})`}
+                  />
+
+                  <g
+                    fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
+                    fontSize={11.2}
+                    fontWeight={700}
+                    textAnchor="middle"
+                    style={{ whiteSpace: "pre" }}
+                  >
+                    {FIRE_ROW_INDICES.map((r) => {
+                      const rowY = CY_TOP - 130 + r * 9.6;
+                      return (
+                        <g key={`fire-row-${r}`}>
+                          <text
+                            ref={(el) => {
+                              const key = `f-${r}-0`;
+                              if (el) fireNodesRef.current.set(key, el);
+                              else fireNodesRef.current.delete(key);
+                            }}
+                            x={CX}
+                            y={rowY}
+                            fill="var(--fire-t0)"
+                            opacity={0.82}
+                            xmlSpace="preserve"
+                          />
+                          <text
+                            ref={(el) => {
+                              const key = `f-${r}-1`;
+                              if (el) fireNodesRef.current.set(key, el);
+                              else fireNodesRef.current.delete(key);
+                            }}
+                            x={CX}
+                            y={rowY}
+                            fill="var(--fire-t1)"
+                            opacity={0.94}
+                            xmlSpace="preserve"
+                          />
+                          <text
+                            ref={(el) => {
+                              const key = `f-${r}-2`;
+                              if (el) fireNodesRef.current.set(key, el);
+                              else fireNodesRef.current.delete(key);
+                            }}
+                            x={CX}
+                            y={rowY}
+                            fill="var(--fire-t2)"
+                            opacity={0.98}
+                            xmlSpace="preserve"
+                          />
+                          <text
+                            ref={(el) => {
+                              const key = `f-${r}-3`;
+                              if (el) fireNodesRef.current.set(key, el);
+                              else fireNodesRef.current.delete(key);
+                            }}
+                            x={CX}
+                            y={rowY}
+                            fill="var(--fire-t3)"
+                            opacity={1}
+                            xmlSpace="preserve"
+                          />
+                        </g>
+                      );
+                    })}
+                  </g>
                 </g>
               ) : null}
             </motion.g>

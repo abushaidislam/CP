@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T15:19:06.075Z",
+  "updatedAt": "2026-11-29T15:20:10.562Z",
   "totalComponents": 97,
   "components": [
     {
-      "id": "luminous-split-button",
-      "slug": "luminous-split-button",
-      "name": "LuminousSplitButton",
-      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
-      "category": "Buttons",
+      "id": "isometric-brand-plinth",
+      "slug": "isometric-brand-plinth",
+      "name": "IsometricBrandPlinth",
+      "description": "Dual-theme 2:1 isometric floating brand plinth with real-time 4-tier vector ASCII fire burning on a machined obsidian cap, native light/dark ceramic-slate materials, and 60fps 360-degree rounded-square orbiting typography underneath.",
+      "category": "Effects",
       "isBuiltIn": false,
-      "updatedAt": 1795965536784,
-      "lastRepoSyncAt": 1795965545712,
-      "path": "registry/components/luminous-split-button",
+      "updatedAt": 1795965598524,
+      "lastRepoSyncAt": 1795965610409,
+      "path": "registry/components/isometric-brand-plinth",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,8 +21,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
@@ -303,24 +302,24 @@
       ]
     },
     {
-      "id": "isometric-brand-plinth",
-      "slug": "isometric-brand-plinth",
-      "name": "IsometricBrandPlinth",
-      "description": "Dual-theme 2:1 isometric floating brand plinth with real-time 4-tier vector ASCII fire burning on a machined obsidian cap, native light/dark ceramic-slate materials, and 60fps 360-degree rounded-square orbiting typography underneath.",
-      "category": "Effects",
+      "id": "luminous-split-button",
+      "slug": "luminous-split-button",
+      "name": "LuminousSplitButton",
+      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
+      "category": "Buttons",
       "isBuiltIn": false,
-      "updatedAt": 1795621684380,
-      "lastRepoSyncAt": 1795621691818,
-      "path": "registry/components/isometric-brand-plinth",
+      "updatedAt": 1795701035081,
+      "lastRepoSyncAt": 1795701035081,
+      "path": "registry/components/luminous-split-button",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {

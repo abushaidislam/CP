@@ -8,7 +8,7 @@ const settings = {
   endMonogram: "A",
   subtitle: "design | systems | academy",
   showAsciiFire: true,
-  fireIntensity: 0.85,
+  fireIntensity: 0.9,
   orbitSpeed: 12,
   interactive: true,
 };
@@ -45,7 +45,7 @@ export default function IsometricBrandPlinthDemo(
       : settings.interactive;
 
   return (
-    <div className="flex min-h-[460px] w-full items-center justify-center p-8">
+    <div className="flex min-h-[440px] w-full items-center justify-center p-8">
       <IsometricBrandPlinth
         brandCode={brandCode}
         endMonogram={endMonogram}
