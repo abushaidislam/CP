@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T15:13:00.903Z",
+  "updatedAt": "2026-11-29T15:13:07.035Z",
   "totalComponents": 97,
   "components": [
     {
@@ -11,7 +11,7 @@
       "category": "Buttons",
       "isBuiltIn": false,
       "updatedAt": 1795965171476,
-      "lastRepoSyncAt": 1795965180759,
+      "lastRepoSyncAt": 1795965186901,
       "path": "registry/components/liquid-home-button",
       "files": [
         "component.tsx",
