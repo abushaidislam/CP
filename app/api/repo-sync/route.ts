@@ -649,6 +649,7 @@ async function readAllRepoComponents(
             hasPreviewPng &&
             (!manifest.previewImage ||
               manifest.previewImage === "./preview.png" ||
+              manifest.previewImage.startsWith("./") ||
               manifest.previewImage.startsWith("/api/repo-sync/preview/"))
           ) {
             const versionStamp =
@@ -657,6 +658,13 @@ async function readAllRepoComponents(
               manifest.slug || slug,
               versionStamp
             );
+          } else if (
+            !hasPreviewPng &&
+            manifest.previewImage &&
+            (manifest.previewImage === "./preview.png" ||
+              manifest.previewImage.startsWith("./"))
+          ) {
+            manifest.previewImage = undefined;
           }
 
           const files: StudioFiles = {
@@ -1127,8 +1135,28 @@ export async function POST(req: NextRequest) {
           fsErr instanceof Error ? fsErr.message : String(fsErr);
       }
 
-      // Save to Upstash Redis for instant global cloud sync
-      await saveRedisComponent(slug, manifest, comp.files).catch(() => false);
+      let hasPreviewPngFile = Boolean(previewPngBase64);
+      if (!hasPreviewPngFile) {
+        try {
+          const stat = await fs.stat(path.join(compAbsDir, "preview.png"));
+          hasPreviewPngFile = stat.isFile() && stat.size > 0;
+        } catch {
+          hasPreviewPngFile = false;
+        }
+      }
+
+      // Save to Upstash Redis with a browser-resolvable preview URL rather than "./preview.png"
+      const redisManifest: RepoComponentManifest = {
+        ...manifest,
+        previewImage:
+          manifest.previewImage === "./preview.png" ||
+          manifest.previewImage?.startsWith("./")
+            ? hasPreviewPngFile
+              ? buildPreviewImageUrl(slug, now)
+              : undefined
+            : manifest.previewImage,
+      };
+      await saveRedisComponent(slug, redisManifest, comp.files).catch(() => false);
 
       writtenFilesForGithub.push(
         { path: `${compRelDir}/component.tsx`, content: componentTsx },
@@ -1143,16 +1171,6 @@ export async function POST(req: NextRequest) {
           content: previewPngBase64,
           encoding: "base64",
         });
-      }
-
-      let hasPreviewPngFile = Boolean(previewPngBase64);
-      if (!hasPreviewPngFile) {
-        try {
-          const stat = await fs.stat(path.join(compAbsDir, "preview.png"));
-          hasPreviewPngFile = stat.isFile() && stat.size > 0;
-        } catch {
-          hasPreviewPngFile = false;
-        }
       }
 
       const fileList = [

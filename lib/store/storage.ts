@@ -166,6 +166,7 @@ export function studioPersistMerge(
     const hasCustomPreview =
       comp.previewImage &&
       comp.previewImage !== "./preview.png" &&
+      !comp.previewImage.startsWith("./") &&
       comp.previewImage !== DEFAULT_TEMPLATE_PREVIEWS["blank"];
     const resolvedPreview = hasCustomPreview
       ? comp.previewImage

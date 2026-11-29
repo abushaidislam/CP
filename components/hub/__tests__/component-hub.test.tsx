@@ -322,7 +322,7 @@ describe("ComponentCard & ComponentHub", () => {
       );
     });
 
-    it("should render preview img element when previewImage is provided with smooth hover zoom", () => {
+    it("should render preview img element when previewImage is provided with smooth hover zoom and visible opacity", () => {
       const compWithImage: UserComponent = {
         ...mockComponent,
         previewImage: "data:image/svg+xml;utf8,<svg></svg>",
@@ -332,12 +332,22 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).toContain("data:image/svg+xml;utf8");
       expect(html).toContain('alt="Interactive Hologram Card"');
       expect(html).toContain("group-hover:scale-[1.02]");
+      expect(html).toMatch(/<img[^>]*opacity-100/);
+      expect(html).not.toMatch(/<img[^>]*opacity-0/);
     });
 
-    it("should render fallback placeholder when previewImage is missing", () => {
+    it("should render fallback placeholder when previewImage is missing or relative ./preview.png", () => {
       const html = renderToString(<ComponentCard component={mockComponent} />);
       expect(html).not.toContain("<img");
       expect(html).toContain("Preview canvas");
+
+      const relativeHtml = renderToString(
+        <ComponentCard
+          component={{ ...mockComponent, previewImage: "./preview.png" }}
+        />
+      );
+      expect(relativeHtml).not.toContain("<img");
+      expect(relativeHtml).toContain("Preview canvas");
     });
 
     it("should render accessible preview canvas with role button and aria-label", () => {

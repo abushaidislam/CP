@@ -217,6 +217,7 @@ function ComponentCardInner({
   const isBlankPlaceholder =
     !component.previewImage ||
     component.previewImage === "./preview.png" ||
+    component.previewImage.startsWith("./") ||
     component.previewImage === DEFAULT_TEMPLATE_PREVIEWS["blank"];
 
   const builtInTemplateFallback =
@@ -237,6 +238,7 @@ function ComponentCardInner({
   const effectivePreviewImage =
     primaryPreviewImage &&
     primaryPreviewImage !== "./preview.png" &&
+    !primaryPreviewImage.startsWith("./") &&
     primaryPreviewImage !== DEFAULT_TEMPLATE_PREVIEWS["blank"] &&
     !failedPreviewSrcs.includes(primaryPreviewImage)
       ? primaryPreviewImage
@@ -247,14 +249,25 @@ function ComponentCardInner({
 
   const hasValidPreviewImage = Boolean(effectivePreviewImage);
 
-  const isImageLoaded = loadedPreviewSrc === effectivePreviewImage;
+  const isImageLoaded =
+    Boolean(effectivePreviewImage?.startsWith("data:")) ||
+    loadedPreviewSrc === effectivePreviewImage;
 
   useEffect(() => {
     const img = imgRef.current;
-    if (effectivePreviewImage && img?.complete && img.naturalWidth > 0) {
-      setLoadedPreviewSrc(effectivePreviewImage);
+    if (!effectivePreviewImage || !img) return;
+    if (img.complete) {
+      if (img.naturalWidth > 0) {
+        setLoadedPreviewSrc(effectivePreviewImage);
+      } else if (
+        priority ||
+        effectivePreviewImage.startsWith("data:") ||
+        Boolean(img.currentSrc)
+      ) {
+        markPreviewFailed(effectivePreviewImage);
+      }
     }
-  }, [effectivePreviewImage]);
+  }, [effectivePreviewImage, priority, markPreviewFailed]);
 
   return (
     <>
@@ -302,10 +315,7 @@ function ComponentCardInner({
                   markPreviewFailed(effectivePreviewImage);
                 }
               }}
-              className={cn(
-                "relative z-10 w-full h-full object-contain pointer-events-none select-none transition-transform duration-300 group-hover:scale-[1.02]",
-                isImageLoaded ? "opacity-100" : "opacity-0"
-              )}
+              className="relative z-10 w-full h-full object-contain pointer-events-none select-none opacity-100 transition-transform duration-300 group-hover:scale-[1.02]"
             />
           ) : (
             <div className="relative z-10 flex flex-col items-center justify-center gap-2.5 px-6 text-center select-none pointer-events-none">

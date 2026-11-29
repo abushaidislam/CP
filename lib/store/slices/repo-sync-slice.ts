@@ -1,4 +1,5 @@
 import {
+  cacheComponentPreview,
   getCachedPreviewSync,
   loadBrowserCachedPreviews,
   setCachedPreviewSync,
@@ -8,6 +9,16 @@ import {
   DEFAULT_TEMPLATE_PREVIEWS,
   normalizeStudioFiles,
 } from "../default-previews";
+
+function isUsablePreview(preview?: string | null): preview is string {
+  return Boolean(
+    typeof preview === "string" &&
+      preview.length > 0 &&
+      preview !== "./preview.png" &&
+      !preview.startsWith("./") &&
+      preview !== DEFAULT_TEMPLATE_PREVIEWS["blank"]
+  );
+}
 import type {
   ComponentVariant,
   RepoGitInfo,
@@ -134,7 +145,6 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
 
       set((state) => {
         const nextUserComponents: Record<string, UserComponent> = {
-          ...(cachedComponents || {}),
           ...(state.userComponents || {}),
         };
         let changed = false;
@@ -142,7 +152,13 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
 
         if (hasCachedComponents) {
           for (const [id, cachedComp] of Object.entries(cachedComponents!)) {
-            if (!nextUserComponents[id] && cachedComp && !deletedSet.has(id)) {
+            // Only restore unsaved local drafts from IndexedDB so deleted repo components never resurrect
+            if (
+              !nextUserComponents[id] &&
+              cachedComp &&
+              cachedComp.savedInRepo === false &&
+              !deletedSet.has(id)
+            ) {
               nextUserComponents[id] = {
                 ...cachedComp,
                 files: normalizeStudioFiles(cachedComp.files),
@@ -155,20 +171,22 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
         for (const [id, comp] of Object.entries(nextUserComponents)) {
           if (!comp) continue;
           const cachedImg = previews[id];
-          if (!cachedImg || cachedImg === DEFAULT_TEMPLATE_PREVIEWS["blank"]) {
+          if (!isUsablePreview(cachedImg)) {
             continue;
           }
-          const isPlaceholder =
-            !comp.previewImage ||
-            comp.previewImage === "./preview.png" ||
-            comp.previewImage === DEFAULT_TEMPLATE_PREVIEWS["blank"];
+          const isPlaceholder = !isUsablePreview(comp.previewImage);
           const hasAuthoritativeRepoPreview = Boolean(
             comp.savedInRepo !== false &&
               comp.previewImage?.startsWith("/api/repo-sync/preview/")
           );
           // Only hydrate from browser cache when the component lacks an authoritative server preview URL
           // or has unsaved local edits whose captured preview lives in browser cache.
-          if (isPlaceholder || (!hasAuthoritativeRepoPreview && comp.savedInRepo === false && comp.previewImage !== cachedImg)) {
+          if (
+            isPlaceholder ||
+            (!hasAuthoritativeRepoPreview &&
+              comp.savedInRepo === false &&
+              comp.previewImage !== cachedImg)
+          ) {
             nextUserComponents[id] = {
               ...comp,
               previewImage: cachedImg,
@@ -209,19 +227,25 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
 
       for (const summary of summaries) {
         const existing = nextUserComponents[summary.id];
-        const existingIsPlaceholder =
-          !existing?.previewImage ||
-          existing.previewImage === "./preview.png" ||
-          existing.previewImage === DEFAULT_TEMPLATE_PREVIEWS["blank"];
+        const hasUsableSummaryPreview = isUsablePreview(summary.previewImage);
+        const existingIsPlaceholder = !isUsablePreview(existing?.previewImage);
+        const cachedSync = getCachedPreviewSync(summary.id);
         const resolvedPreview =
-          summary.previewImage ||
-          getCachedPreviewSync(summary.id) ||
+          (hasUsableSummaryPreview ? summary.previewImage : undefined) ||
+          (isUsablePreview(cachedSync) ? cachedSync : undefined) ||
           (!existingIsPlaceholder ? existing?.previewImage : undefined) ||
           DEFAULT_TEMPLATE_PREVIEWS[summary.id] ||
           DEFAULT_TEMPLATE_PREVIEWS["blank"];
 
-        if (resolvedPreview && resolvedPreview !== DEFAULT_TEMPLATE_PREVIEWS["blank"]) {
+        if (isUsablePreview(resolvedPreview)) {
           setCachedPreviewSync(summary.id, resolvedPreview);
+          if (
+            hasUsableSummaryPreview &&
+            summary.previewImage!.startsWith("/api/repo-sync/preview/") &&
+            existing?.previewImage !== summary.previewImage
+          ) {
+            void cacheComponentPreview(summary.id, summary.previewImage!);
+          }
         }
 
         if (!existing) {
@@ -252,12 +276,14 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
           const shouldUpdateMeta =
             existing.savedInRepo !== false &&
             (summary.updatedAt || 0) >= (existing.updatedAt || 0);
+          const hasUnsavedLocalPng =
+            existing.savedInRepo === false &&
+            Boolean(existing.previewImage?.startsWith("data:image/png;base64,"));
           const needsPreviewUpgrade =
-            Boolean(summary.previewImage) &&
-            existing.previewImage !== summary.previewImage &&
-            (existingIsPlaceholder ||
-              shouldUpdateMeta ||
-              !existing.previewImage?.startsWith("data:image/png;base64,"));
+            (hasUsableSummaryPreview &&
+              existing.previewImage !== summary.previewImage &&
+              !hasUnsavedLocalPng) ||
+            (existingIsPlaceholder && isUsablePreview(resolvedPreview));
 
           if (shouldUpdateMeta || needsPreviewUpgrade || !existing.repoSlug) {
             nextUserComponents[summary.id] = {
@@ -396,9 +422,15 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
       const normalizedFiles = normalizeStudioFiles(fetched.files);
       set((state) => {
         const existing = state.userComponents?.[fetched.id];
+        const resolvedFetchedPreview = isUsablePreview(fetched.previewImage)
+          ? fetched.previewImage
+          : isUsablePreview(existing?.previewImage)
+          ? existing.previewImage
+          : undefined;
         const mergedComp: UserComponent = {
           ...(existing || {}),
           ...fetched,
+          previewImage: resolvedFetchedPreview,
           files: normalizedFiles,
           savedInRepo: true,
           filesLoaded: true,
@@ -636,6 +668,7 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
             : existing.previewImage;
         if (nextPreviewImage && nextPreviewImage !== DEFAULT_TEMPLATE_PREVIEWS["blank"]) {
           setCachedPreviewSync(targetId, nextPreviewImage);
+          void cacheComponentPreview(targetId, nextPreviewImage);
         }
         return {
           repoSyncStatus: "synced",
@@ -923,8 +956,18 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
         for (const [id, comp] of Object.entries(nextUserComponents)) {
           const rec = recordMap.get(id);
           if (rec) {
+            const nextPreviewImage =
+              comp.previewImage?.startsWith("data:image/png;base64,") ||
+              comp.previewImage?.startsWith("/api/repo-sync/preview/")
+                ? `/api/repo-sync/preview/${encodeURIComponent(rec.slug)}?v=${Math.floor(rec.lastRepoSyncAt)}`
+                : comp.previewImage;
+            if (isUsablePreview(nextPreviewImage)) {
+              setCachedPreviewSync(id, nextPreviewImage);
+              void cacheComponentPreview(id, nextPreviewImage);
+            }
             nextUserComponents[id] = {
               ...comp,
+              previewImage: nextPreviewImage,
               repoSlug: rec.slug,
               savedInRepo: true,
               lastRepoSyncAt: rec.lastRepoSyncAt,

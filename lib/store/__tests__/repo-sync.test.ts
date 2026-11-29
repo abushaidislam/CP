@@ -5,7 +5,7 @@ import path from "path";
 import { NextRequest } from "next/server";
 import { GET, POST, toComponentSlug } from "@/app/api/repo-sync/route";
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
-import { DEFAULT_TEMPLATE_PREVIEWS } from "@/lib/store/studio-store";
+import { DEFAULT_TEMPLATE_PREVIEWS, useStudioStore } from "@/lib/store/studio-store";
 import { createOwnerSessionToken } from "@/lib/security/api-guard";
 
 describe("Project Repository & GitHub Component Persistence (/api/repo-sync)", () => {
@@ -169,5 +169,103 @@ describe("Project Repository & GitHub Component Persistence (/api/repo-sync)", (
         process.cwd = originalCwd;
         await fs.rm(tmpDir, { recursive: true, force: true });
       }
+  });
+
+  it("seedRepoSummaries ignores ./preview.png placeholders, upgrades synced previews, and preserves unsaved local captures", () => {
+    const store = useStudioStore.getState();
+    const prevComponents = store.userComponents;
+
+    try {
+      useStudioStore.setState({
+        userComponents: {
+          "existing-synced": {
+            id: "existing-synced",
+            name: "Existing Synced",
+            description: "",
+            category: "Cards",
+            isBuiltIn: false,
+            createdAt: 1000,
+            updatedAt: 1000,
+            files: { "component.tsx": "", "default.tsx": "", "demo.tsx": "", "index.css": "" },
+            dependencies: [],
+            previewImage: "/api/repo-sync/preview/existing-synced?v=1000",
+            repoSlug: "existing-synced",
+            savedInRepo: true,
+          },
+          "unsaved-local": {
+            id: "unsaved-local",
+            name: "Unsaved Local",
+            description: "",
+            category: "Buttons",
+            isBuiltIn: false,
+            createdAt: 1000,
+            updatedAt: 2000,
+            files: { "component.tsx": "", "default.tsx": "", "demo.tsx": "", "index.css": "" },
+            dependencies: [],
+            previewImage: "data:image/png;base64,LOCAL_CAPTURE",
+            repoSlug: "unsaved-local",
+            savedInRepo: false,
+          },
+        },
+      });
+
+      useStudioStore.getState().seedRepoSummaries([
+        {
+          id: "existing-synced",
+          repoSlug: "existing-synced",
+          repoPath: "registry/components/existing-synced",
+          name: "Existing Synced",
+          description: "",
+          category: "Cards",
+          isBuiltIn: false,
+          createdAt: 1000,
+          updatedAt: 2000,
+          lastRepoSyncAt: 2000,
+          dependencies: [],
+          previewImage: "./preview.png",
+        },
+        {
+          id: "unsaved-local",
+          repoSlug: "unsaved-local",
+          repoPath: "registry/components/unsaved-local",
+          name: "Unsaved Local",
+          description: "",
+          category: "Buttons",
+          isBuiltIn: false,
+          createdAt: 1000,
+          updatedAt: 1500,
+          lastRepoSyncAt: 1500,
+          dependencies: [],
+          previewImage: "/api/repo-sync/preview/unsaved-local?v=1500",
+        },
+        {
+          id: "new-repo-card",
+          repoSlug: "new-repo-card",
+          repoPath: "registry/components/new-repo-card",
+          name: "New Repo Card",
+          description: "",
+          category: "Cards",
+          isBuiltIn: false,
+          createdAt: 1000,
+          updatedAt: 3000,
+          lastRepoSyncAt: 3000,
+          dependencies: [],
+          previewImage: "/api/repo-sync/preview/new-repo-card?v=3000",
+        },
+      ]);
+
+      const next = useStudioStore.getState().userComponents;
+      expect(next["existing-synced"].previewImage).toBe(
+        "/api/repo-sync/preview/existing-synced?v=1000"
+      );
+      expect(next["unsaved-local"].previewImage).toBe(
+        "data:image/png;base64,LOCAL_CAPTURE"
+      );
+      expect(next["new-repo-card"].previewImage).toBe(
+        "/api/repo-sync/preview/new-repo-card?v=3000"
+      );
+    } finally {
+      useStudioStore.setState({ userComponents: prevComponents });
+    }
   });
 });

@@ -95,6 +95,15 @@ export function resolveSafeComponentDir(cwd: string, slug: string): string {
   return targetDir;
 }
 
+export function isUsablePreviewRef(preview?: string | null): preview is string {
+  return Boolean(
+    typeof preview === "string" &&
+      preview.length > 0 &&
+      preview !== "./preview.png" &&
+      !preview.startsWith("./")
+  );
+}
+
 export function buildPreviewImageUrl(slug: string, version?: number): string {
   const safeSlug = encodeURIComponent(slug);
   const v = version && Number.isFinite(version) ? Math.floor(version) : 1;
@@ -205,6 +214,7 @@ export async function readRegistrySummaries(
   }
 
   // Merge: if present in both, newest wins. If in Redis only, include it.
+  // Never let a disk-relative placeholder ("./preview.png") from Redis clobber a resolved preview URL.
   const summaryMap = new Map<string, RepoSummaryComponent>();
   for (const s of diskSummaries) {
     summaryMap.set(s.repoSlug, s);
@@ -212,9 +222,29 @@ export async function readRegistrySummaries(
   for (const r of redisSummaries) {
     const existing = summaryMap.get(r.repoSlug);
     if (!existing || (r.updatedAt || 0) >= (existing.updatedAt || 0)) {
+      const hasDiskPreviewUrl = Boolean(
+        existing?.previewImage?.startsWith("/api/repo-sync/preview/")
+      );
+      const versionStamp =
+        r.lastRepoSyncAt ||
+        r.updatedAt ||
+        existing?.lastRepoSyncAt ||
+        existing?.updatedAt ||
+        1;
+      let resolvedPreview: string | undefined;
+      if (isUsablePreviewRef(r.previewImage)) {
+        resolvedPreview =
+          r.previewImage.startsWith("/api/repo-sync/preview/") && hasDiskPreviewUrl
+            ? buildPreviewImageUrl(r.repoSlug, versionStamp)
+            : r.previewImage;
+      } else if (hasDiskPreviewUrl) {
+        resolvedPreview = buildPreviewImageUrl(r.repoSlug, versionStamp);
+      } else if (isUsablePreviewRef(existing?.previewImage)) {
+        resolvedPreview = existing.previewImage;
+      }
       summaryMap.set(r.repoSlug, {
         ...r,
-        previewImage: r.previewImage || existing?.previewImage,
+        previewImage: resolvedPreview,
       });
     }
   }
@@ -271,6 +301,24 @@ export async function readSingleRepoComponent(
   try {
     const redisComp = await getRedisComponent(idOrSlug);
     if (redisComp) {
+      if (!isUsablePreviewRef(redisComp.component.previewImage)) {
+        const slug = redisComp.manifest.slug || toComponentSlug(idOrSlug);
+        let resolvedPreview: string | undefined;
+        try {
+          const diskDir = resolveSafeComponentDir(cwd, slug);
+          if (await hasNonEmptyFile(path.join(diskDir, "preview.png"))) {
+            const versionStamp =
+              redisComp.manifest.lastRepoSyncAt ||
+              redisComp.manifest.updatedAt ||
+              1;
+            resolvedPreview = buildPreviewImageUrl(slug, versionStamp);
+          }
+        } catch {
+          // Ignore invalid slug or missing disk dir
+        }
+        redisComp.manifest.previewImage = resolvedPreview;
+        redisComp.component.previewImage = resolvedPreview;
+      }
       return redisComp;
     }
   } catch {

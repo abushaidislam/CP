@@ -11,7 +11,9 @@ const memoryPreviewCache = new Map<string, string>();
 let memoryComponentsCache: Record<string, UserComponent> | null = null;
 
 function isValidPreview(preview?: string | null): preview is string {
-  if (!preview || preview === "./preview.png") return false;
+  if (!preview || preview === "./preview.png" || preview.startsWith("./")) {
+    return false;
+  }
   // Never cache the generic blank wireframe placeholder SVG
   if (preview.includes("id%3D%22bl-grid%22") || preview.includes('id="bl-grid"')) {
     return false;
@@ -115,10 +117,9 @@ export async function cacheComponentPreview(
 
   if (typeof window === "undefined") return;
 
-  // Native HTTP preview URLs are cached directly by the browser HTTP cache via immutable ETag headers.
-  if (previewImage.startsWith("/api/repo-sync/preview/")) return;
+  const isHttpPreviewUrl = previewImage.startsWith("/api/repo-sync/preview/");
 
-  // 1. Save in IndexedDB
+  // 1. Save in IndexedDB (also replaces any older base64 capture with the lightweight HTTP URL)
   try {
     const db = await openPreviewDatabase();
     if (db) {
@@ -133,20 +134,24 @@ export async function cacheComponentPreview(
     // Ignore IndexedDB quota/private mode errors
   }
 
-  // 2. Also store in Browser CacheStorage API for fast native HTTP/Cache lookup
+  // 2. Store non-HTTP previews in CacheStorage; evict stale base64 blobs when promoted to HTTP URL
   try {
     if ("caches" in window) {
       const cache = await window.caches.open(CACHE_STORAGE_NAME);
       const cacheUrl = `/__studio_preview_cache__/${encodeURIComponent(componentId)}`;
-      await cache.put(
-        cacheUrl,
-        new Response(previewImage, {
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8",
-            "Cache-Control": "public, max-age=31536000, immutable",
-          },
-        })
-      );
+      if (isHttpPreviewUrl) {
+        await cache.delete(cacheUrl);
+      } else {
+        await cache.put(
+          cacheUrl,
+          new Response(previewImage, {
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8",
+              "Cache-Control": "public, max-age=31536000, immutable",
+            },
+          })
+        );
+      }
     }
   } catch {
     // Ignore CacheStorage errors
