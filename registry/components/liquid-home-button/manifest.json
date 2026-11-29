@@ -6,8 +6,8 @@
   "category": "Buttons",
   "isBuiltIn": false,
   "createdAt": 1795587867447,
-  "updatedAt": 1795588944672,
-  "lastRepoSyncAt": 1795588949593,
+  "updatedAt": 1795965171476,
+  "lastRepoSyncAt": 1795965180759,
   "dependencies": [
     "framer-motion"
   ],

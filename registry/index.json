@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T15:12:22.456Z",
-  "totalComponents": 98,
+  "updatedAt": "2026-11-29T15:13:00.903Z",
+  "totalComponents": 97,
   "components": [
     {
-      "id": "tactile-media-transport",
-      "slug": "tactile-media-transport",
-      "name": "TactileMediaTransport",
-      "description": "Braun-inspired tactile 5-key mechanical media transport deck with sculpted concave brushed-aluminum keycaps, depressed under-bezel bounce glow, latching/momentary switch physics, keyboard roving focus, and synthesized Web Audio clicks.",
-      "category": "Widgets",
+      "id": "liquid-home-button",
+      "slug": "liquid-home-button",
+      "name": "LiquidHomeButton",
+      "description": "Spatial liquid-glass pill button featuring a concentric chromatic dispersion prism ring, orbiting white-hot caustic light arcs, and brushed-silver Home iconography with tactile spring feedback.",
+      "category": "Buttons",
       "isBuiltIn": false,
-      "updatedAt": 1795965133426,
-      "lastRepoSyncAt": 1795965142104,
-      "path": "registry/components/tactile-media-transport",
+      "updatedAt": 1795965171476,
+      "lastRepoSyncAt": 1795965180759,
+      "path": "registry/components/liquid-home-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -468,27 +468,6 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
-      ]
-    },
-    {
-      "id": "liquid-home-button",
-      "slug": "liquid-home-button",
-      "name": "LiquidHomeButton",
-      "description": "Spatial liquid-glass pill button featuring a concentric chromatic dispersion prism ring, orbiting white-hot caustic light arcs, and brushed-silver Home iconography with tactile spring feedback.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1795588944672,
-      "lastRepoSyncAt": 1795588949593,
-      "path": "registry/components/liquid-home-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
       ]
     },
     {
