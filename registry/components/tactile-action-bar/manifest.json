@@ -6,13 +6,13 @@
   "category": "Buttons",
   "isBuiltIn": false,
   "createdAt": 1795701192079,
-  "updatedAt": 1795701192079,
-  "lastRepoSyncAt": 1795701192079,
+  "updatedAt": 1795968905776,
+  "lastRepoSyncAt": 1795968914261,
   "dependencies": [
     "framer-motion",
     "lucide-react"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",

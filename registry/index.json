@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T16:09:27.699Z",
+  "updatedAt": "2026-11-29T16:15:14.620Z",
   "totalComponents": 98,
   "components": [
     {
-      "id": "obsidian-calligraphic-icon",
-      "slug": "obsidian-calligraphic-icon",
-      "name": "ObsidianCalligraphicIcon",
-      "description": "An animated anodized obsidian squircle app icon featuring sequential calligraphic brushstroke reveal, living ambient levitation, macOS dock bounce, and critically damped 3D pointer tilt.",
-      "category": "Effects",
+      "id": "tactile-action-bar",
+      "slug": "tactile-action-bar",
+      "name": "TactileActionBar",
+      "description": "Tactile session action bar pairing an emerald glossy toggle switch with a crisp elevated white Invite button and a sculptural violet Join now CTA, featuring critically-damped Framer Motion spring physics and event-driven sheen feedback.",
+      "category": "Buttons",
       "isBuiltIn": false,
-      "updatedAt": 1795968558442,
-      "lastRepoSyncAt": 1795968567277,
-      "path": "registry/components/obsidian-calligraphic-icon",
+      "updatedAt": 1795968905776,
+      "lastRepoSyncAt": 1795968914261,
+      "path": "registry/components/tactile-action-bar",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,7 +21,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -391,27 +392,6 @@
       ]
     },
     {
-      "id": "tactile-action-bar",
-      "slug": "tactile-action-bar",
-      "name": "TactileActionBar",
-      "description": "Tactile session action bar pairing an emerald glossy toggle switch with a crisp elevated white Invite button and a sculptural violet Join now CTA, featuring critically-damped Framer Motion spring physics and event-driven sheen feedback.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1795701192079,
-      "lastRepoSyncAt": 1795701192079,
-      "path": "registry/components/tactile-action-bar",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
       "id": "ascii-spotlight-error",
       "slug": "ascii-spotlight-error",
       "name": "AsciiSpotlightError",
@@ -429,6 +409,27 @@
         "preview.png"
       ],
       "dependencies": []
+    },
+    {
+      "id": "obsidian-calligraphic-icon",
+      "slug": "obsidian-calligraphic-icon",
+      "name": "ObsidianCalligraphicIcon",
+      "description": "An anodized grainy obsidian squircle app icon featuring a sculpted brushed-platinum calligraphic mark, metallic bezel specular rim, and critically damped 3D pointer tilt with cursor-tracked sheen.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1795597913556,
+      "lastRepoSyncAt": 1795597918882,
+      "path": "registry/components/obsidian-calligraphic-icon",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
     },
     {
       "id": "liquid-morph-text",
