@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T11:13:20.178Z",
+  "updatedAt": "2026-11-29T11:13:43.625Z",
   "totalComponents": 96,
   "components": [
     {
@@ -10,8 +10,8 @@
       "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
       "category": "Custom",
       "isBuiltIn": false,
-      "updatedAt": 1795950791558,
-      "lastRepoSyncAt": 1795950799821,
+      "updatedAt": 1795950814989,
+      "lastRepoSyncAt": 1795950823500,
       "path": "registry/components/photo-box",
       "files": [
         "component.tsx",
