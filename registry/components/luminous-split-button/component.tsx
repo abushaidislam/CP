@@ -15,7 +15,14 @@ function cn(...classes: Array<string | false | null | undefined>): string {
 }
 
 export type SplitButtonSize = "sm" | "md" | "lg";
-export type SplitButtonVariant = "violet" | "indigo" | "emerald" | "rose";
+export type SplitButtonVariant =
+  | "violet"
+  | "indigo"
+  | "sky"
+  | "emerald"
+  | "amber"
+  | "rose"
+  | "white";
 export type SplitButtonTheme = "auto" | "dark" | "light";
 
 export interface SplitButtonMenuItem {
@@ -151,17 +158,22 @@ interface VariantTokens {
   glowAutoClass: string;
   glowDarkClass: string;
   glowLightClass: string;
+  textClass: string;
   divider: string;
   plusBadgeFill: string;
   plusStroke: string;
   chevronColor: string;
   segmentHover: string;
+  sheenGradient: string;
   focusRing: string;
   menuAccentText: string;
   menuItemActiveBg: string;
   iconTileHover: string;
   iconTileSelected: string;
 }
+
+const DEFAULT_SHEEN =
+  "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 50%, transparent 100%)";
 
 const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
   violet: {
@@ -177,11 +189,13 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
       "shadow-[0_0_0_1px_rgba(12,8,19,0.9),0_8px_26px_-2px_rgba(107,45,243,0.56),0_0_38px_2px_rgba(114,54,245,0.34)]",
     glowLightClass:
       "shadow-[0_8px_24px_-4px_rgba(104,39,242,0.42),0_2px_8px_-1px_rgba(104,39,242,0.28)]",
+    textClass: "text-white",
     divider: "rgba(215, 196, 255, 0.28)",
     plusBadgeFill: "#d7c4ff",
     plusStroke: "#6726f2",
     chevronColor: "#e3bbff",
     segmentHover: "rgba(255, 255, 255, 0.11)",
+    sheenGradient: DEFAULT_SHEEN,
     focusRing: "focus-visible:ring-[#c4a8ff]",
     menuAccentText: "text-violet-600 dark:text-[#c7a8ff]",
     menuItemActiveBg: "bg-violet-500/[0.08] dark:bg-violet-500/15",
@@ -203,11 +217,13 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
       "shadow-[0_0_0_1px_rgba(10,12,24,0.9),0_8px_26px_-2px_rgba(79,70,229,0.54),0_0_38px_2px_rgba(99,102,241,0.32)]",
     glowLightClass:
       "shadow-[0_8px_24px_-4px_rgba(79,70,229,0.38),0_2px_8px_-1px_rgba(79,70,229,0.24)]",
+    textClass: "text-white",
     divider: "rgba(199, 210, 254, 0.28)",
     plusBadgeFill: "#c7d2fe",
     plusStroke: "#434ee8",
     chevronColor: "#dbeafe",
     segmentHover: "rgba(255, 255, 255, 0.11)",
+    sheenGradient: DEFAULT_SHEEN,
     focusRing: "focus-visible:ring-indigo-300",
     menuAccentText: "text-indigo-600 dark:text-indigo-300",
     menuItemActiveBg: "bg-indigo-500/[0.08] dark:bg-indigo-500/15",
@@ -215,6 +231,34 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
       "group-hover:border-indigo-200/90 group-hover:bg-indigo-50/90 group-hover:text-indigo-600 dark:group-hover:border-indigo-500/30 dark:group-hover:bg-indigo-500/15 dark:group-hover:text-indigo-300",
     iconTileSelected:
       "border-indigo-200 bg-indigo-50 text-indigo-600 dark:border-indigo-500/35 dark:bg-indigo-500/20 dark:text-indigo-200",
+  },
+  sky: {
+    surfaceGradient:
+      "linear-gradient(180deg, #0ea5e9 0%, #0284c7 48%, #048cd0 82%, #17a8eb 100%)",
+    borderGradient:
+      "linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 50%, #38bdf8 100%)",
+    innerShadow:
+      "inset 0 1px 1px rgba(255, 255, 255, 0.34), inset 0 -1px 1px rgba(125, 211, 252, 0.36), inset 0 0 12px rgba(56, 189, 248, 0.25)",
+    glowAutoClass:
+      "shadow-[0_8px_24px_-4px_rgba(2,132,199,0.38),0_2px_8px_-1px_rgba(2,132,199,0.24)] dark:shadow-[0_0_0_1px_rgba(6,16,24,0.9),0_8px_26px_-2px_rgba(14,165,233,0.48),0_0_36px_2px_rgba(14,165,233,0.28)]",
+    glowDarkClass:
+      "shadow-[0_0_0_1px_rgba(6,16,24,0.9),0_8px_26px_-2px_rgba(14,165,233,0.48),0_0_36px_2px_rgba(14,165,233,0.28)]",
+    glowLightClass:
+      "shadow-[0_8px_24px_-4px_rgba(2,132,199,0.38),0_2px_8px_-1px_rgba(2,132,199,0.24)]",
+    textClass: "text-white",
+    divider: "rgba(186, 230, 253, 0.28)",
+    plusBadgeFill: "#bae6fd",
+    plusStroke: "#0284c7",
+    chevronColor: "#e0f2fe",
+    segmentHover: "rgba(255, 255, 255, 0.12)",
+    sheenGradient: DEFAULT_SHEEN,
+    focusRing: "focus-visible:ring-sky-300",
+    menuAccentText: "text-sky-600 dark:text-sky-300",
+    menuItemActiveBg: "bg-sky-500/[0.08] dark:bg-sky-500/15",
+    iconTileHover:
+      "group-hover:border-sky-200/90 group-hover:bg-sky-50/90 group-hover:text-sky-600 dark:group-hover:border-sky-500/30 dark:group-hover:bg-sky-500/15 dark:group-hover:text-sky-300",
+    iconTileSelected:
+      "border-sky-200 bg-sky-50 text-sky-600 dark:border-sky-500/35 dark:bg-sky-500/20 dark:text-sky-200",
   },
   emerald: {
     surfaceGradient:
@@ -229,11 +273,13 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
       "shadow-[0_0_0_1px_rgba(6,20,16,0.9),0_8px_26px_-2px_rgba(16,185,129,0.46),0_0_36px_2px_rgba(16,185,129,0.26)]",
     glowLightClass:
       "shadow-[0_8px_24px_-4px_rgba(5,150,105,0.36),0_2px_8px_-1px_rgba(5,150,105,0.22)]",
+    textClass: "text-white",
     divider: "rgba(167, 243, 208, 0.28)",
     plusBadgeFill: "#bbf7d0",
     plusStroke: "#059669",
     chevronColor: "#d1fae5",
     segmentHover: "rgba(255, 255, 255, 0.12)",
+    sheenGradient: DEFAULT_SHEEN,
     focusRing: "focus-visible:ring-emerald-300",
     menuAccentText: "text-emerald-600 dark:text-emerald-300",
     menuItemActiveBg: "bg-emerald-500/[0.08] dark:bg-emerald-500/15",
@@ -241,6 +287,34 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
       "group-hover:border-emerald-200/90 group-hover:bg-emerald-50/90 group-hover:text-emerald-600 dark:group-hover:border-emerald-500/30 dark:group-hover:bg-emerald-500/15 dark:group-hover:text-emerald-300",
     iconTileSelected:
       "border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-500/35 dark:bg-emerald-500/20 dark:text-emerald-200",
+  },
+  amber: {
+    surfaceGradient:
+      "linear-gradient(180deg, #f59e0b 0%, #d97706 48%, #e07f08 82%, #f09a11 100%)",
+    borderGradient:
+      "linear-gradient(180deg, #fcd34d 0%, #f59e0b 50%, #fbbf24 100%)",
+    innerShadow:
+      "inset 0 1px 1px rgba(255, 255, 255, 0.34), inset 0 -1px 1px rgba(252, 211, 77, 0.36), inset 0 0 12px rgba(251, 191, 36, 0.24)",
+    glowAutoClass:
+      "shadow-[0_8px_24px_-4px_rgba(217,119,6,0.36),0_2px_8px_-1px_rgba(217,119,6,0.22)] dark:shadow-[0_0_0_1px_rgba(24,14,4,0.9),0_8px_26px_-2px_rgba(245,158,11,0.46),0_0_36px_2px_rgba(245,158,11,0.26)]",
+    glowDarkClass:
+      "shadow-[0_0_0_1px_rgba(24,14,4,0.9),0_8px_26px_-2px_rgba(245,158,11,0.46),0_0_36px_2px_rgba(245,158,11,0.26)]",
+    glowLightClass:
+      "shadow-[0_8px_24px_-4px_rgba(217,119,6,0.36),0_2px_8px_-1px_rgba(217,119,6,0.22)]",
+    textClass: "text-white",
+    divider: "rgba(254, 243, 199, 0.3)",
+    plusBadgeFill: "#fef3c7",
+    plusStroke: "#b45309",
+    chevronColor: "#fef3c7",
+    segmentHover: "rgba(255, 255, 255, 0.12)",
+    sheenGradient: DEFAULT_SHEEN,
+    focusRing: "focus-visible:ring-amber-300",
+    menuAccentText: "text-amber-600 dark:text-amber-300",
+    menuItemActiveBg: "bg-amber-500/[0.08] dark:bg-amber-500/15",
+    iconTileHover:
+      "group-hover:border-amber-200/90 group-hover:bg-amber-50/90 group-hover:text-amber-600 dark:group-hover:border-amber-500/30 dark:group-hover:bg-amber-500/15 dark:group-hover:text-amber-300",
+    iconTileSelected:
+      "border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-500/35 dark:bg-amber-500/20 dark:text-amber-200",
   },
   rose: {
     surfaceGradient:
@@ -255,11 +329,13 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
       "shadow-[0_0_0_1px_rgba(24,6,12,0.9),0_8px_26px_-2px_rgba(225,29,72,0.5),0_0_36px_2px_rgba(244,63,94,0.28)]",
     glowLightClass:
       "shadow-[0_8px_24px_-4px_rgba(225,29,72,0.38),0_2px_8px_-1px_rgba(225,29,72,0.22)]",
+    textClass: "text-white",
     divider: "rgba(254, 205, 211, 0.28)",
     plusBadgeFill: "#fecdd3",
     plusStroke: "#e11d48",
     chevronColor: "#ffe4e6",
     segmentHover: "rgba(255, 255, 255, 0.12)",
+    sheenGradient: DEFAULT_SHEEN,
     focusRing: "focus-visible:ring-rose-300",
     menuAccentText: "text-rose-600 dark:text-rose-300",
     menuItemActiveBg: "bg-rose-500/[0.08] dark:bg-rose-500/15",
@@ -267,6 +343,35 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
       "group-hover:border-rose-200/90 group-hover:bg-rose-50/90 group-hover:text-rose-600 dark:group-hover:border-rose-500/30 dark:group-hover:bg-rose-500/15 dark:group-hover:text-rose-300",
     iconTileSelected:
       "border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/35 dark:bg-rose-500/20 dark:text-rose-200",
+  },
+  white: {
+    surfaceGradient:
+      "linear-gradient(180deg, #ffffff 0%, #f8f9fb 48%, #f3f5f8 82%, #fbfcfe 100%)",
+    borderGradient:
+      "linear-gradient(180deg, #ffffff 0%, #d4d8e1 50%, #e5e8ef 100%)",
+    innerShadow:
+      "inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.06), inset 0 0 10px rgba(255, 255, 255, 0.8)",
+    glowAutoClass:
+      "shadow-[0_0_0_1px_rgba(15,23,42,0.08),0_8px_24px_-4px_rgba(15,23,42,0.12),0_2px_8px_-1px_rgba(15,23,42,0.06)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.16),0_8px_26px_-2px_rgba(255,255,255,0.22),0_0_34px_2px_rgba(255,255,255,0.14)]",
+    glowDarkClass:
+      "shadow-[0_0_0_1px_rgba(255,255,255,0.16),0_8px_26px_-2px_rgba(255,255,255,0.22),0_0_34px_2px_rgba(255,255,255,0.14)]",
+    glowLightClass:
+      "shadow-[0_0_0_1px_rgba(15,23,42,0.08),0_8px_24px_-4px_rgba(15,23,42,0.12),0_2px_8px_-1px_rgba(15,23,42,0.06)]",
+    textClass: "text-zinc-900",
+    divider: "rgba(15, 23, 42, 0.12)",
+    plusBadgeFill: "#18181b",
+    plusStroke: "#ffffff",
+    chevronColor: "#3f3f46",
+    segmentHover: "rgba(15, 23, 42, 0.05)",
+    sheenGradient:
+      "linear-gradient(90deg, transparent 0%, rgba(148,163,184,0.22) 50%, transparent 100%)",
+    focusRing: "focus-visible:ring-zinc-400",
+    menuAccentText: "text-zinc-900 dark:text-zinc-100",
+    menuItemActiveBg: "bg-zinc-900/[0.06] dark:bg-white/10",
+    iconTileHover:
+      "group-hover:border-zinc-300 group-hover:bg-zinc-100 group-hover:text-zinc-900 dark:group-hover:border-white/25 dark:group-hover:bg-white/10 dark:group-hover:text-white",
+    iconTileSelected:
+      "border-zinc-300 bg-zinc-100 text-zinc-900 dark:border-white/25 dark:bg-white/15 dark:text-white",
   },
 };
 
@@ -618,8 +723,7 @@ const LuminousSplitButton = React.forwardRef<
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12"
               style={{
-                background:
-                  "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 50%, transparent 100%)",
+                background: tokens.sheenGradient,
               }}
             />
           )}
@@ -630,7 +734,8 @@ const LuminousSplitButton = React.forwardRef<
             disabled={disabled}
             onClick={handlePrimaryAction}
             className={cn(
-              "relative z-10 inline-flex items-center justify-center font-medium tracking-[-0.012em] text-white transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset",
+              "relative z-10 inline-flex items-center justify-center font-medium tracking-[-0.012em] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset",
+              tokens.textClass,
               sizeConfig.primaryPadding,
               sizeConfig.gap,
               sizeConfig.text,

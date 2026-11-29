@@ -12,38 +12,39 @@ import {
 const settings = {
   label: "New",
   size: "md",
-  variant: "violet",
   glow: true,
   disabled: false,
   theme: "auto",
 };
 
 const VALID_SIZES: SplitButtonSize[] = ["sm", "md", "lg"];
-const VALID_VARIANTS: SplitButtonVariant[] = [
-  "violet",
-  "indigo",
-  "emerald",
-  "rose",
-];
 const VALID_THEMES: SplitButtonTheme[] = ["auto", "dark", "light"];
+
+const SHOWCASE_VARIANTS: Array<{
+  variant: SplitButtonVariant;
+  name: string;
+}> = [
+  { variant: "violet", name: "Violet" },
+  { variant: "sky", name: "Sky" },
+  { variant: "emerald", name: "Emerald" },
+  { variant: "amber", name: "Amber" },
+  { variant: "rose", name: "Rose" },
+  { variant: "white", name: "White" },
+];
 
 export default function LuminousSplitButtonDemo(
   props: Partial<typeof settings>
 ) {
   const config = { ...settings, ...props };
   const [lastAction, setLastAction] = React.useState<string | null>(null);
+  const [openVariant, setOpenVariant] =
+    React.useState<SplitButtonVariant | null>(null);
 
   const size: SplitButtonSize = VALID_SIZES.includes(
     config.size as SplitButtonSize
   )
     ? (config.size as SplitButtonSize)
     : "md";
-
-  const variant: SplitButtonVariant = VALID_VARIANTS.includes(
-    config.variant as SplitButtonVariant
-  )
-    ? (config.variant as SplitButtonVariant)
-    : "violet";
 
   const theme: SplitButtonTheme = VALID_THEMES.includes(
     config.theme as SplitButtonTheme
@@ -56,26 +57,40 @@ export default function LuminousSplitButtonDemo(
       ? config.label
       : "New";
 
-  const handlePrimaryClick = () => {
-    setLastAction(`Created "${label}"`);
+  const handlePrimaryClick = (variantName: string) => {
+    setLastAction(`${variantName}: Created "${label}"`);
   };
 
-  const handleSelectItem = (item: SplitButtonMenuItem) => {
-    setLastAction(`Selected: ${item.label}`);
+  const handleSelectItem = (
+    variantName: string,
+    item: SplitButtonMenuItem
+  ) => {
+    setLastAction(`${variantName}: ${item.label}`);
   };
 
   return (
-    <div className="flex min-h-[340px] w-full flex-col items-center justify-center gap-4 p-8">
-      <LuminousSplitButton
-        label={label}
-        size={size}
-        variant={variant}
-        glow={Boolean(config.glow)}
-        disabled={Boolean(config.disabled)}
-        theme={theme}
-        onPrimaryClick={handlePrimaryClick}
-        onSelectItem={handleSelectItem}
-      />
+    <div className="flex min-h-[420px] w-full flex-col items-center justify-center gap-7 px-8 pb-36 pt-12">
+      <div className="flex max-w-[540px] flex-wrap items-center justify-center gap-5">
+        {SHOWCASE_VARIANTS.map(({ variant, name }) => {
+          const isOpen = openVariant === variant;
+          return (
+            <LuminousSplitButton
+              key={variant}
+              label={label}
+              size={size}
+              variant={variant}
+              glow={Boolean(config.glow)}
+              disabled={Boolean(config.disabled)}
+              theme={theme}
+              open={isOpen}
+              onOpenChange={(next) => setOpenVariant(next ? variant : null)}
+              onPrimaryClick={() => handlePrimaryClick(name)}
+              onSelectItem={(item) => handleSelectItem(name, item)}
+              className={isOpen ? "z-30" : "z-10"}
+            />
+          );
+        })}
+      </div>
       <p
         aria-live="polite"
         className="min-h-[18px] text-xs font-medium tracking-tight text-zinc-500 dark:text-zinc-400"

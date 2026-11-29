@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T15:37:09.174Z",
-  "totalComponents": 99,
+  "updatedAt": "2026-11-29T16:04:38.393Z",
+  "totalComponents": 98,
   "components": [
     {
-      "id": "kinetic-echo-text",
-      "slug": "kinetic-echo-text",
-      "name": "KineticEchoText",
-      "description": "Infinite telescopic kinetic typography effect that renders luminous Gaussian inner-glow glyph echoes expanding seamlessly from alternating corners at 60fps on HTML5 Canvas with zero external dependencies.",
-      "category": "Effects",
+      "id": "luminous-split-button",
+      "slug": "luminous-split-button",
+      "name": "LuminousSplitButton",
+      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
+      "category": "Buttons",
       "isBuiltIn": false,
-      "updatedAt": 1795966616610,
-      "lastRepoSyncAt": 1795966628833,
-      "path": "registry/components/kinetic-echo-text",
+      "updatedAt": 1795968268301,
+      "lastRepoSyncAt": 1795968278041,
+      "path": "registry/components/luminous-split-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -20,7 +20,10 @@
         "manifest.json",
         "preview.png"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     },
     {
       "id": "liquid-morph-footer",
@@ -63,28 +66,6 @@
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "luminous-split-button",
-      "slug": "luminous-split-button",
-      "name": "LuminousSplitButton",
-      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1795965536784,
-      "lastRepoSyncAt": 1795965545712,
-      "path": "registry/components/luminous-split-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
