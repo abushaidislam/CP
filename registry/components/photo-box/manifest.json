@@ -6,8 +6,8 @@
   "category": "Custom",
   "isBuiltIn": false,
   "createdAt": 1794925219975,
-  "updatedAt": 1795951466009,
-  "lastRepoSyncAt": 1795951475614,
+  "updatedAt": 1795951553696,
+  "lastRepoSyncAt": 1795951562111,
   "dependencies": [
     "framer-motion",
     "lucide-react"

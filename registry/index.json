@@ -1,27 +1,8 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T11:25:53.718Z",
+  "updatedAt": "2026-11-29T11:26:02.238Z",
   "totalComponents": 97,
   "components": [
-    {
-      "id": "ascii-editorial-showcase",
-      "slug": "ascii-editorial-showcase",
-      "name": "AsciiEditorialShowcase",
-      "description": "CAD-inspired monochrome editorial app footer aligned to a 48rem bordered rail with diagonal striped divider, 2-to-4 column metadata grid, outlined architectural site title, light/dark semantic theming, and a live 2D cellular ASCII fire canvas along the bottom stage.",
-      "category": "Navigation",
-      "isBuiltIn": false,
-      "updatedAt": 1795951543652,
-      "lastRepoSyncAt": 1795951553566,
-      "path": "registry/components/ascii-editorial-showcase",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": []
-    },
     {
       "id": "comp-1794925219975-ryx72",
       "slug": "photo-box",
@@ -29,9 +10,31 @@
       "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
       "category": "Custom",
       "isBuiltIn": false,
-      "updatedAt": 1795951402527,
-      "lastRepoSyncAt": 1795951410816,
+      "updatedAt": 1795951553696,
+      "lastRepoSyncAt": 1795951562111,
       "path": "registry/components/photo-box",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "ascii-editorial-showcase",
+      "slug": "ascii-editorial-showcase",
+      "name": "AsciiEditorialShowcase",
+      "description": "Full-bleed responsive 60fps cellular ASCII fire effect with upward heat-advection flame physics, organically mixed brand glyphs, dark inner flame eddies, rising sparks, interactive pointer wind stoking, and an optional minimalist live-clock header overlay.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1795950936082,
+      "lastRepoSyncAt": 1795950947221,
+      "path": "registry/components/ascii-editorial-showcase",
       "files": [
         "component.tsx",
         "default.tsx",
