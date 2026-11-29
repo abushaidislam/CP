@@ -64,28 +64,28 @@ const DEFAULT_ITEMS: SplitButtonMenuItem[] = [
   {
     id: "document",
     label: "New Document",
-    description: "Start a blank collaborative doc",
+    description: "Blank collaborative doc",
     shortcut: "⌘N",
     icon: <FilePlus2 className="h-4 w-4" />,
   },
   {
     id: "workspace",
     label: "New Project",
-    description: "Create a structured workspace",
+    description: "New team workspace",
     shortcut: "⇧⌘P",
     icon: <FolderPlus className="h-4 w-4" />,
   },
   {
     id: "branch",
     label: "New Branch",
-    description: "Fork from current production state",
+    description: "Fork current branch",
     shortcut: "⌘B",
     icon: <GitBranchPlus className="h-4 w-4" />,
   },
   {
     id: "ai-draft",
     label: "Generate with AI",
-    description: "Scaffold from a natural prompt",
+    description: "Scaffold from prompt",
     shortcut: "⌘K",
     icon: <Sparkles className="h-4 w-4" />,
   },
@@ -116,7 +116,7 @@ const SIZE_STYLES: Record<
     gap: "gap-2",
     iconSize: 16,
     chevronSize: 14,
-    menuWidth: "w-60",
+    menuWidth: "w-[272px]",
   },
   md: {
     height: "h-12",
@@ -128,7 +128,7 @@ const SIZE_STYLES: Record<
     gap: "gap-2.5",
     iconSize: 19,
     chevronSize: 16,
-    menuWidth: "w-64",
+    menuWidth: "w-[292px]",
   },
   lg: {
     height: "h-14",
@@ -140,7 +140,7 @@ const SIZE_STYLES: Record<
     gap: "gap-3",
     iconSize: 22,
     chevronSize: 18,
-    menuWidth: "w-72",
+    menuWidth: "w-[316px]",
   },
 };
 
@@ -159,6 +159,8 @@ interface VariantTokens {
   focusRing: string;
   menuAccentText: string;
   menuItemActiveBg: string;
+  iconTileHover: string;
+  iconTileSelected: string;
 }
 
 const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
@@ -182,7 +184,11 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
     segmentHover: "rgba(255, 255, 255, 0.11)",
     focusRing: "focus-visible:ring-[#c4a8ff]",
     menuAccentText: "text-violet-600 dark:text-[#c7a8ff]",
-    menuItemActiveBg: "bg-violet-500/10 dark:bg-violet-500/18",
+    menuItemActiveBg: "bg-violet-500/[0.08] dark:bg-violet-500/15",
+    iconTileHover:
+      "group-hover:border-violet-200/90 group-hover:bg-violet-50/90 group-hover:text-violet-600 dark:group-hover:border-violet-500/30 dark:group-hover:bg-violet-500/15 dark:group-hover:text-[#c7a8ff]",
+    iconTileSelected:
+      "border-violet-200 bg-violet-50 text-violet-600 dark:border-violet-500/35 dark:bg-violet-500/20 dark:text-[#d5beff]",
   },
   indigo: {
     surfaceGradient:
@@ -204,7 +210,11 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
     segmentHover: "rgba(255, 255, 255, 0.11)",
     focusRing: "focus-visible:ring-indigo-300",
     menuAccentText: "text-indigo-600 dark:text-indigo-300",
-    menuItemActiveBg: "bg-indigo-500/10 dark:bg-indigo-500/18",
+    menuItemActiveBg: "bg-indigo-500/[0.08] dark:bg-indigo-500/15",
+    iconTileHover:
+      "group-hover:border-indigo-200/90 group-hover:bg-indigo-50/90 group-hover:text-indigo-600 dark:group-hover:border-indigo-500/30 dark:group-hover:bg-indigo-500/15 dark:group-hover:text-indigo-300",
+    iconTileSelected:
+      "border-indigo-200 bg-indigo-50 text-indigo-600 dark:border-indigo-500/35 dark:bg-indigo-500/20 dark:text-indigo-200",
   },
   emerald: {
     surfaceGradient:
@@ -226,7 +236,11 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
     segmentHover: "rgba(255, 255, 255, 0.12)",
     focusRing: "focus-visible:ring-emerald-300",
     menuAccentText: "text-emerald-600 dark:text-emerald-300",
-    menuItemActiveBg: "bg-emerald-500/10 dark:bg-emerald-500/18",
+    menuItemActiveBg: "bg-emerald-500/[0.08] dark:bg-emerald-500/15",
+    iconTileHover:
+      "group-hover:border-emerald-200/90 group-hover:bg-emerald-50/90 group-hover:text-emerald-600 dark:group-hover:border-emerald-500/30 dark:group-hover:bg-emerald-500/15 dark:group-hover:text-emerald-300",
+    iconTileSelected:
+      "border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-500/35 dark:bg-emerald-500/20 dark:text-emerald-200",
   },
   rose: {
     surfaceGradient:
@@ -248,9 +262,23 @@ const VARIANT_TOKENS: Record<SplitButtonVariant, VariantTokens> = {
     segmentHover: "rgba(255, 255, 255, 0.12)",
     focusRing: "focus-visible:ring-rose-300",
     menuAccentText: "text-rose-600 dark:text-rose-300",
-    menuItemActiveBg: "bg-rose-500/10 dark:bg-rose-500/18",
+    menuItemActiveBg: "bg-rose-500/[0.08] dark:bg-rose-500/15",
+    iconTileHover:
+      "group-hover:border-rose-200/90 group-hover:bg-rose-50/90 group-hover:text-rose-600 dark:group-hover:border-rose-500/30 dark:group-hover:bg-rose-500/15 dark:group-hover:text-rose-300",
+    iconTileSelected:
+      "border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/35 dark:bg-rose-500/20 dark:text-rose-200",
   },
 };
+
+function parseShortcutTokens(shortcut: string): string[] {
+  if (shortcut.includes("+")) {
+    return shortcut
+      .split("+")
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+  return Array.from(shortcut).filter((char) => char.trim().length > 0);
+}
 
 function FilledPlusSquareIcon({
   size,
@@ -501,16 +529,16 @@ const LuminousSplitButton = React.forwardRef<
           : tokens.glowAutoClass;
 
   const menuSurfaceClass = isForcedDark
-    ? "bg-[#13141f]/95 border-[#2c2a42] text-zinc-100 shadow-[0_18px_42px_-8px_rgba(4,4,10,0.82)]"
+    ? "bg-[#12131d]/95 border-[#2b2942] text-zinc-100 shadow-[0_20px_48px_-12px_rgba(3,3,10,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]"
     : isForcedLight
-      ? "bg-white/95 border-zinc-200/90 text-zinc-900 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.16)]"
-      : "bg-white/95 dark:bg-[#13141f]/95 border-zinc-200/90 dark:border-[#2c2a42] text-zinc-900 dark:text-zinc-100 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.16)] dark:shadow-[0_18px_42px_-8px_rgba(4,4,10,0.82)]";
+      ? "bg-white/98 border-zinc-200/80 text-zinc-900 shadow-[0_20px_44px_-12px_rgba(15,23,42,0.14),0_4px_12px_-2px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.95)]"
+      : "bg-white/98 dark:bg-[#12131d]/95 border-zinc-200/80 dark:border-[#2b2942] text-zinc-900 dark:text-zinc-100 shadow-[0_20px_44px_-12px_rgba(15,23,42,0.14),0_4px_12px_-2px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_20px_48px_-12px_rgba(3,3,10,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]";
 
   const itemHoverClass = isForcedDark
-    ? "hover:bg-white/[0.06] focus-visible:bg-white/[0.08]"
+    ? "hover:bg-white/[0.05] focus-visible:bg-white/[0.07]"
     : isForcedLight
-      ? "hover:bg-zinc-100/90 focus-visible:bg-zinc-100"
-      : "hover:bg-zinc-100/90 dark:hover:bg-white/[0.06] focus-visible:bg-zinc-100 dark:focus-visible:bg-white/[0.08]";
+      ? "hover:bg-zinc-50 focus-visible:bg-zinc-100/80"
+      : "hover:bg-zinc-50 dark:hover:bg-white/[0.05] focus-visible:bg-zinc-100/80 dark:focus-visible:bg-white/[0.07]";
 
   const mutedTextClass = isForcedDark
     ? "text-zinc-400"
@@ -518,11 +546,17 @@ const LuminousSplitButton = React.forwardRef<
       ? "text-zinc-500"
       : "text-zinc-500 dark:text-zinc-400";
 
-  const shortcutClass = isForcedDark
-    ? "bg-white/[0.06] text-zinc-400 border-white/[0.08]"
+  const iconTileBaseClass = isForcedDark
+    ? "bg-white/[0.04] border-white/[0.08] text-zinc-400"
     : isForcedLight
-      ? "bg-zinc-100 text-zinc-500 border-zinc-200/80"
-      : "bg-zinc-100 dark:bg-white/[0.06] text-zinc-500 dark:text-zinc-400 border-zinc-200/80 dark:border-white/[0.08]";
+      ? "bg-zinc-50/90 border-zinc-200/80 text-zinc-500 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      : "bg-zinc-50/90 dark:bg-white/[0.04] border-zinc-200/80 dark:border-white/[0.08] text-zinc-500 dark:text-zinc-400 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none";
+
+  const keycapClass = isForcedDark
+    ? "bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-zinc-400 border-white/[0.11] shadow-[0_1px_0_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] group-hover:border-white/[0.18] group-hover:text-zinc-200"
+    : isForcedLight
+      ? "bg-gradient-to-b from-white to-zinc-50/95 text-zinc-500 border-zinc-200/90 shadow-[0_1px_0_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95)] group-hover:border-zinc-300 group-hover:text-zinc-700"
+      : "bg-gradient-to-b from-white to-zinc-50/95 dark:from-white/[0.09] dark:to-white/[0.03] text-zinc-500 dark:text-zinc-400 border-zinc-200/90 dark:border-white/[0.11] shadow-[0_1px_0_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_1px_0_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] group-hover:border-zinc-300 dark:group-hover:border-white/[0.18] group-hover:text-zinc-700 dark:group-hover:text-zinc-200";
 
   return (
     <div
@@ -714,13 +748,16 @@ const LuminousSplitButton = React.forwardRef<
             }
             style={{ transformOrigin: "top right" }}
             className={cn(
-              "absolute right-0 top-full z-50 mt-2.5 overflow-hidden rounded-xl border p-1.5 backdrop-blur-xl",
+              "absolute right-0 top-full z-50 mt-2.5 overflow-hidden rounded-2xl border p-1.5 backdrop-blur-xl",
               sizeConfig.menuWidth,
               menuSurfaceClass
             )}
           >
             {items.map((item, idx) => {
               const isSelected = selectedId === item.id;
+              const shortcutTokens = item.shortcut
+                ? parseShortcutTokens(item.shortcut)
+                : [];
               return (
                 <button
                   key={item.id}
@@ -732,7 +769,7 @@ const LuminousSplitButton = React.forwardRef<
                   disabled={item.disabled}
                   onClick={() => handleSelect(item)}
                   className={cn(
-                    "group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors duration-120 focus:outline-none",
+                    "group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 focus:outline-none",
                     item.disabled
                       ? "cursor-not-allowed opacity-45"
                       : cn("cursor-pointer", itemHoverClass),
@@ -742,15 +779,17 @@ const LuminousSplitButton = React.forwardRef<
                   {item.icon && (
                     <span
                       className={cn(
-                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-transparent transition-colors",
-                        isSelected ? tokens.menuAccentText : mutedTextClass
+                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150",
+                        isSelected
+                          ? tokens.iconTileSelected
+                          : cn(iconTileBaseClass, tokens.iconTileHover)
                       )}
                     >
                       {item.icon}
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5 text-[13px] font-medium leading-tight">
+                    <span className="flex items-center gap-1.5 text-[13px] font-medium leading-tight tracking-[-0.01em]">
                       <span className="truncate">{item.label}</span>
                       {isSelected && (
                         <Check
@@ -772,15 +811,23 @@ const LuminousSplitButton = React.forwardRef<
                       </span>
                     )}
                   </span>
-                  {item.shortcut && (
-                    <kbd
-                      className={cn(
-                        "shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10.5px] font-medium leading-none",
-                        shortcutClass
-                      )}
+                  {shortcutTokens.length > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="ml-1 inline-flex shrink-0 items-center gap-1"
                     >
-                      {item.shortcut}
-                    </kbd>
+                      {shortcutTokens.map((key, keyIdx) => (
+                        <kbd
+                          key={`${item.id}-key-${keyIdx}`}
+                          className={cn(
+                            "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-[5px] border px-1 font-sans text-[11px] font-medium leading-none transition-colors duration-150",
+                            keycapClass
+                          )}
+                        >
+                          {key}
+                        </kbd>
+                      ))}
+                    </span>
                   )}
                 </button>
               );

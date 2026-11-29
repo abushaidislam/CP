@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T15:13:07.035Z",
+  "updatedAt": "2026-11-29T15:19:06.075Z",
   "totalComponents": 97,
   "components": [
     {
-      "id": "liquid-home-button",
-      "slug": "liquid-home-button",
-      "name": "LiquidHomeButton",
-      "description": "Spatial liquid-glass pill button featuring a concentric chromatic dispersion prism ring, orbiting white-hot caustic light arcs, and brushed-silver Home iconography with tactile spring feedback.",
+      "id": "luminous-split-button",
+      "slug": "luminous-split-button",
+      "name": "LuminousSplitButton",
+      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
       "category": "Buttons",
       "isBuiltIn": false,
-      "updatedAt": 1795965171476,
-      "lastRepoSyncAt": 1795965186901,
-      "path": "registry/components/liquid-home-button",
+      "updatedAt": 1795965536784,
+      "lastRepoSyncAt": 1795965545712,
+      "path": "registry/components/luminous-split-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,7 +21,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -302,27 +303,6 @@
       ]
     },
     {
-      "id": "luminous-split-button",
-      "slug": "luminous-split-button",
-      "name": "LuminousSplitButton",
-      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1795701035081,
-      "lastRepoSyncAt": 1795701035081,
-      "path": "registry/components/luminous-split-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
       "id": "isometric-brand-plinth",
       "slug": "isometric-brand-plinth",
       "name": "IsometricBrandPlinth",
@@ -468,6 +448,27 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "liquid-home-button",
+      "slug": "liquid-home-button",
+      "name": "LiquidHomeButton",
+      "description": "Spatial liquid-glass pill button featuring a concentric chromatic dispersion prism ring, orbiting white-hot caustic light arcs, and brushed-silver Home iconography with tactile spring feedback.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1795588944672,
+      "lastRepoSyncAt": 1795588949593,
+      "path": "registry/components/liquid-home-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
