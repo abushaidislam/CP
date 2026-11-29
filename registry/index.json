@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-29T11:03:55.480Z",
-  "totalComponents": 97,
+  "updatedAt": "2026-11-29T11:13:20.178Z",
+  "totalComponents": 96,
   "components": [
     {
-      "id": "ascii-editorial-showcase",
-      "slug": "ascii-editorial-showcase",
-      "name": "AsciiEditorialShowcase",
-      "description": "Zero-dependency 60fps procedural ASCII fire effect with upward-advected turbulent flame plumes, brand-letter density ramp, floating sparks, interactive pointer wind stoking, and an optional minimalist live-clock header bar.",
-      "category": "Effects",
+      "id": "comp-1794925219975-ryx72",
+      "slug": "photo-box",
+      "name": "PhotoBox",
+      "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
+      "category": "Custom",
       "isBuiltIn": false,
-      "updatedAt": 1795950225279,
-      "lastRepoSyncAt": 1795950235106,
-      "path": "registry/components/ascii-editorial-showcase",
+      "updatedAt": 1795950791558,
+      "lastRepoSyncAt": 1795950799821,
+      "path": "registry/components/photo-box",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -1278,25 +1278,6 @@
       "updatedAt": 1794927178528,
       "lastRepoSyncAt": 1794927187467,
       "path": "registry/components/pill-pagination",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "comp-1794925219975-ryx72",
-      "slug": "photo-box",
-      "name": "PhotoBox",
-      "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
-      "category": "Custom",
-      "isBuiltIn": false,
-      "updatedAt": 1794925872335,
-      "lastRepoSyncAt": 1794925881783,
-      "path": "registry/components/photo-box",
       "files": [
         "component.tsx",
         "default.tsx",
