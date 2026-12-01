@@ -6,12 +6,12 @@
   "category": "Hero",
   "isBuiltIn": false,
   "createdAt": 1796102683720,
-  "updatedAt": 1796102683720,
-  "lastRepoSyncAt": 1796102683720,
+  "updatedAt": 1796102751511,
+  "lastRepoSyncAt": 1796102761039,
   "dependencies": [
     "framer-motion"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",
