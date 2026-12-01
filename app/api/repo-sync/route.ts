@@ -28,6 +28,7 @@ import {
   deleteRedisComponent,
   getRedisComponent,
   saveRedisComponent,
+  saveRedisPreview,
 } from "@/lib/storage/redis-client";
 
 export { toComponentSlug, type RepoComponentManifest, type RepoIndexEntry };
@@ -850,7 +851,7 @@ export async function GET(req?: NextRequest) {
         },
         {
           headers: {
-            "Cache-Control": "private, max-age=15, stale-while-revalidate=120",
+            "Cache-Control": "no-store, max-age=0",
           },
         }
       );
@@ -880,7 +881,7 @@ export async function GET(req?: NextRequest) {
         },
         {
           headers: {
-            "Cache-Control": "private, max-age=15, stale-while-revalidate=300",
+            "Cache-Control": "no-store, max-age=0",
           },
         }
       );
@@ -909,7 +910,7 @@ export async function GET(req?: NextRequest) {
       },
       {
         headers: {
-          "Cache-Control": "private, max-age=15, stale-while-revalidate=300",
+          "Cache-Control": "no-store, max-age=0",
         },
       }
     );
@@ -1156,7 +1157,14 @@ export async function POST(req: NextRequest) {
               : undefined
             : manifest.previewImage,
       };
-      await saveRedisComponent(slug, redisManifest, comp.files).catch(() => false);
+      await Promise.all([
+        saveRedisComponent(slug, redisManifest, comp.files).catch(() => false),
+        previewPngBase64
+          ? saveRedisPreview(slug, previewPngBase64, "image/png", now).catch(
+              () => false
+            )
+          : Promise.resolve(false),
+      ]);
 
       writtenFilesForGithub.push(
         { path: `${compRelDir}/component.tsx`, content: componentTsx },

@@ -528,6 +528,7 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
           [id]: {
             ...comp,
             previewImage,
+            savedInRepo: false,
             updatedAt: Date.now(),
           },
         },

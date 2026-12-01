@@ -141,6 +141,71 @@ export interface RedisComponentRecord {
 
 const REDIS_COMPONENT_KEY_PREFIX = "cp:comp:";
 const REDIS_SUMMARIES_HASH = "cp:summaries";
+const REDIS_PREVIEW_KEY_PREFIX = "cp:preview:";
+
+export interface RedisPreviewRecord {
+  slug: string;
+  dataBase64: string;
+  contentType: string;
+  version: number;
+}
+
+/**
+ * Save binary preview image (base64) to Upstash Redis so serverless deployments
+ * (e.g. Vercel with read-only disk and registry/** build-skip) can serve new/updated
+ * thumbnails immediately without waiting for a rebuild.
+ */
+export async function saveRedisPreview(
+  slug: string,
+  dataBase64: string,
+  contentType = "image/png",
+  version = Date.now()
+): Promise<boolean> {
+  const redis = getRedisClient();
+  if (!redis || !slug || !dataBase64) return false;
+
+  const record: RedisPreviewRecord = {
+    slug,
+    dataBase64,
+    contentType,
+    version,
+  };
+
+  try {
+    await redis.set(
+      `${REDIS_PREVIEW_KEY_PREFIX}${slug}`,
+      JSON.stringify(record)
+    );
+    return true;
+  } catch (err) {
+    console.warn(`[Redis] Error saving preview for ${slug}:`, err);
+    return false;
+  }
+}
+
+/**
+ * Read binary preview image (base64) from Upstash Redis by slug.
+ */
+export async function getRedisPreview(
+  slug: string
+): Promise<RedisPreviewRecord | null> {
+  const redis = getRedisClient();
+  if (!redis || !slug) return null;
+
+  try {
+    const raw = await redis.get<string | RedisPreviewRecord>(
+      `${REDIS_PREVIEW_KEY_PREFIX}${slug}`
+    );
+    if (!raw) return null;
+    const record: RedisPreviewRecord =
+      typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!record?.dataBase64) return null;
+    return record;
+  } catch (err) {
+    console.warn(`[Redis] Error reading preview for ${slug}:`, err);
+    return null;
+  }
+}
 
 /**
  * Save component draft to Upstash Redis.
@@ -329,6 +394,7 @@ export async function deleteRedisComponent(
 
     await Promise.all([
       ...keys.map((k) => redis.del(`${REDIS_COMPONENT_KEY_PREFIX}${k}`)),
+      ...keys.map((k) => redis.del(`${REDIS_PREVIEW_KEY_PREFIX}${k}`)),
       redis.hdel(REDIS_SUMMARIES_HASH, ...keys),
     ]);
     return true;

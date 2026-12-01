@@ -4,6 +4,7 @@ import os from "os";
 import path from "path";
 import { NextRequest } from "next/server";
 import { GET, POST, toComponentSlug } from "@/app/api/repo-sync/route";
+import { GET as GET_PREVIEW } from "@/app/api/repo-sync/preview/[slug]/route";
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
 import { DEFAULT_TEMPLATE_PREVIEWS, useStudioStore } from "@/lib/store/studio-store";
 import { createOwnerSessionToken } from "@/lib/security/api-guard";
@@ -266,6 +267,114 @@ describe("Project Repository & GitHub Component Persistence (/api/repo-sync)", (
       );
     } finally {
       useStudioStore.setState({ userComponents: prevComponents });
+    }
+  });
+
+  it("never downgrades a newer preview URL from stale summaries and marks updateComponentPreview as unsaved", () => {
+    const store = useStudioStore.getState();
+    const prevComponents = store.userComponents;
+
+    try {
+      useStudioStore.setState({
+        userComponents: {
+          "fresh-synced": {
+            id: "fresh-synced",
+            name: "Fresh Synced",
+            description: "",
+            category: "Cards",
+            isBuiltIn: false,
+            createdAt: 1000,
+            updatedAt: 5000,
+            lastRepoSyncAt: 5000,
+            files: { "component.tsx": "", "default.tsx": "", "demo.tsx": "", "index.css": "" },
+            dependencies: [],
+            previewImage: "/api/repo-sync/preview/fresh-synced?v=5000",
+            repoSlug: "fresh-synced",
+            savedInRepo: true,
+          },
+        },
+      });
+
+      // Stale summary (e.g. from Next.js Router Cache) must NOT downgrade v=5000 to v=2000
+      useStudioStore.getState().seedRepoSummaries([
+        {
+          id: "fresh-synced",
+          repoSlug: "fresh-synced",
+          repoPath: "registry/components/fresh-synced",
+          name: "Fresh Synced",
+          description: "",
+          category: "Cards",
+          isBuiltIn: false,
+          createdAt: 1000,
+          updatedAt: 2000,
+          lastRepoSyncAt: 2000,
+          dependencies: [],
+          previewImage: "/api/repo-sync/preview/fresh-synced?v=2000",
+        },
+      ]);
+
+      expect(useStudioStore.getState().userComponents["fresh-synced"].previewImage).toBe(
+        "/api/repo-sync/preview/fresh-synced?v=5000"
+      );
+
+      // Capturing a new preview locally marks savedInRepo: false so hub refresh won't clobber it
+      useStudioStore
+        .getState()
+        .updateComponentPreview("fresh-synced", "data:image/png;base64,NEW_LOCAL");
+      const updated = useStudioStore.getState().userComponents["fresh-synced"];
+      expect(updated.savedInRepo).toBe(false);
+      expect(updated.previewImage).toBe("data:image/png;base64,NEW_LOCAL");
+    } finally {
+      useStudioStore.setState({ userComponents: prevComponents });
+    }
+  });
+
+  it("serves preview route with safe Cache-Control headers for missing, stale, and matching versions", async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "cp-preview-route-"));
+    const originalCwd = process.cwd;
+    process.cwd = () => tmpDir;
+
+    try {
+      const slug = "test-preview-widget";
+      const compDir = path.join(tmpDir, "registry", "components", slug);
+      await fs.mkdir(compDir, { recursive: true });
+      const pngBytes = Buffer.from([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+      ]);
+      await fs.writeFile(path.join(compDir, "preview.png"), pngBytes);
+      await fs.writeFile(
+        path.join(compDir, "manifest.json"),
+        JSON.stringify({ id: slug, slug, lastRepoSyncAt: 1000, updatedAt: 1000 }),
+        "utf-8"
+      );
+
+      // 1. Matching version => immutable
+      const matchRes = await GET_PREVIEW(
+        new NextRequest(`http://localhost:3000/api/repo-sync/preview/${slug}?v=1000`),
+        { params: Promise.resolve({ slug }) }
+      );
+      expect(matchRes.status).toBe(200);
+      expect(matchRes.headers.get("cache-control")).toContain("immutable");
+
+      // 2. Requested version newer than disk version => never cache as immutable
+      const staleRes = await GET_PREVIEW(
+        new NextRequest(`http://localhost:3000/api/repo-sync/preview/${slug}?v=9999`),
+        { params: Promise.resolve({ slug }) }
+      );
+      expect(staleRes.status).toBe(200);
+      expect(staleRes.headers.get("cache-control")).not.toContain("immutable");
+
+      // 3. Missing component preview => 404 with no-store
+      const missingSlug = "nonexistent-preview-widget";
+      const missingRes = await GET_PREVIEW(
+        new NextRequest(`http://localhost:3000/api/repo-sync/preview/${missingSlug}?v=1000`),
+        { params: Promise.resolve({ slug: missingSlug }) }
+      );
+      expect(missingRes.status).toBe(404);
+      expect(missingRes.headers.get("cache-control")).toContain("no-store");
+    } finally {
+      process.cwd = originalCwd;
+      await fs.rm(tmpDir, { recursive: true, force: true });
     }
   });
 });

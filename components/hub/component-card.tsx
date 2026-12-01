@@ -235,17 +235,22 @@ function ComponentCardInner({
     setFailedPreviewSrcs((prev) => (prev.includes(src) ? prev : [...prev, src]));
   }, []);
 
-  const effectivePreviewImage =
-    primaryPreviewImage &&
-    primaryPreviewImage !== "./preview.png" &&
-    !primaryPreviewImage.startsWith("./") &&
-    primaryPreviewImage !== DEFAULT_TEMPLATE_PREVIEWS["blank"] &&
-    !failedPreviewSrcs.includes(primaryPreviewImage)
-      ? primaryPreviewImage
-      : builtInTemplateFallback &&
-        !failedPreviewSrcs.includes(builtInTemplateFallback)
-      ? builtInTemplateFallback
-      : undefined;
+  const isUsableCardSrc = (src?: string): src is string =>
+    Boolean(
+      src &&
+        src !== "./preview.png" &&
+        !src.startsWith("./") &&
+        src !== DEFAULT_TEMPLATE_PREVIEWS["blank"] &&
+        !failedPreviewSrcs.includes(src)
+    );
+
+  const effectivePreviewImage = isUsableCardSrc(primaryPreviewImage)
+    ? primaryPreviewImage
+    : isUsableCardSrc(cachedBrowserPreview)
+    ? cachedBrowserPreview
+    : isUsableCardSrc(builtInTemplateFallback)
+    ? builtInTemplateFallback
+    : undefined;
 
   const hasValidPreviewImage = Boolean(effectivePreviewImage);
 

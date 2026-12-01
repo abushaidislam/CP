@@ -19,6 +19,14 @@ function isUsablePreview(preview?: string | null): preview is string {
       preview !== DEFAULT_TEMPLATE_PREVIEWS["blank"]
   );
 }
+
+function extractPreviewVersion(preview?: string | null): number {
+  if (!preview || !preview.startsWith("/api/repo-sync/preview/")) return 0;
+  const match = preview.match(/[?&]v=(\d+)/);
+  if (!match) return 0;
+  const parsed = Number(match[1]);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
 import type {
   ComponentVariant,
   RepoGitInfo,
@@ -230,18 +238,42 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
         const hasUsableSummaryPreview = isUsablePreview(summary.previewImage);
         const existingIsPlaceholder = !isUsablePreview(existing?.previewImage);
         const cachedSync = getCachedPreviewSync(summary.id);
+        const existingVersion = existing
+          ? Math.max(
+              existing.lastRepoSyncAt || 0,
+              existing.updatedAt || 0,
+              extractPreviewVersion(existing.previewImage)
+            )
+          : 0;
+        const summaryVersion = Math.max(
+          summary.lastRepoSyncAt || 0,
+          summary.updatedAt || 0,
+          extractPreviewVersion(summary.previewImage)
+        );
+        const hasUnsavedLocalPreview =
+          Boolean(existing) &&
+          existing.savedInRepo === false &&
+          Boolean(existing.previewImage?.startsWith("data:image/"));
+
         const resolvedPreview =
-          (hasUsableSummaryPreview ? summary.previewImage : undefined) ||
-          (isUsablePreview(cachedSync) ? cachedSync : undefined) ||
+          (hasUsableSummaryPreview &&
+          (!existing ||
+            existingIsPlaceholder ||
+            (!hasUnsavedLocalPreview && summaryVersion >= existingVersion))
+            ? summary.previewImage
+            : undefined) ||
           (!existingIsPlaceholder ? existing?.previewImage : undefined) ||
+          (isUsablePreview(cachedSync) ? cachedSync : undefined) ||
+          (hasUsableSummaryPreview ? summary.previewImage : undefined) ||
           DEFAULT_TEMPLATE_PREVIEWS[summary.id] ||
           DEFAULT_TEMPLATE_PREVIEWS["blank"];
 
-        if (isUsablePreview(resolvedPreview)) {
+        if (isUsablePreview(resolvedPreview) && !hasUnsavedLocalPreview) {
           setCachedPreviewSync(summary.id, resolvedPreview);
           if (
             hasUsableSummaryPreview &&
             summary.previewImage!.startsWith("/api/repo-sync/preview/") &&
+            resolvedPreview === summary.previewImage &&
             existing?.previewImage !== summary.previewImage
           ) {
             void cacheComponentPreview(summary.id, summary.previewImage!);
@@ -276,14 +308,12 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
           const shouldUpdateMeta =
             existing.savedInRepo !== false &&
             (summary.updatedAt || 0) >= (existing.updatedAt || 0);
-          const hasUnsavedLocalPng =
-            existing.savedInRepo === false &&
-            Boolean(existing.previewImage?.startsWith("data:image/png;base64,"));
           const needsPreviewUpgrade =
-            (hasUsableSummaryPreview &&
+            !hasUnsavedLocalPreview &&
+            ((hasUsableSummaryPreview &&
               existing.previewImage !== summary.previewImage &&
-              !hasUnsavedLocalPng) ||
-            (existingIsPlaceholder && isUsablePreview(resolvedPreview));
+              (existingIsPlaceholder || summaryVersion >= existingVersion)) ||
+              (existingIsPlaceholder && isUsablePreview(resolvedPreview)));
 
           if (shouldUpdateMeta || needsPreviewUpgrade || !existing.repoSlug) {
             nextUserComponents[summary.id] = {
@@ -298,9 +328,11 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
                 : existing.previewImage || resolvedPreview,
               repoSlug: summary.repoSlug || existing.repoSlug,
               repoPath: summary.repoPath || existing.repoPath,
-              savedInRepo: true,
+              savedInRepo: hasUnsavedLocalPreview ? false : true,
               lastRepoSyncAt:
-                summary.lastRepoSyncAt || existing.lastRepoSyncAt,
+                summaryVersion >= existingVersion
+                  ? summary.lastRepoSyncAt || existing.lastRepoSyncAt
+                  : existing.lastRepoSyncAt,
             };
             changed = true;
           }
@@ -603,6 +635,7 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
       const res = await fetch("/api/repo-sync?mode=summary", {
         method: "GET",
         credentials: "same-origin",
+        cache: "no-store",
         headers: { Accept: "application/json" },
       });
       if (!res.ok) return;

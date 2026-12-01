@@ -143,12 +143,14 @@ export function ComponentHub({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Seed/hydrate saved repo components post-render
+  // Seed/hydrate saved repo components post-render and always refresh in background
+  // so client Router Cache navigation back from Studio never leaves stale thumbnails.
   useEffect(() => {
     if (initialSummaries && initialSummaries.length > 0) {
       if (!hasSeededSummariesRef.current) {
         hasSeededSummariesRef.current = true;
         seedRepoSummaries(initialSummaries);
+        void hydrateFromProjectRepo?.();
       }
     } else {
       hydrateFromProjectRepo?.();
