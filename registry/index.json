@@ -1,8 +1,29 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-01T18:08:42.876Z",
+  "updatedAt": "2026-12-01T18:26:44.456Z",
   "totalComponents": 109,
   "components": [
+    {
+      "id": "liquid-morph-text",
+      "slug": "liquid-morph-text",
+      "name": "LiquidMorphText",
+      "description": "Interactive liquid-ink typography that organically inflates and fuses letterforms with real-time metaball physics on cursor hover. Supports custom text, theme-aware styling, spring-damped trail inertia, and reduced-motion accessibility.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1796149594054,
+      "lastRepoSyncAt": 1796149604109,
+      "path": "registry/components/liquid-morph-text",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "fluid-aura-stats",
       "slug": "fluid-aura-stats",
@@ -25,20 +46,43 @@
       ]
     },
     {
+      "id": "editorial-article-grid",
+      "slug": "editorial-article-grid",
+      "name": "EditorialArticleGrid",
+      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796148490386,
+      "lastRepoSyncAt": 1796148500966,
+      "path": "registry/components/editorial-article-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
       "id": "logo-bento-grid",
       "slug": "logo-bento-grid",
       "name": "LogoBentoGrid",
-      "description": "Architectural 4x4 bento logo wall featuring 12 hairline-framed partner cells surrounding a recessed 2x2 diagonal-hatched statement panel with full light/dark theme support and spring hover micro-interactions.",
+      "description": "Official shadcn-style 4x4 bento logo wall with automatic organic blur-flip shuffling and hover-triggered instant 3D blur-flip pair swapping across 12 hairline-framed cells surrounding a recessed diagonal-hatched statement panel.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796147287049,
-      "lastRepoSyncAt": 1796147287049,
+      "updatedAt": 1796148465146,
+      "lastRepoSyncAt": 1796148477023,
       "path": "registry/components/logo-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -60,27 +104,6 @@
         "index.css",
         "manifest.json",
         "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "editorial-article-grid",
-      "slug": "editorial-article-grid",
-      "name": "EditorialArticleGrid",
-      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1796146600704,
-      "lastRepoSyncAt": 1796146600704,
-      "path": "registry/components/editorial-article-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -700,27 +723,6 @@
         "preview.png"
       ],
       "dependencies": []
-    },
-    {
-      "id": "liquid-morph-text",
-      "slug": "liquid-morph-text",
-      "name": "LiquidMorphText",
-      "description": "Interactive liquid-ink typography that organically inflates and fuses letterforms with real-time metaball physics on cursor hover. Supports custom text, theme-aware styling, spring-damped trail inertia, and reduced-motion accessibility.",
-      "category": "Effects",
-      "isBuiltIn": false,
-      "updatedAt": 1795590308461,
-      "lastRepoSyncAt": 1795590313192,
-      "path": "registry/components/liquid-morph-text",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
     },
     {
       "id": "daily-ritual-checklist",
