@@ -1,22 +1,24 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-01T17:48:07.187Z",
-  "totalComponents": 112,
+  "updatedAt": "2026-12-01T18:07:57.406Z",
+  "totalComponents": 109,
   "components": [
     {
       "id": "logo-bento-grid",
       "slug": "logo-bento-grid",
       "name": "LogoBentoGrid",
-      "description": "Architectural 4x4 bento logo wall featuring 12 hairline-framed partner cells surrounding a recessed 2x2 diagonal-hatched statement panel with full light/dark theme support and spring hover micro-interactions.",
+      "description": "Official shadcn-style 4x4 bento logo wall with automatic organic blur-flip shuffling and hover-triggered instant 3D blur-flip pair swapping across 12 hairline-framed cells surrounding a recessed diagonal-hatched statement panel.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796147287049,
-      "lastRepoSyncAt": 1796147287049,
+      "updatedAt": 1796148465146,
+      "lastRepoSyncAt": 1796148477023,
       "path": "registry/components/logo-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -35,7 +37,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
@@ -55,11 +59,33 @@
       "files": [
         "component.tsx",
         "default.tsx",
+        "index.css",
         "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "editorial-column-showcase",
+      "slug": "editorial-column-showcase",
+      "name": "Editorial Column Showcase",
+      "description": "Editorial 4-column interactive hero carousel with vertical clip-path hover reveals, concentric click ripple glow, zero-rerender pointer specular spotlight, frosted glassmorphic surfaces, circular next-story preview bubble, and pointer-tracking asterisk cursor.",
+      "category": "Hero",
+      "isBuiltIn": false,
+      "updatedAt": 1796146048155,
+      "lastRepoSyncAt": 1796146058145,
+      "path": "registry/components/editorial-column-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -75,6 +101,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
+        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -94,27 +121,8 @@
       "files": [
         "component.tsx",
         "default.tsx",
+        "index.css",
         "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
-      "id": "editorial-column-showcase",
-      "slug": "editorial-column-showcase",
-      "name": "Editorial Column Showcase",
-      "description": "Editorial 4-column interactive hero showcase with vertical clip-path column hover reveals, full-bleed story expansion, circular next-story preview bubble, geometric SVG brand mark, and pointer-tracking asterisk cursor.",
-      "category": "Hero",
-      "isBuiltIn": false,
-      "updatedAt": 1796102683720,
-      "lastRepoSyncAt": 1796102683720,
-      "path": "registry/components/editorial-column-showcase",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json",
-        "index.css"
       ],
       "dependencies": [
         "framer-motion"
@@ -133,7 +141,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
@@ -153,7 +163,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -172,7 +184,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -191,12 +205,32 @@
       "files": [
         "component.tsx",
         "default.tsx",
+        "index.css",
         "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
         "lucide-react"
       ]
+    },
+    {
+      "id": "comp-1792733253358-dfj51",
+      "slug": "card-swap",
+      "name": "Card Swap",
+      "description": "",
+      "category": "Custom",
+      "isBuiltIn": false,
+      "updatedAt": 1795971958807,
+      "lastRepoSyncAt": 1795971967616,
+      "path": "registry/components/card-swap",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
     },
     {
       "id": "tactile-action-bar",
@@ -208,6 +242,93 @@
       "updatedAt": 1795968905776,
       "lastRepoSyncAt": 1795968914261,
       "path": "registry/components/tactile-action-bar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "obsidian-calligraphic-icon",
+      "slug": "obsidian-calligraphic-icon",
+      "name": "ObsidianCalligraphicIcon",
+      "description": "An animated anodized obsidian squircle app icon featuring sequential calligraphic brushstroke reveal, living ambient levitation, macOS dock bounce, and critically damped 3D pointer tilt.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1795968558442,
+      "lastRepoSyncAt": 1795968567277,
+      "path": "registry/components/obsidian-calligraphic-icon",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "aurora-cta-footer",
+      "slug": "aurora-cta-footer",
+      "name": "AuroraCtaFooter",
+      "description": "A telehealth and SaaS closing CTA section paired with a floating frosted-glass footer over a soft pastel periwinkle-to-cyan aurora backdrop, featuring dual pill CTAs, an inline-validated newsletter form, a 12-spoke SVG starburst brand mark, and a 5-column responsive navigation grid.",
+      "category": "Navigation",
+      "isBuiltIn": false,
+      "updatedAt": 1795968324782,
+      "lastRepoSyncAt": 1795968336605,
+      "path": "registry/components/aurora-cta-footer",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1794925219975-ryx72",
+      "slug": "photo-box",
+      "name": "PhotoBox",
+      "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
+      "category": "Custom",
+      "isBuiltIn": false,
+      "updatedAt": 1795968294314,
+      "lastRepoSyncAt": 1795968302819,
+      "path": "registry/components/photo-box",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "luminous-split-button",
+      "slug": "luminous-split-button",
+      "name": "LuminousSplitButton",
+      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1795968268301,
+      "lastRepoSyncAt": 1795968278041,
+      "path": "registry/components/luminous-split-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -233,7 +354,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": []
     },
@@ -281,28 +404,6 @@
       ]
     },
     {
-      "id": "luminous-split-button",
-      "slug": "luminous-split-button",
-      "name": "LuminousSplitButton",
-      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1795965536784,
-      "lastRepoSyncAt": 1795965545712,
-      "path": "registry/components/luminous-split-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
       "id": "liquid-home-button",
       "slug": "liquid-home-button",
       "name": "LiquidHomeButton",
@@ -342,28 +443,6 @@
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "comp-1794925219975-ryx72",
-      "slug": "photo-box",
-      "name": "PhotoBox",
-      "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
-      "category": "Custom",
-      "isBuiltIn": false,
-      "updatedAt": 1795951553696,
-      "lastRepoSyncAt": 1795951562111,
-      "path": "registry/components/photo-box",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
@@ -623,27 +702,6 @@
       "dependencies": []
     },
     {
-      "id": "obsidian-calligraphic-icon",
-      "slug": "obsidian-calligraphic-icon",
-      "name": "ObsidianCalligraphicIcon",
-      "description": "An anodized grainy obsidian squircle app icon featuring a sculpted brushed-platinum calligraphic mark, metallic bezel specular rim, and critically damped 3D pointer tilt with cursor-tracked sheen.",
-      "category": "Effects",
-      "isBuiltIn": false,
-      "updatedAt": 1795597913556,
-      "lastRepoSyncAt": 1795597918882,
-      "path": "registry/components/obsidian-calligraphic-icon",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
       "id": "liquid-morph-text",
       "slug": "liquid-morph-text",
       "name": "LiquidMorphText",
@@ -800,28 +858,6 @@
       "updatedAt": 1795335103144,
       "lastRepoSyncAt": 1795335109638,
       "path": "registry/components/project-workflow-tree",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "aurora-cta-footer",
-      "slug": "aurora-cta-footer",
-      "name": "AuroraCtaFooter",
-      "description": "A telehealth and SaaS closing CTA section paired with a floating frosted-glass footer over a soft pastel periwinkle-to-cyan aurora backdrop, featuring dual pill CTAs, an inline-validated newsletter form, a 12-spoke SVG starburst brand mark, and a 5-column responsive navigation grid.",
-      "category": "Navigation",
-      "isBuiltIn": false,
-      "updatedAt": 1795289376946,
-      "lastRepoSyncAt": 1795289381909,
-      "path": "registry/components/aurora-cta-footer",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -2049,25 +2085,6 @@
       "dependencies": []
     },
     {
-      "id": "comp-1792733253358-dfj51",
-      "slug": "card-swap",
-      "name": "Card Swap",
-      "description": "",
-      "category": "Custom",
-      "isBuiltIn": false,
-      "updatedAt": 1792834847227,
-      "lastRepoSyncAt": 1794678857543,
-      "path": "registry/components/card-swap",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": []
-    },
-    {
       "id": "comp-1792566184875-b6d4f",
       "slug": "verified-vadge",
       "name": "Verified Vadge",
@@ -2208,63 +2225,6 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
-      ]
-    },
-    {
-      "id": "live-ping-status-pill",
-      "slug": "live-ping-status-pill",
-      "name": "Live Telemetry Health Pill",
-      "description": "Real-time service health pill with animated beacon ping, latency counter, and status indicator.",
-      "category": "Badges",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795880473977,
-      "path": "registry/components/live-ping-status-pill",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "bento-metric-grid",
-      "slug": "bento-metric-grid",
-      "name": "Bento Metric Showcase Card",
-      "description": "Bento-style card showcasing real-time metrics, interactive sparkline charts, and micro-hover states.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795880473977,
-      "path": "registry/components/bento-metric-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "neon-glow-button",
-      "slug": "neon-glow-button",
-      "name": "Neon Glow Interactive Button",
-      "description": "Cyberpunk-inspired interactive button with luminous border glow, particle pulse, and ripple feedback.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795880473977,
-      "path": "registry/components/neon-glow-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
       ]
     }
   ]

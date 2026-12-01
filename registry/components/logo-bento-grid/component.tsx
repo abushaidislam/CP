@@ -1,10 +1,33 @@
 "use client";
 
-import React, { useId } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
+}
+
+/**
+ * Sattolo's algorithm: produces an O(n) uniform random derangement so every
+ * logo moves to a brand-new grid cell without duplicates or staying put.
+ */
+function shuffleDerangement(current: number[]): number[] {
+  const n = current.length;
+  if (n <= 1) return current;
+  const next = [...current];
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * i);
+    const tmp = next[i];
+    next[i] = next[j];
+    next[j] = tmp;
+  }
+  return next;
+}
+
+function createOrganicDelays(count: number): number[] {
+  return Array.from({ length: count }, () =>
+    Number((Math.random() * 0.34).toFixed(3))
+  );
 }
 
 export type LogoBentoTheme = "auto" | "dark" | "light";
@@ -24,12 +47,14 @@ export interface LogoBentoGridProps
   theme?: LogoBentoTheme;
   /** Custom list of 12 logo items. Falls back to built-in original brand marks. */
   items?: LogoBentoItem[];
-  /** Enables hover elevation and keyboard focus interactions on logo cells. */
+  /** Automatically blur-flips and shuffles logos across cells randomly. */
+  autoShuffle?: boolean;
+  /** Interval in milliseconds between random shuffle cycles. */
+  shuffleInterval?: number;
+  /** Enables hover blur-flip swap with a random partner cell, pause-on-hover, and focus rings. */
   interactive?: boolean;
   /** Enables a subtle continuous diagonal drift on the center hatched pattern. */
   animatedStripes?: boolean;
-  /** Enables staggered entrance fade-in on mount (respects prefers-reduced-motion). */
-  animateOnMount?: boolean;
   /** Optional callback fired when a logo cell is clicked. */
   onLogoClick?: (item: LogoBentoItem, index: number) => void;
 }
@@ -40,8 +65,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Calora",
     icon: (
       <svg
-        width="26"
-        height="26"
+        width="24"
+        height="24"
         viewBox="0 0 26 26"
         fill="none"
         aria-hidden="true"
@@ -72,8 +97,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Stratos",
     icon: (
       <svg
-        width="28"
-        height="24"
+        width="26"
+        height="22"
         viewBox="0 0 28 24"
         fill="none"
         aria-hidden="true"
@@ -94,8 +119,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Notera",
     icon: (
       <svg
-        width="24"
-        height="24"
+        width="23"
+        height="23"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
@@ -128,8 +153,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Velox",
     icon: (
       <svg
-        width="26"
-        height="24"
+        width="24"
+        height="22"
         viewBox="0 0 26 24"
         fill="none"
         aria-hidden="true"
@@ -148,13 +173,13 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Vaultex",
     icon: (
       <svg
-        width="26"
-        height="26"
+        width="24"
+        height="24"
         viewBox="0 0 26 26"
         fill="none"
         aria-hidden="true"
       >
-        <rect x="2" y="2" width="22" height="22" rx="2.5" fill="#0061FF" />
+        <rect x="2" y="2" width="22" height="22" rx="3" fill="#0061FF" />
         <path d="M9.5 7.5L13 9.75L9.5 12L6 9.75L9.5 7.5Z" fill="#FFFFFF" />
         <path d="M16.5 7.5L20 9.75L16.5 12L13 9.75L16.5 7.5Z" fill="#FFFFFF" />
         <path d="M6 14.25L9.5 12L13 14.25L9.5 16.5L6 14.25Z" fill="#FFFFFF" />
@@ -174,8 +199,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Chroma",
     icon: (
       <svg
-        width="26"
-        height="26"
+        width="24"
+        height="24"
         viewBox="0 0 26 26"
         fill="none"
         aria-hidden="true"
@@ -196,8 +221,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Formiq",
     icon: (
       <svg
-        width="22"
-        height="26"
+        width="20"
+        height="24"
         viewBox="0 0 22 26"
         fill="none"
         aria-hidden="true"
@@ -227,8 +252,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Zentra",
     icon: (
       <svg
-        width="24"
-        height="24"
+        width="22"
+        height="22"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
@@ -245,8 +270,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Aether",
     icon: (
       <svg
-        width="26"
-        height="24"
+        width="24"
+        height="22"
         viewBox="0 0 26 24"
         fill="none"
         aria-hidden="true"
@@ -260,8 +285,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Kinetix",
     icon: (
       <svg
-        width="26"
-        height="24"
+        width="24"
+        height="22"
         viewBox="0 0 26 24"
         fill="none"
         aria-hidden="true"
@@ -277,8 +302,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Lumina",
     icon: (
       <svg
-        width="28"
-        height="22"
+        width="26"
+        height="20"
         viewBox="0 0 28 22"
         fill="none"
         aria-hidden="true"
@@ -309,8 +334,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
     name: "Folio",
     icon: (
       <svg
-        width="26"
-        height="26"
+        width="24"
+        height="24"
         viewBox="0 0 26 26"
         fill="none"
         aria-hidden="true"
@@ -322,9 +347,8 @@ const DEFAULT_LOGOS: LogoBentoItem[] = [
   },
 ];
 
-// Grid placement for the 12 perimeter cells on md+ (4 cols x 4 rows)
-// Center 2x2 occupies col-start-2 col-span-2 row-start-2 row-span-2
-const DESKTOP_CELL_POSITIONS = [
+// 12 perimeter slots around the central 2x2 statement block on md+ viewports
+const DESKTOP_SLOT_POSITIONS = [
   "md:col-start-1 md:row-start-1",
   "md:col-start-2 md:row-start-1",
   "md:col-start-3 md:row-start-1",
@@ -339,15 +363,19 @@ const DESKTOP_CELL_POSITIONS = [
   "md:col-start-4 md:row-start-4",
 ] as const;
 
+const SHADCN_EASE = [0.22, 1, 0.36, 1] as const;
+const HOVER_SWAP_COOLDOWN_MS = 650;
+
 export const LogoBentoGrid = React.forwardRef<HTMLElement, LogoBentoGridProps>(
   function LogoBentoGrid(
     {
       headline = "Built for teams that\nship and scale",
       theme = "auto",
       items,
+      autoShuffle = true,
+      shuffleInterval = 3200,
       interactive = true,
       animatedStripes = false,
-      animateOnMount = true,
       onLogoClick,
       className,
       ...rest
@@ -358,33 +386,117 @@ export const LogoBentoGrid = React.forwardRef<HTMLElement, LogoBentoGridProps>(
     const hatchId = `logo-bento-hatch-${rawId.replace(/:/g, "")}`;
     const shouldReduceMotion = useReducedMotion();
 
-    const logos = (items && items.length > 0 ? items : DEFAULT_LOGOS).slice(
-      0,
-      12
+    const logos = useMemo(
+      () => (items && items.length > 0 ? items : DEFAULT_LOGOS).slice(0, 12),
+      [items]
     );
-    const headlineLines = headline.split("\n");
 
+    const [isPaused, setIsPaused] = useState(false);
+    const lastSwapTimestampsRef = useRef(new Map<number, number>());
+
+    const [shuffleState, setShuffleState] = useState<{
+      order: number[];
+      delays: number[];
+    }>(() => ({
+      order: logos.map((_, i) => i),
+      delays: logos.map(() => 0),
+    }));
+
+    // Reset order cleanly if the logo list length changes
+    useEffect(() => {
+      setShuffleState({
+        order: logos.map((_, i) => i),
+        delays: logos.map(() => 0),
+      });
+    }, [logos.length]);
+
+    const clampedInterval = Math.min(
+      10000,
+      Math.max(1400, Number.isFinite(shuffleInterval) ? shuffleInterval : 3200)
+    );
+
+    // Background organic blur-flip derangement
+    useEffect(() => {
+      if (!autoShuffle || shouldReduceMotion || isPaused || logos.length <= 1) {
+        return;
+      }
+
+      const timer = window.setInterval(() => {
+        setShuffleState((prev) => ({
+          order: shuffleDerangement(prev.order),
+          delays: createOrganicDelays(prev.order.length),
+        }));
+      }, clampedInterval);
+
+      return () => window.clearInterval(timer);
+    }, [
+      autoShuffle,
+      shouldReduceMotion,
+      isPaused,
+      clampedInterval,
+      logos.length,
+    ]);
+
+    // Hover-triggered instant blur-flip swap with a random other slot
+    const triggerCellSwap = useCallback(
+      (slotIdx: number) => {
+        if (!interactive || logos.length <= 1) return;
+
+        const now = Date.now();
+        const lastSwap = lastSwapTimestampsRef.current.get(slotIdx) ?? 0;
+        if (now - lastSwap < HOVER_SWAP_COOLDOWN_MS) return;
+
+        setShuffleState((prev) => {
+          const n = prev.order.length;
+          if (n <= 1) return prev;
+
+          // Pick a random different slot to swap places with
+          let partnerIdx = Math.floor(Math.random() * (n - 1));
+          if (partnerIdx >= slotIdx) partnerIdx += 1;
+
+          lastSwapTimestampsRef.current.set(slotIdx, now);
+          lastSwapTimestampsRef.current.set(partnerIdx, now);
+
+          const nextOrder = [...prev.order];
+          const tmp = nextOrder[slotIdx];
+          nextOrder[slotIdx] = nextOrder[partnerIdx];
+          nextOrder[partnerIdx] = tmp;
+
+          // Zero delay on both swapped cells for instant tactile hover response
+          const nextDelays = prev.delays.map(() => 0);
+
+          return {
+            order: nextOrder,
+            delays: nextDelays,
+          };
+        });
+      },
+      [interactive, logos.length]
+    );
+
+    const headlineLines = headline.split("\n");
     const isForcedDark = theme === "dark";
     const isForcedLight = theme === "light";
 
-    const gridBgBorder = isForcedDark
-      ? "bg-[#222222] border-[#222222]"
+    // Crisp official shadcn-inspired zinc token hierarchy
+    const frameBorderAndHairline = isForcedDark
+      ? "bg-zinc-800/80 border-zinc-800/90 shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
       : isForcedLight
-      ? "bg-zinc-200 border-zinc-200"
-      : "bg-zinc-200 border-zinc-200 dark:bg-[#222222] dark:border-[#222222]";
+      ? "bg-zinc-200 border-zinc-200 shadow-xs"
+      : "bg-zinc-200 border-zinc-200 shadow-xs dark:bg-zinc-800/80 dark:border-zinc-800/90 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4)]";
 
     const cellSurface = isForcedDark
-      ? "bg-[#181818] text-[#9f9f9f]"
+      ? "bg-[#141414] text-zinc-400"
       : isForcedLight
       ? "bg-white text-zinc-600"
-      : "bg-white text-zinc-600 dark:bg-[#181818] dark:text-[#9f9f9f]";
+      : "bg-white text-zinc-600 dark:bg-[#141414] dark:text-zinc-400";
 
     const cellHoverSurface = interactive
       ? isForcedDark
-        ? "hover:bg-[#1f1f1f] hover:text-[#e4e4e7] focus-visible:ring-zinc-400"
+        ? "hover:bg-zinc-900/90 hover:text-zinc-100 focus-visible:ring-zinc-400"
         : isForcedLight
         ? "hover:bg-zinc-50 hover:text-zinc-950 focus-visible:ring-zinc-900"
-        : "hover:bg-zinc-50 hover:text-zinc-950 focus-visible:ring-zinc-900 dark:hover:bg-[#1f1f1f] dark:hover:text-[#e4e4e7] dark:focus-visible:ring-zinc-400"
+        : "hover:bg-zinc-50 hover:text-zinc-950 focus-visible:ring-zinc-900 dark:hover:bg-zinc-900/90 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-400"
       : "";
 
     const iconMonochromeColor = isForcedDark
@@ -394,36 +506,41 @@ export const LogoBentoGrid = React.forwardRef<HTMLElement, LogoBentoGridProps>(
       : "text-zinc-900 dark:text-zinc-100";
 
     const centerBaseBg = isForcedDark
-      ? "bg-[#545454]"
+      ? "bg-[#4f4f52]"
       : isForcedLight
       ? "bg-zinc-100"
-      : "bg-zinc-100 dark:bg-[#545454]";
+      : "bg-zinc-100 dark:bg-[#4f4f52]";
 
     const centerStripeStroke = isForcedDark
-      ? "stroke-[#3e3e3e]"
+      ? "stroke-[#3a3a3d]"
       : isForcedLight
       ? "stroke-zinc-200/90"
-      : "stroke-zinc-200/90 dark:stroke-[#3e3e3e]";
+      : "stroke-zinc-200/90 dark:stroke-[#3a3a3d]";
 
     const centerVignette = isForcedDark
       ? "shadow-[inset_0_0_28px_rgba(0,0,0,0.52)]"
       : isForcedLight
-      ? "shadow-[inset_0_0_24px_rgba(24,24,27,0.08)]"
-      : "shadow-[inset_0_0_24px_rgba(24,24,27,0.08)] dark:shadow-[inset_0_0_28px_rgba(0,0,0,0.52)]";
+      ? "shadow-[inset_0_0_24px_rgba(24,24,27,0.07)]"
+      : "shadow-[inset_0_0_24px_rgba(24,24,27,0.07)] dark:shadow-[inset_0_0_28px_rgba(0,0,0,0.52)]";
 
     const headlineColor = isForcedDark
-      ? "text-[#fafafa]"
+      ? "text-zinc-50"
       : isForcedLight
       ? "text-zinc-950"
-      : "text-zinc-950 dark:text-[#fafafa]";
+      : "text-zinc-950 dark:text-zinc-50";
 
-    const shouldAnimateMount = animateOnMount && !shouldReduceMotion;
     const shouldAnimateStripes = animatedStripes && !shouldReduceMotion;
 
     return (
       <section
         ref={ref}
         aria-label="Partner and customer logos"
+        onMouseEnter={() => {
+          if (interactive) setIsPaused(true);
+        }}
+        onMouseLeave={() => {
+          if (interactive) setIsPaused(false);
+        }}
         className={cn(
           "w-full max-w-[1080px] mx-auto font-sans antialiased",
           className
@@ -432,22 +549,19 @@ export const LogoBentoGrid = React.forwardRef<HTMLElement, LogoBentoGridProps>(
       >
         <div
           className={cn(
-            "grid grid-cols-2 md:grid-cols-4 md:grid-rows-4 gap-px border overflow-hidden",
-            gridBgBorder
+            "grid grid-cols-2 md:grid-cols-4 md:grid-rows-4 gap-px rounded-xl border overflow-hidden",
+            frameBorderAndHairline
           )}
         >
-          {/* Center 2x2 Hatched Statement Panel */}
-          <motion.div
-            initial={shouldAnimateMount ? { opacity: 0 } : false}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          {/* Center 2x2 Recessed Diagonal-Hatched Statement Panel */}
+          <div
             className={cn(
               "relative col-span-2 md:col-start-2 md:col-span-2 md:row-start-2 md:row-span-2",
               "min-h-[180px] md:min-h-[224px] flex items-center justify-center px-6 py-10 overflow-hidden select-none",
               centerBaseBg
             )}
           >
-            {/* Crisp SVG 45-degree diagonal architectural hatch */}
+            {/* Crisp SVG 45-degree architectural diagonal hatch */}
             <svg
               className="pointer-events-none absolute inset-0 h-full w-full"
               aria-hidden="true"
@@ -484,7 +598,7 @@ export const LogoBentoGrid = React.forwardRef<HTMLElement, LogoBentoGridProps>(
               <rect width="100%" height="100%" fill={`url(#${hatchId})`} />
             </svg>
 
-            {/* Subtle recessed inner shadow */}
+            {/* Recessed architectural vignette */}
             <div
               className={cn(
                 "pointer-events-none absolute inset-0",
@@ -496,7 +610,7 @@ export const LogoBentoGrid = React.forwardRef<HTMLElement, LogoBentoGridProps>(
             {/* Statement Headline */}
             <h2
               className={cn(
-                "relative z-10 text-center text-[22px] sm:text-[25px] md:text-[26px] font-medium leading-[1.28] tracking-[-0.02em] max-w-[340px]",
+                "relative z-10 text-center text-[22px] sm:text-[25px] md:text-[26px] font-medium leading-[1.28] tracking-tight max-w-[340px]",
                 headlineColor
               )}
             >
@@ -507,110 +621,160 @@ export const LogoBentoGrid = React.forwardRef<HTMLElement, LogoBentoGridProps>(
                 </React.Fragment>
               ))}
             </h2>
-          </motion.div>
+          </div>
 
-          {/* 12 Perimeter Logo Cells */}
-          {logos.map((item, idx) => {
-            const posClass = DESKTOP_CELL_POSITIONS[idx] ?? "";
+          {/* 12 Perimeter Slots with Auto & Hover-Triggered Blur-Flip Swaps */}
+          {shuffleState.order.map((logoIdx, slotIdx) => {
+            const item = logos[logoIdx];
+            if (!item) return null;
+
+            const posClass = DESKTOP_SLOT_POSITIONS[slotIdx] ?? "";
+            const slotDelay = shuffleState.delays[slotIdx] ?? 0;
             const isClickable = Boolean(
               interactive && (item.href || onLogoClick)
             );
 
-            const innerContent = (
-              <motion.div
-                className="flex items-center justify-center gap-2.5"
-                whileHover={
-                  interactive && !shouldReduceMotion
-                    ? { scale: 1.03 }
-                    : undefined
-                }
-                transition={{
-                  type: "spring",
-                  stiffness: 420,
-                  damping: 32,
-                }}
+            const animatedLogo = (
+              <div
+                className="relative flex h-full w-full items-center justify-center"
+                style={{ perspective: "700px" }}
               >
-                <span
-                  className={cn(
-                    "inline-flex shrink-0 items-center justify-center transition-opacity duration-200",
-                    iconMonochromeColor,
-                    interactive && "group-hover:opacity-100 opacity-95"
-                  )}
-                >
-                  {item.icon}
-                </span>
-                <span className="text-[16px] sm:text-[17px] md:text-[18px] font-normal tracking-[-0.015em] leading-none transition-colors duration-200">
-                  {item.name}
-                </span>
-              </motion.div>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={item.id}
+                    initial={
+                      shouldReduceMotion
+                        ? { opacity: 0 }
+                        : {
+                            opacity: 0,
+                            filter: "blur(8px)",
+                            y: 8,
+                            rotateX: -32,
+                            scale: 0.94,
+                          }
+                    }
+                    animate={
+                      shouldReduceMotion
+                        ? {
+                            opacity: 1,
+                            transition: { duration: 0.15 },
+                          }
+                        : {
+                            opacity: 1,
+                            filter: "blur(0px)",
+                            y: 0,
+                            rotateX: 0,
+                            scale: 1,
+                            transition: {
+                              duration: 0.34,
+                              delay: 0,
+                              ease: SHADCN_EASE,
+                            },
+                          }
+                    }
+                    exit={
+                      shouldReduceMotion
+                        ? {
+                            opacity: 0,
+                            transition: { duration: 0.12 },
+                          }
+                        : {
+                            opacity: 0,
+                            filter: "blur(8px)",
+                            y: -8,
+                            rotateX: 32,
+                            scale: 0.94,
+                            transition: {
+                              duration: 0.24,
+                              delay: slotDelay,
+                              ease: SHADCN_EASE,
+                            },
+                          }
+                    }
+                    style={{
+                      transformStyle: "preserve-3d",
+                      willChange: "transform, opacity, filter",
+                    }}
+                    className="flex items-center justify-center gap-2.5"
+                  >
+                    <span
+                      className={cn(
+                        "inline-flex shrink-0 items-center justify-center transition-transform duration-200 ease-out",
+                        iconMonochromeColor,
+                        interactive && "group-hover:scale-105"
+                      )}
+                    >
+                      {item.icon}
+                    </span>
+                    <span className="text-[15px] sm:text-[16px] md:text-[17px] font-medium tracking-[-0.015em] leading-none transition-colors duration-200">
+                      {item.name}
+                    </span>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             );
 
             const cellClasses = cn(
-              "group relative flex items-center justify-center h-[96px] sm:h-[104px] md:h-[112px] px-4 transition-colors duration-200 outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset",
+              "group relative flex items-center justify-center h-[96px] sm:h-[104px] md:h-[112px] px-4 overflow-hidden transition-colors duration-200 outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset",
               posClass,
               cellSurface,
               cellHoverSurface,
               interactive && "cursor-pointer"
             );
 
-            const motionInitial = shouldAnimateMount
-              ? { opacity: 0 }
-              : false;
-            const motionTransition = {
-              duration: 0.35,
-              delay: shouldAnimateMount ? idx * 0.03 : 0,
-              ease: [0.22, 1, 0.36, 1] as const,
+            const handleHoverEnter = () => {
+              triggerCellSwap(slotIdx);
             };
 
             if (item.href && interactive) {
               return (
-                <motion.a
-                  key={item.id}
+                <a
+                  key={`slot-${slotIdx}`}
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => onLogoClick?.(item, idx)}
-                  initial={motionInitial}
-                  animate={{ opacity: 1 }}
-                  transition={motionTransition}
+                  onMouseEnter={handleHoverEnter}
+                  onClick={() => onLogoClick?.(item, slotIdx)}
                   className={cellClasses}
                   aria-label={item.name}
                 >
-                  {innerContent}
-                </motion.a>
+                  {animatedLogo}
+                </a>
               );
             }
 
             if (isClickable) {
               return (
-                <motion.button
-                  key={item.id}
+                <button
+                  key={`slot-${slotIdx}`}
                   type="button"
-                  onClick={() => onLogoClick?.(item, idx)}
-                  initial={motionInitial}
-                  animate={{ opacity: 1 }}
-                  transition={motionTransition}
+                  onMouseEnter={handleHoverEnter}
+                  onClick={() => onLogoClick?.(item, slotIdx)}
                   className={cellClasses}
                   aria-label={item.name}
                 >
-                  {innerContent}
-                </motion.button>
+                  {animatedLogo}
+                </button>
               );
             }
 
             return (
-              <motion.div
-                key={item.id}
+              <div
+                key={`slot-${slotIdx}`}
                 tabIndex={interactive ? 0 : undefined}
-                role={interactive ? "group" : undefined}
+                role={interactive ? "button" : undefined}
                 aria-label={item.name}
-                initial={motionInitial}
-                animate={{ opacity: 1 }}
-                transition={motionTransition}
+                onMouseEnter={handleHoverEnter}
+                onKeyDown={(e) => {
+                  if (interactive && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    triggerCellSwap(slotIdx);
+                  }
+                }}
                 className={cellClasses}
               >
-                {innerContent}
-              </motion.div>
+                {animatedLogo}
+              </div>
             );
           })}
         </div>
