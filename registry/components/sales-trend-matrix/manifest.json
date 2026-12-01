@@ -6,8 +6,8 @@
   "category": "Widgets",
   "isBuiltIn": false,
   "createdAt": 1796100518596,
-  "updatedAt": 1796100646508,
-  "lastRepoSyncAt": 1796100656029,
+  "updatedAt": 1796100705290,
+  "lastRepoSyncAt": 1796100715140,
   "dependencies": [
     "framer-motion",
     "lucide-react"
