@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { AppLogo } from "@/components/ui/app-logo";
+import { APP_VERSION_LABEL } from "@/lib/app-version";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import {
   Tooltip,
@@ -411,8 +412,15 @@ export function ComponentHub({
             <AppLogo size="md" priority />
             <div className="flex items-center gap-2">
               <h1 className="font-sans font-semibold text-sm sm:text-base tracking-tight text-foreground m-0">
-                Component Studio
+                Comp
               </h1>
+              <Badge
+                variant="eyebrow"
+                className="rounded-none font-sans tabular-nums"
+                title={`App version ${APP_VERSION_LABEL}`}
+              >
+                {APP_VERSION_LABEL}
+              </Badge>
               <Badge variant="eyebrow" className="rounded-none font-sans">
                 21ST WORKSPACE
               </Badge>

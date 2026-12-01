@@ -2,6 +2,7 @@ import { mock, describe, it, expect, beforeEach } from "bun:test";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import type { UserComponent } from "@/lib/store/studio-store";
+import { APP_VERSION_LABEL } from "@/lib/app-version";
 
 // Track button clicks and input changes
 const buttonClickMap = new Map<string, (e?: any) => void>();
@@ -462,10 +463,11 @@ describe("ComponentCard & ComponentHub", () => {
   });
 
   describe("ComponentHub", () => {
-    it("should render Top Navigation Bar with brand, mono eyebrow badge, and New Component button", () => {
+    it("should render Top Navigation Bar with brand, version badge, mono eyebrow badge, and New Component button", () => {
       const html = renderToString(<ComponentHub />);
 
-      expect(html).toContain("Component Studio");
+      expect(html).toContain("Comp");
+      expect(html).toContain(APP_VERSION_LABEL);
       expect(html).toContain("21ST WORKSPACE");
       expect(html).toContain("New Component");
     });

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { AppLogo } from "@/components/ui/app-logo";
+import { APP_VERSION_LABEL } from "@/lib/app-version";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useAppTheme } from "@/lib/hooks/use-app-theme";
 import {
@@ -298,8 +299,15 @@ export function StudioHeader() {
         {/* Unified Logical Breadcrumb Navigation */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 sm:gap-1.5 text-xs font-sans min-w-0">
           <span className="font-semibold text-xs tracking-tight text-foreground hidden md:inline shrink-0">
-            Component Studio
+            Comp
           </span>
+          <Badge
+            variant="eyebrow"
+            className="hidden lg:inline-flex rounded-none font-sans tabular-nums shrink-0"
+            title={`App version ${APP_VERSION_LABEL}`}
+          >
+            {APP_VERSION_LABEL}
+          </Badge>
           <span className="text-muted-foreground/40 font-sans text-xs hidden md:inline">/</span>
 
           {/* Active Template Selector as Breadcrumb Leaf */}

@@ -357,8 +357,8 @@ describe("StudioHeader Navigation & Route Integration", () => {
         </TooltipProvider>
       );
 
-      // Should contain fallback name or Component Studio
-      expect(html).toMatch(/Component Studio|Interactive Button/);
+      // Should contain fallback name or Comp
+      expect(html).toMatch(/Comp|Interactive Button/);
     });
 
     it("should preserve variant selector and checkpoint controls alongside navigation", () => {

@@ -47,3 +47,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Always run `bun x tsc --noEmit` before finishing any task to guarantee 0 TypeScript errors.
 - Preserve all existing comments and documentation unless instructed otherwise.
+
+## 5. App Version Management
+
+- `package.json` (`version`) is the single source of truth for the running app version (`lib/app-version.ts` & `next.config.ts`). Never hardcode version strings in UI components.
+- Whenever you make code, UI, or feature changes to the app, bump `package.json` `version` accordingly before finishing:
+  - **Patch** (`bun run version:patch`, e.g. `0.1.0` → `0.1.1`): Bug fixes, UI tweaks, refactors, docs, or small updates.
+  - **Minor** (`bun run version:minor`, e.g. `0.1.1` → `0.2.0`): New features, new studio capabilities, or significant enhancements.
+  - **Major** (`bun run version:major`, e.g. `0.2.0` → `1.0.0`): Breaking architectural changes or major milestone releases.
+- Skip bumping only for pure read-only/research requests or when the user explicitly asks not to bump the version.
