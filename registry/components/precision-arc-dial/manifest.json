@@ -6,12 +6,12 @@
   "category": "Widgets",
   "isBuiltIn": false,
   "createdAt": 1796100274912,
-  "updatedAt": 1796100274912,
-  "lastRepoSyncAt": 1796100274912,
+  "updatedAt": 1796100546879,
+  "lastRepoSyncAt": 1796100555869,
   "dependencies": [
     "framer-motion"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",
