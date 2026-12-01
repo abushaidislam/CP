@@ -6,12 +6,12 @@
   "category": "Cards",
   "isBuiltIn": false,
   "createdAt": 1796103139901,
-  "updatedAt": 1796103139901,
-  "lastRepoSyncAt": 1796103139901,
+  "updatedAt": 1796148512140,
+  "lastRepoSyncAt": 1796148522728,
   "dependencies": [
     "framer-motion"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",

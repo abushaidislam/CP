@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-01T18:08:21.143Z",
+  "updatedAt": "2026-12-01T18:08:42.876Z",
   "totalComponents": 109,
   "components": [
     {
-      "id": "editorial-article-grid",
-      "slug": "editorial-article-grid",
-      "name": "EditorialArticleGrid",
-      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
+      "id": "fluid-aura-stats",
+      "slug": "fluid-aura-stats",
+      "name": "FluidAuraStats",
+      "description": "Editorial 3-column stats grid with pointer-reactive WebGL fluid cloud hover auras, superscript metric typography, and smooth color-inverted transitions.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796148490386,
-      "lastRepoSyncAt": 1796148500966,
-      "path": "registry/components/editorial-article-grid",
+      "updatedAt": 1796148512140,
+      "lastRepoSyncAt": 1796148522728,
+      "path": "registry/components/fluid-aura-stats",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,8 +21,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
@@ -68,6 +67,27 @@
       ]
     },
     {
+      "id": "editorial-article-grid",
+      "slug": "editorial-article-grid",
+      "name": "EditorialArticleGrid",
+      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796146600704,
+      "lastRepoSyncAt": 1796146600704,
+      "path": "registry/components/editorial-article-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
       "id": "editorial-column-showcase",
       "slug": "editorial-column-showcase",
       "name": "Editorial Column Showcase",
@@ -98,26 +118,6 @@
       "updatedAt": 1796103217019,
       "lastRepoSyncAt": 1796103217019,
       "path": "registry/components/chromatic-sweep-text",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
-      "id": "fluid-aura-stats",
-      "slug": "fluid-aura-stats",
-      "name": "FluidAuraStats",
-      "description": "Editorial 3-column stats grid with pointer-reactive WebGL fluid cloud hover auras, superscript metric typography, and smooth color-inverted transitions.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1796103139901,
-      "lastRepoSyncAt": 1796103139901,
-      "path": "registry/components/fluid-aura-stats",
       "files": [
         "component.tsx",
         "default.tsx",
