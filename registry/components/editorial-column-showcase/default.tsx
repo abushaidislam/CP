@@ -15,8 +15,6 @@ const settings = {
   ctaLabel: 'EXPLORE COLLECTION',
   scrollHintLabel: 'Scroll down to explore',
   showCustomCursor: true,
-  glassEffect: true,
-  rippleGlow: true,
   theme: 'auto',
 };
 
@@ -38,8 +36,6 @@ export function Demo(props: Partial<EditorialColumnShowcaseProps>) {
         ctaLabel={String(merged.ctaLabel)}
         scrollHintLabel={String(merged.scrollHintLabel)}
         showCustomCursor={Boolean(merged.showCustomCursor)}
-        glassEffect={Boolean(merged.glassEffect)}
-        rippleGlow={Boolean(merged.rippleGlow)}
         theme={resolvedTheme}
         className="rounded-sm border border-zinc-200 dark:border-zinc-800"
       />
