@@ -1,8 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-11-30T04:44:23.326Z",
-  "totalComponents": 103,
+  "updatedAt": "2026-12-01T04:44:35.468Z",
+  "totalComponents": 104,
   "components": [
+    {
+      "id": "precision-arc-dial",
+      "slug": "precision-arc-dial",
+      "name": "PrecisionArcDial",
+      "description": "A hardware-inspired obsidian rotary arc dial featuring a stationary indigo-to-gold spectrum tick ring, inertial drag scrubbing, spring-driven vertical odometer digits, and optional synthesized mechanical detent audio.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796100274912,
+      "lastRepoSyncAt": 1796100274912,
+      "path": "registry/components/precision-arc-dial",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "biometric-vault-card",
       "slug": "biometric-vault-card",
@@ -10,8 +29,8 @@
       "description": "An interactive security bento card featuring twin chamfered vault doors that part on hover or press to reveal a halftone dot-matrix bay, radial sonar pulse, and glowing biometric fingerprint medallion.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796013863008,
-      "lastRepoSyncAt": 1796013863008,
+      "updatedAt": 1796014617373,
+      "lastRepoSyncAt": 1796014617373,
       "path": "registry/components/biometric-vault-card",
       "files": [
         "component.tsx",
@@ -2035,15 +2054,15 @@
       ]
     },
     {
-      "id": "live-ping-status-pill",
-      "slug": "live-ping-status-pill",
-      "name": "Live Telemetry Health Pill",
-      "description": "Real-time service health pill with animated beacon ping, latency counter, and status indicator.",
-      "category": "Badges",
+      "id": "neon-glow-button",
+      "slug": "neon-glow-button",
+      "name": "Neon Glow Interactive Button",
+      "description": "Cyberpunk-inspired interactive button with luminous border glow, particle pulse, and ripple feedback.",
+      "category": "Buttons",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795880473977,
-      "path": "registry/components/live-ping-status-pill",
+      "path": "registry/components/neon-glow-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -2073,15 +2092,15 @@
       ]
     },
     {
-      "id": "neon-glow-button",
-      "slug": "neon-glow-button",
-      "name": "Neon Glow Interactive Button",
-      "description": "Cyberpunk-inspired interactive button with luminous border glow, particle pulse, and ripple feedback.",
-      "category": "Buttons",
+      "id": "live-ping-status-pill",
+      "slug": "live-ping-status-pill",
+      "name": "Live Telemetry Health Pill",
+      "description": "Real-time service health pill with animated beacon ping, latency counter, and status indicator.",
+      "category": "Badges",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795880473977,
-      "path": "registry/components/neon-glow-button",
+      "path": "registry/components/live-ping-status-pill",
       "files": [
         "component.tsx",
         "default.tsx",
