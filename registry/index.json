@@ -1,8 +1,28 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-01T04:44:35.468Z",
-  "totalComponents": 104,
+  "updatedAt": "2026-12-01T04:46:04.037Z",
+  "totalComponents": 105,
   "components": [
+    {
+      "id": "segmented-progress-card",
+      "slug": "segmented-progress-card",
+      "name": "SegmentedProgressCard",
+      "description": "A minimalist monochrome goal-tracking card featuring a 33-segment progress bar, period-over-period trend pill, interactive pointer/keyboard scrubbing, and staggered entrance motion.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796100363756,
+      "lastRepoSyncAt": 1796100363756,
+      "path": "registry/components/segmented-progress-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "precision-arc-dial",
       "slug": "precision-arc-dial",
