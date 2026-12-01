@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-01T17:37:35.145Z",
+  "updatedAt": "2026-12-01T17:45:12.462Z",
   "totalComponents": 107,
   "components": [
     {
@@ -10,8 +10,8 @@
       "description": "Editorial AI customer support hero section featuring staggered emerald-blur kinetic typography, a cursor-reactive floating 3D-styled robot mascot, live count-up metrics, a spring-animated floating pill navbar, and a continuous horizontal telemetry marquee.",
       "category": "Hero",
       "isBuiltIn": false,
-      "updatedAt": 1796146641513,
-      "lastRepoSyncAt": 1796146654772,
+      "updatedAt": 1796147099348,
+      "lastRepoSyncAt": 1796147111990,
       "path": "registry/components/support-assistant-hero",
       "files": [
         "component.tsx",
