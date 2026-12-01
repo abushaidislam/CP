@@ -1,24 +1,45 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-01T18:07:57.406Z",
+  "updatedAt": "2026-12-01T18:08:21.143Z",
   "totalComponents": 109,
   "components": [
     {
-      "id": "logo-bento-grid",
-      "slug": "logo-bento-grid",
-      "name": "LogoBentoGrid",
-      "description": "Official shadcn-style 4x4 bento logo wall with automatic organic blur-flip shuffling and hover-triggered instant 3D blur-flip pair swapping across 12 hairline-framed cells surrounding a recessed diagonal-hatched statement panel.",
+      "id": "editorial-article-grid",
+      "slug": "editorial-article-grid",
+      "name": "EditorialArticleGrid",
+      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796148465146,
-      "lastRepoSyncAt": 1796148477023,
-      "path": "registry/components/logo-bento-grid",
+      "updatedAt": 1796148490386,
+      "lastRepoSyncAt": 1796148500966,
+      "path": "registry/components/editorial-article-grid",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
         "manifest.json",
         "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "logo-bento-grid",
+      "slug": "logo-bento-grid",
+      "name": "LogoBentoGrid",
+      "description": "Architectural 4x4 bento logo wall featuring 12 hairline-framed partner cells surrounding a recessed 2x2 diagonal-hatched statement panel with full light/dark theme support and spring hover micro-interactions.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796147287049,
+      "lastRepoSyncAt": 1796147287049,
+      "path": "registry/components/logo-bento-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -40,27 +61,6 @@
         "index.css",
         "manifest.json",
         "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "editorial-article-grid",
-      "slug": "editorial-article-grid",
-      "name": "EditorialArticleGrid",
-      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1796146600704,
-      "lastRepoSyncAt": 1796146600704,
-      "path": "registry/components/editorial-article-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
