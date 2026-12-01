@@ -1,8 +1,28 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-01T04:46:04.037Z",
-  "totalComponents": 105,
+  "updatedAt": "2026-12-01T04:48:39.090Z",
+  "totalComponents": 106,
   "components": [
+    {
+      "id": "sales-trend-matrix",
+      "slug": "sales-trend-matrix",
+      "name": "SalesTrendMatrix",
+      "description": "Interactive pixel-matrix stacked bar chart for SaaS revenue analytics with Weekly/Monthly/Yearly timeframe switching, series isolation, keyboard scrubbing, and a smart-flipping crosshair tooltip.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796100518596,
+      "lastRepoSyncAt": 1796100518596,
+      "path": "registry/components/sales-trend-matrix",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "segmented-progress-card",
       "slug": "segmented-progress-card",
@@ -2074,25 +2094,6 @@
       ]
     },
     {
-      "id": "neon-glow-button",
-      "slug": "neon-glow-button",
-      "name": "Neon Glow Interactive Button",
-      "description": "Cyberpunk-inspired interactive button with luminous border glow, particle pulse, and ripple feedback.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795880473977,
-      "path": "registry/components/neon-glow-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "bento-metric-grid",
       "slug": "bento-metric-grid",
       "name": "Bento Metric Showcase Card",
@@ -2121,6 +2122,25 @@
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795880473977,
       "path": "registry/components/live-ping-status-pill",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "neon-glow-button",
+      "slug": "neon-glow-button",
+      "name": "Neon Glow Interactive Button",
+      "description": "Cyberpunk-inspired interactive button with luminous border glow, particle pulse, and ripple feedback.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795880473977,
+      "path": "registry/components/neon-glow-button",
       "files": [
         "component.tsx",
         "default.tsx",
