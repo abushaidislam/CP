@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-01T04:50:56.388Z",
+  "updatedAt": "2026-12-01T04:51:46.001Z",
   "totalComponents": 100,
   "components": [
     {
-      "id": "sales-trend-matrix",
-      "slug": "sales-trend-matrix",
-      "name": "SalesTrendMatrix",
-      "description": "Interactive pixel-matrix stacked bar chart for SaaS revenue analytics with Weekly/Monthly/Yearly timeframe switching, series isolation, keyboard scrubbing, and a smart-flipping crosshair tooltip.",
-      "category": "Widgets",
+      "id": "biometric-vault-card",
+      "slug": "biometric-vault-card",
+      "name": "BiometricVaultCard",
+      "description": "An interactive security bento card featuring twin chamfered vault doors that part on hover or press to reveal a halftone dot-matrix bay, radial sonar pulse, and glowing biometric fingerprint medallion.",
+      "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796100646508,
-      "lastRepoSyncAt": 1796100656029,
-      "path": "registry/components/sales-trend-matrix",
+      "updatedAt": 1796100695817,
+      "lastRepoSyncAt": 1796100705867,
+      "path": "registry/components/biometric-vault-card",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,8 +21,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
