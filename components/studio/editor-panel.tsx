@@ -38,6 +38,8 @@ import { cn } from "@/lib/utils";
 
 export function EditorPanel() {
   const {
+    currentTemplateId,
+    activeVariantByTemplate,
     files,
     activeTab,
     dependencies,
@@ -49,6 +51,8 @@ export function EditorPanel() {
     toggleTerminal,
   } = useStudioStore(
     useShallow((state) => ({
+      currentTemplateId: state.currentTemplateId,
+      activeVariantByTemplate: state.activeVariantByTemplate,
       files: state.files,
       activeTab: state.activeTab,
       dependencies: state.dependencies,
@@ -60,6 +64,8 @@ export function EditorPanel() {
       toggleTerminal: state.toggleTerminal,
     }))
   );
+
+  const activeVariantId = activeVariantByTemplate?.[currentTemplateId] || "default";
 
   const [isFormatting, setIsFormatting] = useState(false);
   const [formatSuccess, setFormatSuccess] = useState(false);
@@ -165,15 +171,17 @@ export function EditorPanel() {
     }
   }, [updateFile]);
 
+  const currentFileContent = resolveFileContent(effectiveTab);
+
   const handleEditorChange = useCallback(
     (newVal: string) => {
+      if (newVal === currentFileContent) return;
       if (formatError) setFormatError(null);
-      updateFile(activeTab, newVal);
+      updateFile(effectiveTab, newVal);
     },
-    [activeTab, updateFile, formatError]
+    [effectiveTab, currentFileContent, updateFile, formatError]
   );
 
-  const currentFileContent = resolveFileContent(effectiveTab);
   const lineCount = currentFileContent.split("\n").length;
 
   return (
@@ -506,7 +514,8 @@ export function EditorPanel() {
       {/* Editor Body */}
       <div className="flex-1 relative overflow-hidden bg-background min-h-0">
         <CodeEditor
-          filename={activeTab}
+          key={`${currentTemplateId}::${activeVariantId}::${effectiveTab}`}
+          filename={effectiveTab}
           value={currentFileContent}
           onChange={handleEditorChange}
           onFormat={handleFormat}

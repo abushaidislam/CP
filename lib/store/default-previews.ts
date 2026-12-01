@@ -500,6 +500,7 @@ export function syncVariantWithWorking(
   variantsByTemplate: Record<string, ComponentVariant[]>;
   activeVariantByTemplate: Record<string, string>;
 } {
+  const normalizedFiles = normalizeStudioFiles(files);
   const currentVariants = variantsByTemplate?.[templateId]
     ? [...variantsByTemplate[templateId]]
     : [];
@@ -507,7 +508,7 @@ export function syncVariantWithWorking(
 
   let updatedVariants: ComponentVariant[];
   if (currentVariants.length === 0) {
-    const defVar = createDefaultVariant(templateId, files, dependencies);
+    const defVar = createDefaultVariant(templateId, normalizedFiles, dependencies);
     activeId = defVar.id;
     updatedVariants = [defVar];
   } else {
@@ -518,7 +519,7 @@ export function syncVariantWithWorking(
       v.id === activeId
         ? {
             ...v,
-            files: { ...files },
+            files: { ...normalizedFiles },
             dependencies: [...dependencies],
             updatedAt: Date.now(),
           }
@@ -541,11 +542,22 @@ export function syncVariantWithWorking(
 export function normalizeStudioFiles(
   files?: Partial<StudioFiles> | null
 ): StudioFiles {
-  const demoCode = files?.["default.tsx"] ?? files?.["demo.tsx"] ?? "";
+  const defaultRaw = files?.["default.tsx"];
+  const demoRaw = files?.["demo.tsx"];
+  const demoCode =
+    (typeof defaultRaw === "string" && defaultRaw.length > 0
+      ? defaultRaw
+      : undefined) ??
+    (typeof demoRaw === "string" && demoRaw.length > 0
+      ? demoRaw
+      : undefined) ??
+    defaultRaw ??
+    demoRaw ??
+    "";
   return {
     "component.tsx": files?.["component.tsx"] ?? "",
     "default.tsx": demoCode,
-    "demo.tsx": files?.["demo.tsx"] ?? files?.["default.tsx"] ?? "",
+    "demo.tsx": demoCode,
     "index.css":
       files?.["index.css"] ??
       "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n",

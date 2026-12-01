@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useStudioStore } from "@/lib/store/studio-store";
+import { isDefaultComponentVariant } from "@/lib/store/slices/version-control-slice";
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -85,6 +86,7 @@ export function StudioHeader() {
     activeVariantByTemplate,
     switchVariant,
     deleteVariant,
+    renameVariant,
     setCreateVariantDialogOpen,
     setSaveCheckpointDialogOpen,
     isHistorySheetOpen,
@@ -114,6 +116,7 @@ export function StudioHeader() {
       activeVariantByTemplate: state.activeVariantByTemplate,
       switchVariant: state.switchVariant,
       deleteVariant: state.deleteVariant,
+      renameVariant: state.renameVariant,
       setCreateVariantDialogOpen: state.setCreateVariantDialogOpen,
       setSaveCheckpointDialogOpen: state.setSaveCheckpointDialogOpen,
       isHistorySheetOpen: state.isHistorySheetOpen,
@@ -133,6 +136,10 @@ export function StudioHeader() {
   const [isMcpConnectOpen, setIsMcpConnectOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isTemplateMenuOpen, setIsTemplateMenuOpen] = useState(false);
+  const [isVariantMenuOpen, setIsVariantMenuOpen] = useState(false);
+  const [confirmDeleteVariantId, setConfirmDeleteVariantId] = useState<string | null>(null);
+  const [renamingVariantId, setRenamingVariantId] = useState<string | null>(null);
+  const [renameVariantDraft, setRenameVariantDraft] = useState("");
   const [templateSearchQuery, setTemplateSearchQuery] = useState("");
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState("All");
   const captureTimeoutRef = React.useRef<NodeJS.Timeout | number | null>(null);
@@ -527,7 +534,17 @@ export function StudioHeader() {
           <span className="text-muted-foreground/40 font-sans text-xs hidden xs:inline">/</span>
 
           {/* Variant Switcher Dropdown */}
-          <DropdownMenu>
+          <DropdownMenu
+            open={isVariantMenuOpen}
+            onOpenChange={(open) => {
+              setIsVariantMenuOpen(open);
+              if (!open) {
+                setConfirmDeleteVariantId(null);
+                setRenamingVariantId(null);
+                setRenameVariantDraft("");
+              }
+            }}
+          >
             <Tooltip>
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
@@ -545,64 +562,202 @@ export function StudioHeader() {
               <TooltipContent side="bottom">Switch or create component variants</TooltipContent>
             </Tooltip>
 
-            <DropdownMenuContent align="start" className="w-56 rounded-none font-sans">
-              <DropdownMenuLabel className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider font-sans">
+            <DropdownMenuContent align="start" className="w-64 rounded-none font-sans p-1">
+              <DropdownMenuLabel className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider font-sans px-2 py-1.5">
                 Component Variants
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              {templateVariants.map((v) => {
-                const isActive = v.id === activeVariant.id;
-                return (
-                  <DropdownMenuItem
-                    key={v.id}
-                    onClick={() => switchVariant(v.id)}
-                    className="flex items-center justify-between py-1.5 cursor-pointer rounded-none font-sans text-xs"
-                  >
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      {isActive ? (
-                        <Check className="size-3 text-primary shrink-0" />
-                      ) : (
-                        <span className="size-3 shrink-0" />
-                      )}
-                      <span className={cn("truncate", isActive && "font-medium text-foreground")}>
-                        {v.name}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 ml-2 shrink-0">
-                      <Badge
-                        variant="outline"
-                        className="rounded-none text-[9px] font-sans py-0 px-1 text-muted-foreground"
+              <div className="max-h-64 overflow-y-auto space-y-0.5 py-0.5">
+                {templateVariants.map((v) => {
+                  const isActive = v.id === activeVariant.id;
+                  const canModify =
+                    !isDefaultComponentVariant(v) && templateVariants.length > 1;
+                  const isConfirmingDelete = confirmDeleteVariantId === v.id;
+                  const isRenaming = renamingVariantId === v.id;
+
+                  if (isRenaming) {
+                    return (
+                      <div
+                        key={v.id}
+                        className="flex items-center gap-1 px-1.5 py-1 bg-muted/40"
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        {v.checkpoints?.length || 0} snaps
-                      </Badge>
-                      {!v.id.startsWith("var-default-") && v.name !== "Default" && templateVariants.length > 1 && (
-                        <span
-                          role="button"
-                          tabIndex={0}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteVariant(v.id);
-                          }}
+                        <Input
+                          value={renameVariantDraft}
+                          onChange={(e) => setRenameVariantDraft(e.target.value)}
                           onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.stopPropagation();
-                              deleteVariant(v.id);
+                            e.stopPropagation();
+                            if (e.key === "Enter" && renameVariantDraft.trim()) {
+                              e.preventDefault();
+                              renameVariant(v.id, renameVariantDraft.trim());
+                              setRenamingVariantId(null);
+                              setRenameVariantDraft("");
+                            } else if (e.key === "Escape") {
+                              e.preventDefault();
+                              setRenamingVariantId(null);
+                              setRenameVariantDraft("");
                             }
                           }}
-                          className="p-1 rounded-none text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
-                          title={`Delete variant "${v.name}"`}
-                          aria-label={`Delete variant ${v.name}`}
+                          placeholder="Variant name"
+                          className="h-6 text-xs font-sans rounded-none px-1.5 flex-1 min-w-0"
+                          autoFocus
+                        />
+                        <Button
+                          type="button"
+                          variant="default"
+                          size="icon-sm"
+                          disabled={!renameVariantDraft.trim()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (renameVariantDraft.trim()) {
+                              renameVariant(v.id, renameVariantDraft.trim());
+                              setRenamingVariantId(null);
+                              setRenameVariantDraft("");
+                            }
+                          }}
+                          aria-label={`Confirm rename for ${v.name}`}
+                          className="size-6 rounded-none shrink-0"
                         >
-                          <Trash2 className="size-3" />
+                          <Check className="size-3" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRenamingVariantId(null);
+                            setRenameVariantDraft("");
+                          }}
+                          aria-label="Cancel rename"
+                          className="size-6 rounded-none shrink-0"
+                        >
+                          <X className="size-3" />
+                        </Button>
+                      </div>
+                    );
+                  }
+
+                  if (isConfirmingDelete) {
+                    return (
+                      <div
+                        key={v.id}
+                        className="flex items-center justify-between gap-1.5 px-2 py-1.5 bg-destructive/10 border border-destructive/30"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="text-[11px] font-sans text-destructive truncate">
+                          Delete &ldquo;{v.name}&rdquo;?
                         </span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteVariant(v.id);
+                              setConfirmDeleteVariantId(null);
+                            }}
+                            className="h-5 px-1.5 text-[10px] rounded-none font-sans"
+                          >
+                            Delete
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmDeleteVariantId(null);
+                            }}
+                            className="h-5 px-1.5 text-[10px] rounded-none font-sans"
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={v.id}
+                      className={cn(
+                        "group flex items-center justify-between gap-1 px-1 py-0.5 rounded-none hover:bg-accent/60 transition-colors",
+                        isActive && "bg-accent/40"
+                      )}
+                    >
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          switchVariant(v.id);
+                          setIsVariantMenuOpen(false);
+                        }}
+                        className="h-7 flex-1 min-w-0 justify-start gap-1.5 px-1.5 rounded-none font-sans text-xs hover:bg-transparent"
+                      >
+                        {isActive ? (
+                          <Check className="size-3 text-primary shrink-0" />
+                        ) : (
+                          <span className="size-3 shrink-0" />
+                        )}
+                        <span className={cn("truncate", isActive && "font-medium text-foreground")}>
+                          {v.name}
+                        </span>
+                        <Badge
+                          variant="outline"
+                          className="ml-auto rounded-none text-[9px] font-sans py-0 px-1 text-muted-foreground shrink-0"
+                        >
+                          {v.checkpoints?.length || 0} snaps
+                        </Badge>
+                      </Button>
+
+                      {canModify && (
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmDeleteVariantId(null);
+                              setRenamingVariantId(v.id);
+                              setRenameVariantDraft(v.name);
+                            }}
+                            className="size-6 rounded-none text-muted-foreground/70 hover:text-foreground hover:bg-background/80"
+                            title={`Rename variant "${v.name}"`}
+                            aria-label={`Rename variant ${v.name}`}
+                          >
+                            <Pencil className="size-3" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setRenamingVariantId(null);
+                              setConfirmDeleteVariantId(v.id);
+                            }}
+                            className="size-6 rounded-none text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10"
+                            title={`Delete variant "${v.name}"`}
+                            aria-label={`Delete variant ${v.name}`}
+                          >
+                            <Trash2 className="size-3" />
+                          </Button>
+                        </div>
                       )}
                     </div>
-                  </DropdownMenuItem>
-                );
-              })}
+                  );
+                })}
+              </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => setCreateVariantDialogOpen(true)}
+                onClick={() => {
+                  setIsVariantMenuOpen(false);
+                  setCreateVariantDialogOpen(true);
+                }}
                 className="gap-2 cursor-pointer rounded-none font-sans text-xs text-primary font-medium"
               >
                 <Plus className="size-3.5" />
@@ -1108,6 +1263,18 @@ export function StudioHeader() {
                 <kbd className="px-1 py-0.2 rounded-none bg-muted-foreground/10 text-[9px] font-mono text-muted-foreground">
                   ⇧E
                 </kbd>
+              </DropdownMenuItem>
+
+              {/* Variant Actions (< xs screens where header variant selector is hidden) */}
+              <DropdownMenuItem
+                onClick={() => setCreateVariantDialogOpen(true)}
+                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs xs:hidden"
+              >
+                <GitBranch className="size-3.5 text-primary" />
+                <span className="flex-1 truncate">Variant: {activeVariant.name}</span>
+                <Badge variant="outline" className="h-4 rounded-none px-1 text-[9px] font-sans">
+                  New
+                </Badge>
               </DropdownMenuItem>
 
               {/* Version History */}

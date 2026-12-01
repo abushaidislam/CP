@@ -222,11 +222,11 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     return parseDemoControls(activeDemoSource, debouncedFiles["component.tsx"]);
   }, [activeDemoSource, debouncedFiles]);
 
-  // Reset overrides when switching to a different component template
+  // Reset overrides when switching to a different component template or variant
   useEffect(() => {
     setControlOverrides({});
     controlOverridesRef.current = {};
-  }, [currentTemplateId]);
+  }, [currentTemplateId, activeVariantId]);
 
   // Prune any override keys that no longer exist in settings
   useEffect(() => {

@@ -339,14 +339,42 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
           };
 
       const existingVariants = state.variantsByTemplate?.[component.id] || [];
+      const hydrateEmptyStubVariants = (list: ComponentVariant[]): ComponentVariant[] =>
+        list.map((v) => {
+          const isEmptyStub = !v.files?.["component.tsx"]?.trim();
+          const normalizedCheckpoints = Array.isArray(v.checkpoints)
+            ? v.checkpoints.map((cp) => ({
+                ...cp,
+                files: normalizeStudioFiles(cp.files),
+              }))
+            : [];
+          return {
+            ...v,
+            files: isEmptyStub
+              ? normalizeStudioFiles(resolvedComp.files)
+              : normalizeStudioFiles(v.files),
+            dependencies:
+              isEmptyStub && (!v.dependencies || v.dependencies.length === 0)
+                ? [...(resolvedComp.dependencies || [])]
+                : [...(v.dependencies || [])],
+            checkpoints: normalizedCheckpoints,
+          };
+        });
+
       const nextVariants =
         Array.isArray(variants) && variants.length > 0 && !isDirtyLocal
           ? variants.map((v) => ({
               ...v,
               files: normalizeStudioFiles(v.files),
+              checkpoints: Array.isArray(v.checkpoints)
+                ? v.checkpoints.map((cp) => ({
+                    ...cp,
+                    files: normalizeStudioFiles(cp.files),
+                  }))
+                : [],
             }))
           : existingVariants.length > 0
-          ? existingVariants
+          ? hydrateEmptyStubVariants(existingVariants)
           : [
               createDefaultVariant(
                 component.id,
@@ -355,15 +383,31 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
               ),
             ];
 
-      const resolvedActiveVariantId =
-        activeVariantId ||
-        state.activeVariantByTemplate?.[component.id] ||
-        nextVariants[0]?.id;
+      const candidateActiveVariantId = isDirtyLocal
+        ? state.activeVariantByTemplate?.[component.id] || activeVariantId
+        : activeVariantId || state.activeVariantByTemplate?.[component.id];
+      const resolvedActiveVariant =
+        nextVariants.find((v) => v.id === candidateActiveVariantId) ||
+        nextVariants[0];
+      const resolvedActiveVariantId = resolvedActiveVariant?.id;
+
+      const resolvedFiles =
+        resolvedActiveVariant?.files?.["component.tsx"]?.trim()
+          ? normalizeStudioFiles(resolvedActiveVariant.files)
+          : resolvedComp.files;
+      const resolvedDeps =
+        resolvedActiveVariant && Array.isArray(resolvedActiveVariant.dependencies)
+          ? [...resolvedActiveVariant.dependencies]
+          : [...(resolvedComp.dependencies || [])];
 
       return {
         userComponents: {
           ...(state.userComponents || {}),
-          [component.id]: resolvedComp,
+          [component.id]: {
+            ...resolvedComp,
+            files: resolvedFiles,
+            dependencies: resolvedDeps,
+          },
         },
         variantsByTemplate: {
           ...(state.variantsByTemplate || {}),
@@ -374,9 +418,13 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
           [component.id]: resolvedActiveVariantId,
         },
         currentTemplateId: component.id,
-        files: resolvedComp.files,
-        dependencies: [...(resolvedComp.dependencies || [])],
+        files: resolvedFiles,
+        dependencies: resolvedDeps,
         compilerError: null,
+        selectedCheckpointId:
+          state.currentTemplateId === component.id
+            ? state.selectedCheckpointId
+            : null,
         repoSyncStatus:
           state.repoSyncStatus === "syncing"
             ? "syncing"
@@ -422,47 +470,105 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
       const normalizedFiles = normalizeStudioFiles(fetched.files);
       set((state) => {
         const existing = state.userComponents?.[fetched.id];
+        const isDirtyLocal =
+          existing &&
+          existing.savedInRepo === false &&
+          Boolean(existing.files?.["component.tsx"]?.trim()) &&
+          (existing.updatedAt || 0) > (fetched.updatedAt || 0);
+
         const resolvedFetchedPreview = isUsablePreview(fetched.previewImage)
           ? fetched.previewImage
           : isUsablePreview(existing?.previewImage)
           ? existing.previewImage
           : undefined;
-        const mergedComp: UserComponent = {
-          ...(existing || {}),
-          ...fetched,
-          previewImage: resolvedFetchedPreview,
-          files: normalizedFiles,
-          savedInRepo: true,
-          filesLoaded: true,
-        };
+        const mergedComp: UserComponent = isDirtyLocal
+          ? {
+              ...existing,
+              previewImage: existing.previewImage || resolvedFetchedPreview,
+              repoSlug: fetched.repoSlug || existing.repoSlug,
+              repoPath: fetched.repoPath || existing.repoPath,
+              filesLoaded: true,
+            }
+          : {
+              ...(existing || {}),
+              ...fetched,
+              previewImage: resolvedFetchedPreview,
+              files: normalizedFiles,
+              savedInRepo: true,
+              filesLoaded: true,
+            };
         const isCurrentlyActive = state.currentTemplateId === fetched.id;
         const existingVariants = state.variantsByTemplate?.[fetched.id] || [];
+        const hydratedExistingVariants = existingVariants.map((v) => {
+          const isEmptyStub = !v.files?.["component.tsx"]?.trim();
+          return {
+            ...v,
+            files: isEmptyStub
+              ? normalizeStudioFiles(mergedComp.files)
+              : normalizeStudioFiles(v.files),
+            dependencies:
+              isEmptyStub && (!v.dependencies || v.dependencies.length === 0)
+                ? [...(mergedComp.dependencies || [])]
+                : [...(v.dependencies || [])],
+            checkpoints: Array.isArray(v.checkpoints)
+              ? v.checkpoints.map((cp) => ({
+                  ...cp,
+                  files: normalizeStudioFiles(cp.files),
+                }))
+              : [],
+          };
+        });
+
         const nextVariants =
+          !isDirtyLocal &&
           Array.isArray(data.manifest?.variants) &&
           data.manifest.variants.length > 0
             ? data.manifest.variants.map((v) => ({
                 ...v,
                 files: normalizeStudioFiles(v.files),
+                checkpoints: Array.isArray(v.checkpoints)
+                  ? v.checkpoints.map((cp) => ({
+                      ...cp,
+                      files: normalizeStudioFiles(cp.files),
+                    }))
+                  : [],
               }))
-            : existingVariants.length > 0
-            ? existingVariants
+            : hydratedExistingVariants.length > 0
+            ? hydratedExistingVariants
             : [
                 createDefaultVariant(
                   fetched.id,
-                  normalizedFiles,
-                  fetched.dependencies || []
+                  mergedComp.files,
+                  mergedComp.dependencies || []
                 ),
               ];
 
-        const nextActiveVariantId =
-          data.manifest?.activeVariantId ||
-          state.activeVariantByTemplate?.[fetched.id] ||
-          nextVariants[0]?.id;
+        const candidateActiveVariantId = isDirtyLocal
+          ? state.activeVariantByTemplate?.[fetched.id] ||
+            data.manifest?.activeVariantId
+          : data.manifest?.activeVariantId ||
+            state.activeVariantByTemplate?.[fetched.id];
+        const activeVariant =
+          nextVariants.find((v) => v.id === candidateActiveVariantId) ||
+          nextVariants[0];
+        const nextActiveVariantId = activeVariant?.id;
+
+        const resolvedActiveFiles = activeVariant?.files?.["component.tsx"]?.trim()
+          ? normalizeStudioFiles(activeVariant.files)
+          : mergedComp.files;
+        const resolvedActiveDeps =
+          activeVariant && Array.isArray(activeVariant.dependencies)
+            ? [...activeVariant.dependencies]
+            : [...(mergedComp.dependencies || [])];
 
         return {
           userComponents: {
             ...(state.userComponents || {}),
-            [fetched.id]: mergedComp,
+            [fetched.id]: {
+              ...mergedComp,
+              files: resolvedActiveFiles,
+              dependencies: resolvedActiveDeps,
+            },
           },
           variantsByTemplate: {
             ...(state.variantsByTemplate || {}),
@@ -474,8 +580,8 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
           },
           ...(isCurrentlyActive
             ? {
-                files: normalizedFiles,
-                dependencies: [...(fetched.dependencies || [])],
+                files: resolvedActiveFiles,
+                dependencies: resolvedActiveDeps,
                 compilerError: null,
               }
             : {}),
@@ -734,11 +840,13 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
 
     const items = allComps.map((comp) => {
       const rawVariants = state.variantsByTemplate?.[comp.id] || [];
-      // Trim heavy checkpoint history when syncing in bulk to keep payload compact
+      // Trim heavy checkpoint history when syncing in bulk while keeping the newest checkpoints
       const compactVariants = rawVariants.map((v) => ({
         ...v,
         files: normalizeStudioFiles(v.files),
-        checkpoints: (v.checkpoints || []).slice(-2),
+        checkpoints: [...(v.checkpoints || [])]
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          .slice(0, 5),
       }));
       const rawComp =
         comp.id === state.currentTemplateId

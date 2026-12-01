@@ -272,5 +272,88 @@ describe("VersionHistorySheet", () => {
     expect(html).toContain("Checkpoint not found or was removed.");
     expect(html).toContain("Back to timeline");
   });
+
+  it("should render checkpoints sorted newest-first even when stored oldest-first", () => {
+    const olderCp = {
+      id: "v1",
+      name: "v1: Older Snapshot",
+      timestamp: "10:00 AM",
+      createdAt: 1000,
+      files: { "component.tsx": "v1", "default.tsx": "d1", "demo.tsx": "d1", "index.css": "" },
+      dependencies: [],
+    };
+    const newerCp = {
+      id: "v2",
+      name: "v2: Newer Snapshot",
+      timestamp: "10:05 AM",
+      createdAt: 2000,
+      files: { "component.tsx": "v2", "default.tsx": "d2", "demo.tsx": "d2", "index.css": "" },
+      dependencies: [],
+    };
+
+    const currentVariants = useStudioStore.getState().variantsByTemplate["button"];
+    useStudioStore.setState({
+      isHistorySheetOpen: true,
+      variantsByTemplate: {
+        button: [
+          {
+            ...currentVariants[0],
+            // Stored oldest-first like MCP appends
+            checkpoints: [olderCp, newerCp],
+          },
+        ],
+      },
+    });
+
+    const html = renderToString(<VersionHistorySheet />);
+    expect(html.indexOf("v2: Newer Snapshot")).toBeLessThan(html.indexOf("v1: Older Snapshot"));
+  });
+
+  it("should resolve demo.tsx when default.tsx is empty string and show per-file change indicators in diff tabs", async () => {
+    const { resolveSnapshotFile } = await import("../version-history-sheet");
+    expect(
+      resolveSnapshotFile(
+        { "default.tsx": "", "demo.tsx": "export default function Demo() { return <div/>; }" },
+        "default.tsx"
+      )
+    ).toBe("export default function Demo() { return <div/>; }");
+
+    const cp = {
+      id: "cp-css-change",
+      name: "CSS baseline",
+      timestamp: "11:00 AM",
+      createdAt: Date.now(),
+      files: {
+        "component.tsx": "export function Button() { return <button>Same</button>; }",
+        "default.tsx": "export default function Demo() { return <Button />; }",
+        "demo.tsx": "export default function Demo() { return <Button />; }",
+        "index.css": ".btn { color: red; }",
+      },
+      dependencies: ["lucide-react"],
+    };
+
+    const currentVariants = useStudioStore.getState().variantsByTemplate["button"];
+    useStudioStore.setState({
+      isHistorySheetOpen: true,
+      selectedCheckpointId: "cp-css-change",
+      files: {
+        "component.tsx": "export function Button() { return <button>Same</button>; }",
+        "default.tsx": "export default function Demo() { return <Button />; }",
+        "demo.tsx": "export default function Demo() { return <Button />; }",
+        "index.css": ".btn { color: blue; }\n.btn:hover { opacity: 0.9; }",
+      },
+      dependencies: ["lucide-react", "framer-motion"],
+      variantsByTemplate: {
+        button: [{ ...currentVariants[0], checkpoints: [cp] }],
+      },
+    });
+
+    const html = renderToString(<VersionHistorySheet />);
+    expect(html).toContain("+2");
+    expect(html).toContain("-1");
+    expect(html).toContain("+framer-motion");
+    expect(html).toContain("Comparing against:");
+  });
 });
+
 

@@ -154,4 +154,48 @@ describe("MCP AI Version Control & Checkpoint Engine", () => {
     expect(validRes.detectedDependencies).toContain("lucide-react");
     expect(validRes.missingDependencies).toContain("lucide-react");
   });
+
+  it("should NOT match v10 when matching/deleting v1 and should reject unknown version deletion", async () => {
+    const { matchCheckpointVersion, computeLineDiff } = await import("@/lib/mcp/component-service");
+
+    const cpV1 = {
+      id: "v1",
+      name: "v1: Initial",
+      timestamp: "10:00 AM",
+      createdAt: 1000,
+      files: { "component.tsx": "", "default.tsx": "", "demo.tsx": "", "index.css": "" },
+      dependencies: [],
+    };
+    const cpV10 = {
+      id: "v10",
+      name: "v10: Tenth release",
+      timestamp: "10:10 AM",
+      createdAt: 10000,
+      files: { "component.tsx": "", "default.tsx": "", "demo.tsx": "", "index.css": "" },
+      dependencies: [],
+    };
+
+    expect(matchCheckpointVersion(cpV1, "v1")).toBe(true);
+    expect(matchCheckpointVersion(cpV1, "1")).toBe(true);
+    expect(matchCheckpointVersion(cpV10, "v1")).toBe(false);
+    expect(matchCheckpointVersion(cpV10, "1")).toBe(false);
+    expect(matchCheckpointVersion(cpV1, "non-numeric-text")).toBe(false);
+
+    // Reject deleting non-existent version ID
+    await expect(
+      componentRegistryService.manageVersions({
+        slug: testSlug,
+        action: "delete",
+        versionIds: ["v999"],
+      })
+    ).rejects.toThrow("No matching versions found");
+
+    // Multi-line block insertion should not corrupt all subsequent lines in diff
+    const oldText = ["line 1", "line 2", "line 3", "line 4", "line 5"].join("\n");
+    const newText = ["line 1", "inserted A", "inserted B", "inserted C", "line 2", "line 3", "line 4", "line 5"].join("\n");
+    const diff = computeLineDiff(oldText, newText, "component.tsx");
+    expect(diff.addedLines).toBe(3);
+    expect(diff.removedLines).toBe(0);
+  });
 });
+

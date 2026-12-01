@@ -131,6 +131,20 @@ describe("VersionDiffViewer & computeLineDiff", () => {
       expect(result.lines[1].content).toBe("line 2");
       expect(result.lines[2].content).toBe("line 3");
     });
+
+    it("accurately diffs 300-line files with spaced edits without full-file fallback", () => {
+      const baseLines = Array.from({ length: 300 }, (_, i) => `const line_${i + 1} = ${i + 1};`);
+      const nextLines = [...baseLines];
+      nextLines[4] = "const line_5 = 500; // edited near top";
+      nextLines[294] = "const line_295 = 29500; // edited near bottom";
+
+      const result = computeLineDiff(baseLines.join("\n"), nextLines.join("\n"));
+
+      expect(result.addedCount).toBe(2);
+      expect(result.removedCount).toBe(2);
+      const unchangedCount = result.lines.filter((l) => l.type === "unchanged").length;
+      expect(unchangedCount).toBe(298);
+    });
   });
 
   describe("VersionDiffViewer UI component", () => {

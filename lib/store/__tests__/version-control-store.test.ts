@@ -214,4 +214,130 @@ describe("Studio Version Control Slice", () => {
     );
     expect(activeVar?.checkpoints[0].name).toBe("Checkpoint");
   });
+
+  it("should delete and restore checkpoints even when activeVariantByTemplate is unset or stale", () => {
+    const store = useStudioStore.getState();
+    const templateId = store.currentTemplateId;
+
+    store.updateFile("component.tsx", "export const V1 = () => <div>V1</div>;");
+    store.saveCheckpoint("Snapshot V1");
+    store.updateFile("component.tsx", "export const V2 = () => <div>V2</div>;");
+    store.saveCheckpoint("Snapshot V2");
+
+    const variantsBefore = useStudioStore.getState().variantsByTemplate[templateId];
+    const cpV2Id = variantsBefore[0].checkpoints[0].id;
+    const cpV1Id = variantsBefore[0].checkpoints[1].id;
+
+    // Simulate stale/missing activeVariantByTemplate mapping
+    useStudioStore.setState({
+      activeVariantByTemplate: {
+        ...useStudioStore.getState().activeVariantByTemplate,
+        [templateId]: "non-existent-variant-id",
+      },
+    });
+
+    // Restore V1 should still work via fallback resolution
+    useStudioStore.getState().restoreCheckpoint(cpV1Id);
+    expect(useStudioStore.getState().files["component.tsx"]).toBe(
+      "export const V1 = () => <div>V1</div>;"
+    );
+
+    // Delete V2 should also work via fallback resolution
+    useStudioStore.getState().deleteCheckpoint(cpV2Id);
+    const remaining = useStudioStore.getState().variantsByTemplate[templateId][0].checkpoints;
+    expect(remaining.some((c) => c.id === cpV2Id)).toBe(false);
+    expect(remaining.some((c) => c.id === cpV1Id)).toBe(true);
+  });
+
+  it("should prevent deleting MCP default variant ('var-default') even after renaming", () => {
+    const templateId = useStudioStore.getState().currentTemplateId;
+    const now = Date.now();
+    useStudioStore.setState({
+      activeVariantByTemplate: { [templateId]: "var-default" },
+      variantsByTemplate: {
+        [templateId]: [
+          {
+            id: "var-default",
+            name: "Renamed MCP Base",
+            createdAt: now - 1000,
+            updatedAt: now,
+            files: {
+              "component.tsx": "export const A = () => null;",
+              "default.tsx": "export default function Demo() { return null; }",
+              "demo.tsx": "export default function Demo() { return null; }",
+              "index.css": "",
+            },
+            dependencies: [],
+            checkpoints: [],
+          },
+          {
+            id: "var-secondary",
+            name: "Secondary",
+            createdAt: now,
+            updatedAt: now,
+            files: {
+              "component.tsx": "export const B = () => null;",
+              "default.tsx": "export default function Demo() { return null; }",
+              "demo.tsx": "export default function Demo() { return null; }",
+              "index.css": "",
+            },
+            dependencies: [],
+            checkpoints: [],
+          },
+        ],
+      },
+    });
+
+    useStudioStore.getState().deleteVariant("var-default");
+    const variants = useStudioStore.getState().variantsByTemplate[templateId];
+    expect(variants.some((v) => v.id === "var-default")).toBe(true);
+    expect(variants.length).toBe(2);
+  });
+
+  it("should preserve outgoing variant edits when switching or creating variants and not clobber on same-variant switch", () => {
+    const store = useStudioStore.getState();
+    const templateId = store.currentTemplateId;
+    // Initialize Default variant first
+    store.saveCheckpoint("Baseline");
+    const defaultVarId = useStudioStore.getState().activeVariantByTemplate[templateId];
+    expect(defaultVarId).toBeDefined();
+
+    // Edit working file directly (simulating out-of-band update) and switch to same variant
+    useStudioStore.setState((s) => ({
+      files: { ...s.files, "component.tsx": "export const LiveEdit = () => <div/>;" },
+    }));
+    useStudioStore.getState().switchVariant(defaultVarId);
+    expect(useStudioStore.getState().files["component.tsx"]).toBe(
+      "export const LiveEdit = () => <div/>;"
+    );
+
+    // Create a new variant and ensure Default variant kept LiveEdit
+    useStudioStore.getState().createVariant("Experiment", true);
+    useStudioStore.getState().updateFile("component.tsx", "export const Exp = () => <span/>;");
+    useStudioStore.getState().switchVariant(defaultVarId);
+    expect(useStudioStore.getState().files["component.tsx"]).toBe(
+      "export const LiveEdit = () => <div/>;"
+    );
+  });
+
+  it("should mark repoSyncStatus dirty on checkpoint deletion and ignore no-op updateFile calls", () => {
+    const store = useStudioStore.getState();
+    const templateId = store.currentTemplateId;
+    store.saveCheckpoint("Keep me");
+    store.saveCheckpoint("Delete me");
+    const cpToDelete = useStudioStore.getState().variantsByTemplate[templateId][0].checkpoints[0].id;
+
+    // Reset repoSyncStatus to synced
+    useStudioStore.setState({ repoSyncStatus: "synced" });
+
+    // No-op updateFile with identical content must NOT dirty repoSyncStatus
+    const currentCode = useStudioStore.getState().files["component.tsx"];
+    useStudioStore.getState().updateFile("component.tsx", currentCode);
+    expect(useStudioStore.getState().repoSyncStatus).toBe("synced");
+
+    // Deleting a checkpoint MUST mark repoSyncStatus dirty so Repo Sync persists the deletion
+    useStudioStore.getState().deleteCheckpoint(cpToDelete);
+    expect(useStudioStore.getState().repoSyncStatus).toBe("dirty");
+  });
 });
+

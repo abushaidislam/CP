@@ -11,7 +11,10 @@ import {
   type RepoComponentManifest,
   type RepoIndexEntry,
 } from "@/lib/registry/server-registry";
-import { pushFilesToGithubRestApi } from "@/app/api/repo-sync/route";
+import {
+  pushFilesToGithubRestApi,
+  invalidateRepoReadCache,
+} from "@/app/api/repo-sync/route";
 import {
   saveRedisComponent,
   getRedisComponent,
@@ -121,59 +124,247 @@ export function getRecentMcpSyncEvents(sinceTimestamp = 0, slugFilter?: string):
   );
 }
 
-function computeLineDiff(oldText: string, newText: string, fileLabel: string): {
+/**
+ * Strict checkpoint matcher that avoids prefix collisions (e.g. "v1" matching "v10")
+ * and empty-digit false positives when users pass version IDs, numbers, or names.
+ */
+export function matchCheckpointVersion(cp: ComponentCheckpoint, query: string): boolean {
+  const clean = query.trim().toLowerCase();
+  if (!clean) return false;
+
+  const cpId = (cp.id || "").trim().toLowerCase();
+  const cpName = (cp.name || "").trim().toLowerCase();
+
+  if (cpId === clean || cpName === clean) {
+    return true;
+  }
+
+  const numericQuery = clean.match(/^v?(\d+)$/);
+  if (numericQuery) {
+    const targetNum = numericQuery[1];
+    const idNum = cpId.match(/^v?(\d+)$/);
+    if (idNum && idNum[1] === targetNum) {
+      return true;
+    }
+    if (
+      cpName.startsWith(`v${targetNum}:`) ||
+      cpName.startsWith(`v${targetNum} `)
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  // Non-numeric queries match only on explicit name boundaries
+  return cpName.startsWith(`${clean}:`) || cpName.startsWith(`${clean} `);
+}
+
+/**
+ * Computes the next sequential vN number from existing checkpoints without being
+ * skewed by timestamp-based Studio checkpoint IDs (e.g. "cp-1795870013705-abcd").
+ */
+function getNextVersionNumber(checkpoints: ComponentCheckpoint[]): number {
+  const maxVer = checkpoints.reduce((max, cp) => {
+    const idMatch = (cp.id || "").trim().toLowerCase().match(/^v(\d+)$/);
+    if (idMatch) {
+      const n = Number(idMatch[1]);
+      return n > max ? n : max;
+    }
+    const nameMatch = (cp.name || "").trim().toLowerCase().match(/^v(\d+)(?::|\s|$)/);
+    if (nameMatch) {
+      const n = Number(nameMatch[1]);
+      return n > max ? n : max;
+    }
+    return max;
+  }, checkpoints.length);
+  return maxVer + 1;
+}
+
+interface McpDiffOp {
+  type: "unchanged" | "removed" | "added";
+  content: string;
+}
+
+function normalizeMcpChangeOrder(ops: McpDiffOp[]): McpDiffOp[] {
+  const out: McpDiffOp[] = [];
+  let i = 0;
+  while (i < ops.length) {
+    if (ops[i].type === "unchanged") {
+      out.push(ops[i]);
+      i++;
+      continue;
+    }
+    const removed: McpDiffOp[] = [];
+    const added: McpDiffOp[] = [];
+    while (i < ops.length && ops[i].type !== "unchanged") {
+      if (ops[i].type === "removed") removed.push(ops[i]);
+      else added.push(ops[i]);
+      i++;
+    }
+    out.push(...removed, ...added);
+  }
+  return out;
+}
+
+function computeMyersOps(midA: string[], midB: string[]): McpDiffOp[] {
+  const n = midA.length;
+  const m = midB.length;
+  if (n === 0) return midB.map((content) => ({ type: "added", content }));
+  if (m === 0) return midA.map((content) => ({ type: "removed", content }));
+
+  const maxD = Math.min(n + m, 4000);
+  const offset = maxD;
+  const v = new Int32Array(2 * maxD + 1);
+  const trace: Int32Array[] = [];
+  let foundD = -1;
+
+  for (let d = 0; d <= maxD; d++) {
+    for (let k = -d; k <= d; k += 2) {
+      let x: number;
+      if (d === 0) {
+        x = 0;
+      } else if (k === -d || (k !== d && v[offset + k - 1] < v[offset + k + 1])) {
+        x = v[offset + k + 1];
+      } else {
+        x = v[offset + k - 1] + 1;
+      }
+      let y = x - k;
+      while (x < n && y < m && midA[x] === midB[y]) {
+        x++;
+        y++;
+      }
+      v[offset + k] = x;
+      if (x >= n && y >= m) {
+        foundD = d;
+        break;
+      }
+    }
+
+    const snapshot = new Int32Array(2 * d + 1);
+    for (let k = -d; k <= d; k++) {
+      snapshot[k + d] = v[offset + k];
+    }
+    trace.push(snapshot);
+    if (foundD !== -1) break;
+  }
+
+  if (foundD === -1) {
+    return [
+      ...midA.map((content): McpDiffOp => ({ type: "removed", content })),
+      ...midB.map((content): McpDiffOp => ({ type: "added", content })),
+    ];
+  }
+
+  const rev: McpDiffOp[] = [];
+  let x = n;
+  let y = m;
+
+  for (let d = foundD; d > 0; d--) {
+    const prevSnapshot = trace[d - 1];
+    const prevOffset = d - 1;
+    const k = x - y;
+    const prevK =
+      k === -d ||
+      (k !== d &&
+        prevSnapshot[prevOffset + k - 1] < prevSnapshot[prevOffset + k + 1])
+        ? k + 1
+        : k - 1;
+    const prevX = prevSnapshot[prevOffset + prevK];
+    const prevY = prevX - prevK;
+
+    while (x > prevX && y > prevY) {
+      rev.push({ type: "unchanged", content: midA[x - 1] });
+      x--;
+      y--;
+    }
+    if (x === prevX) {
+      if (y > 0) {
+        rev.push({ type: "added", content: midB[y - 1] });
+        y--;
+      }
+    } else if (x > 0) {
+      rev.push({ type: "removed", content: midA[x - 1] });
+      x--;
+    }
+  }
+
+  while (x > 0 && y > 0) {
+    rev.push({ type: "unchanged", content: midA[x - 1] });
+    x--;
+    y--;
+  }
+  while (x > 0) {
+    rev.push({ type: "removed", content: midA[x - 1] });
+    x--;
+  }
+  while (y > 0) {
+    rev.push({ type: "added", content: midB[y - 1] });
+    y--;
+  }
+
+  rev.reverse();
+  return normalizeMcpChangeOrder(rev);
+}
+
+export function computeLineDiff(oldText: string, newText: string, fileLabel: string): {
   unifiedDiff: string;
   addedLines: number;
   removedLines: number;
   hasChanges: boolean;
 } {
-  if (oldText === newText) {
+  const cleanOld = oldText.replace(/\r\n/g, "\n");
+  const cleanNew = newText.replace(/\r\n/g, "\n");
+
+  if (cleanOld === cleanNew) {
     return { unifiedDiff: "", addedLines: 0, removedLines: 0, hasChanges: false };
   }
-  const oldLines = oldText.split(/\r?\n/);
-  const newLines = newText.split(/\r?\n/);
+
+  const oldLines = cleanOld.length === 0 ? [] : cleanOld.split("\n");
+  const newLines = cleanNew.length === 0 ? [] : cleanNew.split("\n");
+
+  let prefixCount = 0;
+  while (
+    prefixCount < oldLines.length &&
+    prefixCount < newLines.length &&
+    oldLines[prefixCount] === newLines[prefixCount]
+  ) {
+    prefixCount++;
+  }
+
+  let suffixCount = 0;
+  while (
+    suffixCount < oldLines.length - prefixCount &&
+    suffixCount < newLines.length - prefixCount &&
+    oldLines[oldLines.length - 1 - suffixCount] ===
+      newLines[newLines.length - 1 - suffixCount]
+  ) {
+    suffixCount++;
+  }
+
+  const midA = oldLines.slice(prefixCount, oldLines.length - suffixCount);
+  const midB = newLines.slice(prefixCount, newLines.length - suffixCount);
+  const midOps = computeMyersOps(midA, midB);
+
   const diffLines: string[] = [`--- a/${fileLabel}`, `+++ b/${fileLabel}`];
   let addedLines = 0;
   let removedLines = 0;
 
-  const maxLen = Math.max(oldLines.length, newLines.length);
-  let i = 0;
-  let j = 0;
-
-  while (i < oldLines.length || j < newLines.length) {
-    if (i < oldLines.length && j < newLines.length && oldLines[i] === newLines[j]) {
-      diffLines.push(`  ${oldLines[i]}`);
-      i++;
-      j++;
-    } else if (
-      j + 1 < newLines.length &&
-      i < oldLines.length &&
-      oldLines[i] === newLines[j + 1]
-    ) {
-      diffLines.push(`+ ${newLines[j]}`);
-      addedLines++;
-      j++;
-    } else if (
-      i + 1 < oldLines.length &&
-      j < newLines.length &&
-      oldLines[i + 1] === newLines[j]
-    ) {
-      diffLines.push(`- ${oldLines[i]}`);
+  for (let p = 0; p < prefixCount; p++) {
+    diffLines.push(`  ${oldLines[p]}`);
+  }
+  for (const op of midOps) {
+    if (op.type === "unchanged") {
+      diffLines.push(`  ${op.content}`);
+    } else if (op.type === "removed") {
+      diffLines.push(`- ${op.content}`);
       removedLines++;
-      i++;
     } else {
-      if (i < oldLines.length) {
-        diffLines.push(`- ${oldLines[i]}`);
-        removedLines++;
-        i++;
-      }
-      if (j < newLines.length) {
-        diffLines.push(`+ ${newLines[j]}`);
-        addedLines++;
-        j++;
-      }
+      diffLines.push(`+ ${op.content}`);
+      addedLines++;
     }
-    if (diffLines.length > maxLen * 3 + 20) break;
+  }
+  for (let s = oldLines.length - suffixCount; s < oldLines.length; s++) {
+    diffLines.push(`  ${oldLines[s]}`);
   }
 
   return {
@@ -483,6 +674,8 @@ export class ComponentRegistryService {
       } catch (err: unknown) {
         localFsError = err instanceof Error ? err.message : String(err);
       }
+
+      invalidateRepoReadCache();
 
       // If local filesystem failed (e.g. running on Vercel Serverless where disk is read-only)
       const githubToken = process.env.GITHUB_TOKEN?.trim();
@@ -821,12 +1014,8 @@ export class ComponentRegistryService {
 
       // If baseVersion is specified, load that checkpoint's files as the baseline
       if (input.baseVersion) {
-        const baseClean = input.baseVersion.trim().toLowerCase();
-        const baseCp = activeVariant.checkpoints.find(
-          (cp) =>
-            cp.id.toLowerCase() === baseClean ||
-            cp.name.toLowerCase().startsWith(baseClean) ||
-            cp.id.toLowerCase().replace(/\D/g, "") === baseClean.replace(/\D/g, "")
+        const baseCp = activeVariant.checkpoints.find((cp) =>
+          matchCheckpointVersion(cp, input.baseVersion!)
         );
         if (baseCp) {
           existingComponentTsx = baseCp.files["component.tsx"] || existingComponentTsx;
@@ -855,11 +1044,7 @@ export class ComponentRegistryService {
         new Set([...(manifest.dependencies || []), ...detectedImports])
       );
 
-      const maxExistingVer = activeVariant.checkpoints.reduce((max, cp) => {
-        const num = Number(cp.id.replace(/\D/g, "")) || 0;
-        return num > max ? num : max;
-      }, activeVariant.checkpoints.length);
-      const nextVersionNum = maxExistingVer + 1;
+      const nextVersionNum = getNextVersionNumber(activeVariant.checkpoints);
       const nextVersionId = `v${nextVersionNum}`;
       const changeNote =
         input.changeMessage?.trim() ||
@@ -937,6 +1122,8 @@ export class ComponentRegistryService {
         // Disk update ignored if in serverless read-only environment
       }
 
+      invalidateRepoReadCache();
+
       return {
         success: true,
         slug,
@@ -973,12 +1160,8 @@ export class ComponentRegistryService {
       const activeVar =
         current.manifest.variants.find((v) => v.id === current.manifest.activeVariantId) ||
         current.manifest.variants[0];
-      const baseClean = input.baseVersion.trim().toLowerCase();
-      const baseCp = activeVar?.checkpoints?.find(
-        (cp) =>
-          cp.id.toLowerCase() === baseClean ||
-          cp.name.toLowerCase().startsWith(baseClean) ||
-          cp.id.toLowerCase().replace(/\D/g, "") === baseClean.replace(/\D/g, "")
+      const baseCp = activeVar?.checkpoints?.find((cp) =>
+        matchCheckpointVersion(cp, input.baseVersion!)
       );
       if (baseCp) {
         compCode = baseCp.files["component.tsx"] || compCode;
@@ -1069,14 +1252,9 @@ export class ComponentRegistryService {
 
     const resolveCp = (verStr?: string, fallbackIdx = checkpoints.length - 1) => {
       if (!verStr) return checkpoints[Math.max(0, Math.min(fallbackIdx, checkpoints.length - 1))];
-      const clean = verStr.trim().toLowerCase();
       return (
-        checkpoints.find(
-          (cp) =>
-            cp.id.toLowerCase() === clean ||
-            cp.name.toLowerCase().startsWith(clean) ||
-            cp.id.toLowerCase().replace(/\D/g, "") === clean.replace(/\D/g, "")
-        ) || checkpoints[Math.max(0, Math.min(fallbackIdx, checkpoints.length - 1))]
+        checkpoints.find((cp) => matchCheckpointVersion(cp, verStr)) ||
+        checkpoints[Math.max(0, Math.min(fallbackIdx, checkpoints.length - 1))]
       );
     };
 
@@ -1094,8 +1272,14 @@ export class ComponentRegistryService {
     let totalRemoved = 0;
 
     for (const f of targetFiles) {
-      const oldText = fromCp.files[f] || "";
-      const newText = toCp.files[f] || "";
+      const oldText =
+        f === "default.tsx"
+          ? fromCp.files["default.tsx"] || fromCp.files["demo.tsx"] || ""
+          : fromCp.files[f] || "";
+      const newText =
+        f === "default.tsx"
+          ? toCp.files["default.tsx"] || toCp.files["demo.tsx"] || ""
+          : toCp.files[f] || "";
       const res = computeLineDiff(oldText, newText, `${slug}/${f}`);
       if (res.hasChanges) {
         changedFiles.push(f);
@@ -1244,12 +1428,8 @@ export class ComponentRegistryService {
         if (!input.targetVersion) {
           throw new Error("Target version identifier is required for restore action (e.g. targetVersion: 'v2').");
         }
-        const targetClean = input.targetVersion.trim().toLowerCase();
-        const matched = activeVariant.checkpoints.find(
-          (cp) =>
-            cp.id.toLowerCase() === targetClean ||
-            cp.name.toLowerCase().startsWith(targetClean) ||
-            cp.id.toLowerCase().replace(/\D/g, "") === targetClean.replace(/\D/g, "")
+        const matched = activeVariant.checkpoints.find((cp) =>
+          matchCheckpointVersion(cp, input.targetVersion!)
         );
 
         if (!matched) {
@@ -1257,14 +1437,17 @@ export class ComponentRegistryService {
           throw new Error(`Version "${input.targetVersion}" not found. Available versions: ${available}`);
         }
 
-        const restoredFiles = matched.files;
-        const restoredDeps = matched.dependencies || manifest.dependencies || [];
+        const restoredDemo =
+          matched.files["default.tsx"] || matched.files["demo.tsx"] || "";
+        const restoredFiles = {
+          "component.tsx": matched.files["component.tsx"] || "",
+          "default.tsx": restoredDemo,
+          "demo.tsx": restoredDemo,
+          "index.css": matched.files["index.css"] || "",
+        };
+        const restoredDeps = [...(matched.dependencies || manifest.dependencies || [])];
 
-        const maxExistingVer = activeVariant.checkpoints.reduce((max, cp) => {
-          const num = Number(cp.id.replace(/\D/g, "")) || 0;
-          return num > max ? num : max;
-        }, activeVariant.checkpoints.length);
-        const nextVersionNum = maxExistingVer + 1;
+        const nextVersionNum = getNextVersionNumber(activeVariant.checkpoints);
         const nextVersionId = `v${nextVersionNum}`;
         const restoreNote = `Restored from ${matched.id}`;
 
@@ -1274,24 +1457,24 @@ export class ComponentRegistryService {
           description: restoreNote,
           timestamp: new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           createdAt: now,
-          files: restoredFiles,
-          dependencies: restoredDeps,
+          files: { ...restoredFiles },
+          dependencies: [...restoredDeps],
         };
 
         activeVariant.checkpoints.push(restoreCheckpoint);
-        activeVariant.files = restoredFiles;
-        activeVariant.dependencies = restoredDeps;
+        activeVariant.files = { ...restoredFiles };
+        activeVariant.dependencies = [...restoredDeps];
         activeVariant.updatedAt = now;
         manifest.version = nextVersionId;
         manifest.updatedAt = now;
-        manifest.dependencies = restoredDeps;
+        manifest.dependencies = [...restoredDeps];
 
         ephemeralComponentCache.set(slug, {
           manifest,
           files: {
-            "component.tsx": restoredFiles["component.tsx"] || "",
-            "default.tsx": restoredFiles["default.tsx"] || "",
-            "index.css": restoredFiles["index.css"] || "",
+            "component.tsx": restoredFiles["component.tsx"],
+            "default.tsx": restoredFiles["default.tsx"],
+            "index.css": restoredFiles["index.css"],
           },
         });
 
@@ -1308,11 +1491,13 @@ export class ComponentRegistryService {
           await fs.mkdir(compDir, { recursive: true });
           await Promise.all([
             fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf-8"),
-            fs.writeFile(path.join(compDir, "component.tsx"), restoredFiles["component.tsx"] || "", "utf-8"),
-            fs.writeFile(path.join(compDir, "default.tsx"), restoredFiles["default.tsx"] || "", "utf-8"),
-            fs.writeFile(path.join(compDir, "index.css"), restoredFiles["index.css"] || "", "utf-8"),
+            fs.writeFile(path.join(compDir, "component.tsx"), restoredFiles["component.tsx"], "utf-8"),
+            fs.writeFile(path.join(compDir, "default.tsx"), restoredFiles["default.tsx"], "utf-8"),
+            fs.writeFile(path.join(compDir, "index.css"), restoredFiles["index.css"], "utf-8"),
           ]);
         } catch {}
+
+        invalidateRepoReadCache();
 
         return {
           success: true,
@@ -1331,24 +1516,32 @@ export class ComponentRegistryService {
           throw new Error("Array of version identifiers is required for delete action (e.g. versionIds: ['v1', 'v2']).");
         }
 
-        const targetSet = new Set(
-          input.versionIds.map((v) => v.trim().toLowerCase())
-        );
+        const matchedToDelete: ComponentCheckpoint[] = [];
+        const remainingCheckpoints: ComponentCheckpoint[] = [];
 
-        const beforeCount = activeVariant.checkpoints.length;
-        const remainingCheckpoints = activeVariant.checkpoints.filter((cp) => {
-          const match =
-            targetSet.has(cp.id.toLowerCase()) ||
-            targetSet.has(cp.id.toLowerCase().replace(/\D/g, "")) ||
-            Array.from(targetSet).some((t) => cp.name.toLowerCase().startsWith(t));
-          return !match;
-        });
+        for (const cp of activeVariant.checkpoints) {
+          const isMatch = input.versionIds.some((query) =>
+            matchCheckpointVersion(cp, query)
+          );
+          if (isMatch) {
+            matchedToDelete.push(cp);
+          } else {
+            remainingCheckpoints.push(cp);
+          }
+        }
+
+        if (matchedToDelete.length === 0) {
+          const available = activeVariant.checkpoints.map((cp) => cp.id).join(", ");
+          throw new Error(
+            `No matching versions found for (${input.versionIds.join(", ")}). Available versions: ${available}`
+          );
+        }
 
         if (remainingCheckpoints.length === 0) {
           throw new Error("Cannot delete all versions. At least 1 version must remain in history.");
         }
 
-        const deletedCount = beforeCount - remainingCheckpoints.length;
+        const deletedIds = matchedToDelete.map((cp) => cp.id);
         activeVariant.checkpoints = remainingCheckpoints;
         manifest.updatedAt = now;
         activeVariant.updatedAt = now;
@@ -1357,19 +1550,38 @@ export class ComponentRegistryService {
           manifest.version = remainingCheckpoints[remainingCheckpoints.length - 1].id;
         }
 
+        ephemeralComponentCache.set(slug, {
+          manifest,
+          files: {
+            "component.tsx": currentFiles["component.tsx"],
+            "default.tsx": currentFiles["default.tsx"],
+            "index.css": currentFiles["index.css"],
+          },
+        });
+
+        recordMcpSyncEvent({
+          slug,
+          action: "update",
+          version: manifest.version,
+          updatedAt: now,
+          message: `Deleted ${deletedIds.length} version(s) (${deletedIds.join(", ")}) from "${slug}"`,
+        });
+
         await saveRedisComponent(slug, manifest, currentFiles).catch(() => false);
         try {
           await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf-8");
         } catch {}
 
+        invalidateRepoReadCache();
+
         return {
           success: true,
           slug,
           action: "delete",
-          deletedVersions: input.versionIds,
+          deletedVersions: deletedIds,
           totalVersions: remainingCheckpoints.length,
           activeVersion: manifest.version,
-          message: `Successfully deleted ${deletedCount} versions (${input.versionIds.join(", ")}) from "${slug}". ${remainingCheckpoints.length} versions remain.`,
+          message: `Successfully deleted ${deletedIds.length} versions (${deletedIds.join(", ")}) from "${slug}". ${remainingCheckpoints.length} versions remain.`,
         };
       }
 
@@ -1412,6 +1624,7 @@ export class ComponentRegistryService {
       const entries = await this.readIndexFile();
       const updatedEntries = entries.filter((e) => e.slug !== slug && e.id !== slug);
       await this.writeIndexFile(updatedEntries);
+      invalidateRepoReadCache();
 
       return {
         success: true,

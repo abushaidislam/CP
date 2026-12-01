@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { StudioFileName } from "@/lib/store/studio-store";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { FileCode2, CheckCircle2 } from "lucide-react";
+import { FileCode2, CheckCircle2, FoldVertical, UnfoldVertical } from "lucide-react";
 
 export type DiffLineType = "added" | "removed" | "unchanged";
 
@@ -30,8 +31,168 @@ export interface VersionDiffViewerProps {
   className?: string;
 }
 
+interface RawDiffOp {
+  type: DiffLineType;
+  content: string;
+}
+
 /**
- * Computes a line-by-line diff between two strings using longest common subsequence (LCS)
+ * Normalizes contiguous changed runs so all "removed" lines appear
+ * deterministically before "added" lines within each modified block.
+ */
+function normalizeChangeOrder(ops: RawDiffOp[]): RawDiffOp[] {
+  const result: RawDiffOp[] = [];
+  let i = 0;
+
+  while (i < ops.length) {
+    if (ops[i].type === "unchanged") {
+      result.push(ops[i]);
+      i++;
+      continue;
+    }
+
+    const removed: RawDiffOp[] = [];
+    const added: RawDiffOp[] = [];
+    while (i < ops.length && ops[i].type !== "unchanged") {
+      if (ops[i].type === "removed") {
+        removed.push(ops[i]);
+      } else {
+        added.push(ops[i]);
+      }
+      i++;
+    }
+    result.push(...removed, ...added);
+  }
+
+  return result;
+}
+
+/**
+ * Myers O((N+M)D) line diff on the trimmed middle slice.
+ * Accurately diffs large 1,000+ line components without falling back to a full-file replacement.
+ */
+function computeMyersMiddleOps(midA: string[], midB: string[]): RawDiffOp[] {
+  const n = midA.length;
+  const m = midB.length;
+
+  if (n === 0) {
+    return midB.map((content) => ({ type: "added", content }));
+  }
+  if (m === 0) {
+    return midA.map((content) => ({ type: "removed", content }));
+  }
+
+  const maxD = Math.min(n + m, 4000);
+  const offset = maxD;
+  const v = new Int32Array(2 * maxD + 1);
+  const trace: Int32Array[] = [];
+  let foundD = -1;
+
+  for (let d = 0; d <= maxD; d++) {
+    for (let k = -d; k <= d; k += 2) {
+      let x: number;
+      if (d === 0) {
+        x = 0;
+      } else if (k === -d || (k !== d && v[offset + k - 1] < v[offset + k + 1])) {
+        x = v[offset + k + 1];
+      } else {
+        x = v[offset + k - 1] + 1;
+      }
+
+      let y = x - k;
+      while (x < n && y < m && midA[x] === midB[y]) {
+        x++;
+        y++;
+      }
+
+      v[offset + k] = x;
+
+      if (x >= n && y >= m) {
+        foundD = d;
+        break;
+      }
+    }
+
+    // Store only the active slice [-d, d] to keep memory compact
+    const snapshot = new Int32Array(2 * d + 1);
+    for (let k = -d; k <= d; k++) {
+      snapshot[k + d] = v[offset + k];
+    }
+    trace.push(snapshot);
+
+    if (foundD !== -1) {
+      break;
+    }
+  }
+
+  // Fallback only if two completely unrelated multi-thousand-line files exceed edit budget
+  if (foundD === -1) {
+    return [
+      ...midA.map((content): RawDiffOp => ({ type: "removed", content })),
+      ...midB.map((content): RawDiffOp => ({ type: "added", content })),
+    ];
+  }
+
+  const reversedOps: RawDiffOp[] = [];
+  let x = n;
+  let y = m;
+
+  for (let d = foundD; d > 0; d--) {
+    const prevSnapshot = trace[d - 1];
+    const prevOffset = d - 1;
+    const k = x - y;
+
+    let prevK: number;
+    if (
+      k === -d ||
+      (k !== d &&
+        prevSnapshot[prevOffset + k - 1] < prevSnapshot[prevOffset + k + 1])
+    ) {
+      prevK = k + 1;
+    } else {
+      prevK = k - 1;
+    }
+
+    const prevX = prevSnapshot[prevOffset + prevK];
+    const prevY = prevX - prevK;
+
+    while (x > prevX && y > prevY) {
+      reversedOps.push({ type: "unchanged", content: midA[x - 1] });
+      x--;
+      y--;
+    }
+
+    if (x === prevX) {
+      if (y > 0) {
+        reversedOps.push({ type: "added", content: midB[y - 1] });
+        y--;
+      }
+    } else if (x > 0) {
+      reversedOps.push({ type: "removed", content: midA[x - 1] });
+      x--;
+    }
+  }
+
+  while (x > 0 && y > 0) {
+    reversedOps.push({ type: "unchanged", content: midA[x - 1] });
+    x--;
+    y--;
+  }
+  while (x > 0) {
+    reversedOps.push({ type: "removed", content: midA[x - 1] });
+    x--;
+  }
+  while (y > 0) {
+    reversedOps.push({ type: "added", content: midB[y - 1] });
+    y--;
+  }
+
+  reversedOps.reverse();
+  return normalizeChangeOrder(reversedOps);
+}
+
+/**
+ * Computes a line-by-line diff between two strings using Myers' O((N+M)D) algorithm
  * with common prefix and suffix optimizations.
  */
 export function computeLineDiff(oldCode: string, newCode: string): DiffResult {
@@ -98,53 +259,8 @@ export function computeLineDiff(oldCode: string, newCode: string): DiffResult {
   const midA = oldLines.slice(prefixCount, oldLines.length - suffixCount);
   const midB = newLines.slice(prefixCount, newLines.length - suffixCount);
 
-  // 3. Bounded LCS dynamic programming on remaining middle section (< 25,000 cells)
-  const nA = midA.length;
-  const nB = midB.length;
-  const midOps: Array<{ type: DiffLineType; content: string }> = [];
-
-  // Protect against O(N*M) thread blocking on large components (e.g. 1,000 lines)
-  if (nA * nB > 25000) {
-    for (let k = 0; k < nA; k++) {
-      midOps.push({ type: "removed", content: midA[k] });
-    }
-    for (let k = 0; k < nB; k++) {
-      midOps.push({ type: "added", content: midB[k] });
-    }
-  } else if (nA > 0 || nB > 0) {
-    const dp: number[][] = Array.from({ length: nA + 1 }, () =>
-      new Array(nB + 1).fill(0)
-    );
-
-    for (let i = 0; i < nA; i++) {
-      for (let j = 0; j < nB; j++) {
-        if (midA[i] === midB[j]) {
-          dp[i + 1][j + 1] = dp[i][j] + 1;
-        } else {
-          dp[i + 1][j + 1] = Math.max(dp[i + 1][j], dp[i][j + 1]);
-        }
-      }
-    }
-
-    let i = nA;
-    let j = nB;
-
-    while (i > 0 || j > 0) {
-      if (i > 0 && j > 0 && midA[i - 1] === midB[j - 1]) {
-        midOps.push({ type: "unchanged", content: midA[i - 1] });
-        i--;
-        j--;
-      } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
-        midOps.push({ type: "added", content: midB[j - 1] });
-        j--;
-      } else if (i > 0 && (j === 0 || dp[i][j - 1] < dp[i - 1][j])) {
-        midOps.push({ type: "removed", content: midA[i - 1] });
-        i--;
-      }
-    }
-
-    midOps.reverse();
-  }
+  // 3. Myers O((N+M)D) diff on middle slice
+  const midOps = computeMyersMiddleOps(midA, midB);
 
   // 4. Assemble final lines with line numbering
   let curOld = 1;
@@ -204,6 +320,56 @@ export function computeLineDiff(oldCode: string, newCode: string): DiffResult {
   return { lines, addedCount, removedCount };
 }
 
+type DiffRenderRow =
+  | { kind: "line"; line: DiffLine; index: number }
+  | { kind: "collapsed"; hiddenCount: number; key: string };
+
+const CONTEXT_LINES = 3;
+
+function buildCollapsedRows(lines: DiffLine[]): DiffRenderRow[] {
+  const visible = new Array<boolean>(lines.length).fill(false);
+
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].type !== "unchanged") {
+      const start = Math.max(0, i - CONTEXT_LINES);
+      const end = Math.min(lines.length - 1, i + CONTEXT_LINES);
+      for (let j = start; j <= end; j++) {
+        visible[j] = true;
+      }
+    }
+  }
+
+  const rows: DiffRenderRow[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    if (visible[i]) {
+      rows.push({ kind: "line", line: lines[i], index: i });
+      i++;
+      continue;
+    }
+
+    const start = i;
+    while (i < lines.length && !visible[i]) {
+      i++;
+    }
+    const hiddenCount = i - start;
+    // Don't collapse a single line just to replace it with a separator row
+    if (hiddenCount <= 2) {
+      for (let j = start; j < i; j++) {
+        rows.push({ kind: "line", line: lines[j], index: j });
+      }
+    } else {
+      rows.push({
+        kind: "collapsed",
+        hiddenCount,
+        key: `collapsed-${start}-${i}`,
+      });
+    }
+  }
+
+  return rows;
+}
+
 export function VersionDiffViewer({
   oldCode,
   newCode,
@@ -212,12 +378,23 @@ export function VersionDiffViewer({
   newLabel = "Current",
   className,
 }: VersionDiffViewerProps) {
+  const [changesOnly, setChangesOnly] = useState(false);
+
   const { lines, addedCount, removedCount } = useMemo(
     () => computeLineDiff(oldCode, newCode),
     [oldCode, newCode]
   );
 
   const isClean = addedCount === 0 && removedCount === 0;
+  const unchangedCount = lines.length - addedCount - removedCount;
+  const canCollapseUnchanged = !isClean && unchangedCount > CONTEXT_LINES * 2 + 2;
+
+  const renderRows = useMemo<DiffRenderRow[]>(() => {
+    if (changesOnly && canCollapseUnchanged) {
+      return buildCollapsedRows(lines);
+    }
+    return lines.map((line, index) => ({ kind: "line", line, index }));
+  }, [lines, changesOnly, canCollapseUnchanged]);
 
   return (
     <div
@@ -229,7 +406,7 @@ export function VersionDiffViewer({
       )}
     >
       {/* Header bar */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-muted/40 text-foreground">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/40 text-foreground flex-wrap">
         <div className="flex items-center gap-2 min-w-0">
           <FileCode2 className="size-3.5 text-muted-foreground shrink-0" />
           <span className="font-mono text-xs font-medium text-foreground truncate">
@@ -237,24 +414,49 @@ export function VersionDiffViewer({
           </span>
           <div className="flex items-center gap-1.5 ml-1 shrink-0">
             {addedCount > 0 && (
-              <span className="text-xs text-emerald-400 font-sans font-medium">
+              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-sans font-medium tabular-nums">
                 {`+${addedCount}`}
               </span>
             )}
             {removedCount > 0 && (
-              <span className="text-xs text-rose-400 font-sans font-medium">
+              <span className="text-xs text-rose-600 dark:text-rose-400 font-sans font-medium tabular-nums">
                 {`-${removedCount}`}
               </span>
             )}
           </div>
         </div>
 
-        <Badge
-          variant="outline"
-          className="text-[10px] font-sans text-muted-foreground shrink-0"
-        >
-          {oldLabel} vs {newLabel}
-        </Badge>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {canCollapseUnchanged && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setChangesOnly((prev) => !prev)}
+              className="h-6 px-2 text-[11px] font-sans gap-1 text-muted-foreground hover:text-foreground"
+              aria-pressed={changesOnly}
+            >
+              {changesOnly ? (
+                <>
+                  <UnfoldVertical className="size-3" />
+                  <span>Full file</span>
+                </>
+              ) : (
+                <>
+                  <FoldVertical className="size-3" />
+                  <span>Changes only</span>
+                </>
+              )}
+            </Button>
+          )}
+          <Badge
+            variant="outline"
+            className="text-[10px] font-sans text-muted-foreground shrink-0 max-w-[200px] truncate"
+            title={`${oldLabel} vs ${newLabel}`}
+          >
+            {oldLabel} vs {newLabel}
+          </Badge>
+        </div>
       </div>
 
       {/* Code lines container / Empty state */}
@@ -266,55 +468,80 @@ export function VersionDiffViewer({
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto overflow-y-auto max-h-[460px] py-1 font-mono text-xs">
+        <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-250px)] min-h-[220px] py-1 font-mono text-xs">
           <div className="min-w-full w-fit">
-            {lines.map((line, idx) => (
-              <div
-                key={idx}
-                className={cn(
-                  "flex items-stretch leading-5 transition-colors duration-100",
-                  line.type === "added" &&
-                    "bg-emerald-500/10 text-emerald-300 border-l-2 border-emerald-500",
-                  line.type === "removed" &&
-                    "bg-rose-500/10 text-rose-300 border-l-2 border-rose-500",
-                  line.type === "unchanged" &&
-                    "text-muted-foreground/90 border-l-2 border-transparent hover:bg-muted/30"
-                )}
-              >
-                {/* Old line number gutter */}
-                <span
-                  aria-hidden="true"
-                  className="w-8 shrink-0 font-mono text-[11px] text-muted-foreground/60 text-right pr-2 select-none"
-                >
-                  {line.oldLineNumber ?? ""}
-                </span>
+            {renderRows.map((row) => {
+              if (row.kind === "collapsed") {
+                return (
+                  <div
+                    key={row.key}
+                    className="flex items-center justify-between px-3 py-1 my-0.5 bg-muted/40 border-y border-border/50 text-[11px] font-sans text-muted-foreground"
+                  >
+                    <span>
+                      {row.hiddenCount} unchanged {row.hiddenCount === 1 ? "line" : "lines"} hidden
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setChangesOnly(false)}
+                      className="h-5 px-1.5 text-[10px] font-sans text-muted-foreground hover:text-foreground"
+                    >
+                      Show all
+                    </Button>
+                  </div>
+                );
+              }
 
-                {/* New line number gutter */}
-                <span
-                  aria-hidden="true"
-                  className="w-8 shrink-0 font-mono text-[11px] text-muted-foreground/60 text-right pr-2 select-none"
+              const { line, index } = row;
+              return (
+                <div
+                  key={index}
+                  className={cn(
+                    "flex items-stretch leading-5 transition-colors duration-100",
+                    line.type === "added" &&
+                      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-l-2 border-emerald-500",
+                    line.type === "removed" &&
+                      "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-l-2 border-rose-500",
+                    line.type === "unchanged" &&
+                      "text-muted-foreground/90 border-l-2 border-transparent hover:bg-muted/30"
+                  )}
                 >
-                  {line.newLineNumber ?? ""}
-                </span>
+                  {/* Old line number gutter */}
+                  <span
+                    aria-hidden="true"
+                    className="w-8 shrink-0 font-mono text-[11px] text-muted-foreground/60 text-right pr-2 select-none"
+                  >
+                    {line.oldLineNumber ?? ""}
+                  </span>
 
-                {/* Prefix indicator */}
-                <span
-                  aria-hidden="true"
-                  className="w-4 shrink-0 font-mono select-none px-1 text-center"
-                >
-                  {line.type === "added"
-                    ? "+"
-                    : line.type === "removed"
-                    ? "-"
-                    : " "}
-                </span>
+                  {/* New line number gutter */}
+                  <span
+                    aria-hidden="true"
+                    className="w-8 shrink-0 font-mono text-[11px] text-muted-foreground/60 text-right pr-2 select-none"
+                  >
+                    {line.newLineNumber ?? ""}
+                  </span>
 
-                {/* Line content */}
-                <span className="font-mono text-xs whitespace-pre select-text flex-1 min-h-[1.25rem] pr-2">
-                  {line.content || "\u00A0"}
-                </span>
-              </div>
-            ))}
+                  {/* Prefix indicator */}
+                  <span
+                    aria-hidden="true"
+                    className="w-4 shrink-0 font-mono select-none px-1 text-center"
+                  >
+                    {line.type === "added"
+                      ? "+"
+                      : line.type === "removed"
+                      ? "-"
+                      : " "}
+                  </span>
+
+                  {/* Line content */}
+                  <span className="font-mono text-xs whitespace-pre select-text flex-1 min-h-[1.25rem] pr-2">
+                    {line.content || "\u00A0"}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

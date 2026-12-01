@@ -123,6 +123,15 @@ export const useStudioStore = create<StudioState>()(
       // Editor & Canvas Actions
       updateFile: (name, content) =>
         set((state) => {
+          const isDemoAlias = name === "default.tsx" || name === "demo.tsx";
+          const unchanged = isDemoAlias
+            ? state.files["default.tsx"] === content &&
+              state.files["demo.tsx"] === content
+            : state.files[name] === content;
+          if (unchanged) {
+            return state;
+          }
+
           const nextFiles: StudioFiles = {
             ...state.files,
             [name]: content,
