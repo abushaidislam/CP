@@ -1,3 +1,36 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+.sah-root {
+  --sah-bg: #F4F4F7;
+  --sah-surface: #FFFFFF;
+  --sah-surface-hover: #F4F4F5;
+  --sah-ink: #090A0D;
+  --sah-ink-secondary: #3F3F46;
+  --sah-muted: #6E6F76;
+  --sah-border: rgba(228, 228, 231, 0.8);
+  --sah-avatar-ring: #FFFFFF;
+  --sah-nav-shadow: 0 2px 16px rgba(0, 0, 0, 0.04);
+  --sah-badge-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --sah-pill-emerald-bg: #AEF0CC;
+  --sah-pill-emerald-ring: transparent;
+  --sah-pill-violet-bg: #DDD6FE;
+  --sah-pill-violet-ring: transparent;
+}
+
+.dark .sah-root[data-theme="auto"],
+.sah-root[data-theme="dark"] {
+  --sah-bg: #0C0D11;
+  --sah-surface: #16181F;
+  --sah-surface-hover: #22252F;
+  --sah-ink: #FAFAFA;
+  --sah-ink-secondary: #D4D4D8;
+  --sah-muted: #A1A1AA;
+  --sah-border: rgba(39, 39, 42, 0.95);
+  --sah-avatar-ring: #16181F;
+  --sah-nav-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --sah-badge-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --sah-pill-emerald-bg: rgba(16, 185, 129, 0.24);
+  --sah-pill-emerald-ring: rgba(52, 211, 153, 0.32);
+  --sah-pill-violet-bg: rgba(139, 92, 246, 0.24);
+  --sah-pill-violet-ring: rgba(167, 139, 250, 0.32);
+}

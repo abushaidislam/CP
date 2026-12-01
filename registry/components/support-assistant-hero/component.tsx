@@ -2,12 +2,13 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
   useSpring,
 } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Gift, Menu, X } from "lucide-react";
 
 function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
@@ -23,7 +24,7 @@ export interface TelemetryMetric {
 
 export interface SupportAssistantHeroProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
-  /** Color theme mode ("auto" follows Tailwind dark: class) */
+  /** Color theme mode: "auto" follows Tailwind .dark ancestor, "light" and "dark" force strict token isolation */
   theme?: SupportHeroTheme;
   /** Brand wordmark shown in the top-left header */
   brandName?: string;
@@ -33,6 +34,8 @@ export interface SupportAssistantHeroProps
   initialNav?: string;
   /** Primary CTA button label */
   ctaLabel?: string;
+  /** Optional secondary trial badge label next to the primary CTA */
+  trialBadgeText?: string;
   /** Subheadline copy above the CTA */
   subheadline?: string;
   /** Secondary helper line below subheadline */
@@ -53,6 +56,8 @@ export interface SupportAssistantHeroProps
   onNavigate?: (item: string) => void;
   /** Callback when the primary CTA button is clicked */
   onCtaClick?: () => void;
+  /** Callback when the trial badge is clicked */
+  onTrialClick?: () => void;
   /** Callback when Login is clicked */
   onLoginClick?: () => void;
   /** Callback when Sign Up is clicked */
@@ -86,19 +91,21 @@ const ACCENT_TOKENS: Record<
     primaryLightHex: string;
     shadow: string;
     ring: string;
-    activePill: string;
+    pillStyle: React.CSSProperties;
     slash: string;
   }
 > = {
   magenta: {
-    primary: "bg-[#DF38A4]",
-    primaryHover: "hover:bg-[#c82a90]",
-    primaryHex: "#E334A9",
+    primary: "bg-[#D83B9F]",
+    primaryHover: "hover:bg-[#c32c8c]",
+    primaryHex: "#D83B9F",
     primaryLightHex: "#F472B6",
-    shadow: "shadow-[0_10px_28px_-6px_rgba(223,56,164,0.42)]",
-    ring: "focus-visible:ring-[#DF38A4]",
-    activePill:
-      "bg-[#B7F2CF] text-zinc-950 dark:bg-emerald-500/25 dark:text-emerald-200",
+    shadow: "shadow-[0_12px_28px_-8px_rgba(216,59,159,0.45)]",
+    ring: "focus-visible:ring-[#D83B9F]",
+    pillStyle: {
+      backgroundColor: "var(--sah-pill-emerald-bg)",
+      boxShadow: "inset 0 0 0 1px var(--sah-pill-emerald-ring)",
+    },
     slash: "text-[#22D37A]",
   },
   emerald: {
@@ -106,10 +113,12 @@ const ACCENT_TOKENS: Record<
     primaryHover: "hover:bg-[#059669]",
     primaryHex: "#10B981",
     primaryLightHex: "#34D399",
-    shadow: "shadow-[0_10px_28px_-6px_rgba(16,185,129,0.42)]",
+    shadow: "shadow-[0_12px_28px_-8px_rgba(16,185,129,0.45)]",
     ring: "focus-visible:ring-[#10B981]",
-    activePill:
-      "bg-[#B7F2CF] text-zinc-950 dark:bg-emerald-500/25 dark:text-emerald-200",
+    pillStyle: {
+      backgroundColor: "var(--sah-pill-emerald-bg)",
+      boxShadow: "inset 0 0 0 1px var(--sah-pill-emerald-ring)",
+    },
     slash: "text-[#10B981]",
   },
   violet: {
@@ -117,10 +126,12 @@ const ACCENT_TOKENS: Record<
     primaryHover: "hover:bg-[#6D28D9]",
     primaryHex: "#8B5CF6",
     primaryLightHex: "#C084FC",
-    shadow: "shadow-[0_10px_28px_-6px_rgba(124,58,237,0.42)]",
+    shadow: "shadow-[0_12px_28px_-8px_rgba(124,58,237,0.45)]",
     ring: "focus-visible:ring-[#7C3AED]",
-    activePill:
-      "bg-[#DDD6FE] text-zinc-950 dark:bg-violet-500/25 dark:text-violet-200",
+    pillStyle: {
+      backgroundColor: "var(--sah-pill-violet-bg)",
+      boxShadow: "inset 0 0 0 1px var(--sah-pill-violet-ring)",
+    },
     slash: "text-[#8B5CF6]",
   },
 };
@@ -145,7 +156,7 @@ function useCountUp(target: number, durationMs: number, disabled: boolean) {
     };
     const timer = window.setTimeout(() => {
       rafId = requestAnimationFrame(tick);
-    }, 350);
+    }, 850);
 
     return () => {
       window.clearTimeout(timer);
@@ -159,6 +170,7 @@ function useCountUp(target: number, durationMs: number, disabled: boolean) {
 interface KineticWordProps {
   text: string;
   baseDelay: number;
+  charStep?: number;
   reducedMotion: boolean;
   className?: string;
 }
@@ -166,6 +178,7 @@ interface KineticWordProps {
 function KineticWord({
   text,
   baseDelay,
+  charStep = 0.06,
   reducedMotion,
   className,
 }: KineticWordProps) {
@@ -177,31 +190,44 @@ function KineticWord({
 
   return (
     <span className={cn("inline-flex", className)} aria-hidden="true">
-      {chars.map((char, idx) => (
-        <motion.span
-          key={`${char}-${idx}`}
-          className="inline-block will-change-[transform,opacity,filter]"
-          initial={{
-            opacity: 0,
-            filter: "blur(10px)",
-            scale: 0.93,
-            textShadow: "0 0 22px rgba(34, 197, 126, 0.9)",
-          }}
-          animate={{
-            opacity: 1,
-            filter: "blur(0px)",
-            scale: 1,
-            textShadow: "0 0 0px rgba(34, 197, 126, 0)",
-          }}
-          transition={{
-            duration: 0.5,
-            delay: baseDelay + idx * 0.045,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-        >
-          {char === " " ? "\u00A0" : char}
-        </motion.span>
-      ))}
+      {chars.map((char, idx) => {
+        const delay = baseDelay + idx * charStep;
+        return (
+          <span key={`${char}-${idx}`} className="relative inline-block">
+            <motion.span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 select-none text-[#28965A] will-change-[transform,opacity,filter]"
+              initial={{ opacity: 0, filter: "blur(12px)", scale: 0.94 }}
+              animate={{
+                opacity: [0, 0.95, 0],
+                filter: ["blur(12px)", "blur(4px)", "blur(0px)"],
+                scale: [0.94, 0.99, 1],
+              }}
+              transition={{
+                duration: 0.56,
+                delay,
+                times: [0, 0.45, 1],
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              {char === " " ? "\u00A0" : char}
+            </motion.span>
+
+            <motion.span
+              className="relative inline-block will-change-[transform,opacity,filter]"
+              initial={{ opacity: 0, filter: "blur(9px)", scale: 0.95 }}
+              animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+              transition={{
+                duration: 0.52,
+                delay: delay + 0.07,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              {char === " " ? "\u00A0" : char}
+            </motion.span>
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -242,7 +268,7 @@ function BrandMark({
       <path
         d="M12 6.8L16.2 9.2V14.1L12 16.5L7.8 14.1V9.2L12 6.8Z"
         fill="#FFFFFF"
-        fillOpacity="0.92"
+        fillOpacity="0.94"
       />
       <path
         d="M12 9.4L14.2 10.7V13.2L12 14.5L9.8 13.2V10.7L12 9.4Z"
@@ -264,7 +290,8 @@ function AvatarCluster({ uid }: { uid: string }) {
       {avatars.map((a, i) => (
         <span
           key={i}
-          className="relative inline-flex h-8 w-8 overflow-hidden rounded-full ring-2 ring-white dark:ring-zinc-900 shadow-sm"
+          style={{ boxShadow: "0 0 0 2px var(--sah-avatar-ring)" }}
+          className="relative inline-flex h-8 w-8 sm:h-9 sm:w-9 overflow-hidden rounded-full"
         >
           <svg viewBox="0 0 36 36" className="h-full w-full">
             <defs>
@@ -325,8 +352,8 @@ function MascotBot({
     let closeTimeout = 0;
     const interval = window.setInterval(() => {
       setBlinking(true);
-      closeTimeout = window.setTimeout(() => setBlinking(false), 145);
-    }, 4100);
+      closeTimeout = window.setTimeout(() => setBlinking(false), 140);
+    }, 3900);
     return () => {
       window.clearInterval(interval);
       window.clearTimeout(closeTimeout);
@@ -337,17 +364,19 @@ function MascotBot({
     <motion.div
       className="pointer-events-auto relative select-none"
       initial={
-        reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.84, y: 24 }
+        reducedMotion
+          ? { opacity: 1 }
+          : { opacity: 0, scale: 0.58, y: 18, rotate: -4 }
       }
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.72, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+      transition={{ duration: 0.78, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
       style={
         reducedMotion
           ? undefined
           : {
               rotateX: tiltX,
               rotateY: tiltY,
-              transformPerspective: 900,
+              transformPerspective: 1000,
             }
       }
     >
@@ -364,71 +393,85 @@ function MascotBot({
           reducedMotion
             ? undefined
             : {
-                duration: 5.2,
+                duration: 5.0,
                 repeat: Infinity,
                 ease: "easeInOut",
               }
         }
       >
         <svg
-          viewBox="0 0 520 460"
+          viewBox="0 0 540 480"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="h-auto w-[280px] sm:w-[360px] md:w-[410px] lg:w-[460px] drop-shadow-[0_26px_38px_rgba(15,23,42,0.18)]"
+          className="h-auto w-[310px] sm:w-[440px] md:w-[510px] lg:w-[580px] xl:w-[640px] drop-shadow-[0_32px_48px_rgba(9,12,24,0.20)]"
           role="img"
           aria-label="Friendly 3D support assistant robot mascot waving and giving a thumbs up"
         >
           <defs>
-            <radialGradient id={`${uid}-shell-main`} cx="36%" cy="28%" r="72%">
+            <radialGradient id={`${uid}-shell-main`} cx="34%" cy="26%" r="74%">
               <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="48%" stopColor="#F1F5F9" />
-              <stop offset="82%" stopColor="#CBD5E1" />
-              <stop offset="100%" stopColor="#94A3B8" />
+              <stop offset="44%" stopColor="#F4F6FA" />
+              <stop offset="76%" stopColor="#CBD5E1" />
+              <stop offset="94%" stopColor="#94A3B8" />
+              <stop offset="100%" stopColor="#64748B" />
             </radialGradient>
 
-            <radialGradient id={`${uid}-mint-rim`} cx="84%" cy="64%" r="52%">
-              <stop offset="0%" stopColor="#1DF186" stopOpacity="0.65" />
-              <stop offset="55%" stopColor="#34D399" stopOpacity="0.16" />
+            <radialGradient id={`${uid}-glass-dome`} cx="30%" cy="22%" r="78%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.65" />
+              <stop offset="55%" stopColor="#E2E8F0" stopOpacity="0.18" />
+              <stop offset="86%" stopColor="#1DF186" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.72" />
+            </radialGradient>
+
+            <radialGradient id={`${uid}-mint-rim`} cx="86%" cy="62%" r="54%">
+              <stop offset="0%" stopColor="#1DF186" stopOpacity="0.75" />
+              <stop offset="48%" stopColor="#34D399" stopOpacity="0.24" />
               <stop offset="100%" stopColor="#1DF186" stopOpacity="0" />
+            </radialGradient>
+
+            <radialGradient id={`${uid}-pink-bounce`} cx="45%" cy="94%" r="42%">
+              <stop offset="0%" stopColor={accentHex} stopOpacity="0.4" />
+              <stop offset="100%" stopColor={accentHex} stopOpacity="0" />
             </radialGradient>
 
             <linearGradient
               id={`${uid}-glass-sheen`}
-              x1="145"
-              y1="92"
-              x2="320"
-              y2="290"
+              x1="150"
+              y1="96"
+              x2="335"
+              y2="295"
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-              <stop offset="35%" stopColor="#FFFFFF" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+              <stop offset="38%" stopColor="#FFFFFF" stopOpacity="0.28" />
               <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
             </linearGradient>
 
             <linearGradient
               id={`${uid}-visor`}
-              x1="168"
-              y1="158"
-              x2="308"
-              y2="304"
+              x1="172"
+              y1="162"
+              x2="316"
+              y2="312"
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#17191F" />
-              <stop offset="45%" stopColor="#090A0D" />
+              <stop offset="0%" stopColor="#1E212B" />
+              <stop offset="36%" stopColor="#0A0B0F" />
               <stop offset="100%" stopColor="#040507" />
             </linearGradient>
 
-            <radialGradient id={`${uid}-antenna-orb`} cx="34%" cy="30%" r="68%">
-              <stop offset="0%" stopColor="#F5D0FE" />
-              <stop offset="38%" stopColor="#C084FC" />
-              <stop offset="78%" stopColor="#7E22CE" />
+            <radialGradient id={`${uid}-antenna-orb`} cx="32%" cy="28%" r="70%">
+              <stop offset="0%" stopColor="#FAF5FF" />
+              <stop offset="30%" stopColor="#D8B4FE" />
+              <stop offset="70%" stopColor="#9333EA" />
               <stop offset="100%" stopColor="#581C87" />
             </radialGradient>
 
             <linearGradient id={`${uid}-chrome`} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#94A3B8" />
-              <stop offset="45%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#64748B" />
+              <stop offset="0%" stopColor="#64748B" />
+              <stop offset="38%" stopColor="#F8FAFC" />
+              <stop offset="68%" stopColor="#CBD5E1" />
+              <stop offset="100%" stopColor="#475569" />
             </linearGradient>
 
             <linearGradient
@@ -439,8 +482,8 @@ function MascotBot({
               y2="100%"
             >
               <stop offset="0%" stopColor={accentLightHex} />
-              <stop offset="50%" stopColor={accentHex} />
-              <stop offset="100%" stopColor="#86198F" />
+              <stop offset="48%" stopColor={accentHex} />
+              <stop offset="100%" stopColor="#701A75" />
             </linearGradient>
 
             <linearGradient
@@ -450,19 +493,20 @@ function MascotBot({
               x2="100%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#3F3F46" />
-              <stop offset="45%" stopColor="#18181B" />
+              <stop offset="0%" stopColor="#52525B" />
+              <stop offset="35%" stopColor="#27272A" />
+              <stop offset="78%" stopColor="#121216" />
               <stop offset="100%" stopColor="#09090B" />
             </linearGradient>
 
             <filter
               id={`${uid}-eye-glow`}
-              x="-40%"
-              y="-40%"
-              width="180%"
-              height="180%"
+              x="-45%"
+              y="-45%"
+              width="190%"
+              height="190%"
             >
-              <feGaussianBlur stdDeviation="4.5" result="blur" />
+              <feGaussianBlur stdDeviation="5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -471,12 +515,12 @@ function MascotBot({
 
             <filter
               id={`${uid}-mint-glow`}
-              x="-35%"
-              y="-35%"
-              width="170%"
-              height="170%"
+              x="-40%"
+              y="-40%"
+              width="180%"
+              height="180%"
             >
-              <feGaussianBlur stdDeviation="6" result="blur" />
+              <feGaussianBlur stdDeviation="6.5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -484,225 +528,260 @@ function MascotBot({
             </filter>
           </defs>
 
-          {/* Soft ambient ground shadow */}
           <ellipse
-            cx="248"
-            cy="432"
-            rx="84"
-            ry="13"
+            cx="260"
+            cy="450"
+            rx="92"
+            ry="14"
             fill="#09090B"
             fillOpacity="0.11"
           />
 
           {/* LEFT ARM (Welcoming Open Hand) */}
-          <g transform="rotate(-8 135 280)">
+          <g transform="translate(10, 8) rotate(-8 135 280)">
             <ellipse
               cx="148"
               cy="266"
-              rx="20"
-              ry="26"
+              rx="22"
+              ry="28"
               fill={`url(#${uid}-dark-joint)`}
+              stroke="#71717A"
+              strokeOpacity="0.45"
+              strokeWidth="1.2"
             />
             <path
-              d="M148 258 C122 268 102 282 96 296 C90 308 108 320 124 310 C138 300 150 288 156 276 Z"
+              d="M148 258 C120 268 100 282 94 297 C88 310 107 323 124 312 C139 301 151 289 158 276 Z"
               fill={`url(#${uid}-shell-main)`}
               stroke="#E2E8F0"
               strokeWidth="1.5"
             />
             <ellipse
-              cx="102"
-              cy="296"
-              rx="13"
-              ry="20"
-              transform="rotate(-24 102 296)"
+              cx="101"
+              cy="297"
+              rx="14"
+              ry="21"
+              transform="rotate(-24 101 297)"
               fill={`url(#${uid}-accent-ring)`}
             />
             <g>
               <ellipse
-                cx="82"
-                cy="292"
-                rx="18"
-                ry="14"
-                transform="rotate(-14 82 292)"
+                cx="80"
+                cy="293"
+                rx="19"
+                ry="15"
+                transform="rotate(-14 80 293)"
                 fill={`url(#${uid}-dark-joint)`}
+                stroke="#71717A"
+                strokeOpacity="0.55"
+                strokeWidth="1.2"
               />
               <rect
-                x="68"
+                x="66"
                 y="258"
-                width="10"
-                height="26"
-                rx="5"
-                transform="rotate(-38 68 258)"
+                width="10.5"
+                height="27"
+                rx="5.25"
+                transform="rotate(-38 66 258)"
                 fill={`url(#${uid}-dark-joint)`}
+                stroke="#A1A1AA"
+                strokeOpacity="0.45"
+                strokeWidth="1"
               />
               <rect
-                x="44"
+                x="41"
                 y="273"
-                width="28"
-                height="9"
-                rx="4.5"
-                transform="rotate(-14 44 273)"
+                width="30"
+                height="9.5"
+                rx="4.75"
+                transform="rotate(-14 41 273)"
                 fill={`url(#${uid}-dark-joint)`}
+                stroke="#A1A1AA"
+                strokeOpacity="0.45"
+                strokeWidth="1"
               />
               <rect
-                x="40"
+                x="37"
                 y="286"
-                width="31"
-                height="9"
-                rx="4.5"
-                transform="rotate(-4 40 286)"
+                width="33"
+                height="9.5"
+                rx="4.75"
+                transform="rotate(-4 37 286)"
                 fill={`url(#${uid}-dark-joint)`}
+                stroke="#A1A1AA"
+                strokeOpacity="0.45"
+                strokeWidth="1"
               />
               <rect
-                x="47"
-                y="298"
-                width="26"
-                height="8.5"
-                rx="4.25"
-                transform="rotate(8 47 298)"
+                x="45"
+                y="299"
+                width="27"
+                height="9"
+                rx="4.5"
+                transform="rotate(8 45 299)"
                 fill={`url(#${uid}-dark-joint)`}
+                stroke="#A1A1AA"
+                strokeOpacity="0.45"
+                strokeWidth="1"
               />
               <path
-                d="M50 288.5H65"
+                d="M47 289H64"
                 stroke="#1DF186"
-                strokeOpacity="0.6"
-                strokeWidth="1.8"
+                strokeOpacity="0.8"
+                strokeWidth="2"
                 strokeLinecap="round"
               />
             </g>
           </g>
 
           {/* RIGHT ARM (Friendly Thumbs-Up) */}
-          <g>
+          <g transform="translate(10, 8)">
             <ellipse
-              cx="364"
+              cx="366"
               cy="266"
-              rx="22"
-              ry="28"
-              transform="rotate(14 364 266)"
+              rx="24"
+              ry="30"
+              transform="rotate(14 366 266)"
               fill={`url(#${uid}-dark-joint)`}
+              stroke="#71717A"
+              strokeOpacity="0.45"
+              strokeWidth="1.2"
             />
             <path
-              d="M348 238 C366 236 382 252 380 278 C378 296 364 308 350 304"
+              d="M350 238 C368 236 385 252 383 279 C381 298 366 310 352 306"
               stroke={`url(#${uid}-accent-ring)`}
-              strokeWidth="9"
+              strokeWidth="10"
               strokeLinecap="round"
               fill="none"
             />
             <path
-              d="M372 268 C392 278 416 284 428 270 C439 258 440 236 424 226 C411 218 398 228 392 246 C388 256 380 262 372 268 Z"
+              d="M374 268 C395 279 420 285 433 270 C445 257 446 235 429 224 C415 216 401 226 395 245 C391 256 382 262 374 268 Z"
               fill={`url(#${uid}-shell-main)`}
               stroke="#CBD5E1"
               strokeWidth="1.5"
             />
             <ellipse
-              cx="419"
-              cy="238"
-              rx="18"
-              ry="10"
-              transform="rotate(-24 419 238)"
+              cx="424"
+              cy="236"
+              rx="19"
+              ry="10.5"
+              transform="rotate(-24 424 236)"
               fill={`url(#${uid}-accent-ring)`}
             />
             <g>
               <rect
-                x="412"
-                y="170"
-                width="13"
-                height="44"
-                rx="6.5"
-                transform="rotate(8 412 170)"
+                x="416"
+                y="166"
+                width="14"
+                height="46"
+                rx="7"
+                transform="rotate(8 416 166)"
                 fill={`url(#${uid}-dark-joint)`}
+                stroke="#A1A1AA"
+                strokeOpacity="0.5"
+                strokeWidth="1.1"
               />
               <path
-                d="M417 180L416 196"
+                d="M422 177L421 194"
                 stroke="#1DF186"
-                strokeWidth="2"
+                strokeWidth="2.2"
                 strokeLinecap="round"
-                strokeOpacity="0.8"
+                strokeOpacity="0.88"
               />
               <rect
-                x="392"
-                y="198"
-                width="28"
-                height="11"
-                rx="5.5"
-                fill={`url(#${uid}-dark-joint)`}
-              />
-              <rect
-                x="390"
-                y="210"
+                x="395"
+                y="196"
                 width="30"
+                height="11.5"
+                rx="5.75"
+                fill={`url(#${uid}-dark-joint)`}
+                stroke="#A1A1AA"
+                strokeOpacity="0.45"
+                strokeWidth="1"
+              />
+              <rect
+                x="393"
+                y="209"
+                width="32"
+                height="11.5"
+                rx="5.75"
+                fill={`url(#${uid}-dark-joint)`}
+                stroke="#A1A1AA"
+                strokeOpacity="0.45"
+                strokeWidth="1"
+              />
+              <rect
+                x="395"
+                y="222"
+                width="29"
                 height="11"
                 rx="5.5"
                 fill={`url(#${uid}-dark-joint)`}
-              />
-              <rect
-                x="392"
-                y="222"
-                width="27"
-                height="10.5"
-                rx="5.25"
-                fill={`url(#${uid}-dark-joint)`}
+                stroke="#A1A1AA"
+                strokeOpacity="0.45"
+                strokeWidth="1"
               />
               <path
-                d="M398 202H412"
+                d="M401 200.5H416"
                 stroke="#FFFFFF"
-                strokeOpacity="0.35"
-                strokeWidth="1.6"
+                strokeOpacity="0.5"
+                strokeWidth="1.8"
                 strokeLinecap="round"
               />
             </g>
           </g>
 
           {/* LOWER THRUSTER BASE */}
-          <g transform="rotate(11 248 360)">
+          <g transform="translate(10, 8) rotate(11 248 360)">
             <path
-              d="M196 340 C210 330 282 330 296 340 L286 376 C268 386 224 386 206 376 Z"
+              d="M194 340 C208 329 284 329 298 340 L288 378 C269 388 223 388 204 378 Z"
               fill={`url(#${uid}-dark-joint)`}
+              stroke="#52525B"
+              strokeOpacity="0.55"
+              strokeWidth="1.2"
             />
-            <circle cx="228" cy="356" r="4.2" fill={accentHex} />
-            <circle cx="244" cy="356" r="4.2" fill="#C084FC" />
+            <circle cx="228" cy="356" r="4.5" fill={accentHex} />
+            <circle cx="244" cy="356" r="4.5" fill="#C084FC" />
             <circle
               cx="260"
               cy="356"
-              r="4.2"
+              r="4.5"
               fill="#1DF186"
               filter={`url(#${uid}-eye-glow)`}
             />
             <ellipse
               cx="246"
-              cy="380"
-              rx="48"
-              ry="14"
+              cy="382"
+              rx="50"
+              ry="15"
               fill={`url(#${uid}-accent-ring)`}
             />
             <ellipse
               cx="246"
-              cy="393"
-              rx="36"
-              ry="10"
+              cy="396"
+              rx="38"
+              ry="10.5"
               fill="#A7F3D0"
               stroke="#1DF186"
-              strokeWidth="4"
+              strokeWidth="4.2"
               filter={`url(#${uid}-mint-glow)`}
             />
-            <ellipse cx="246" cy="393" rx="22" ry="5.5" fill="#0F172A" />
+            <ellipse cx="246" cy="396" rx="23" ry="5.5" fill="#0F172A" />
           </g>
 
           {/* ANTENNA */}
-          <g transform="rotate(11 268 106)">
+          <g transform="translate(10, 8) rotate(11 268 106)">
             <ellipse
               cx="268"
               cy="108"
-              rx="36"
-              ry="11"
+              rx="38"
+              ry="12"
               fill={`url(#${uid}-accent-ring)`}
             />
             <rect
               x="261"
-              y="66"
+              y="64"
               width="14"
-              height="40"
+              height="42"
               rx="5"
               fill={`url(#${uid}-chrome)`}
             />
@@ -711,7 +790,7 @@ function MascotBot({
                 reducedMotion
                   ? undefined
                   : {
-                      scale: [1, 1.05, 1],
+                      scale: [1, 1.06, 1],
                     }
               }
               transition={{
@@ -719,92 +798,97 @@ function MascotBot({
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              style={{ transformOrigin: "268px 50px" }}
+              style={{ transformOrigin: "268px 48px" }}
             >
               <circle
                 cx="268"
-                cy="50"
-                r="24"
+                cy="48"
+                r="25"
                 fill={`url(#${uid}-antenna-orb)`}
-                stroke="#E9D5FF"
-                strokeWidth="1.5"
+                stroke="#F3E8FF"
+                strokeWidth="1.6"
               />
               <ellipse
-                cx="260"
-                cy="41"
-                rx="7.5"
-                ry="4.5"
-                transform="rotate(-28 260 41)"
+                cx="259"
+                cy="39"
+                rx="8"
+                ry="4.8"
+                transform="rotate(-28 259 39)"
                 fill="#FFFFFF"
-                fillOpacity="0.82"
+                fillOpacity="0.86"
               />
             </motion.g>
           </g>
 
           {/* MAIN SPHERICAL CHASSIS */}
-          <g>
+          <g transform="translate(10, 8)">
             <circle
               cx="256"
               cy="232"
-              r="128"
-              fill="#FFFFFF"
-              fillOpacity="0.32"
+              r="132"
+              fill={`url(#${uid}-glass-dome)`}
               stroke="#FFFFFF"
-              strokeOpacity="0.85"
-              strokeWidth="3"
+              strokeOpacity="0.88"
+              strokeWidth="2.6"
             />
             <circle
               cx="256"
               cy="232"
-              r="116"
+              r="118"
               fill={`url(#${uid}-shell-main)`}
             />
             <circle
               cx="256"
               cy="232"
-              r="116"
+              r="118"
               fill={`url(#${uid}-mint-rim)`}
             />
+            <circle
+              cx="256"
+              cy="232"
+              r="118"
+              fill={`url(#${uid}-pink-bounce)`}
+            />
             <path
-              d="M358 178 C374 216 368 268 338 306"
+              d="M360 176 C377 216 371 270 339 309"
               stroke="#1DF186"
-              strokeOpacity="0.72"
-              strokeWidth="6"
+              strokeOpacity="0.78"
+              strokeWidth="6.5"
               strokeLinecap="round"
               filter={`url(#${uid}-mint-glow)`}
             />
             <path
-              d="M150 258 C156 292 178 322 212 336"
+              d="M148 258 C154 294 177 325 213 339"
               stroke="#1DF186"
-              strokeOpacity="0.45"
-              strokeWidth="4.5"
+              strokeOpacity="0.52"
+              strokeWidth="4.8"
               strokeLinecap="round"
             />
 
             {/* OBSIDIAN FACE VISOR */}
             <g transform="rotate(9 242 232)">
               <rect
-                x="166"
-                y="162"
-                width="148"
-                height="136"
-                rx="58"
+                x="164"
+                y="160"
+                width="152"
+                height="140"
+                rx="60"
                 fill="#E2E8F0"
                 stroke="#94A3B8"
-                strokeWidth="2.5"
+                strokeWidth="2.8"
               />
               <rect
-                x="172"
-                y="168"
-                width="136"
-                height="124"
-                rx="52"
+                x="170"
+                y="166"
+                width="140"
+                height="128"
+                rx="54"
                 fill={`url(#${uid}-visor)`}
               />
               <path
-                d="M196 184 C218 174 262 174 284 184"
+                d="M196 182 C218 172 262 172 284 182"
                 stroke="#FFFFFF"
-                strokeOpacity="0.22"
+                strokeOpacity="0.25"
                 strokeWidth="3.5"
                 strokeLinecap="round"
               />
@@ -820,42 +904,41 @@ function MascotBot({
                 }
               >
                 <motion.rect
-                  x="202"
-                  y="206"
-                  width="22"
-                  height="38"
-                  rx="11"
+                  x="200"
+                  y="204"
+                  width="24"
+                  height="40"
+                  rx="12"
                   fill="#1DF186"
                   filter={`url(#${uid}-eye-glow)`}
-                  animate={{ scaleY: blinking ? 0.12 : 1 }}
-                  transition={{ duration: 0.09 }}
-                  style={{ transformOrigin: "213px 225px" }}
+                  animate={{ scaleY: blinking ? 0.1 : 1 }}
+                  transition={{ duration: 0.085 }}
+                  style={{ transformOrigin: "212px 224px" }}
                 />
                 <motion.rect
                   x="256"
-                  y="206"
-                  width="22"
-                  height="38"
-                  rx="11"
+                  y="204"
+                  width="24"
+                  height="40"
+                  rx="12"
                   fill="#1DF186"
                   filter={`url(#${uid}-eye-glow)`}
-                  animate={{ scaleY: blinking ? 0.12 : 1 }}
-                  transition={{ duration: 0.09 }}
-                  style={{ transformOrigin: "267px 225px" }}
+                  animate={{ scaleY: blinking ? 0.1 : 1 }}
+                  transition={{ duration: 0.085 }}
+                  style={{ transformOrigin: "268px 224px" }}
                 />
                 <path
-                  d="M225 259 C233 268 247 268 255 259"
+                  d="M224 261 C233 271 247 271 256 261"
                   stroke="#1DF186"
-                  strokeWidth="5"
+                  strokeWidth="5.2"
                   strokeLinecap="round"
                   filter={`url(#${uid}-eye-glow)`}
                 />
               </motion.g>
             </g>
 
-            {/* Top-left glossy glass dome crescent highlight */}
             <path
-              d="M168 154 C194 122 240 112 282 122 C244 122 204 136 178 168 Z"
+              d="M164 152 C192 118 242 108 286 118 C246 119 204 134 176 168 Z"
               fill={`url(#${uid}-glass-sheen)`}
             />
           </g>
@@ -876,19 +959,22 @@ const SupportAssistantHero = React.forwardRef<
       navItems = DEFAULT_NAV_ITEMS,
       initialNav = "Home",
       ctaLabel = "Automate support",
+      trialBadgeText = "14-day free trial",
       subheadline = "Friendly customer support bots that resolve issues while your team rests",
       helperText = "No credit card required.",
       activeBusinesses = 18732,
       ticketsResolved = 3256789,
-      marqueeSpeed = 28,
+      marqueeSpeed = 26,
       interactiveRobot = true,
       accentColor = "magenta",
       tickerItems = DEFAULT_TICKER_ITEMS,
       onNavigate,
       onCtaClick,
+      onTrialClick,
       onLoginClick,
       onSignUpClick,
       className,
+      style,
       ...rest
     },
     ref
@@ -897,21 +983,26 @@ const SupportAssistantHero = React.forwardRef<
     const uid = rawId.replace(/:/g, "");
     const reducedMotion = useReducedMotion() ?? false;
     const containerRef = useRef<HTMLElement | null>(null);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const [activeNav, setActiveNav] = useState(
       navItems.includes(initialNav) ? initialNav : navItems[0] ?? "Home"
     );
 
+    const safeTheme: SupportHeroTheme =
+      theme === "light" || theme === "dark" || theme === "auto"
+        ? theme
+        : "auto";
     const accent = ACCENT_TOKENS[accentColor] ?? ACCENT_TOKENS.magenta;
 
     const businessesCount = useCountUp(
       Math.max(0, activeBusinesses),
-      1400,
+      1300,
       reducedMotion
     );
     const ticketsCount = useCountUp(
       Math.max(0, ticketsResolved),
-      1650,
+      1550,
       reducedMotion
     );
 
@@ -930,8 +1021,8 @@ const SupportAssistantHero = React.forwardRef<
       const rect = containerRef.current.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      rawEyeX.set(nx * 7);
-      rawEyeY.set(ny * 5);
+      rawEyeX.set(nx * 7.5);
+      rawEyeY.set(ny * 5.5);
       rawTiltY.set(nx * 5);
       rawTiltX.set(-ny * 4);
     };
@@ -945,13 +1036,6 @@ const SupportAssistantHero = React.forwardRef<
 
     const safeMarqueeSpeed = Math.max(8, Math.min(90, marqueeSpeed));
 
-    const themeWrapperClass =
-      theme === "dark"
-        ? "dark bg-zinc-950 text-zinc-50 border-zinc-800"
-        : theme === "light"
-        ? "bg-[#F4F4F6] text-zinc-950 border-zinc-200/80"
-        : "bg-[#F4F4F6] dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 border-zinc-200/80 dark:border-zinc-800";
-
     const setMergedRef = (node: HTMLElement | null) => {
       containerRef.current = node;
       if (typeof ref === "function") {
@@ -964,22 +1048,28 @@ const SupportAssistantHero = React.forwardRef<
     return (
       <section
         ref={setMergedRef}
+        data-theme={safeTheme}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         aria-label={`${brandName} Customer Support Assistant Hero`}
+        style={{
+          fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+          backgroundColor: "var(--sah-bg)",
+          color: "var(--sah-ink)",
+          ...style,
+        }}
         className={cn(
-          "relative w-full max-w-[1200px] overflow-hidden rounded-[28px] border shadow-[0_24px_70px_-24px_rgba(9,9,11,0.16)] font-sans antialiased transition-colors duration-300",
-          themeWrapperClass,
+          "sah-root relative w-full min-h-[760px] lg:min-h-[820px] flex flex-col justify-between overflow-hidden antialiased",
           className
         )}
         {...rest}
       >
         {/* TOP NAVIGATION BAR */}
         <motion.header
-          initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-30 flex items-center justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-6"
+          initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="relative z-40 flex w-full items-center justify-between gap-4 px-5 pt-5 sm:px-10 sm:pt-7 lg:px-14"
         >
           <a
             href="#top"
@@ -989,7 +1079,7 @@ const SupportAssistantHero = React.forwardRef<
               onNavigate?.(navItems[0] ?? "Home");
             }}
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg text-[17px] font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2",
+              "inline-flex items-center gap-2.5 rounded-lg text-[18px] font-bold tracking-[-0.03em] text-[var(--sah-ink)] focus-visible:outline-none focus-visible:ring-2",
               accent.ring
             )}
           >
@@ -999,7 +1089,12 @@ const SupportAssistantHero = React.forwardRef<
 
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-0.5 rounded-full bg-white dark:bg-zinc-900 p-1.5 shadow-[0_2px_14px_rgba(0,0,0,0.04)] border border-zinc-200/70 dark:border-zinc-800"
+            style={{
+              backgroundColor: "var(--sah-surface)",
+              borderColor: "var(--sah-border)",
+              boxShadow: "var(--sah-nav-shadow)",
+            }}
+            className="hidden md:flex items-center gap-1 rounded-full p-1.5 border"
           >
             {navItems.map((item) => {
               const isActive = activeNav === item;
@@ -1013,11 +1108,11 @@ const SupportAssistantHero = React.forwardRef<
                   }}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2",
+                    "relative rounded-full px-4 py-1.5 text-[13.5px] font-medium tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2",
                     accent.ring,
                     isActive
-                      ? "text-zinc-950 dark:text-zinc-50"
-                      : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                      ? "text-[var(--sah-ink)]"
+                      : "text-[var(--sah-muted)] hover:text-[var(--sah-ink)]"
                   )}
                 >
                   {isActive && (
@@ -1028,10 +1123,8 @@ const SupportAssistantHero = React.forwardRef<
                         stiffness: 420,
                         damping: 34,
                       }}
-                      className={cn(
-                        "absolute inset-0 rounded-full",
-                        accent.activePill
-                      )}
+                      style={accent.pillStyle}
+                      className="absolute inset-0 rounded-full"
                     />
                   )}
                   <span className="relative z-10">{item}</span>
@@ -1040,12 +1133,12 @@ const SupportAssistantHero = React.forwardRef<
             })}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-4">
             <button
               type="button"
               onClick={onLoginClick}
               className={cn(
-                "rounded-xl px-3 py-2 text-[13px] font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2",
+                "rounded-xl px-3 py-2 text-[13.5px] font-medium text-[var(--sah-ink-secondary)] hover:text-[var(--sah-ink)] focus-visible:outline-none focus-visible:ring-2",
                 accent.ring
               )}
             >
@@ -1055,7 +1148,7 @@ const SupportAssistantHero = React.forwardRef<
               type="button"
               onClick={onSignUpClick}
               className={cn(
-                "rounded-xl px-4 py-2 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+                "rounded-[12px] px-4 sm:px-5 py-2.5 text-[13.5px] font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sah-bg)]",
                 accent.primary,
                 accent.primaryHover,
                 accent.ring
@@ -1063,32 +1156,102 @@ const SupportAssistantHero = React.forwardRef<
             >
               Sign Up
             </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              style={{
+                backgroundColor: "var(--sah-surface)",
+                borderColor: "var(--sah-border)",
+              }}
+              className={cn(
+                "inline-flex md:hidden h-10 w-10 items-center justify-center rounded-xl border text-[var(--sah-ink)] focus-visible:outline-none focus-visible:ring-2",
+                accent.ring
+              )}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </motion.header>
 
-        {/* MAIN HERO COMPOSITION */}
-        <div className="relative flex flex-col justify-between pt-6 pb-8 sm:pt-8 sm:pb-10 lg:min-h-[680px]">
+        {/* Mobile Dropdown Navigation */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.nav
+              aria-label="Mobile Navigation"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              style={{
+                backgroundColor: "var(--sah-surface)",
+                borderColor: "var(--sah-border)",
+                boxShadow: "var(--sah-nav-shadow)",
+              }}
+              className="relative z-40 mx-5 mt-3 flex flex-wrap gap-1.5 rounded-2xl p-3 border md:hidden"
+            >
+              {navItems.map((item) => {
+                const isActive = activeNav === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => {
+                      setActiveNav(item);
+                      onNavigate?.(item);
+                      setMobileMenuOpen(false);
+                    }}
+                    style={isActive ? accent.pillStyle : undefined}
+                    className={cn(
+                      "rounded-full px-3.5 py-1.5 text-[13px] font-medium",
+                      isActive
+                        ? "text-[var(--sah-ink)]"
+                        : "text-[var(--sah-muted)] hover:bg-[var(--sah-surface-hover)] hover:text-[var(--sah-ink)]"
+                    )}
+                  >
+                    {item}
+                  </button>
+                );
+              })}
+            </motion.nav>
+          )}
+        </AnimatePresence>
+
+        {/* MAIN FULL-BLEED HERO COMPOSITION */}
+        <div className="relative flex flex-1 flex-col justify-between pt-7 pb-10 sm:pt-9 sm:pb-12">
           {/* TOP ROW: (01) + FRIENDLY CUSTOMER & Right Metrics */}
-          <div className="relative z-10 flex flex-col gap-6 px-5 sm:px-8 lg:flex-row lg:items-start lg:justify-between">
+          <div className="relative z-10 flex w-full flex-col gap-6 px-5 sm:px-10 lg:flex-row lg:items-start lg:justify-between lg:px-14">
             <div className="relative max-w-full">
-              <span className="mb-1 block text-[11px] font-semibold tracking-wider text-zinc-500 dark:text-zinc-400">
+              <motion.span
+                initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.35, delay: 0.25 }}
+                className="mb-1.5 block text-[12px] font-medium tracking-wide text-[var(--sah-muted)]"
+              >
                 (01)
-              </span>
+              </motion.span>
               <h1
                 aria-label="Friendly Customer Support Assistant"
-                className="font-black uppercase leading-[0.87] tracking-[-0.045em] text-zinc-950 dark:text-zinc-50 text-[clamp(2.6rem,7.4vw,6.2rem)]"
+                className="font-semibold uppercase leading-[0.86] tracking-[-0.05em] text-[var(--sah-ink)] text-[clamp(3.1rem,8.6vw,7.8rem)]"
               >
-                <span className="block pl-[10%] sm:pl-[14%]">
+                <span className="block pl-[13%] sm:pl-[17%]">
                   <KineticWord
                     text="FRIENDLY"
-                    baseDelay={0.12}
+                    baseDelay={0.14}
+                    charStep={0.058}
                     reducedMotion={reducedMotion}
                   />
                 </span>
                 <span className="block">
                   <KineticWord
                     text="CUSTOMER"
-                    baseDelay={0.42}
+                    baseDelay={0.32}
+                    charStep={0.058}
                     reducedMotion={reducedMotion}
                   />
                 </span>
@@ -1096,42 +1259,45 @@ const SupportAssistantHero = React.forwardRef<
             </div>
 
             <motion.div
-              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.55,
-                delay: 0.72,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="flex flex-row flex-wrap items-start justify-between gap-6 sm:justify-start lg:flex-col lg:items-end lg:gap-7 lg:pt-3"
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.55, delay: 0.9, ease: "easeOut" }}
+              className="flex flex-row flex-wrap items-start justify-between gap-6 sm:justify-start lg:flex-col lg:items-end lg:gap-8 lg:pt-3"
             >
               <div className="flex flex-col lg:items-end">
                 <div className="flex items-center gap-3">
                   <AvatarCluster uid={uid} />
-                  <span className="text-[28px] sm:text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums">
+                  <span className="text-[30px] sm:text-[36px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-[var(--sah-ink)]">
                     {businessesCount.toLocaleString()}
                   </span>
                 </div>
-                <span className="mt-1.5 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
+                <span className="mt-1 text-[14px] font-normal tracking-[-0.02em] text-[var(--sah-ink-secondary)]">
                   active businesses
                 </span>
               </div>
 
               <div className="flex flex-col lg:items-end">
-                <span className="text-[28px] sm:text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums">
+                <span className="text-[30px] sm:text-[36px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-[var(--sah-ink)]">
                   {ticketsCount.toLocaleString()}
                 </span>
-                <span className="mt-1.5 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
+                <span className="mt-1 text-[14px] font-normal tracking-[-0.02em] text-[var(--sah-ink-secondary)]">
                   tickets resolved
                 </span>
               </div>
             </motion.div>
           </div>
 
-          {/* MIDDLE LAYER: INFINITE TELEMETRY MARQUEE STRIP */}
-          <div
+          {/* MIDDLE LAYER: FULL-BLEED INFINITE TELEMETRY MARQUEE STRIP */}
+          <motion.div
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.45, delay: 0.12, ease: "easeOut" }}
             aria-label="Live support metrics ticker"
-            className="relative z-10 my-6 sm:my-10 w-full overflow-hidden border-y border-zinc-200/70 dark:border-zinc-800/90 bg-white dark:bg-zinc-900/95 py-3"
+            style={{
+              backgroundColor: "var(--sah-surface)",
+              borderColor: "var(--sah-border)",
+            }}
+            className="relative z-10 my-7 sm:my-10 w-full overflow-hidden border-y py-3.5"
           >
             <motion.div
               className="flex w-max items-center"
@@ -1161,12 +1327,12 @@ const SupportAssistantHero = React.forwardRef<
                   {tickerItems.map((metric, idx) => (
                     <div
                       key={`${dupIndex}-${idx}`}
-                      className="flex items-center gap-3 pr-7 text-[11px] sm:text-[12px] tracking-[0.06em]"
+                      className="flex items-center gap-2.5 pr-8 text-[11.5px] sm:text-[12.5px] tracking-[0.04em]"
                     >
-                      <span className="font-medium uppercase text-zinc-400 dark:text-zinc-500">
+                      <span className="font-medium uppercase text-[var(--sah-muted)]">
                         {metric.label}
                       </span>
-                      <span className="font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+                      <span className="font-bold tabular-nums text-[var(--sah-ink)]">
                         {metric.value}
                       </span>
                       <span
@@ -1183,10 +1349,10 @@ const SupportAssistantHero = React.forwardRef<
                 </div>
               ))}
             </motion.div>
-          </div>
+          </motion.div>
 
           {/* CENTERPIECE 3D MASCOT OVERLAY */}
-          <div className="pointer-events-none relative z-20 mx-auto -my-12 flex justify-center sm:-my-20 lg:absolute lg:inset-0 lg:my-0 lg:items-center lg:justify-center lg:pt-6">
+          <div className="pointer-events-none relative z-20 mx-auto -my-16 flex justify-center sm:-my-24 lg:absolute lg:inset-0 lg:my-0 lg:items-center lg:justify-center lg:pt-8">
             <MascotBot
               uid={uid}
               accentHex={accent.primaryHex}
@@ -1199,65 +1365,92 @@ const SupportAssistantHero = React.forwardRef<
             />
           </div>
 
-          {/* BOTTOM ROW: Subheadline + CTA & SUPPORT ASSISTANT */}
-          <div className="relative z-30 mt-6 flex flex-col-reverse gap-8 px-5 sm:px-8 lg:mt-16 lg:flex-row lg:items-end lg:justify-between">
+          {/* BOTTOM ROW: Subheadline + CTA + Trial Badge & SUPPORT ASSISTANT */}
+          <div className="relative z-30 mt-6 flex w-full flex-col-reverse gap-8 px-5 sm:px-10 lg:mt-16 lg:flex-row lg:items-end lg:justify-between lg:px-14">
             <motion.div
-              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.55,
-                delay: 0.85,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="flex max-w-[310px] flex-col items-start gap-6"
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.55, delay: 0.92, ease: "easeOut" }}
+              className="flex max-w-[460px] flex-col items-start gap-7"
             >
-              <div>
-                <p className="text-[16px] sm:text-[17px] font-medium leading-[1.35] tracking-[-0.015em] text-zinc-900 dark:text-zinc-100">
+              <div className="max-w-[360px]">
+                <p className="text-[19px] sm:text-[21px] font-medium leading-[1.28] tracking-[-0.035em] text-[var(--sah-ink)]">
                   {subheadline}
                 </p>
                 {helperText && (
-                  <p className="mt-1.5 text-[15px] font-normal text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-2 text-[18px] sm:text-[19px] font-normal tracking-[-0.025em] text-[var(--sah-muted)]">
                     {helperText}
                   </p>
                 )}
               </div>
 
-              <motion.button
-                type="button"
-                onClick={onCtaClick}
-                whileHover={reducedMotion ? undefined : { scale: 1.02 }}
-                whileTap={reducedMotion ? undefined : { scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                className={cn(
-                  "group inline-flex items-center gap-4 rounded-2xl py-2 pl-5 pr-2 text-[14px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
-                  accent.primary,
-                  accent.primaryHover,
-                  accent.shadow,
-                  accent.ring
+              <div className="flex flex-wrap items-center gap-3.5">
+                <motion.button
+                  type="button"
+                  onClick={onCtaClick}
+                  whileHover={reducedMotion ? undefined : { scale: 1.02 }}
+                  whileTap={reducedMotion ? undefined : { scale: 0.98 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                  className={cn(
+                    "group inline-flex h-[58px] items-center gap-5 rounded-[18px] pl-7 pr-2 text-[15px] font-medium tracking-[-0.01em] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sah-bg)]",
+                    accent.primary,
+                    accent.primaryHover,
+                    accent.shadow,
+                    accent.ring
+                  )}
+                >
+                  <span>{ctaLabel}</span>
+                  <span className="flex h-[44px] w-[44px] items-center justify-center rounded-[13px] bg-white text-[#090A0D] transition-transform duration-200 group-hover:translate-x-0.5">
+                    <ArrowRight
+                      className="h-4 w-4"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </motion.button>
+
+                {trialBadgeText && (
+                  <button
+                    type="button"
+                    onClick={onTrialClick ?? onCtaClick}
+                    style={{
+                      backgroundColor: "var(--sah-surface)",
+                      borderColor: "var(--sah-border)",
+                      boxShadow: "var(--sah-badge-shadow)",
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-2 rounded-full px-4 py-3 text-[13.5px] font-semibold tracking-[-0.015em] text-[var(--sah-ink)] border hover:bg-[var(--sah-surface-hover)] focus-visible:outline-none focus-visible:ring-2",
+                      accent.ring
+                    )}
+                  >
+                    <Gift
+                      className="h-4 w-4 text-[var(--sah-ink-secondary)]"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                    <span>{trialBadgeText}</span>
+                  </button>
                 )}
-              >
-                <span>{ctaLabel}</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-zinc-950 transition-transform duration-200 group-hover:translate-x-0.5">
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </motion.button>
+              </div>
             </motion.div>
 
             <div
               aria-hidden="true"
-              className="pointer-events-none text-right font-black uppercase leading-[0.87] tracking-[-0.045em] text-zinc-950 dark:text-zinc-50 text-[clamp(2.6rem,7.4vw,6.2rem)]"
+              className="pointer-events-none text-right font-semibold uppercase leading-[0.86] tracking-[-0.05em] text-[var(--sah-ink)] text-[clamp(3.1rem,8.6vw,7.8rem)]"
             >
               <span className="block">
                 <KineticWord
                   text="SUPPORT"
-                  baseDelay={0.68}
+                  baseDelay={0.56}
+                  charStep={0.06}
                   reducedMotion={reducedMotion}
                 />
               </span>
               <span className="block">
                 <KineticWord
                   text="ASSISTANT"
-                  baseDelay={0.94}
+                  baseDelay={0.86}
+                  charStep={0.058}
                   reducedMotion={reducedMotion}
                 />
               </span>

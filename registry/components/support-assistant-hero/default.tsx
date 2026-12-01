@@ -11,7 +11,8 @@ const settings = {
   theme: "auto",
   brandName: "Nuvora.Bot",
   ctaLabel: "Automate support",
-  marqueeSpeed: 28,
+  trialBadgeText: "14-day free trial",
+  marqueeSpeed: 26,
   interactiveRobot: true,
   accentColor: "magenta",
 };
@@ -35,9 +36,10 @@ export function SupportAssistantHeroDemo(props: Partial<typeof settings>) {
     : "magenta";
 
   const marqueeSpeed =
-    typeof config.marqueeSpeed === "number" && Number.isFinite(config.marqueeSpeed)
+    typeof config.marqueeSpeed === "number" &&
+    Number.isFinite(config.marqueeSpeed)
       ? Math.max(8, Math.min(90, config.marqueeSpeed))
-      : 28;
+      : 26;
 
   const brandName =
     typeof config.brandName === "string" && config.brandName.trim().length > 0
@@ -49,14 +51,18 @@ export function SupportAssistantHeroDemo(props: Partial<typeof settings>) {
       ? config.ctaLabel
       : "Automate support";
 
+  const trialBadgeText =
+    typeof config.trialBadgeText === "string" ? config.trialBadgeText : "";
+
   const interactiveRobot = Boolean(config.interactiveRobot);
 
   return (
-    <div className="w-full min-h-[400px] flex items-center justify-center p-2 sm:p-4">
+    <div className="w-full min-h-screen">
       <SupportAssistantHero
         theme={theme}
         brandName={brandName}
         ctaLabel={ctaLabel}
+        trialBadgeText={trialBadgeText}
         marqueeSpeed={marqueeSpeed}
         interactiveRobot={interactiveRobot}
         accentColor={accentColor}
