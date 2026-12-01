@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-01T04:49:16.175Z",
+  "updatedAt": "2026-12-01T04:50:56.388Z",
   "totalComponents": 100,
   "components": [
     {
-      "id": "precision-arc-dial",
-      "slug": "precision-arc-dial",
-      "name": "PrecisionArcDial",
-      "description": "A hardware-inspired obsidian rotary arc dial featuring a stationary indigo-to-gold spectrum tick ring, inertial drag scrubbing, spring-driven vertical odometer digits, and optional synthesized mechanical detent audio.",
+      "id": "sales-trend-matrix",
+      "slug": "sales-trend-matrix",
+      "name": "SalesTrendMatrix",
+      "description": "Interactive pixel-matrix stacked bar chart for SaaS revenue analytics with Weekly/Monthly/Yearly timeframe switching, series isolation, keyboard scrubbing, and a smart-flipping crosshair tooltip.",
       "category": "Widgets",
       "isBuiltIn": false,
-      "updatedAt": 1796100546879,
-      "lastRepoSyncAt": 1796100555869,
-      "path": "registry/components/precision-arc-dial",
+      "updatedAt": 1796100646508,
+      "lastRepoSyncAt": 1796100656029,
+      "path": "registry/components/sales-trend-matrix",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,7 +21,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
