@@ -1,7 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { useReducedMotion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'framer-motion';
 
 function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(' ');
@@ -31,7 +38,15 @@ export interface EditorialColumnShowcaseProps
   defaultActiveId?: string | null;
   onActiveChange?: (id: string | null) => void;
   showCustomCursor?: boolean;
+  glassEffect?: boolean;
+  rippleGlow?: boolean;
   theme?: 'auto' | 'light' | 'dark';
+}
+
+interface RippleWave {
+  id: number;
+  x: number;
+  y: number;
 }
 
 export const DEFAULT_SHOWCASE_SECTIONS: ShowcaseSection[] = [
@@ -194,6 +209,8 @@ export const EditorialColumnShowcase = React.forwardRef<
     defaultActiveId = null,
     onActiveChange,
     showCustomCursor = true,
+    glassEffect = true,
+    rippleGlow = true,
     theme = 'auto',
     className,
     ...rest
@@ -210,11 +227,21 @@ export const EditorialColumnShowcase = React.forwardRef<
   );
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const [leavingId, setLeavingId] = React.useState<string | null>(null);
-  const [cursorPos, setCursorPos] = React.useState({ x: -100, y: -100, visible: false });
+  const [pointerVisible, setPointerVisible] = React.useState(false);
   const [cursorPressed, setCursorPressed] = React.useState(false);
+  const [ripples, setRipples] = React.useState<RippleWave[]>([]);
 
   const stageRef = React.useRef<HTMLElement | null>(null);
   const leaveTimerRef = React.useRef<number | null>(null);
+  const rippleCounterRef = React.useRef(0);
+
+  // Zero-rerender pointer motion values for smooth custom cursor & specular rim spotlight
+  const rawPointerX = useMotionValue(-200);
+  const rawPointerY = useMotionValue(-200);
+  const smoothX = useSpring(rawPointerX, { stiffness: 420, damping: 36, mass: 0.45 });
+  const smoothY = useSpring(rawPointerY, { stiffness: 420, damping: 36, mass: 0.45 });
+
+  const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${smoothX}px ${smoothY}px, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06) 42%, transparent 72%)`;
 
   const setMergedRef = React.useCallback(
     (node: HTMLElement | null) => {
@@ -260,6 +287,21 @@ export const EditorialColumnShowcase = React.forwardRef<
   const activeSection = activeIndex >= 0 ? safeSections[activeIndex] : null;
   const isExpanded = activeSection !== null;
 
+  const spawnRipple = React.useCallback(
+    (clientX?: number, clientY?: number) => {
+      if (!rippleGlow || prefersReducedMotion || !stageRef.current) return;
+      const rect = stageRef.current.getBoundingClientRect();
+      const x = clientX !== undefined ? clientX - rect.left : rect.width * 0.5;
+      const y = clientY !== undefined ? clientY - rect.top : rect.height * 0.5;
+      const id = ++rippleCounterRef.current;
+      setRipples((prev) => [...prev.slice(-3), { id, x, y }]);
+      window.setTimeout(() => {
+        setRipples((prev) => prev.filter((item) => item.id !== id));
+      }, 920);
+    },
+    [rippleGlow, prefersReducedMotion]
+  );
+
   const getNextSectionId = React.useCallback(
     (currentIdx: number) => safeSections[(currentIdx + 1) % colCount].id,
     [safeSections, colCount]
@@ -297,25 +339,30 @@ export const EditorialColumnShowcase = React.forwardRef<
   }, [isExpanded, hoveredId]);
 
   const handleSelectSection = React.useCallback(
-    (id: string) => {
+    (id: string, e?: React.MouseEvent) => {
+      spawnRipple(e?.clientX, e?.clientY);
       updateActiveId(id);
       setHoveredId(id);
       setLeavingId(null);
     },
-    [updateActiveId]
+    [updateActiveId, spawnRipple]
   );
 
-  const handleCollapse = React.useCallback(() => {
-    updateActiveId(null);
-  }, [updateActiveId]);
+  const handleCollapse = React.useCallback(
+    (e?: React.MouseEvent) => {
+      if (e) spawnRipple(e.clientX, e.clientY);
+      updateActiveId(null);
+    },
+    [updateActiveId, spawnRipple]
+  );
 
   const handleExploreClick = React.useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
       if (!activeSection) {
-        handleSelectSection(safeSections[0].id);
+        handleSelectSection(safeSections[0].id, e);
       } else {
-        handleSelectSection(getNextSectionId(activeIndex));
+        handleSelectSection(getNextSectionId(activeIndex), e);
       }
     },
     [activeSection, activeIndex, safeSections, handleSelectSection, getNextSectionId]
@@ -325,7 +372,7 @@ export const EditorialColumnShowcase = React.forwardRef<
     (e: React.MouseEvent) => {
       e.stopPropagation();
       if (activeIndex >= 0) {
-        handleSelectSection(getNextSectionId(activeIndex));
+        handleSelectSection(getNextSectionId(activeIndex), e);
       }
     },
     [activeIndex, handleSelectSection, getNextSectionId]
@@ -345,23 +392,29 @@ export const EditorialColumnShowcase = React.forwardRef<
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isExpanded, activeIndex, colCount, safeSections, updateActiveId, handleSelectSection, getNextSectionId]);
+  }, [
+    isExpanded,
+    activeIndex,
+    colCount,
+    safeSections,
+    updateActiveId,
+    handleSelectSection,
+    getNextSectionId,
+  ]);
 
   const handlePointerMove = React.useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      if (!showCustomCursor || e.pointerType !== 'mouse' || !stageRef.current) return;
+      if (e.pointerType !== 'mouse' || !stageRef.current) return;
       const rect = stageRef.current.getBoundingClientRect();
-      setCursorPos({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        visible: true,
-      });
+      rawPointerX.set(e.clientX - rect.left);
+      rawPointerY.set(e.clientY - rect.top);
+      if (!pointerVisible) setPointerVisible(true);
     },
-    [showCustomCursor]
+    [rawPointerX, rawPointerY, pointerVisible]
   );
 
   const handlePointerLeave = React.useCallback(() => {
-    setCursorPos((prev) => ({ ...prev, visible: false }));
+    setPointerVisible(false);
     setCursorPressed(false);
     handleGridLeave();
   }, [handleGridLeave]);
@@ -402,10 +455,10 @@ export const EditorialColumnShowcase = React.forwardRef<
 
   const pillIdleClasses =
     theme === 'dark'
-      ? 'border-zinc-300 text-zinc-50 hover:bg-zinc-50 hover:border-zinc-50 hover:text-zinc-950'
+      ? 'border-zinc-300/70 bg-zinc-900/40 text-zinc-50 hover:bg-zinc-50 hover:border-zinc-50 hover:text-zinc-950'
       : theme === 'light'
-      ? 'border-zinc-800 text-zinc-950 hover:bg-zinc-950 hover:border-zinc-950 hover:text-white'
-      : 'border-zinc-800 text-zinc-950 hover:bg-zinc-950 hover:border-zinc-950 hover:text-white dark:border-zinc-300 dark:text-zinc-50 dark:hover:bg-zinc-50 dark:hover:border-zinc-50 dark:hover:text-zinc-950';
+      ? 'border-zinc-900/70 bg-white/50 text-zinc-950 hover:bg-zinc-950 hover:border-zinc-950 hover:text-white'
+      : 'border-zinc-900/70 bg-white/50 text-zinc-950 hover:bg-zinc-950 hover:border-zinc-950 hover:text-white dark:border-zinc-300/70 dark:bg-zinc-900/40 dark:text-zinc-50 dark:hover:bg-zinc-50 dark:hover:border-zinc-50 dark:hover:text-zinc-950';
 
   const titleIdleClasses =
     theme === 'dark'
@@ -482,16 +535,76 @@ export const EditorialColumnShowcase = React.forwardRef<
         className="pointer-events-none absolute inset-0 z-[4]"
         style={{
           background:
-            'linear-gradient(180deg, rgba(16,16,14,0.22) 0%, rgba(16,16,14,0.06) 45%, rgba(16,16,14,0.42) 100%)',
+            'linear-gradient(180deg, rgba(16,16,14,0.22) 0%, rgba(16,16,14,0.06) 45%, rgba(16,16,14,0.46) 100%)',
           opacity: isExpanded ? 1 : 0,
           transition: `opacity ${dur ?? '550ms'} ease`,
         }}
       />
 
-      {/* Vertical Grid Dividers */}
+      {/* Pointer-Tracking Specular Rim Spotlight Layer */}
+      {rippleGlow && !prefersReducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[6] mix-blend-soft-light"
+          style={{
+            background: spotlightBg,
+            opacity: pointerVisible && (hoveredId !== null || isExpanded) ? 1 : 0,
+            transition: 'opacity 320ms ease',
+          }}
+        />
+      )}
+
+      {/* Concentric Optical Ripple Glow Waves on Click */}
+      {rippleGlow && !prefersReducedMotion && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[19] overflow-hidden"
+        >
+          <AnimatePresence>
+            {ripples.map((wave) => (
+              <React.Fragment key={wave.id}>
+                <motion.span
+                  initial={{ opacity: 0.72, scale: 0.08 }}
+                  animate={{ opacity: 0, scale: 2.35 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute rounded-full border border-white/80"
+                  style={{
+                    left: wave.x,
+                    top: wave.y,
+                    width: '22cqw',
+                    height: '22cqw',
+                    marginLeft: '-11cqw',
+                    marginTop: '-11cqw',
+                    boxShadow:
+                      '0 0 24px rgba(255,255,255,0.45), inset 0 0 18px rgba(255,255,255,0.28)',
+                  }}
+                />
+                <motion.span
+                  initial={{ opacity: 0.45, scale: 0.05 }}
+                  animate={{ opacity: 0, scale: 1.6 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.65, delay: 0.07, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute rounded-full border border-white/55"
+                  style={{
+                    left: wave.x,
+                    top: wave.y,
+                    width: '14cqw',
+                    height: '14cqw',
+                    marginLeft: '-7cqw',
+                    marginTop: '-7cqw',
+                  }}
+                />
+              </React.Fragment>
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Vertical Grid Dividers + Active Column Rim Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[5]"
+        className="pointer-events-none absolute inset-0 z-[7]"
         style={{
           opacity: isExpanded ? 0 : 1,
           transition: `opacity ${dur ?? '420ms'} ease`,
@@ -504,6 +617,56 @@ export const EditorialColumnShowcase = React.forwardRef<
             style={{ left: `${((i + 1) * 100) / colCount}%` }}
           />
         ))}
+
+        {/* Crisp 1px Specular Glass Rim + One-Shot Sheen on Hovered Column */}
+        {safeSections.map((section, idx) => {
+          const isColHovered = !isExpanded && hoveredId === section.id;
+          return (
+            <div
+              key={`rim-${section.id}`}
+              className="absolute top-0 bottom-0 overflow-hidden"
+              style={{
+                left: `${(idx * 100) / colCount}%`,
+                width: `${100 / colCount}%`,
+                opacity: isColHovered ? 1 : 0,
+                transition: `opacity ${dur ?? '320ms'} ease`,
+              }}
+            >
+              {rippleGlow && (
+                <div
+                  className="absolute inset-0 border-x border-white/45"
+                  style={{
+                    boxShadow:
+                      'inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.35)',
+                  }}
+                />
+              )}
+              {glassEffect && (
+                <div
+                  className="absolute inset-x-[7%] bottom-[3.6%] rounded-xl border border-white/30 bg-white/15 backdrop-blur-md"
+                  style={{
+                    height: '15.2%',
+                    boxShadow:
+                      'inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 24px rgba(0,0,0,0.14)',
+                  }}
+                />
+              )}
+              {rippleGlow && !prefersReducedMotion && isColHovered && (
+                <motion.div
+                  key={`sheen-${section.id}`}
+                  initial={{ y: '110%', opacity: 0.55 }}
+                  animate={{ y: '-120%', opacity: 0 }}
+                  transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-x-0 h-[38%]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.26) 50%, transparent 100%)',
+                  }}
+                />
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* 4 Interactive Column Hit Areas */}
@@ -519,7 +682,7 @@ export const EditorialColumnShowcase = React.forwardRef<
               type="button"
               onMouseEnter={() => handleColumnEnter(section.id)}
               onFocus={() => handleColumnEnter(section.id)}
-              onClick={() => handleSelectSection(section.id)}
+              onClick={(e) => handleSelectSection(section.id, e)}
               aria-label={`${section.labelTop} ${section.labelBottom}`}
               className="relative h-full w-full cursor-inherit border-0 bg-transparent text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
             />
@@ -644,15 +807,18 @@ export const EditorialColumnShowcase = React.forwardRef<
           </h2>
         </div>
 
-        {/* Pill CTA Button */}
+        {/* Pill CTA Button with Glass Refraction & Specular Rim */}
         <button
           type="button"
           onClick={handleExploreClick}
           className={cn(
             'pointer-events-auto absolute inline-flex cursor-inherit items-center justify-center whitespace-nowrap rounded-full border uppercase transition-colors duration-300',
+            glassEffect && 'backdrop-blur-md',
             isExpanded
-              ? 'border-white bg-white text-zinc-950 hover:border-zinc-200 hover:bg-zinc-200'
-              : cn('bg-transparent', pillIdleClasses)
+              ? glassEffect
+                ? 'border-white/55 bg-white/88 text-zinc-950 shadow-[0_6px_22px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-white'
+                : 'border-white bg-white text-zinc-950 hover:border-zinc-200 hover:bg-zinc-200'
+              : pillIdleClasses
           )}
           style={{
             left: '52.62%',
@@ -680,30 +846,36 @@ export const EditorialColumnShowcase = React.forwardRef<
         className="pointer-events-none absolute inset-0 z-[15]"
         aria-hidden={isExpanded}
       >
-        {safeSections.map((section, idx) => (
-          <div
-            key={section.id}
-            className={cn('absolute uppercase', titleIdleClasses)}
-            style={{
-              left: `${(idx * 100) / colCount + 2.78}%`,
-              bottom: '6.14%',
-              fontSize: '2.68cqw',
-              fontWeight: 400,
-              lineHeight: 1.18,
-              letterSpacing: '0.012em',
-              opacity: mounted && !isExpanded ? 1 : 0,
-              transform: mounted && !isExpanded ? 'translateY(0)' : 'translateY(14px)',
-              transition: `opacity ${dur ?? '500ms'} ease ${
-                isExpanded ? 0 : 180 + idx * 70
-              }ms, transform ${dur ?? '620ms'} cubic-bezier(0.22, 1, 0.36, 1) ${
-                isExpanded ? 0 : 180 + idx * 70
-              }ms`,
-            }}
-          >
-            <div>{section.labelTop}</div>
-            <div>{section.labelBottom}</div>
-          </div>
-        ))}
+        {safeSections.map((section, idx) => {
+          const isColHovered = !isExpanded && hoveredId === section.id;
+          return (
+            <div
+              key={section.id}
+              className={cn(
+                'absolute uppercase transition-colors duration-300',
+                isColHovered && glassEffect ? 'text-white drop-shadow-sm' : titleIdleClasses
+              )}
+              style={{
+                left: `${(idx * 100) / colCount + 2.78}%`,
+                bottom: '6.14%',
+                fontSize: '2.68cqw',
+                fontWeight: 400,
+                lineHeight: 1.18,
+                letterSpacing: '0.012em',
+                opacity: mounted && !isExpanded ? 1 : 0,
+                transform: mounted && !isExpanded ? 'translateY(0)' : 'translateY(14px)',
+                transition: `opacity ${dur ?? '500ms'} ease ${
+                  isExpanded ? 0 : 180 + idx * 70
+                }ms, transform ${dur ?? '620ms'} cubic-bezier(0.22, 1, 0.36, 1) ${
+                  isExpanded ? 0 : 180 + idx * 70
+                }ms, color 300ms ease`,
+              }}
+            >
+              <div>{section.labelTop}</div>
+              <div>{section.labelBottom}</div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Expanded Active Title (Bottom-Left) */}
@@ -732,17 +904,72 @@ export const EditorialColumnShowcase = React.forwardRef<
         )}
       </div>
 
-      {/* Expanded Narrative Description (Col 3 Bottom) */}
-      <p
-        className="pointer-events-none absolute z-[22] m-0 text-white/95"
+      {/* Expanded Carousel Glass Switcher Dots (Col 2 Bottom) */}
+      <div
+        role="tablist"
+        aria-label="Story carousel"
+        className={cn(
+          'absolute z-[25] inline-flex items-center rounded-full',
+          glassEffect &&
+            'border border-white/25 bg-zinc-950/25 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]',
+          isExpanded ? 'pointer-events-auto' : 'pointer-events-none'
+        )}
         style={{
-          left: '52.1%',
+          left: '27.01%',
           bottom: '6.4%',
-          width: '24.5%',
-          fontSize: '1.24cqw',
-          fontWeight: 300,
-          lineHeight: 1.45,
-          letterSpacing: '0.005em',
+          padding: '0.55cqw 0.85cqw',
+          gap: '0.55cqw',
+          opacity: isExpanded ? 1 : 0,
+          transform: isExpanded ? 'translateY(0)' : 'translateY(10px)',
+          transition: `opacity ${dur ?? '500ms'} ease 220ms, transform ${
+            dur ?? '600ms'
+          } cubic-bezier(0.22, 1, 0.36, 1) 220ms`,
+        }}
+      >
+        {safeSections.map((section, idx) => {
+          const selected = activeId === section.id;
+          return (
+            <button
+              key={`dot-${section.id}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-label={`View ${section.labelTop} ${section.labelBottom}`}
+              tabIndex={isExpanded ? 0 : -1}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSelectSection(section.id, e);
+              }}
+              className={cn(
+                'cursor-inherit rounded-full border-0 transition-[width,background-color,box-shadow] duration-300',
+                selected
+                  ? 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.75)]'
+                  : 'bg-white/40 hover:bg-white/75'
+              )}
+              style={{
+                width: selected ? '2.1cqw' : '0.62cqw',
+                height: '0.62cqw',
+                padding: 0,
+              }}
+            >
+              <span className="sr-only tabular-nums">{idx + 1}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Expanded Narrative Description with Frosted Glass Card (Col 3 Bottom) */}
+      <div
+        className={cn(
+          'pointer-events-none absolute z-[22]',
+          glassEffect &&
+            'rounded-2xl border border-white/22 bg-zinc-950/28 backdrop-blur-xl shadow-[0_14px_36px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.28)]'
+        )}
+        style={{
+          left: '51.4%',
+          bottom: '5.2%',
+          width: '26.2%',
+          padding: glassEffect ? '1.35cqw 1.5cqw' : '0',
           opacity: isExpanded ? 1 : 0,
           transform: isExpanded ? 'translateY(0)' : 'translateY(14px)',
           transition: `opacity ${dur ?? '550ms'} ease 220ms, transform ${
@@ -750,10 +977,20 @@ export const EditorialColumnShowcase = React.forwardRef<
           } cubic-bezier(0.22, 1, 0.36, 1) 220ms`,
         }}
       >
-        {activeSection ? activeSection.description : ''}
-      </p>
+        <p
+          className="m-0 text-white/95"
+          style={{
+            fontSize: '1.2cqw',
+            fontWeight: 300,
+            lineHeight: 1.46,
+            letterSpacing: '0.005em',
+          }}
+        >
+          {activeSection ? activeSection.description : ''}
+        </p>
+      </div>
 
-      {/* Expanded Circular Preview Bubble */}
+      {/* Expanded Circular Preview Bubble with Glass Halo Ring & Specular Rim */}
       <button
         type="button"
         onClick={handleNextStory}
@@ -770,10 +1007,10 @@ export const EditorialColumnShowcase = React.forwardRef<
           isExpanded ? 'pointer-events-auto' : 'pointer-events-none'
         )}
         style={{
-          left: '69.5%',
-          top: '39.2%',
-          width: '17.8cqw',
-          height: '17.8cqw',
+          left: '69.2%',
+          top: '38.6%',
+          width: '18.4cqw',
+          height: '18.4cqw',
           opacity: isExpanded ? 1 : 0,
           transform: isExpanded ? 'scale(1)' : 'scale(0.76)',
           transition: `opacity ${dur ?? '520ms'} ease 180ms, transform ${
@@ -781,45 +1018,64 @@ export const EditorialColumnShowcase = React.forwardRef<
           } cubic-bezier(0.22, 1, 0.36, 1) 180ms`,
         }}
       >
-        <div className="h-full w-full overflow-hidden rounded-full bg-zinc-100 shadow-[0_12px_32px_rgba(0,0,0,0.22)]">
-          {activeSection && (
-            <img
-              src={activeSection.thumbnailImage}
-              alt={`${activeSection.labelTop} ${activeSection.labelBottom} detail preview`}
-              className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-            />
+        <div
+          className={cn(
+            'h-full w-full rounded-full transition-shadow duration-500',
+            glassEffect &&
+              'border border-white/40 bg-white/14 p-[0.65cqw] backdrop-blur-md shadow-[0_16px_40px_rgba(0,0,0,0.26),inset_0_1px_1px_rgba(255,255,255,0.65)]',
+            rippleGlow &&
+              'group-hover:shadow-[0_0_28px_rgba(255,255,255,0.38),0_18px_42px_rgba(0,0,0,0.28),inset_0_1px_1px_rgba(255,255,255,0.8)]'
           )}
+        >
+          <div className="h-full w-full overflow-hidden rounded-full bg-zinc-100">
+            {activeSection && (
+              <img
+                src={activeSection.thumbnailImage}
+                alt={`${activeSection.labelTop} ${activeSection.labelBottom} detail preview`}
+                className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              />
+            )}
+          </div>
         </div>
         <span
           aria-hidden="true"
-          className="absolute right-[1%] bottom-[2%] flex items-center justify-center rounded-full bg-white text-zinc-950 shadow-md transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:scale-105"
+          className={cn(
+            'absolute right-[1%] bottom-[2%] flex items-center justify-center rounded-full text-zinc-950 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:scale-105',
+            glassEffect
+              ? 'border border-white/75 bg-white/88 backdrop-blur-md shadow-[0_6px_18px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.95)]'
+              : 'bg-white shadow-md'
+          )}
           style={{ width: '4.35cqw', height: '4.35cqw' }}
         >
           <DiagonalArrowIcon style={{ width: '1.55cqw', height: '1.55cqw' }} />
         </span>
       </button>
 
-      {/* Expanded Scroll Hint CTA (Bottom-Right) */}
+      {/* Expanded Scroll Hint Glass Capsule (Bottom-Right) */}
       <button
         type="button"
         onClick={handleNextStory}
         tabIndex={isExpanded ? 0 : -1}
         className={cn(
-          'group absolute z-[25] inline-flex cursor-inherit items-center border-0 bg-transparent p-0 text-white/95',
+          'group absolute z-[25] inline-flex cursor-inherit items-center text-white/95 transition-colors duration-300',
+          glassEffect
+            ? 'rounded-full border border-white/28 bg-zinc-950/24 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] hover:border-white/50 hover:bg-zinc-950/38'
+            : 'border-0 bg-transparent p-0',
           isExpanded ? 'pointer-events-auto' : 'pointer-events-none'
         )}
         style={{
           right: '2.78%',
-          bottom: '6.4%',
+          bottom: '5.8%',
+          padding: glassEffect ? '0.62cqw 1.15cqw' : '0',
           gap: '0.45cqw',
-          fontSize: '1.24cqw',
+          fontSize: '1.18cqw',
           fontWeight: 400,
           letterSpacing: '0.005em',
           opacity: isExpanded ? 1 : 0,
           transform: isExpanded ? 'translateY(0)' : 'translateY(10px)',
           transition: `opacity ${dur ?? '500ms'} ease 260ms, transform ${
             dur ?? '600ms'
-          } cubic-bezier(0.22, 1, 0.36, 1) 260ms`,
+          } cubic-bezier(0.22, 1, 0.36, 1) 260ms, background-color 250ms ease, border-color 250ms ease`,
         }}
       >
         <span>{scrollHintLabel}</span>
@@ -831,17 +1087,20 @@ export const EditorialColumnShowcase = React.forwardRef<
 
       {/* Custom Geometric Asterisk Cursor */}
       {showCustomCursor && (
-        <div
+        <motion.div
           aria-hidden="true"
           className={cn(
             'pointer-events-none absolute top-0 left-0 z-[50] hidden will-change-transform md:block',
-            isExpanded ? 'text-zinc-950' : cursorColorClasses
+            isExpanded ? 'text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]' : cursorColorClasses
           )}
           style={{
+            x: smoothX,
+            y: smoothY,
             width: '2.95cqw',
             height: '2.95cqw',
-            opacity: cursorPos.visible ? 1 : 0,
-            transform: `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0) translate(-50%, -50%)`,
+            marginLeft: '-1.475cqw',
+            marginTop: '-1.475cqw',
+            opacity: pointerVisible ? 1 : 0,
             transition: 'opacity 180ms ease',
           }}
         >
@@ -858,7 +1117,7 @@ export const EditorialColumnShowcase = React.forwardRef<
           >
             <AsteriskCursorSvg className="h-full w-full" />
           </div>
-        </div>
+        </motion.div>
       )}
     </section>
   );
