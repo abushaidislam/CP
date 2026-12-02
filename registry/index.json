@@ -1,8 +1,28 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T16:40:28.969Z",
-  "totalComponents": 118,
+  "updatedAt": "2026-12-02T16:43:02.569Z",
+  "totalComponents": 121,
   "components": [
+    {
+      "id": "kinetic-payments-hero",
+      "slug": "kinetic-payments-hero",
+      "name": "KineticPaymentsHero",
+      "description": "Editorial fintech hero featuring monumental display typography, recessed 3D capsule payment portals, floating currency and network token tiles with pointer parallax, an interactive paper-plane micro-interaction, and a floating pill navbar with waitlist capture.",
+      "category": "Hero",
+      "isBuiltIn": false,
+      "updatedAt": 1796229782379,
+      "lastRepoSyncAt": 1796229782379,
+      "path": "registry/components/kinetic-payments-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "bill-workflow-showcase",
       "slug": "bill-workflow-showcase",
@@ -16,13 +36,50 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "signal-hub-diagram",
+      "slug": "signal-hub-diagram",
+      "name": "SignalHubDiagram",
+      "description": "Symmetrical hub-and-spoke data integration diagram with vertical spotlight falloff, curved dashed SVG Bézier connectors, directional signal pulses, and interactive row focus.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796227538659,
+      "lastRepoSyncAt": 1796227548809,
+      "path": "registry/components/signal-hub-diagram",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metallic-metric-showcase",
+      "slug": "metallic-metric-showcase",
+      "name": "MetallicMetricShowcase",
+      "description": "Sculpted brushed-chrome financial milestone showcase card with 3D extruded metallic typography, radial-masked 60px architectural grid, smooth count-up transitions, and zero-rerender pointer-reactive studio lighting.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796227522059,
+      "lastRepoSyncAt": 1796227532656,
+      "path": "registry/components/metallic-metric-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
