@@ -849,16 +849,23 @@ export function compileSandboxHtml(
       }
     });
 
+    function getCaptureScale(width) {
+      const targetScale = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+      const maxOutW = 3200;
+      return width > 0 ? Math.min(targetScale, maxOutW / width) : 1;
+    }
+
     function renderDomFallbackToPng(root, width, height, baseBgColor) {
       try {
         const canvas = document.createElement("canvas");
-        const maxOutW = 1200;
-        const scale = width > maxOutW ? maxOutW / width : 1;
-        canvas.width = Math.round(width * scale);
-        canvas.height = Math.round(height * scale);
+        const scale = getCaptureScale(width);
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
         const ctx = canvas.getContext("2d");
         if (!ctx) return null;
 
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.save();
         ctx.scale(scale, scale);
         ctx.fillStyle = baseBgColor || "#09090b";
@@ -1278,8 +1285,12 @@ export function compileSandboxHtml(
             ? "display:flex;flex-direction:column;justify-content:center;"
             : "";
 
+        const captureScale = getCaptureScale(width);
+        const outWidth = Math.max(1, Math.round(width * captureScale));
+        const outHeight = Math.max(1, Math.round(height * captureScale));
+
         const svgString =
-          '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '">' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="' + outWidth + '" height="' + outHeight + '" viewBox="0 0 ' + width + ' ' + height + '">' +
           '<foreignObject width="100%" height="100%">' +
           '<div xmlns="http://www.w3.org/1999/xhtml" class="__capture_root__ ' + wrapperClasses + '" style="width:100%;height:100%;overflow:hidden;background-color:' + stageBgColor + ';color:' + stageTextColor + ';' + centerAlignStyle + bodyStyles + '">' +
           '<style>/* <![CDATA[ */\\n' + stylesText + '\\n/* ]]> */</style>' +
@@ -1329,18 +1340,18 @@ export function compileSandboxHtml(
             clearTimeout(timer);
             try {
               const offCanvas = document.createElement("canvas");
-              const maxOutW = 1200;
-              const scale = width > maxOutW ? maxOutW / width : 1;
-              offCanvas.width = Math.round(width * scale);
-              offCanvas.height = Math.round(height * scale);
+              offCanvas.width = outWidth;
+              offCanvas.height = outHeight;
               const ctx = offCanvas.getContext("2d");
               if (!ctx) {
                 resolve(null);
                 return;
               }
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = "high";
               ctx.fillStyle = stageBgColor;
-              ctx.fillRect(0, 0, offCanvas.width, offCanvas.height);
-              ctx.drawImage(img, 0, 0, offCanvas.width, offCanvas.height);
+              ctx.fillRect(0, 0, outWidth, outHeight);
+              ctx.drawImage(img, 0, 0, outWidth, outHeight);
               if (isCanvasBlank(offCanvas)) {
                 resolve(null);
                 return;

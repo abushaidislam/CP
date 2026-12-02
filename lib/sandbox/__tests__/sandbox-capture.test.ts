@@ -219,5 +219,24 @@ describe("Live Canvas Snapshot Capture Protocol (compileSandboxHtml)", () => {
     expect(result.html).toContain("__studioPatchedGetContext");
     expect(result.html).toContain("React.createElement(\n              ErrorBoundary,\n              null,");
   });
+
+  it("should supersample live preview and DOM fallback captures at HiDPI (2x-3x) up to 3200px", () => {
+    const result = compileSandboxHtml(
+      sampleComponent,
+      sampleDemo,
+      "",
+      ["react", "react-dom"]
+    );
+
+    expect(result.error).toBeNull();
+    expect(result.html).toContain("function getCaptureScale(width)");
+    expect(result.html).toContain("const targetScale = Math.min(3, Math.max(2, window.devicePixelRatio || 2));");
+    expect(result.html).toContain("const maxOutW = 3200;");
+    expect(result.html).toContain('ctx.imageSmoothingQuality = "high";');
+    expect(result.html).toContain('width="\' + outWidth + \'" height="\' + outHeight + \'" viewBox="0 0 \' + width + \' \' + height + \'"');
+    expect(result.html).toContain("offCanvas.width = outWidth;");
+    expect(result.html).toContain("offCanvas.height = outHeight;");
+    expect(result.html).toContain("const scale = getCaptureScale(width);");
+  });
 });
 
