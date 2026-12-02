@@ -1,8 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T07:52:53.473Z",
-  "totalComponents": 112,
+  "updatedAt": "2026-12-02T09:42:50.963Z",
+  "totalComponents": 113,
   "components": [
+    {
+      "id": "number-wheel-switch",
+      "slug": "number-wheel-switch",
+      "name": "Number Wheel Switch",
+      "description": "Tactile 3D vertical wheel number switch inside a machined double-bezel capsule with drag-to-spin momentum, mouse-wheel scrolling, press-and-hold dual triangle steppers, keyboard spinbutton support, and isolated light/dark theme tokens.",
+      "category": "Inputs",
+      "isBuiltIn": false,
+      "updatedAt": 1796204570646,
+      "lastRepoSyncAt": 1796204570646,
+      "path": "registry/components/number-wheel-switch",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "card-spotlight",
       "slug": "card-spotlight",
