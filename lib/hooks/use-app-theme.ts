@@ -10,8 +10,8 @@ export type AppTheme = "dark" | "light";
 
 const FAST_THEME_STORAGE_KEY = "cp-app-theme";
 const META_THEME_COLORS: Record<AppTheme, string> = {
-  light: "#f8f9fa",
-  dark: "#050506",
+  light: "#ffffff",
+  dark: "#0a0a0a",
 };
 
 interface ViewTransitionLike {

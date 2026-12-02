@@ -112,7 +112,7 @@ export function VideoStageViewport({
     <div
       className={cn(
         "flex flex-1 flex-col min-w-0 p-4 md:p-6 gap-3 justify-between overflow-hidden transition-colors duration-250 ease-smooth-out",
-        backdropClassName || "bg-muted/20 dark:bg-black/40"
+        backdropClassName || "bg-muted/20 dark:bg-background/40"
       )}
     >
       {/* External Telemetry Bar (Always OUTSIDE the 16:9 captured crop region!) */}
@@ -133,7 +133,7 @@ export function VideoStageViewport({
               <span aria-hidden="true">·</span>
               <span
                 ref={timecodeTextRef}
-                className="font-mono text-[11px] tabular-nums text-foreground"
+                className="font-sans text-[11px] tabular-nums text-foreground"
               >
                 00:00.00
               </span>
@@ -153,7 +153,7 @@ export function VideoStageViewport({
           ) : phase === "countdown" ? (
             <span className="font-medium text-foreground">
               Starting capture in{" "}
-              <span className="font-mono tabular-nums text-primary font-semibold">
+              <span className="font-sans tabular-nums text-primary font-semibold">
                 {countdownValue}
               </span>
               ...
@@ -167,7 +167,7 @@ export function VideoStageViewport({
               <span aria-hidden="true">·</span>
               <span
                 ref={timecodeTextRef}
-                className="font-mono text-[11px] tabular-nums text-foreground"
+                className="font-sans text-[11px] tabular-nums text-foreground"
               >
                 00:00.00
               </span>
@@ -181,19 +181,19 @@ export function VideoStageViewport({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-medium text-foreground">Capture Ready</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono text-[11px] tabular-nums">
+              <span className="font-sans text-[11px] tabular-nums">
                 {recordingResult.width}×{recordingResult.height}
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono text-[11px] tabular-nums">
+              <span className="font-sans text-[11px] tabular-nums">
                 {recordingResult.fps} FPS
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono text-[11px] tabular-nums">
+              <span className="font-sans text-[11px] tabular-nums">
                 {(recordingResult.durationMs / 1000).toFixed(1)}s
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono text-[11px] tabular-nums">
+              <span className="font-sans text-[11px] tabular-nums">
                 {formatBytes(recordingResult.blob.size)}
               </span>
             </div>
@@ -285,7 +285,7 @@ export function VideoStageViewport({
             onPointerUpCapture={(e) => onForwardBoundaryPointer(e, "up")}
             className={cn(
               "relative w-full aspect-video border border-border overflow-hidden",
-              previewTheme === "dark" ? "bg-zinc-950" : "bg-white",
+              previewTheme === "dark" ? "dark bg-background" : "bg-background",
               phase !== "review" &&
                 recordingConfig.mode === "manual" &&
                 recordingConfig.showCursor &&
@@ -330,9 +330,7 @@ export function VideoStageViewport({
 
             {/* Post-Capture Review Player Overlay */}
             {phase === "review" && previewVideoUrl && (
-              <div className="
-                absolute inset-0 z-40 bg-black overflow-hidden
-              ">
+              <div className="absolute inset-0 z-40 bg-background overflow-hidden">
                 <video
                   ref={reviewVideoRef}
                   src={previewVideoUrl}
@@ -368,7 +366,7 @@ export function VideoStageViewport({
                       onReviewDurationLoaded(mediaDuration);
                     }
                   }}
-                  className="w-full h-full object-contain bg-black"
+                  className="w-full h-full object-contain bg-background"
                 />
               </div>
             )}
@@ -413,7 +411,7 @@ export function VideoStageViewport({
                 />
               </div>
 
-              <span className="font-mono text-[11px] text-muted-foreground tabular-nums shrink-0">
+              <span className="font-sans text-[11px] text-muted-foreground tabular-nums shrink-0">
                 {formatTimecode(reviewCurrentTime * 1000)} /{" "}
                 {formatTimecode(reviewDuration * 1000)}
               </span>

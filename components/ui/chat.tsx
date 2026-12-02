@@ -95,17 +95,17 @@ const bubbleVariants = cva(
         editorial:
           "w-full bg-transparent text-foreground py-0.5 px-0 border-0 shadow-none",
         user:
-          "rounded-xl bg-muted/80 dark:bg-muted/50 text-foreground border border-border/60 px-3.5 py-2 shadow-2xs",
+          "rounded-lg bg-muted/80 dark:bg-muted/50 text-foreground border border-border/60 px-3.5 py-2 shadow-2xs",
         default:
-          "rounded-xl bg-primary text-primary-foreground shadow-2xs font-normal px-3.5 py-2",
+          "rounded-lg bg-primary text-primary-foreground shadow-2xs font-normal px-3.5 py-2",
         secondary:
-          "rounded-xl bg-secondary text-secondary-foreground border border-border/50 px-3.5 py-2",
+          "rounded-lg bg-secondary text-secondary-foreground border border-border/50 px-3.5 py-2",
         muted:
-          "rounded-xl bg-muted/60 text-foreground border border-border/40 px-3.5 py-2",
+          "rounded-lg bg-muted/60 text-foreground border border-border/40 px-3.5 py-2",
         outline:
-          "rounded-xl bg-background text-foreground border border-border/80 px-3.5 py-2.5 shadow-2xs",
+          "rounded-lg bg-background text-foreground border border-border/80 px-3.5 py-2.5 shadow-2xs",
         tinted:
-          "rounded-xl bg-primary/5 text-foreground border border-primary/20 px-3.5 py-2",
+          "rounded-lg bg-primary/5 text-foreground border border-primary/20 px-3.5 py-2",
       },
       align: {
         start: "text-left",

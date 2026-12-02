@@ -60,7 +60,7 @@ export function ThemeToggle({ className, iconClassName }: ThemeToggleProps) {
           onClick={(e) => toggleTheme(e)}
           aria-label={label}
           className={cn(
-            "studio-icon-btn size-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground",
+            "studio-icon-btn size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground",
             className
           )}
         >

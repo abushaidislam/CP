@@ -127,10 +127,10 @@ export function RegistryReferencePicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-none border-border bg-background p-0 font-sans">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] flex flex-col overflow-y-auto overflow-x-hidden rounded-lg border-border bg-background p-0 font-sans">
         <DialogHeader className="px-5 pt-5 pb-3 border-b border-border/80 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-none border border-border bg-muted/60 text-foreground shrink-0">
+            <div className="flex size-8 items-center justify-center rounded-md border border-border bg-muted/60 text-foreground shrink-0">
               <Layers className="size-4" />
             </div>
             <div className="min-w-0">

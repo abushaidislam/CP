@@ -279,7 +279,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
             >
               <div
                 className={`h-full w-px transition-colors duration-150 ease-smooth-out ${
-                  isDragging ? "bg-primary shadow-[0_0_8px_rgba(0,112,243,0.5)]" : "bg-border group-hover:bg-primary"
+                  isDragging ? "bg-primary shadow-sm" : "bg-border group-hover:bg-primary"
                 }`}
               />
             </div>

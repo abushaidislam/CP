@@ -800,12 +800,12 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
       case "grid":
         return isDark ? "canvas-grid-dark" : "canvas-grid-light";
       case "light":
-        return isDark ? "bg-zinc-900" : "bg-zinc-100";
+        return isDark ? "bg-muted" : "bg-muted/60";
       case "black":
-        return isDark ? "bg-black" : "bg-zinc-200";
+        return isDark ? "bg-background" : "bg-muted";
       case "dark":
       default:
-        return isDark ? "bg-zinc-950/95" : "bg-zinc-100/80";
+        return isDark ? "bg-background/95" : "bg-muted/80";
     }
   };
 
@@ -958,7 +958,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                 }}
                 className={cn(
                   "relative rounded-none border border-border shadow-vercel-floating overflow-hidden flex flex-col",
-                  previewTheme === "dark" ? "bg-zinc-950" : "bg-white",
+                  previewTheme === "dark" ? "dark bg-background" : "bg-background",
                   isFluidResponsive ? "w-full" : "",
                   draggedWidth !== null
                     ? "transition-none"
@@ -966,9 +966,10 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                 )}
               >
                 <div
-                  className={`relative flex-1 w-full h-full overflow-hidden transition-colors duration-250 ease-smooth-out ${
-                    previewTheme === "dark" ? "bg-zinc-950" : "bg-white"
-                  }`}
+                  className={cn(
+                    "relative flex-1 w-full h-full overflow-hidden transition-colors duration-250 ease-smooth-out",
+                    previewTheme === "dark" ? "dark bg-background" : "bg-background"
+                  )}
                 >
                   {/* Warm Update Non-Blocking Top Progress Strip */}
                   {isSandboxLoading && !error && hydrationMode === "warm" && (
@@ -1073,7 +1074,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                 onApplyToEditor={handleApplyBakedToEditor}
                 onScaffoldControls={handleScaffoldControls}
                 onClose={() => setIsControlsOpen(false)}
-                className="absolute right-0 top-0 bottom-0 z-30 shadow-2xl @[720px]:static @[720px]:shadow-none"
+                className="absolute right-0 top-0 bottom-0 z-30 shadow-lg @[720px]:static @[720px]:shadow-none"
               />
             )}
           </>

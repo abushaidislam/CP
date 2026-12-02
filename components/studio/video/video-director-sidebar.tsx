@@ -237,7 +237,7 @@ export function VideoDirectorSidebar({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-foreground font-medium">Duration</span>
-                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                <span className="font-sans text-[11px] text-muted-foreground tabular-nums">
                   {recordingConfig.duration}s clip
                 </span>
               </div>
@@ -252,7 +252,7 @@ export function VideoDirectorSidebar({
                     size="sm"
                     disabled={isBusy}
                     onClick={() => onUpdateConfig({ duration: sec })}
-                    className="h-7 rounded-none text-xs font-mono tabular-nums"
+                    className="h-7 rounded-none text-xs font-sans tabular-nums"
                   >
                     {sec}s
                   </Button>
@@ -485,7 +485,7 @@ export function VideoDirectorSidebar({
                     size="sm"
                     disabled={isBusy}
                     onClick={() => onUpdateConfig({ resolution: res })}
-                    className="h-7 rounded-none text-[11px] font-mono"
+                    className="h-7 rounded-none text-[11px] font-sans"
                   >
                     {res}
                   </Button>
@@ -508,7 +508,7 @@ export function VideoDirectorSidebar({
                     size="sm"
                     disabled={isBusy}
                     onClick={() => onUpdateConfig({ fps: fpsVal })}
-                    className="h-7 rounded-none text-[11px] font-mono tabular-nums"
+                    className="h-7 rounded-none text-[11px] font-sans tabular-nums"
                   >
                     {fpsVal}
                   </Button>
@@ -521,7 +521,7 @@ export function VideoDirectorSidebar({
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[11px]">
               <span className="text-muted-foreground">Preferred Format</span>
-              <span className="font-mono text-[10px] text-muted-foreground">
+              <span className="font-sans text-[10px] text-muted-foreground">
                 {serverFfmpegReady || supportsNativeMp4
                   ? "H.264 MP4 Ready"
                   : "WebM Direct"}
@@ -538,7 +538,7 @@ export function VideoDirectorSidebar({
                   size="sm"
                   disabled={isBusy}
                   onClick={() => onUpdateConfig({ format: fmt })}
-                  className="h-7 rounded-none text-[11px] font-mono uppercase"
+                  className="h-7 rounded-none text-[11px] font-sans uppercase"
                 >
                   {fmt}
                 </Button>
@@ -687,7 +687,7 @@ export function VideoDirectorSidebar({
           >
             <Square className="size-3 fill-current" />
             <span>Finish &amp; Render</span>
-            <span ref={stopBtnTimecodeRef} className="font-mono tabular-nums">
+            <span ref={stopBtnTimecodeRef} className="font-sans tabular-nums">
               (00:00.00)
             </span>
           </Button>
@@ -705,7 +705,7 @@ export function VideoDirectorSidebar({
                 ? "Cancel Replay"
                 : "Stop Recording"}
             </span>
-            <span ref={stopBtnTimecodeRef} className="font-mono tabular-nums">
+            <span ref={stopBtnTimecodeRef} className="font-sans tabular-nums">
               (00:00.00)
             </span>
           </Button>

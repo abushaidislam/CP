@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-none px-2 py-0.5 text-xs font-medium transition-colors select-none focus:outline-none focus:ring-1 focus:ring-ring",
+  "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium transition-colors select-none focus:outline-none focus:ring-1 focus:ring-ring",
   {
     variants: {
       variant: {
@@ -16,7 +16,7 @@ const badgeVariants = cva(
         outline:
           "border border-border text-foreground",
         eyebrow:
-          "rounded-none border border-border bg-muted/60 px-1.5 py-0 font-sans text-[10px] uppercase tracking-wider text-muted-foreground",
+          "rounded-sm border border-border bg-muted/60 px-1.5 py-0 font-sans text-[10px] uppercase tracking-wider text-muted-foreground",
         blue:
           "border border-sky-500/20 bg-sky-500/10 text-sky-600 dark:text-sky-400",
         success:

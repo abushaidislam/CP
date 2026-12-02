@@ -280,7 +280,7 @@ export function StudioHeader() {
               variant="outline"
               size="icon"
               asChild
-              className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/60 text-muted-foreground hover:text-foreground shrink-0"
+              className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground shrink-0"
             >
               <Link href="/" aria-label="Back to Component Library">
                 <ArrowLeft className="size-3.5" />
@@ -303,7 +303,7 @@ export function StudioHeader() {
           </span>
           <Badge
             variant="eyebrow"
-            className="hidden lg:inline-flex rounded-none font-sans tabular-nums shrink-0"
+            className="hidden lg:inline-flex rounded-md font-sans tabular-nums shrink-0"
             title={`App version ${APP_VERSION_LABEL}`}
           >
             {APP_VERSION_LABEL}
@@ -322,7 +322,7 @@ export function StudioHeader() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 gap-1.5 px-2 text-xs font-medium text-foreground hover:bg-muted/70 rounded-none border border-transparent hover:border-border/80 font-sans max-w-[110px] xs:max-w-[140px] sm:max-w-[180px] md:max-w-[210px] truncate"
+                      className="h-7 gap-1.5 px-2 text-xs font-medium text-foreground hover:bg-muted/70 rounded-md border border-transparent hover:border-border/80 font-sans max-w-[110px] xs:max-w-[140px] sm:max-w-[180px] md:max-w-[210px] truncate"
                     >
                       <Layers className="size-3 text-muted-foreground shrink-0" />
                       <span className="font-medium text-xs truncate">{componentName}</span>
@@ -335,7 +335,7 @@ export function StudioHeader() {
 
               <DropdownMenuContent
                 align="start"
-                className="w-[calc(100vw-2rem)] xs:w-80 sm:w-96 max-w-sm max-h-[75vh] sm:max-h-[80vh] flex flex-col p-0 overflow-hidden rounded-none font-sans border-border bg-popover shadow-xl z-50"
+                className="w-[calc(100vw-2rem)] xs:w-80 sm:w-96 max-w-sm max-h-[75vh] sm:max-h-[80vh] flex flex-col p-0 overflow-hidden rounded-md font-sans border-border bg-popover shadow-xl z-50"
               >
                 {/* Search & Header Section */}
                 <div className="p-2.5 pb-2 border-b border-border/80 shrink-0 space-y-2 bg-muted/20">
@@ -350,7 +350,7 @@ export function StudioHeader() {
                         setIsTemplateMenuOpen(false);
                         setEditComponentDialogOpen(true, currentTemplateId);
                       }}
-                      className="h-6 text-[11px] gap-1 px-1.5 font-sans text-muted-foreground hover:text-foreground rounded-none border border-transparent hover:border-border"
+                      className="h-6 text-[11px] gap-1 px-1.5 font-sans text-muted-foreground hover:text-foreground rounded-md border border-transparent hover:border-border"
                       title="Edit current component details"
                     >
                       <Pencil className="size-2.5 text-primary" />
@@ -366,7 +366,7 @@ export function StudioHeader() {
                       onChange={(e) => setTemplateSearchQuery(e.target.value)}
                       onKeyDown={(e) => e.stopPropagation()}
                       placeholder="Search templates or components..."
-                      className="h-7 pl-7 pr-7 text-xs font-sans rounded-none bg-background border-border"
+                      className="h-7 pl-7 pr-7 text-xs font-sans rounded-md bg-background border-border"
                     />
                     {templateSearchQuery && (
                       <Button
@@ -375,7 +375,7 @@ export function StudioHeader() {
                         size="icon-sm"
                         aria-label="Clear template search"
                         onClick={() => setTemplateSearchQuery("")}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 size-5 rounded-none text-muted-foreground hover:text-foreground"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 size-5 rounded-md text-muted-foreground hover:text-foreground"
                       >
                         <X className="size-3" />
                       </Button>
@@ -395,7 +395,7 @@ export function StudioHeader() {
                             size="sm"
                             onClick={() => setSelectedCategoryFilter(cat)}
                             className={cn(
-                              "h-5 px-2 py-0 text-[10px] rounded-none font-sans whitespace-nowrap select-none shrink-0",
+                              "h-5 px-2 py-0 text-[10px] rounded-md font-sans whitespace-nowrap select-none shrink-0",
                               isCatActive
                                 ? "font-medium"
                                 : "bg-card text-muted-foreground hover:text-foreground"
@@ -453,14 +453,14 @@ export function StudioHeader() {
                               </span>
                               <Badge
                                 variant="secondary"
-                                className="rounded-none text-[9px] py-0 px-1 font-normal font-sans shrink-0"
+                                className="rounded-md text-[9px] py-0 px-1 font-normal font-sans shrink-0"
                               >
                                 {comp.category || "Custom"}
                               </Badge>
                               {isActive && (
                                 <Badge
                                   variant="outline"
-                                  className="rounded-none text-[9px] py-0 px-1 font-normal font-sans border-primary/40 text-primary shrink-0"
+                                  className="rounded-md text-[9px] py-0 px-1 font-normal font-sans border-primary/40 text-primary shrink-0"
                                 >
                                   active
                                 </Badge>
@@ -490,7 +490,7 @@ export function StudioHeader() {
                               }}
                               title={`Edit ${comp.name} title, description & category`}
                               aria-label={`Edit ${comp.name}`}
-                              className="size-6 rounded-none text-muted-foreground hover:text-foreground hover:bg-background border border-transparent hover:border-border"
+                              className="size-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-background border border-transparent hover:border-border"
                             >
                               <Pencil className="size-3" />
                             </Button>
@@ -510,7 +510,7 @@ export function StudioHeader() {
                       setIsTemplateMenuOpen(false);
                       setCreateComponentDialogOpen(true);
                     }}
-                    className="h-7 text-xs gap-1.5 rounded-none font-sans font-medium w-full"
+                    className="h-7 text-xs gap-1.5 rounded-md font-sans font-medium w-full"
                   >
                     <Plus className="size-3 text-primary" />
                     <span>Create New Component...</span>
@@ -527,7 +527,7 @@ export function StudioHeader() {
                   size="icon"
                   onClick={() => setEditComponentDialogOpen(true, currentTemplateId)}
                   aria-label="Edit active component title and description"
-                  className="studio-icon-btn size-7 rounded-none border border-transparent hover:border-border/80 bg-transparent hover:bg-muted/70 text-muted-foreground hover:text-foreground shrink-0"
+                  className="studio-icon-btn size-7 rounded-md border border-transparent hover:border-border/80 bg-transparent hover:bg-muted/70 text-muted-foreground hover:text-foreground shrink-0"
                 >
                   <Pencil className="size-3" />
                   <span className="sr-only">Edit details</span>
@@ -559,7 +559,7 @@ export function StudioHeader() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-7 gap-1.5 px-2 text-xs font-medium text-foreground hover:bg-muted/70 rounded-none border border-transparent hover:border-border/80 font-sans active:scale-[0.98] transition-all duration-100 max-w-[95px] sm:max-w-[140px] truncate hidden xs:inline-flex"
+                    className="h-7 gap-1.5 px-2 text-xs font-medium text-foreground hover:bg-muted/70 rounded-md border border-transparent hover:border-border/80 font-sans active:scale-[0.98] transition-all duration-100 max-w-[95px] sm:max-w-[140px] truncate hidden xs:inline-flex"
                   >
                     <GitBranch className="size-3 text-muted-foreground shrink-0" />
                     <span className="font-medium text-xs truncate">{activeVariant.name}</span>
@@ -570,7 +570,7 @@ export function StudioHeader() {
               <TooltipContent side="bottom">Switch or create component variants</TooltipContent>
             </Tooltip>
 
-            <DropdownMenuContent align="start" className="w-64 rounded-none font-sans p-1">
+            <DropdownMenuContent align="start" className="w-64 rounded-md font-sans p-1">
               <DropdownMenuLabel className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider font-sans px-2 py-1.5">
                 Component Variants
               </DropdownMenuLabel>
@@ -607,7 +607,7 @@ export function StudioHeader() {
                             }
                           }}
                           placeholder="Variant name"
-                          className="h-6 text-xs font-sans rounded-none px-1.5 flex-1 min-w-0"
+                          className="h-6 text-xs font-sans rounded-md px-1.5 flex-1 min-w-0"
                           autoFocus
                         />
                         <Button
@@ -624,7 +624,7 @@ export function StudioHeader() {
                             }
                           }}
                           aria-label={`Confirm rename for ${v.name}`}
-                          className="size-6 rounded-none shrink-0"
+                          className="size-6 rounded-md shrink-0"
                         >
                           <Check className="size-3" />
                         </Button>
@@ -638,7 +638,7 @@ export function StudioHeader() {
                             setRenameVariantDraft("");
                           }}
                           aria-label="Cancel rename"
-                          className="size-6 rounded-none shrink-0"
+                          className="size-6 rounded-md shrink-0"
                         >
                           <X className="size-3" />
                         </Button>
@@ -666,7 +666,7 @@ export function StudioHeader() {
                               deleteVariant(v.id);
                               setConfirmDeleteVariantId(null);
                             }}
-                            className="h-5 px-1.5 text-[10px] rounded-none font-sans"
+                            className="h-5 px-1.5 text-[10px] rounded-md font-sans"
                           >
                             Delete
                           </Button>
@@ -678,7 +678,7 @@ export function StudioHeader() {
                               e.stopPropagation();
                               setConfirmDeleteVariantId(null);
                             }}
-                            className="h-5 px-1.5 text-[10px] rounded-none font-sans"
+                            className="h-5 px-1.5 text-[10px] rounded-md font-sans"
                           >
                             Cancel
                           </Button>
@@ -691,7 +691,7 @@ export function StudioHeader() {
                     <div
                       key={v.id}
                       className={cn(
-                        "group flex items-center justify-between gap-1 px-1 py-0.5 rounded-none hover:bg-accent/60 transition-colors",
+                        "group flex items-center justify-between gap-1 px-1 py-0.5 rounded-md hover:bg-accent/60 transition-colors",
                         isActive && "bg-accent/40"
                       )}
                     >
@@ -703,7 +703,7 @@ export function StudioHeader() {
                           switchVariant(v.id);
                           setIsVariantMenuOpen(false);
                         }}
-                        className="h-7 flex-1 min-w-0 justify-start gap-1.5 px-1.5 rounded-none font-sans text-xs hover:bg-transparent"
+                        className="h-7 flex-1 min-w-0 justify-start gap-1.5 px-1.5 rounded-md font-sans text-xs hover:bg-transparent"
                       >
                         {isActive ? (
                           <Check className="size-3 text-primary shrink-0" />
@@ -715,7 +715,7 @@ export function StudioHeader() {
                         </span>
                         <Badge
                           variant="outline"
-                          className="ml-auto rounded-none text-[9px] font-sans py-0 px-1 text-muted-foreground shrink-0"
+                          className="ml-auto rounded-md text-[9px] font-sans py-0 px-1 text-muted-foreground shrink-0"
                         >
                           {v.checkpoints?.length || 0} snaps
                         </Badge>
@@ -733,7 +733,7 @@ export function StudioHeader() {
                               setRenamingVariantId(v.id);
                               setRenameVariantDraft(v.name);
                             }}
-                            className="size-6 rounded-none text-muted-foreground/70 hover:text-foreground hover:bg-background/80"
+                            className="size-6 rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-background/80"
                             title={`Rename variant "${v.name}"`}
                             aria-label={`Rename variant ${v.name}`}
                           >
@@ -748,7 +748,7 @@ export function StudioHeader() {
                               setRenamingVariantId(null);
                               setConfirmDeleteVariantId(v.id);
                             }}
-                            className="size-6 rounded-none text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10"
+                            className="size-6 rounded-md text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10"
                             title={`Delete variant "${v.name}"`}
                             aria-label={`Delete variant ${v.name}`}
                           >
@@ -766,7 +766,7 @@ export function StudioHeader() {
                   setIsVariantMenuOpen(false);
                   setCreateVariantDialogOpen(true);
                 }}
-                className="gap-2 cursor-pointer rounded-none font-sans text-xs text-primary font-medium"
+                className="gap-2 cursor-pointer rounded-md font-sans text-xs text-primary font-medium"
               >
                 <Plus className="size-3.5" />
                 <span>Create Variant...</span>
@@ -781,7 +781,7 @@ export function StudioHeader() {
         <div
           role="group"
           aria-label="Workspace layout view"
-          className="relative flex items-center bg-muted/60 p-0.5 rounded-none border border-border"
+          className="relative flex items-center bg-muted/60 p-0.5 rounded-md border border-border"
         >
           {(["split", "editor", "preview"] as const).map((mode) => {
             const isActive = layoutMode === mode;
@@ -790,13 +790,15 @@ export function StudioHeader() {
             return (
               <Tooltip key={mode}>
                 <TooltipTrigger asChild>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => setLayoutMode(mode)}
                     aria-label={`${modeLabel} view`}
                     aria-pressed={isActive}
                     className={cn(
-                      "relative z-10 flex size-7 items-center justify-center text-xs font-sans font-medium transition-colors cursor-pointer select-none rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "relative z-10 flex size-7 items-center justify-center text-xs font-sans font-medium transition-colors cursor-pointer select-none rounded-md hover:bg-transparent",
                       isActive
                         ? "text-foreground font-medium"
                         : "text-muted-foreground hover:text-foreground"
@@ -805,7 +807,7 @@ export function StudioHeader() {
                     {isActive && (
                       <motion.div
                         layoutId="active-header-layout-pill"
-                        className="absolute inset-0 rounded-none bg-background border border-border/80 shadow-2xs z-[-1]"
+                        className="absolute inset-0 rounded-md bg-background border border-border/80 shadow-2xs z-[-1]"
                         transition={{ type: "spring", bounce: 0, duration: 0.22 }}
                       />
                     )}
@@ -813,7 +815,7 @@ export function StudioHeader() {
                     {mode === "editor" && <Code2 className="size-3.5" />}
                     {mode === "preview" && <Eye className="size-3.5" />}
                     <span className="sr-only">{modeLabel}</span>
-                  </button>
+                  </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="font-sans text-xs">
                   {modeLabel} View
@@ -840,7 +842,7 @@ export function StudioHeader() {
                 size="icon"
                 onClick={handleCapturePreview}
                 disabled={isCapturing || capturedSuccess}
-                className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
+                className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
                 aria-label={
                   capturedSuccess
                     ? "Preview snapshot saved"
@@ -881,7 +883,7 @@ export function StudioHeader() {
               size="icon"
               onClick={() => setSaveCheckpointDialogOpen(true)}
               aria-label="Save Checkpoint (Ctrl+S)"
-              className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
+              className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
             >
               <BookmarkPlus className="size-3.5 text-primary" />
               <span className="sr-only">Save</span>
@@ -904,7 +906,7 @@ export function StudioHeader() {
                 aria-label="Version History & Snapshots"
                 aria-pressed={isHistorySheetOpen}
                 className={cn(
-                  "studio-icon-btn relative size-8 rounded-none border-border/80",
+                  "studio-icon-btn relative size-8 rounded-md border-border/80",
                   isHistorySheetOpen
                     ? "bg-muted text-foreground border-foreground/30"
                     : "bg-card/60 text-muted-foreground hover:text-foreground"
@@ -915,7 +917,7 @@ export function StudioHeader() {
                 {checkpointCount > 0 && (
                   <Badge
                     variant="secondary"
-                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-none px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
+                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
                   >
                     {checkpointCount}
                   </Badge>
@@ -939,7 +941,7 @@ export function StudioHeader() {
                 aria-label="Toggle Terminal & Dev Console"
                 aria-pressed={isTerminalOpen}
                 className={cn(
-                  "studio-icon-btn relative size-8 rounded-none border-border/80",
+                  "studio-icon-btn relative size-8 rounded-md border-border/80",
                   isTerminalOpen
                     ? "bg-muted text-foreground border-foreground/30"
                     : "bg-card/60 text-muted-foreground hover:text-foreground"
@@ -950,14 +952,14 @@ export function StudioHeader() {
                 {errorCount > 0 ? (
                   <Badge
                     variant="destructive"
-                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-none px-1 py-0 text-[9px] font-semibold font-sans tabular-nums"
+                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] font-semibold font-sans tabular-nums"
                   >
                     {errorCount}
                   </Badge>
                 ) : warnCount > 0 ? (
                   <Badge
                     variant="secondary"
-                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-none px-1 py-0 text-[9px] text-amber-500 bg-amber-500/20 font-sans tabular-nums"
+                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] text-amber-500 bg-amber-500/20 font-sans tabular-nums"
                   >
                     {warnCount}
                   </Badge>
@@ -981,7 +983,7 @@ export function StudioHeader() {
                 aria-label="Toggle Copilot Assistant (Ctrl+I)"
                 aria-pressed={isAiPanelOpen}
                 className={cn(
-                  "studio-icon-btn size-8 rounded-none border-border/80",
+                  "studio-icon-btn size-8 rounded-md border-border/80",
                   isAiPanelOpen
                     ? "bg-sky-500/15 text-sky-400 border-sky-500/40"
                     : "bg-card/60 text-muted-foreground hover:text-foreground"
@@ -1013,7 +1015,7 @@ export function StudioHeader() {
                   : "Security Shield (Read-Only · Unlock Owner Session)"
               }
               className={cn(
-                "studio-icon-btn relative size-8 rounded-none border-border/80",
+                "studio-icon-btn relative size-8 rounded-md border-border/80",
                 isOwnerAuthenticated
                   ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/40 hover:bg-emerald-500/20"
                   : "bg-card/60 text-amber-500 hover:text-amber-400 border-amber-500/30"
@@ -1043,7 +1045,7 @@ export function StudioHeader() {
                 size="icon"
                 onClick={() => window.dispatchEvent(new CustomEvent("studio:open-shortcuts"))}
                 aria-label="Keyboard shortcuts (?)"
-                className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
+                className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
               >
                 <Keyboard className="size-3.5" />
                 <span className="sr-only">Keyboard shortcuts</span>
@@ -1068,7 +1070,7 @@ export function StudioHeader() {
               size="icon"
               onClick={() => setRepoSyncModalOpen?.(true)}
               aria-label="Project Repo Sync, Export & Publish (Ctrl+Shift+S)"
-              className="relative size-8 rounded-none shadow-none shrink-0"
+              className="relative size-8 rounded-md shadow-none shrink-0"
             >
               {repoSyncStatus === "syncing" ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -1078,7 +1080,7 @@ export function StudioHeader() {
               <span
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none absolute top-1 right-1 size-1.5 rounded-none",
+                  "pointer-events-none absolute top-1 right-1 size-1.5 rounded-md",
                   userComponents?.[currentTemplateId]?.savedInRepo &&
                     repoSyncStatus !== "dirty"
                     ? "bg-emerald-400"
@@ -1106,7 +1108,7 @@ export function StudioHeader() {
               size="icon"
               onClick={() => setIsMcpConnectOpen(true)}
               aria-label="Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)"
-              className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/60 text-muted-foreground hover:text-foreground shrink-0"
+              className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground shrink-0"
             >
               <Cpu className="size-3.5 text-sky-400" />
               <span className="sr-only">Connect AI via MCP</span>
@@ -1125,7 +1127,7 @@ export function StudioHeader() {
                 variant="outline"
                 size="icon"
                 asChild
-                className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
+                className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
               >
                 <a
                   href="https://21st.dev"
@@ -1152,7 +1154,7 @@ export function StudioHeader() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
+                    className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
                     aria-label="More options"
                   >
                     <MoreHorizontal className="size-4" />
@@ -1164,7 +1166,7 @@ export function StudioHeader() {
               </TooltipContent>
             </Tooltip>
 
-            <DropdownMenuContent align="end" className="w-56 rounded-none font-sans">
+            <DropdownMenuContent align="end" className="w-56 rounded-md font-sans">
               <DropdownMenuLabel className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider font-sans">
                 Studio Actions
               </DropdownMenuLabel>
@@ -1173,14 +1175,14 @@ export function StudioHeader() {
               {/* Save to Project Repo */}
               <DropdownMenuItem
                 onClick={() => setRepoSyncModalOpen?.(true)}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
               >
                 <FolderGit2 className="size-3.5 text-primary" />
                 <span className="flex-1">Project Repo & GitHub</span>
                 <Badge
                   variant="secondary"
                   className={cn(
-                    "h-4 rounded-none px-1 text-[9px] font-sans",
+                    "h-4 rounded-md px-1 text-[9px] font-sans",
                     userComponents?.[currentTemplateId]?.savedInRepo &&
                       repoSyncStatus !== "dirty"
                       ? "bg-emerald-500/15 text-emerald-500"
@@ -1197,13 +1199,13 @@ export function StudioHeader() {
               {/* Connect MCP */}
               <DropdownMenuItem
                 onClick={() => setIsMcpConnectOpen(true)}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
               >
                 <Cpu className="size-3.5 text-sky-400" />
                 <span className="flex-1">Connect AI via MCP</span>
                 <Badge
                   variant="secondary"
-                  className="h-4 rounded-none px-1 text-[9px] font-sans bg-sky-500/15 text-sky-400"
+                  className="h-4 rounded-md px-1 text-[9px] font-sans bg-sky-500/15 text-sky-400"
                 >
                   Active
                 </Badge>
@@ -1212,7 +1214,7 @@ export function StudioHeader() {
               {/* Security Shield */}
               <DropdownMenuItem
                 onClick={() => setSecurityModalOpen(true)}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
               >
                 {isOwnerAuthenticated ? (
                   <ShieldCheck className="size-3.5 text-emerald-500" />
@@ -1223,7 +1225,7 @@ export function StudioHeader() {
                 <Badge
                   variant="secondary"
                   className={cn(
-                    "h-4 rounded-none px-1 text-[9px] font-sans",
+                    "h-4 rounded-md px-1 text-[9px] font-sans",
                     isOwnerAuthenticated
                       ? "bg-emerald-500/15 text-emerald-500"
                       : "bg-amber-500/15 text-amber-500"
@@ -1237,7 +1239,7 @@ export function StudioHeader() {
               <DropdownMenuItem
                 onClick={handleCapturePreview}
                 disabled={isCapturing || capturedSuccess}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
               >
                 {capturedSuccess ? (
                   <Check className="size-3.5 text-emerald-500" />
@@ -1260,7 +1262,7 @@ export function StudioHeader() {
                   }
                   setRecordingModalOpen(nextOpen);
                 }}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
               >
                 <Video className="size-3.5 text-primary" />
                 <span className="flex-1">
@@ -1268,7 +1270,7 @@ export function StudioHeader() {
                     ? "Close Video Capture Panel"
                     : "Video Capture Side Panel"}
                 </span>
-                <kbd className="px-1 py-0.2 rounded-none bg-muted-foreground/10 text-[9px] font-mono text-muted-foreground">
+                <kbd className="px-1 py-0.2 rounded-md bg-muted-foreground/10 text-[9px] font-mono text-muted-foreground">
                   ⇧E
                 </kbd>
               </DropdownMenuItem>
@@ -1276,11 +1278,11 @@ export function StudioHeader() {
               {/* Variant Actions (< xs screens where header variant selector is hidden) */}
               <DropdownMenuItem
                 onClick={() => setCreateVariantDialogOpen(true)}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs xs:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs xs:hidden"
               >
                 <GitBranch className="size-3.5 text-primary" />
                 <span className="flex-1 truncate">Variant: {activeVariant.name}</span>
-                <Badge variant="outline" className="h-4 rounded-none px-1 text-[9px] font-sans">
+                <Badge variant="outline" className="h-4 rounded-md px-1 text-[9px] font-sans">
                   New
                 </Badge>
               </DropdownMenuItem>
@@ -1288,12 +1290,12 @@ export function StudioHeader() {
               {/* Version History */}
               <DropdownMenuItem
                 onClick={() => setHistorySheetOpen(!isHistorySheetOpen)}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs sm:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs sm:hidden"
               >
                 <History className="size-3.5 text-primary" />
                 <span className="flex-1">Version History</span>
                 {checkpointCount > 0 && (
-                  <Badge variant="secondary" className="h-4 rounded-none px-1 text-[9px] font-sans tabular-nums">
+                  <Badge variant="secondary" className="h-4 rounded-md px-1 text-[9px] font-sans tabular-nums">
                     {checkpointCount}
                   </Badge>
                 )}
@@ -1302,16 +1304,16 @@ export function StudioHeader() {
               {/* Terminal */}
               <DropdownMenuItem
                 onClick={toggleTerminal}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs md:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs md:hidden"
               >
                 <Terminal className="size-3.5 text-emerald-500" />
                 <span className="flex-1">Terminal</span>
                 {errorCount > 0 ? (
-                  <Badge variant="destructive" className="h-4 rounded-none px-1 text-[9px] font-sans font-semibold">
+                  <Badge variant="destructive" className="h-4 rounded-md px-1 text-[9px] font-sans font-semibold">
                     {errorCount}
                   </Badge>
                 ) : warnCount > 0 ? (
-                  <Badge variant="secondary" className="h-4 rounded-none px-1 text-[9px] text-amber-500 bg-amber-500/10 font-sans">
+                  <Badge variant="secondary" className="h-4 rounded-md px-1 text-[9px] text-amber-500 bg-amber-500/10 font-sans">
                     {warnCount}
                   </Badge>
                 ) : null}
@@ -1320,11 +1322,11 @@ export function StudioHeader() {
               {/* Copilot Assistant */}
               <DropdownMenuItem
                 onClick={toggleAiPanel}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs md:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs md:hidden"
               >
                 <Sparkles className="size-3.5 text-sky-400" />
                 <span className="flex-1">AI Copilot</span>
-                <kbd className="px-1 py-0.2 rounded-none bg-muted-foreground/10 text-[9px] font-mono text-muted-foreground">
+                <kbd className="px-1 py-0.2 rounded-md bg-muted-foreground/10 text-[9px] font-mono text-muted-foreground">
                   Ctrl+I
                 </kbd>
               </DropdownMenuItem>
@@ -1336,7 +1338,7 @@ export function StudioHeader() {
               </DropdownMenuLabel>
               <DropdownMenuItem
                 onClick={() => setLayoutMode("split")}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs sm:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs sm:hidden"
               >
                 <Columns2 className="size-3.5" />
                 <span className="flex-1">Split View</span>
@@ -1344,7 +1346,7 @@ export function StudioHeader() {
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => setLayoutMode("editor")}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs sm:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs sm:hidden"
               >
                 <Code2 className="size-3.5" />
                 <span className="flex-1">Code Editor</span>
@@ -1352,7 +1354,7 @@ export function StudioHeader() {
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => setLayoutMode("preview")}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs sm:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs sm:hidden"
               >
                 <Eye className="size-3.5" />
                 <span className="flex-1">Live Preview</span>
@@ -1364,7 +1366,7 @@ export function StudioHeader() {
               {/* Theme Toggle (< sm screens) */}
               <DropdownMenuItem
                 onClick={(e) => toggleTheme(e)}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs sm:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs sm:hidden"
               >
                 {isDark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
                 <span>{isDark ? "Light Mode" : "Dark Mode"}</span>
@@ -1373,11 +1375,11 @@ export function StudioHeader() {
               {/* Keyboard Shortcuts */}
               <DropdownMenuItem
                 onClick={() => window.dispatchEvent(new CustomEvent("studio:open-shortcuts"))}
-                className="gap-2.5 cursor-pointer rounded-none font-sans text-xs"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
               >
                 <Keyboard className="size-3.5" />
                 <span className="flex-1">Keyboard Shortcuts</span>
-                <kbd className="px-1 py-0.2 rounded-none bg-muted-foreground/10 text-[9px] font-mono text-muted-foreground">
+                <kbd className="px-1 py-0.2 rounded-md bg-muted-foreground/10 text-[9px] font-mono text-muted-foreground">
                   ?
                 </kbd>
               </DropdownMenuItem>
@@ -1385,7 +1387,7 @@ export function StudioHeader() {
               <DropdownMenuSeparator />
 
               {/* 21st.dev Link */}
-              <DropdownMenuItem asChild className="gap-2.5 cursor-pointer rounded-none font-sans text-xs">
+              <DropdownMenuItem asChild className="gap-2.5 cursor-pointer rounded-md font-sans text-xs">
                 <a href="https://21st.dev" target="_blank" rel="noreferrer">
                   <ExternalLink className="size-3.5" />
                   <span>Visit 21st.dev</span>

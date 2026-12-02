@@ -2,6 +2,18 @@ import { mock, describe, it, expect, beforeEach } from "bun:test";
 import React from "react";
 import { renderToString } from "react-dom/server";
 
+// Mock @/components/ui/sheet so SheetContent renders inline during SSR/renderToString
+mock.module(import.meta.resolve("@/components/ui/sheet"), () => ({
+  Sheet: ({ open, children }: { open: boolean; children: React.ReactNode }) =>
+    open ? <div data-testid="sheet-root">{children}</div> : null,
+  SheetContent: ({ children, className }: any) => <div className={className}>{children}</div>,
+  SheetHeader: ({ children, className }: any) => <div className={className}>{children}</div>,
+  SheetTitle: ({ children, className }: any) => <h2 className={className}>{children}</h2>,
+  SheetDescription: ({ children, className }: any) => <p className={className}>{children}</p>,
+  SheetFooter: ({ children, className }: any) => <div className={className}>{children}</div>,
+  SheetClose: ({ children }: any) => <button>{children}</button>,
+}));
+
 // Wrap useStudioStore hook so it returns live state during tests
 const actualStore = await import("@/lib/store/studio-store");
 const storeWrapper = Object.assign(
@@ -58,7 +70,7 @@ describe("VersionHistorySheet", () => {
     expect(html).toContain("Version History");
     expect(html).toContain("Default");
     expect(html).toContain("0 checkpoints");
-    expect(html).toContain("z-40");
+    expect(html).toContain('data-testid="sheet-root"');
     expect(html).toContain("No checkpoints saved yet for this variant.");
     expect(html).toContain("Checkpoints allow you to take snapshots of your code and restore them anytime.");
     expect(html).toContain("Create First Checkpoint");

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
 import { useShallow } from "zustand/react/shallow";
 import {
   createInitialUserComponents,
@@ -39,6 +40,7 @@ import {
   Lock,
   FolderGit2,
   Cpu,
+  Palette,
 } from "lucide-react";
 import { KeyboardShortcutsDialog } from "@/components/studio/keyboard-shortcuts-dialog";
 import { SecurityShieldModal } from "@/components/studio/security-shield-modal";
@@ -416,12 +418,12 @@ export function ComponentHub({
               </h1>
               <Badge
                 variant="eyebrow"
-                className="rounded-none font-sans tabular-nums"
+                className="rounded-md font-sans tabular-nums"
                 title={`App version ${APP_VERSION_LABEL}`}
               >
                 {APP_VERSION_LABEL}
               </Badge>
-              <Badge variant="eyebrow" className="rounded-none font-sans">
+              <Badge variant="eyebrow" className="rounded-md font-sans">
                 21ST WORKSPACE
               </Badge>
             </div>
@@ -432,7 +434,7 @@ export function ComponentHub({
             {lastSyncedEvent && (
               <Badge
                 variant="secondary"
-                className="hidden sm:inline-flex font-sans text-[10px] rounded-none bg-sky-500/10 text-sky-400 border border-sky-500/30 gap-1.5 px-2 py-0.5"
+                className="hidden sm:inline-flex font-sans text-[10px] rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/30 gap-1.5 px-2 py-0.5"
               >
                 <Cpu className="size-3" />
                 <span>{lastSyncedEvent.message}</span>
@@ -445,7 +447,7 @@ export function ComponentHub({
                   variant="outline"
                   size="icon"
                   onClick={() => setIsCommandPaletteOpen(true)}
-                  className="sm:hidden studio-icon-btn size-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
+                  className="sm:hidden studio-icon-btn size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
                   aria-label="Open Command Palette (Ctrl+K)"
                 >
                   <Search className="size-4" aria-hidden="true" />
@@ -462,7 +464,7 @@ export function ComponentHub({
                   variant="outline"
                   size="sm"
                   onClick={() => setIsCommandPaletteOpen(true)}
-                  className="hidden sm:inline-flex h-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground font-sans text-xs gap-2 px-2.5"
+                  className="hidden sm:inline-flex h-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground font-sans text-xs gap-2 px-2.5"
                   aria-label="Open Command Palette (Ctrl+K)"
                 >
                   <Search className="size-3.5" aria-hidden="true" />
@@ -483,7 +485,7 @@ export function ComponentHub({
                   size="icon"
                   onClick={() => setSecurityModalOpen(true)}
                   className={cn(
-                    "studio-icon-btn size-8 rounded-none border-border/80",
+                    "studio-icon-btn size-8 rounded-md border-border/80",
                     isOwnerAuthenticated
                       ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/40 hover:bg-emerald-500/20"
                       : "bg-card/70 text-amber-500 hover:text-amber-400 border-amber-500/30"
@@ -514,7 +516,7 @@ export function ComponentHub({
                   variant="outline"
                   size="icon"
                   onClick={() => setIsShortcutsOpen(true)}
-                  className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
+                  className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
                   aria-label="Keyboard shortcuts"
                 >
                   <Keyboard className="size-4" aria-hidden="true" />
@@ -522,6 +524,24 @@ export function ComponentHub({
               </TooltipTrigger>
               <TooltipContent side="bottom" className="font-sans text-xs">
                 Keyboard shortcuts (?)
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="icon"
+                  className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
+                >
+                  <Link href="/design-system" aria-label="Open Design System">
+                    <Palette className="size-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="font-sans text-xs">
+                Design System &amp; Theme Tokens
               </TooltipContent>
             </Tooltip>
 
@@ -533,7 +553,7 @@ export function ComponentHub({
                   variant="outline"
                   size="icon"
                   onClick={() => setRepoSyncModalOpen?.(true)}
-                  className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
+                  className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
                   aria-label="Sync components to project repository & GitHub"
                 >
                   <FolderGit2 className="size-4 text-primary" aria-hidden="true" />
@@ -550,7 +570,7 @@ export function ComponentHub({
                   variant="outline"
                   size="icon"
                   onClick={() => setIsMcpConnectOpen(true)}
-                  className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
+                  className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
                   aria-label="Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)"
                 >
                   <Cpu className="size-4 text-sky-400" aria-hidden="true" />
@@ -568,7 +588,7 @@ export function ComponentHub({
                   size="icon"
                   onClick={() => setCreateComponentDialogOpen(true)}
                   aria-label="Create new component"
-                  className="size-8 rounded-none shadow-none"
+                  className="size-8 rounded-md shadow-none"
                 >
                   <Plus className="size-4" aria-hidden="true" />
                   <span className="sr-only">New Component</span>
@@ -597,7 +617,7 @@ export function ComponentHub({
           {/* Architectural Filter & Search Control Bar (Zero Radius) */}
           <section
             aria-label="Filter and search toolbar"
-            className="studio-toolbar-surface rounded-none border border-border p-2 sm:p-2.5 flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between"
+            className="studio-toolbar-surface rounded-md border border-border p-2 sm:p-2.5 flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between"
           >
             {/* Category Filter Navigation */}
             <div
@@ -616,7 +636,7 @@ export function ComponentHub({
                     aria-pressed={isActive}
                     onClick={() => setSelectedCategory(category)}
                     className={cn(
-                      "h-8 rounded-none px-3 text-xs font-sans gap-1.5 transition-colors select-none shrink-0",
+                      "h-8 rounded-md px-3 text-xs font-sans gap-1.5 transition-colors select-none shrink-0",
                       isActive
                         ? "bg-primary text-primary-foreground shadow-none"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
@@ -627,7 +647,7 @@ export function ComponentHub({
                       variant="secondary"
                       suppressHydrationWarning
                       className={cn(
-                        "px-1.5 py-0 text-[10px] font-sans tabular-nums rounded-none",
+                        "px-1.5 py-0 text-[10px] font-sans tabular-nums rounded-md",
                         isActive
                           ? "bg-primary-foreground/20 text-primary-foreground"
                           : "bg-muted text-muted-foreground"
@@ -651,7 +671,7 @@ export function ComponentHub({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search components by name or description"
                 placeholder="Search components by name or description..."
-                className="pl-9 pr-8 rounded-none font-sans text-xs h-8 bg-background border-border"
+                className="pl-9 pr-8 rounded-md font-sans text-xs h-8 bg-background border-border"
               />
               {searchQuery.trim().length > 0 && (
                 <Button
@@ -659,7 +679,7 @@ export function ComponentHub({
                   size="icon-sm"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search query"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 size-6 rounded-none text-muted-foreground hover:text-foreground"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 size-6 rounded-md text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                 </Button>
@@ -670,9 +690,9 @@ export function ComponentHub({
           {/* Single time-sorted component library */}
           <section aria-label="Component cards grid" className="space-y-8">
             {filteredComponents.length > 0 ? (
-              <div className="rounded-none bg-transparent">
+              <div className="rounded-md bg-transparent">
                   {/* Integrated Architectural Filtered Header Bar */}
-                  <div className="studio-toolbar-surface flex items-center justify-between border border-b-0 border-border px-4 py-2.5 rounded-none">
+                  <div className="studio-toolbar-surface flex items-center justify-between border border-b-0 border-border px-4 py-2.5 rounded-md">
                     <div className="flex items-center gap-2.5">
                       <span className="font-sans text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                         {searchQuery.trim() ? "SEARCH QUERY" : "COMPONENT LIBRARY"}
@@ -685,7 +705,7 @@ export function ComponentHub({
                       </h2>
                       <Badge
                         variant="secondary"
-                        className="rounded-none px-1.5 py-0 text-[10px] font-sans tabular-nums"
+                        className="rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums"
                       >
                         {filteredComponents.length}
                       </Badge>
@@ -701,7 +721,7 @@ export function ComponentHub({
                               setSearchQuery("");
                             }}
                             aria-label="Back to all components"
-                            className="studio-icon-btn size-7 rounded-none border-border/80 bg-background/80 text-muted-foreground hover:text-foreground"
+                            className="studio-icon-btn size-7 rounded-md border-border/80 bg-background/80 text-muted-foreground hover:text-foreground"
                           >
                             <ArrowLeft className="size-3.5" />
                             <span className="sr-only">Back to all</span>
@@ -724,7 +744,7 @@ export function ComponentHub({
               </div>
             ) : (
               /* Clean Sharp Empty State (Zero Radius) */
-              <div className="flex flex-col items-center justify-center rounded-none border border-dashed border-border p-12 text-center my-6 bg-card/60 backdrop-blur-xs">
+              <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-border p-12 text-center my-6 bg-card/60">
                 <FolderSearch className="size-10 text-muted-foreground/60 mb-3" />
                 <h3 className="font-sans font-medium text-base text-foreground">
                   No components found
@@ -743,7 +763,7 @@ export function ComponentHub({
                           setSelectedCategory("All");
                         }}
                         aria-label="Reset filters"
-                        className="studio-icon-btn size-8 rounded-none"
+                        className="studio-icon-btn size-8 rounded-md"
                       >
                         <RotateCcw className="size-3.5" />
                         <span className="sr-only">Reset filters</span>
@@ -761,7 +781,7 @@ export function ComponentHub({
                         size="icon"
                         onClick={() => setCreateComponentDialogOpen(true)}
                         aria-label="Create new component"
-                        className="size-8 rounded-none shadow-none"
+                        className="size-8 rounded-md shadow-none"
                       >
                         <Plus className="size-3.5" />
                         <span className="sr-only">New Component</span>

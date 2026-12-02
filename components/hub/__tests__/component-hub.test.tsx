@@ -319,7 +319,7 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).not.toContain("2 Variants");
       expect(html).not.toContain("3 Checkpoints");
       expect(html).toContain(
-        "relative flex flex-col justify-between overflow-hidden rounded-none bg-card text-card-foreground transition-colors duration-200 hover:bg-muted/15 font-sans h-full group"
+        "relative flex flex-col justify-between overflow-hidden rounded-lg bg-card text-card-foreground transition-colors duration-200 hover:bg-muted/15 font-sans h-full group py-0 gap-0"
       );
     });
 

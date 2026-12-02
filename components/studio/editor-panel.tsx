@@ -193,20 +193,22 @@ export function EditorPanel() {
           <div
             role="tablist"
             aria-label="Component source files"
-            className="relative flex items-center bg-muted/60 p-0.5 rounded-none border border-border/80 min-w-0 max-w-full overflow-x-auto scrollbar-none"
+            className="relative flex items-center bg-muted/60 p-0.5 rounded-md border border-border/80 min-w-0 max-w-full overflow-x-auto scrollbar-none"
           >
             {tabs.map((tab) => {
               const isActive = effectiveTab === tab.id || activeTab === tab.id;
               return (
-                <button
+                <Button
                   key={tab.id}
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   role="tab"
                   aria-selected={isActive}
                   aria-label={tab.label}
                   onClick={() => setActiveTab(tab.id as StudioFileName)}
                   className={cn(
-                    "relative z-10 flex h-6 shrink-0 items-center gap-1.5 px-2 @[420px]:px-2.5 text-xs font-sans whitespace-nowrap transition-colors cursor-pointer select-none rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "relative z-10 flex h-6 shrink-0 items-center gap-1.5 px-2 @[420px]:px-2.5 text-xs font-sans whitespace-nowrap transition-colors cursor-pointer select-none rounded-sm hover:bg-transparent",
                     isActive
                       ? "text-foreground font-medium"
                       : "text-muted-foreground hover:text-foreground"
@@ -215,14 +217,14 @@ export function EditorPanel() {
                   {isActive && (
                     <motion.div
                       layoutId="active-editor-file-tab-pill"
-                      className="absolute inset-0 rounded-none bg-background border border-border/80 shadow-2xs z-[-1]"
+                      className="absolute inset-0 rounded-sm bg-background border border-border/80 shadow-2xs z-[-1]"
                       transition={{ type: "spring", bounce: 0, duration: 0.2 }}
                     />
                   )}
                   <span className="shrink-0">{tab.icon}</span>
                   <span className="hidden @[420px]:inline font-mono text-[11px]">{tab.label}</span>
                   <span className="@[420px]:hidden font-mono text-[11px]">{tab.shortLabel}</span>
-                </button>
+                </Button>
               );
             })}
           </div>

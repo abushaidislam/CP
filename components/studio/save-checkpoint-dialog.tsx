@@ -59,15 +59,15 @@ export function SaveCheckpointDialog() {
 
   return (
     <Dialog open={isSaveCheckpointDialogOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-none border border-border bg-card">
+      <DialogContent className="sm:max-w-md w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-md border border-border bg-card">
         <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
           <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-none">
+            <Badge variant="eyebrow" className="rounded-md">
               SNAPSHOT CHECKPOINT
             </Badge>
           </div>
           <div className="flex items-start gap-3 mt-1.5 text-foreground">
-            <div className="flex size-8 items-center justify-center rounded-none border border-border bg-background text-primary shrink-0 mt-0.5">
+            <div className="flex size-8 items-center justify-center rounded-md border border-border bg-background text-primary shrink-0 mt-0.5">
               <BookmarkPlus className="size-4" />
             </div>
             <div>
@@ -98,7 +98,7 @@ export function SaveCheckpointDialog() {
                   if (error) setError("");
                 }}
                 placeholder="e.g. Added glassmorphism blur and spring animation"
-                className="text-xs font-sans h-9 rounded-none bg-background border-border"
+                className="text-xs font-sans h-9 rounded-md bg-background border-border"
                 autoFocus
                 maxLength={60}
               />
@@ -122,26 +122,26 @@ export function SaveCheckpointDialog() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe key visual or functional changes..."
-                className="text-xs font-sans min-h-[70px] rounded-none resize-none bg-background border-border"
+                className="text-xs font-sans min-h-[70px] rounded-md resize-none bg-background border-border"
                 rows={3}
               />
             </div>
           </div>
 
-          <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-end gap-2 px-6 py-3.5 border-t border-border bg-card/95 backdrop-blur-xs">
+          <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-end gap-2 px-6 py-3.5 border-t border-border bg-card/95 ">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => handleOpenChange(false)}
-              className="rounded-none font-sans text-xs h-8 px-3.5"
+              className="rounded-md font-sans text-xs h-8 px-3.5"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               size="sm"
-              className="rounded-none font-sans text-xs h-8 px-4 gap-1.5"
+              className="rounded-md font-sans text-xs h-8 px-4 gap-1.5"
             >
               <BookmarkPlus className="size-3.5" />
               <span>Save Checkpoint</span>

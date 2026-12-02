@@ -10,6 +10,7 @@ import { getCachedPreview } from "@/lib/cache/preview-cache";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardFooter } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -276,8 +277,8 @@ function ComponentCardInner({
 
   return (
     <>
-      <div className="relative flex flex-col justify-between overflow-hidden rounded-none bg-card text-card-foreground transition-colors duration-200 hover:bg-muted/15 font-sans h-full group">
-        {/* Sharp 0px-Radius Static Image Stage (Zero Live Iframes for Low CPU/RAM) */}
+      <Card className="relative flex flex-col justify-between overflow-hidden rounded-lg bg-card text-card-foreground transition-colors duration-200 hover:bg-muted/15 font-sans h-full group py-0 gap-0">
+        {/* Static Image Stage (Zero Live Iframes for Low CPU/RAM) */}
         <div
           role="button"
           tabIndex={0}
@@ -289,13 +290,13 @@ function ComponentCardInner({
             }
           }}
           aria-label={`Preview ${component.name}`}
-          className="aspect-[4/3] w-full rounded-none bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950 border-b border-border/70 relative overflow-hidden flex items-center justify-center cursor-pointer group/canvas transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+          className="aspect-[4/3] w-full bg-muted/40 border-b border-border/70 relative overflow-hidden flex items-center justify-center cursor-pointer group/canvas transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         >
           {/* Subtle shimmer while network thumbnail is decoding */}
           {hasValidPreviewImage && !isImageLoaded && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-[5] bg-zinc-900/50 animate-pulse"
+              className="pointer-events-none absolute inset-0 z-[5] bg-muted/50 animate-pulse"
             />
           )}
 
@@ -324,16 +325,16 @@ function ComponentCardInner({
             />
           ) : (
             <div className="relative z-10 flex flex-col items-center justify-center gap-2.5 px-6 text-center select-none pointer-events-none">
-              <div className="flex size-10 items-center justify-center rounded-none bg-zinc-900/90 border border-zinc-800 text-zinc-300 shadow-xs">
-                {renderCategoryIcon(component.category, "size-4 text-zinc-300")}
+              <div className="flex size-10 items-center justify-center rounded-md bg-card border border-border text-muted-foreground shadow-xs">
+                {renderCategoryIcon(component.category, "size-4 text-muted-foreground")}
               </div>
               <div className="space-y-1 max-w-[200px]">
-                <p className="truncate font-sans text-xs font-medium text-zinc-200">
+                <p className="truncate font-sans text-xs font-medium text-foreground">
                   {component.name}
                 </p>
                 <Badge
                   variant="outline"
-                  className="font-sans text-[10px] text-zinc-400 font-normal px-2 py-0.5 rounded-none border-zinc-800 bg-zinc-900/80"
+                  className="font-sans text-[10px] text-muted-foreground font-normal px-2 py-0.5 rounded-md border-border bg-card"
                 >
                   Preview canvas
                 </Badge>
@@ -341,28 +342,18 @@ function ComponentCardInner({
             </div>
           )}
 
-          {/* Subtle Top Contrast Scrim & Inner Hairline so badges stay legible over light-mode screenshots */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-12 z-[15] bg-gradient-to-b from-black/35 via-black/10 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[15] ring-1 ring-inset ring-white/5"
-          />
-
           {/* Top-Left Category Tag & Repo Sync Status on Stage */}
           <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5">
             <Badge
               variant="secondary"
-              className="rounded-none bg-zinc-950/85 text-zinc-100 border border-white/15 px-2 py-0.5 text-[10px] font-sans font-medium uppercase tracking-wider backdrop-blur-sm shadow-xs"
+              className="rounded-md bg-background/90 text-foreground border border-border px-2 py-0.5 text-[10px] font-sans font-medium uppercase tracking-wider shadow-xs"
             >
               {component.category || "Custom"}
             </Badge>
             {component.savedInRepo && (
               <Badge
                 variant="outline"
-                className="rounded-none bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 text-[9px] font-sans font-medium uppercase tracking-wider backdrop-blur-sm shadow-xs gap-1"
+                className="rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 text-[9px] font-sans font-medium uppercase tracking-wider shadow-xs gap-1"
               >
                 <Check className="size-2.5" />
                 <span>In Repo</span>
@@ -380,20 +371,20 @@ function ComponentCardInner({
                 <Button
                   variant="secondary"
                   size="icon-sm"
-                  className="size-7 rounded-none bg-zinc-900/95 text-zinc-300 hover:text-white hover:bg-zinc-800 border border-zinc-700/80 shadow-none"
+                  className="size-7 rounded-md bg-background/90 text-muted-foreground hover:text-foreground hover:bg-muted border border-border shadow-none"
                   aria-label={`More options for ${component.name}`}
                 >
                   <MoreVertical className="size-3.5" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52 rounded-none font-sans">
+              <DropdownMenuContent align="end" className="w-52 rounded-md font-sans">
                 <DropdownMenuItem
                   onClick={() => {
                     useStudioStore
                       .getState()
                       .setEditComponentDialogOpen(true, component.id);
                   }}
-                  className="gap-2 cursor-pointer rounded-none font-sans text-xs"
+                  className="gap-2 cursor-pointer font-sans text-xs"
                 >
                   <Pencil className="size-3.5 text-primary" />
                   <span>Edit Details...</span>
@@ -403,7 +394,7 @@ function ComponentCardInner({
                   onClick={() => {
                     void handleDownloadComponentZip();
                   }}
-                  className="gap-2 cursor-pointer rounded-none font-sans text-xs"
+                  className="gap-2 cursor-pointer font-sans text-xs"
                 >
                   {isDownloadingZip ? (
                     <Loader2 className="size-3.5 animate-spin text-primary" />
@@ -420,14 +411,14 @@ function ComponentCardInner({
                       .getState()
                       .saveComponentToProjectRepo?.({ componentId: component.id });
                   }}
-                  className="gap-2 cursor-pointer rounded-none font-sans text-xs"
+                  className="gap-2 cursor-pointer font-sans text-xs"
                 >
                   <FolderGit2 className="size-3.5 text-primary" />
                   <span>Save to Project Repo</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={handleDuplicate}
-                  className="gap-2 cursor-pointer rounded-none font-sans text-xs"
+                  className="gap-2 cursor-pointer font-sans text-xs"
                 >
                   <Copy className="size-3.5" />
                   <span>Duplicate Component</span>
@@ -438,7 +429,7 @@ function ComponentCardInner({
                     setDeleteError(null);
                     setIsDeleteDialogOpen(true);
                   }}
-                  className="gap-2 cursor-pointer rounded-none font-sans text-xs text-destructive focus:text-destructive focus:bg-destructive/10"
+                  className="gap-2 cursor-pointer font-sans text-xs text-destructive focus:text-destructive focus:bg-destructive/10"
                 >
                   <Trash2 className="size-3.5" />
                   <span>Delete Component</span>
@@ -449,12 +440,12 @@ function ComponentCardInner({
         </div>
 
         {/* Always-Visible Architectural Footer Bar with Icon-Only Action Buttons */}
-        <div
-          className="studio-toolbar-surface flex items-center justify-between gap-3 px-3.5 py-3 bg-card rounded-none"
+        <CardFooter
+          className="studio-toolbar-surface flex items-center justify-between gap-3 px-3.5 py-3 bg-card"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-none border border-border/80 bg-muted/30 text-muted-foreground">
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border/80 bg-muted/30 text-muted-foreground">
               {renderCategoryIcon(component.category, "size-3.5 text-muted-foreground")}
             </div>
             <div className="min-w-0 flex-1">
@@ -474,7 +465,7 @@ function ComponentCardInner({
               onClick={handlePreview}
               title={`Quick Preview ${component.name}`}
               aria-label={`Quick Preview ${component.name}`}
-              className="studio-icon-btn size-7 rounded-none border-border/80 bg-background hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+              className="studio-icon-btn size-7 rounded-md border-border/80 bg-background hover:bg-muted/60 text-muted-foreground hover:text-foreground"
             >
               <Eye className="size-3.5" />
               <span className="sr-only">Preview</span>
@@ -486,19 +477,19 @@ function ComponentCardInner({
               onClick={handleOpenStudio}
               title={`Open ${component.name} in Studio`}
               aria-label={`Open ${component.name} in Studio`}
-              className="size-7 rounded-none shadow-none"
+              className="size-7 rounded-md shadow-none"
             >
               <ExternalLink className="size-3.5" />
               <span className="sr-only">Studio</span>
             </Button>
           </div>
-        </div>
-      </div>
+        </CardFooter>
+      </Card>
 
       {/* Delete Confirmation Dialog */}
       {isDeleteDialogOpen && (
         <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-          <DialogContent className="sm:max-w-md rounded-none font-sans">
+          <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col rounded-lg font-sans">
             <DialogHeader>
               <div className="flex items-center gap-2 text-destructive mb-1">
                 <AlertTriangle className="size-5 shrink-0" />
@@ -510,7 +501,7 @@ function ComponentCardInner({
             </DialogHeader>
 
             {deleteError && (
-              <div className="rounded-none border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive font-sans space-y-2">
+              <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive font-sans space-y-2">
                 <p className="leading-relaxed break-words">{deleteError.message}</p>
                 {deleteError.requiresOwnerAuth && (
                   <Button
@@ -520,7 +511,7 @@ function ComponentCardInner({
                       setIsDeleteDialogOpen(false);
                       useStudioStore.getState().setSecurityModalOpen(true);
                     }}
-                    className="h-7 rounded-none text-[11px] font-sans gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/15"
+                    className="h-7 rounded-md text-[11px] font-sans gap-1.5 border-destructive/40 text-destructive hover:bg-destructive/15"
                   >
                     <Lock className="size-3" />
                     <span>Unlock Security Shield</span>
@@ -535,7 +526,7 @@ function ComponentCardInner({
                 size="sm"
                 disabled={isDeleting}
                 onClick={() => setIsDeleteDialogOpen(false)}
-                className="rounded-none font-sans text-xs"
+                className="rounded-md font-sans text-xs"
               >
                 Cancel
               </Button>
@@ -544,7 +535,7 @@ function ComponentCardInner({
                 size="sm"
                 disabled={isDeleting}
                 onClick={handleConfirmDelete}
-                className="rounded-none font-sans text-xs gap-1.5"
+                className="rounded-md font-sans text-xs gap-1.5"
               >
                 {isDeleting ? (
                   <>

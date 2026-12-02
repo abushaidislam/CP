@@ -33,21 +33,14 @@ export function SandboxHydrationOverlay({
       aria-label="Initializing component sandbox environment"
       data-testid="canvas-progressive-skeleton"
       className={cn(
-        "absolute inset-0 z-10 flex flex-col justify-between overflow-hidden select-none font-sans transition-opacity duration-200",
-        previewTheme === "dark"
-          ? "bg-zinc-950 text-zinc-100"
-          : "bg-white text-zinc-900"
+        "absolute inset-0 z-10 flex flex-col justify-between overflow-hidden select-none font-sans transition-opacity duration-200 bg-background text-foreground",
+        previewTheme === "dark" && "dark"
       )}
     >
       {/* Subtle Architectural Grid Underlay */}
       <div
         aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-0 bg-[size:24px_24px]",
-          previewTheme === "dark"
-            ? "opacity-25 bg-[linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)]"
-            : "opacity-40 bg-[linear-gradient(to_right,#e4e4e7_1px,transparent_1px),linear-gradient(to_bottom,#e4e4e7_1px,transparent_1px)]"
-        )}
+        className="pointer-events-none absolute inset-0 bg-[size:24px_24px] opacity-35 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)]"
       />
 
       {/* Optional Component Preview Silhouette Underlay */}
@@ -64,46 +57,16 @@ export function SandboxHydrationOverlay({
       {/* Top Skeletal Chrome Wireframe Bar */}
       <div
         aria-hidden="true"
-        className={cn(
-          "relative z-10 flex h-12 shrink-0 items-center justify-between border-b px-5",
-          previewTheme === "dark"
-            ? "border-zinc-800/80 bg-zinc-900/40"
-            : "border-zinc-200/80 bg-zinc-100/60"
-        )}
+        className="relative z-10 flex h-12 shrink-0 items-center justify-between border-b border-border/80 bg-muted/40 px-5"
       >
         <div className="flex items-center gap-2.5">
-          <div
-            className={cn(
-              "size-5 rounded-none animate-shimmer",
-              previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-            )}
-          />
-          <div
-            className={cn(
-              "h-3.5 w-28 rounded-none animate-shimmer",
-              previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-            )}
-          />
+          <div className="size-5 rounded-none animate-shimmer bg-muted" />
+          <div className="h-3.5 w-28 rounded-none animate-shimmer bg-muted" />
         </div>
         <div className="hidden sm:flex items-center gap-3">
-          <div
-            className={cn(
-              "h-3 w-14 rounded-none animate-shimmer",
-              previewTheme === "dark" ? "bg-zinc-800/70" : "bg-zinc-200/80"
-            )}
-          />
-          <div
-            className={cn(
-              "h-3 w-14 rounded-none animate-shimmer",
-              previewTheme === "dark" ? "bg-zinc-800/70" : "bg-zinc-200/80"
-            )}
-          />
-          <div
-            className={cn(
-              "h-6 w-20 rounded-none animate-shimmer",
-              previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-            )}
-          />
+          <div className="h-3 w-14 rounded-none animate-shimmer bg-muted/70" />
+          <div className="h-3 w-14 rounded-none animate-shimmer bg-muted/70" />
+          <div className="h-6 w-20 rounded-none animate-shimmer bg-muted" />
         </div>
       </div>
 
@@ -115,82 +78,24 @@ export function SandboxHydrationOverlay({
           className="pointer-events-none absolute inset-6 flex flex-col items-center justify-center gap-5 opacity-45"
         >
           <div className="w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div
-              className={cn(
-                "h-36 rounded-none border p-4 flex flex-col justify-between",
-                previewTheme === "dark"
-                  ? "border-zinc-800/80 bg-zinc-900/30"
-                  : "border-zinc-200 bg-zinc-50/70"
-              )}
-            >
+            <div className="h-36 rounded-none border border-border/80 bg-muted/30 p-4 flex flex-col justify-between">
               <div className="space-y-2">
-                <div
-                  className={cn(
-                    "h-3 w-20 rounded-none animate-shimmer",
-                    previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-                  )}
-                />
-                <div
-                  className={cn(
-                    "h-5 w-4/5 rounded-none animate-shimmer",
-                    previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-                  )}
-                />
-                <div
-                  className={cn(
-                    "h-3 w-2/3 rounded-none animate-shimmer",
-                    previewTheme === "dark"
-                      ? "bg-zinc-800/70"
-                      : "bg-zinc-200/80"
-                  )}
-                />
+                <div className="h-3 w-20 rounded-none animate-shimmer bg-muted" />
+                <div className="h-5 w-4/5 rounded-none animate-shimmer bg-muted" />
+                <div className="h-3 w-2/3 rounded-none animate-shimmer bg-muted/70" />
               </div>
               <div className="flex items-center gap-2">
-                <div
-                  className={cn(
-                    "h-7 w-24 rounded-none animate-shimmer",
-                    previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-                  )}
-                />
-                <div
-                  className={cn(
-                    "h-7 w-20 rounded-none animate-shimmer",
-                    previewTheme === "dark"
-                      ? "bg-zinc-800/60"
-                      : "bg-zinc-200/70"
-                  )}
-                />
+                <div className="h-7 w-24 rounded-none animate-shimmer bg-muted" />
+                <div className="h-7 w-20 rounded-none animate-shimmer bg-muted/60" />
               </div>
             </div>
 
-            <div
-              className={cn(
-                "hidden md:flex h-36 rounded-none border p-4 flex-col justify-between",
-                previewTheme === "dark"
-                  ? "border-zinc-800/80 bg-zinc-900/30"
-                  : "border-zinc-200 bg-zinc-50/70"
-              )}
-            >
+            <div className="hidden md:flex h-36 rounded-none border border-border/80 bg-muted/30 p-4 flex-col justify-between">
               <div className="flex items-center justify-between">
-                <div
-                  className={cn(
-                    "h-3.5 w-24 rounded-none animate-shimmer",
-                    previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-                  )}
-                />
-                <div
-                  className={cn(
-                    "size-6 rounded-none animate-shimmer",
-                    previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-                  )}
-                />
+                <div className="h-3.5 w-24 rounded-none animate-shimmer bg-muted" />
+                <div className="size-6 rounded-none animate-shimmer bg-muted" />
               </div>
-              <div
-                className={cn(
-                  "h-16 w-full rounded-none animate-shimmer",
-                  previewTheme === "dark" ? "bg-zinc-800/60" : "bg-zinc-200/70"
-                )}
-              />
+              <div className="h-16 w-full rounded-none animate-shimmer bg-muted/60" />
             </div>
           </div>
         </div>
@@ -202,7 +107,7 @@ export function SandboxHydrationOverlay({
             <Badge variant="eyebrow" className="rounded-none">
               SANDBOX HYDRATION
             </Badge>
-            <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
+            <span className="font-sans text-xs font-medium text-muted-foreground tabular-nums">
               {hydrationStage === "compiling"
                 ? "35%"
                 : hydrationStage === "hydrating-deps"
@@ -305,7 +210,7 @@ export function SandboxHydrationOverlay({
           <div className="flex flex-col gap-1.5 pt-2 border-t border-border/70">
             <div className="flex items-center justify-between text-[11px] font-sans text-muted-foreground">
               <span>Hydrating Modules</span>
-              <span className="font-mono text-[10px] tabular-nums">
+              <span className="font-sans text-[10px] tabular-nums">
                 {activeHydrationPackages.length} packages
               </span>
             </div>
@@ -345,25 +250,10 @@ export function SandboxHydrationOverlay({
       {/* Bottom Skeletal Footer Strip */}
       <div
         aria-hidden="true"
-        className={cn(
-          "relative z-10 flex h-9 shrink-0 items-center justify-between border-t px-5",
-          previewTheme === "dark"
-            ? "border-zinc-800/80 bg-zinc-900/30"
-            : "border-zinc-200/80 bg-zinc-100/50"
-        )}
+        className="relative z-10 flex h-9 shrink-0 items-center justify-between border-t border-border/80 bg-muted/30 px-5"
       >
-        <div
-          className={cn(
-            "h-2.5 w-32 rounded-none animate-shimmer",
-            previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-          )}
-        />
-        <div
-          className={cn(
-            "h-2.5 w-20 rounded-none animate-shimmer",
-            previewTheme === "dark" ? "bg-zinc-800" : "bg-zinc-200"
-          )}
-        />
+        <div className="h-2.5 w-32 rounded-none animate-shimmer bg-muted" />
+        <div className="h-2.5 w-20 rounded-none animate-shimmer bg-muted" />
       </div>
     </div>
   );
