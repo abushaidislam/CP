@@ -1,8 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T10:48:09.518Z",
-  "totalComponents": 117,
+  "updatedAt": "2026-12-02T11:02:29.964Z",
+  "totalComponents": 118,
   "components": [
+    {
+      "id": "scatter-cluster",
+      "slug": "scatter-cluster",
+      "name": "ScatterCluster",
+      "description": "Scroll-scrubbed editorial card cluster that radially scatters seven tilted media and telemetry cards to reveal centered hero typography with critically damped Framer Motion springs.",
+      "category": "Hero",
+      "isBuiltIn": false,
+      "updatedAt": 1796209349620,
+      "lastRepoSyncAt": 1796209349620,
+      "path": "registry/components/scatter-cluster",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "collaborative-agency-hero",
       "slug": "collaborative-agency-hero",
