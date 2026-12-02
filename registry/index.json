@@ -1,8 +1,29 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T07:25:49.931Z",
-  "totalComponents": 111,
+  "updatedAt": "2026-12-02T07:30:15.171Z",
+  "totalComponents": 112,
   "components": [
+    {
+      "id": "spotlight-bento-grid",
+      "slug": "spotlight-bento-grid",
+      "name": "Spotlight Bento Grid",
+      "description": "Asymmetric 5-card security infrastructure Bento grid powered by pointer-tracking radial spotlight masks and per-card WebGL2 GLSL3 dot-matrix reveal shaders, with interactive auth steps, uptime sparklines, and reduced-motion support.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796196614961,
+      "lastRepoSyncAt": 1796196614961,
+      "path": "registry/components/spotlight-bento-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
     {
       "id": "card-spotlight",
       "slug": "card-spotlight",
