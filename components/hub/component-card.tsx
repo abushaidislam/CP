@@ -52,6 +52,7 @@ import {
   Lock,
 } from "lucide-react";
 import { downloadComponentTsxZip } from "@/lib/utils/zip-export";
+import { toast } from "sonner";
 
 export type DeleteComponentResult =
   | void
@@ -231,22 +232,33 @@ function ComponentCardInner({
             .deleteUserComponent(component.id, { awaitServer: true });
 
       if (result && result.success === false) {
+        const errorMsg = result.error || "Failed to delete component.";
         setDeleteError({
-          message: result.error || "Failed to delete component.",
+          message: errorMsg,
           requiresOwnerAuth: result.requiresOwnerAuth,
         });
+        if (!onDelete) {
+          toast.error(errorMsg);
+        }
         setIsDeleting(false);
         return;
       }
 
+      if (!onDelete) {
+        toast.success(`Deleted "${component.name}".`);
+      }
       setIsDeleting(false);
       setUncontrolledOpen(false);
       onDeleteDialogOpenChange?.(false);
     } catch (err: unknown) {
+      const errorMsg =
+        err instanceof Error ? err.message : "Failed to delete component.";
       setDeleteError({
-        message:
-          err instanceof Error ? err.message : "Failed to delete component.",
+        message: errorMsg,
       });
+      if (!onDelete) {
+        toast.error(errorMsg);
+      }
       setIsDeleting(false);
     }
   };

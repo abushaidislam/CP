@@ -9,7 +9,7 @@ import {
   type RepoSummaryInput,
   type UserComponent,
 } from "@/lib/store/studio-store";
-import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
+import { toast } from "sonner";
 import { useSyncSecuritySession } from "@/lib/hooks/use-sync-security-session";
 import { ComponentCard } from "./component-card";
 import { CreateComponentDialog } from "./create-component-dialog";
@@ -163,7 +163,7 @@ export function ComponentHub({
 
   const effectiveRecentComponentIds = useMemo<string[]>(() => {
     if (isServerSeededInitialPass) {
-      return [DEFAULT_TEMPLATES[0].id];
+      return [];
     }
     return recentComponentIds || [];
   }, [isServerSeededInitialPass, recentComponentIds]);
@@ -181,7 +181,7 @@ export function ComponentHub({
     if (!isServerSeededInitialPass) {
       return userComponents || {};
     }
-    const hasInitialSummaries = Boolean(initialSummaries && initialSummaries.length > 0);
+    const hasInitialSummaries = initialSummaries !== undefined;
     const merged: Record<string, UserComponent> = hasInitialSummaries
       ? {}
       : createInitialUserComponents();
@@ -363,10 +363,26 @@ export function ComponentHub({
   );
 
   const handleDelete = useCallback(
-    (id: string) => {
-      return deleteUserComponent(id, { awaitServer: true });
+    async (id: string) => {
+      const compName = userComponents?.[id]?.name || "Component";
+      try {
+        const result = await deleteUserComponent(id, { awaitServer: true });
+        if (result && result.success === false) {
+          toast.error(result.error || `Failed to delete "${compName}".`);
+        } else {
+          toast.success(`Deleted "${compName}".`);
+        }
+        return result;
+      } catch (err: unknown) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : `Failed to delete "${compName}".`;
+        toast.error(message);
+        return { success: false, error: message };
+      }
     },
-    [deleteUserComponent]
+    [deleteUserComponent, userComponents]
   );
 
   const renderCardGrid = (items: UserComponent[], prioritizeFirstRow = false) => (
