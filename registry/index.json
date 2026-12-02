@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T10:22:13.189Z",
-  "totalComponents": 115,
+  "updatedAt": "2026-12-02T10:23:12.644Z",
+  "totalComponents": 114,
   "components": [
     {
       "id": "editorial-blog-bento",
@@ -10,33 +10,15 @@
       "description": "Asymmetric Swiss-editorial blog showcase featuring a 1.4:1 featured bento layout, stepped bracket header divider, pointer-responsive procedural halftone dot-matrix cover art, and an accessible article reader modal.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796206933001,
-      "lastRepoSyncAt": 1796206933001,
+      "updatedAt": 1796206980034,
+      "lastRepoSyncAt": 1796206992235,
       "path": "registry/components/editorial-blog-bento",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "voice-agent-hero-card",
-      "slug": "voice-agent-hero-card",
-      "name": "VoiceAgentHeroCard",
-      "description": "Editorial split-layout voice AI feature card with a soft-focus meadow backdrop, subtle binary matrix overlay, and an interactive glassmorphic incoming-call audio player with real Web Audio playback and WAV download.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1796206634351,
-      "lastRepoSyncAt": 1796206646016,
-      "path": "registry/components/voice-agent-hero-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",

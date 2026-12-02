@@ -6,13 +6,13 @@
   "category": "Cards",
   "isBuiltIn": false,
   "createdAt": 1796206933001,
-  "updatedAt": 1796206933001,
-  "lastRepoSyncAt": 1796206933001,
+  "updatedAt": 1796206980034,
+  "lastRepoSyncAt": 1796206992235,
   "dependencies": [
     "framer-motion",
     "lucide-react"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",
