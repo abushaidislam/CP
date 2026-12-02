@@ -48,58 +48,59 @@ export interface MetallicMetricShowcaseProps
   theme?: MetallicMetricTheme;
 }
 
-const THEME_CLASSES: Record<MetallicMetricTheme, string> = {
-  auto: [
-    "[--mm-bg:#fafafa] dark:[--mm-bg:#0c0c0c]",
-    "[--mm-border:rgba(24,24,27,0.09)] dark:[--mm-border:rgba(255,255,255,0.08)]",
-    "[--mm-grid:rgba(24,24,27,0.055)] dark:[--mm-grid:rgba(255,255,255,0.042)]",
-    "[--mm-spot-a:rgba(24,24,27,0.05)] dark:[--mm-spot-a:rgba(220,228,242,0.085)]",
-    "[--mm-spot-b:rgba(24,24,27,0.03)] dark:[--mm-spot-b:rgba(255,255,255,0.05)]",
-    "[--mm-face:linear-gradient(180deg,#18181b_0%,#3f3f46_28%,#63636e_52%,#27272a_74%,#52525b_92%,#18181b_100%)]",
-    "dark:[--mm-face:linear-gradient(180deg,#fefefe_0%,#c8c8cc_28%,#97979b_50%,#707075_72%,#dedee2_92%,#f0f0f2_100%)]",
-    "[--mm-extrude:#d4d4d8] dark:[--mm-extrude:#1f1f23]",
-    "[--mm-shadow:0_3px_0_rgba(24,24,27,0.14),0_10px_24px_rgba(24,24,27,0.12)]",
-    "dark:[--mm-shadow:0_3px_0_rgba(14,14,17,0.96),0_6px_14px_rgba(0,0,0,0.85),0_18px_36px_rgba(0,0,0,0.72)]",
-    "[--mm-sub:#52525b] dark:[--mm-sub:#d4d4d8]",
-    "[--mm-line:rgba(24,24,27,0.22)] dark:[--mm-line:rgba(255,255,255,0.34)]",
-    "[--mm-glint:rgba(255,255,255,0.55)] dark:[--mm-glint:rgba(255,255,255,0.42)]",
-    "[--mm-logo-top:#27272a] dark:[--mm-logo-top:#ffffff]",
-    "[--mm-logo-mid:#71717a] dark:[--mm-logo-mid:#a1a1aa]",
-    "[--mm-logo-bot:#3f3f46] dark:[--mm-logo-bot:#e4e4e7]",
-  ].join(" "),
-  light: [
-    "[--mm-bg:#fafafa]",
-    "[--mm-border:rgba(24,24,27,0.09)]",
-    "[--mm-grid:rgba(24,24,27,0.055)]",
-    "[--mm-spot-a:rgba(24,24,27,0.05)]",
-    "[--mm-spot-b:rgba(24,24,27,0.03)]",
-    "[--mm-face:linear-gradient(180deg,#18181b_0%,#3f3f46_28%,#63636e_52%,#27272a_74%,#52525b_92%,#18181b_100%)]",
-    "[--mm-extrude:#d4d4d8]",
-    "[--mm-shadow:0_3px_0_rgba(24,24,27,0.14),0_10px_24px_rgba(24,24,27,0.12)]",
-    "[--mm-sub:#52525b]",
-    "[--mm-line:rgba(24,24,27,0.22)]",
-    "[--mm-glint:rgba(255,255,255,0.55)]",
-    "[--mm-logo-top:#27272a]",
-    "[--mm-logo-mid:#71717a]",
-    "[--mm-logo-bot:#3f3f46]",
-  ].join(" "),
-  dark: [
-    "[--mm-bg:#0c0c0c]",
-    "[--mm-border:rgba(255,255,255,0.08)]",
-    "[--mm-grid:rgba(255,255,255,0.042)]",
-    "[--mm-spot-a:rgba(220,228,242,0.085)]",
-    "[--mm-spot-b:rgba(255,255,255,0.05)]",
-    "[--mm-face:linear-gradient(180deg,#fefefe_0%,#c8c8cc_28%,#97979b_50%,#707075_72%,#dedee2_92%,#f0f0f2_100%)]",
-    "[--mm-extrude:#1f1f23]",
-    "[--mm-shadow:0_3px_0_rgba(14,14,17,0.96),0_6px_14px_rgba(0,0,0,0.85),0_18px_36px_rgba(0,0,0,0.72)]",
-    "[--mm-sub:#d4d4d8]",
-    "[--mm-line:rgba(255,255,255,0.34)]",
-    "[--mm-glint:rgba(255,255,255,0.42)]",
-    "[--mm-logo-top:#ffffff]",
-    "[--mm-logo-mid:#a1a1aa]",
-    "[--mm-logo-bot:#e4e4e7]",
-  ].join(" "),
-};
+const SCOPED_THEME_STYLES = `
+.mm-showcase-root[data-mm-theme="light"],
+.mm-showcase-root[data-mm-theme="auto"] {
+  --mm-bg: #f4f4f6;
+  --mm-border: rgba(24, 24, 27, 0.1);
+  --mm-grid: rgba(24, 24, 27, 0.065);
+  --mm-spot-a: rgba(255, 255, 255, 0.92);
+  --mm-spot-b: rgba(255, 255, 255, 0.72);
+  --mm-face: linear-gradient(180deg, #52525b 0%, #27272a 26%, #18181b 52%, #09090b 78%, #3f3f46 100%);
+  --mm-extrude: #b4b4bc;
+  --mm-shadow: 0 2px 0 rgba(161, 161, 170, 0.5), 0 8px 18px rgba(24, 24, 27, 0.13), 0 18px 34px rgba(24, 24, 27, 0.07);
+  --mm-sub: #52525b;
+  --mm-line: rgba(24, 24, 27, 0.24);
+  --mm-glint: rgba(255, 255, 255, 0.28);
+  --mm-logo-top: #18181b;
+  --mm-logo-mid: #52525b;
+  --mm-logo-bot: #27272a;
+  --mm-logo-shadow: rgba(24, 24, 27, 0.14);
+}
+
+.dark .mm-showcase-root[data-mm-theme="auto"],
+[data-theme="dark"] .mm-showcase-root[data-mm-theme="auto"],
+.mm-showcase-root[data-mm-theme="dark"] {
+  --mm-bg: #0c0c0c;
+  --mm-border: rgba(255, 255, 255, 0.08);
+  --mm-grid: rgba(255, 255, 255, 0.045);
+  --mm-spot-a: rgba(220, 228, 242, 0.09);
+  --mm-spot-b: rgba(255, 255, 255, 0.055);
+  --mm-face: linear-gradient(180deg, #ffffff 0%, #e4e4e8 24%, #b8b8be 50%, #86868e 72%, #d8d8de 92%, #f4f4f6 100%);
+  --mm-extrude: #26262a;
+  --mm-shadow: 0 3px 0 rgba(12, 12, 15, 0.96), 0 6px 14px rgba(0, 0, 0, 0.85), 0 18px 36px rgba(0, 0, 0, 0.72);
+  --mm-sub: #d4d4d8;
+  --mm-line: rgba(255, 255, 255, 0.34);
+  --mm-glint: rgba(255, 255, 255, 0.42);
+  --mm-logo-top: #ffffff;
+  --mm-logo-mid: #a1a1aa;
+  --mm-logo-bot: #e4e4e7;
+  --mm-logo-shadow: rgba(0, 0, 0, 0.38);
+}
+
+.mm-showcase-root {
+  background-color: var(--mm-bg);
+  border-color: var(--mm-border);
+}
+
+.mm-metric-face {
+  background-image: var(--mm-face);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+`;
 
 function formatMetricValue(
   numericValue: number,
@@ -130,7 +131,8 @@ function SculptedEmblem({ gradientId }: EmblemProps) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className="h-[26px] w-[30px] drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)]"
+      className="h-[26px] w-[30px]"
+      style={{ filter: "drop-shadow(0 4px 10px var(--mm-logo-shadow))" }}
     >
       <defs>
         <linearGradient
@@ -287,14 +289,13 @@ export const MetallicMetricShowcase = React.forwardRef<
   return (
     <section
       ref={setRefs}
+      data-mm-theme={theme}
       aria-label={subtitle ? `${formattedFinal} — ${subtitle}` : formattedFinal}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={cn(
-        "relative w-full max-w-[736px] aspect-[4/3] min-h-[280px] overflow-hidden rounded-2xl border select-none",
+        "mm-showcase-root relative w-full max-w-[736px] aspect-[4/3] min-h-[280px] overflow-hidden rounded-2xl border select-none",
         "flex flex-col items-center justify-between px-6 py-7 sm:px-10 sm:py-8",
-        "bg-[var(--mm-bg)] border-[var(--mm-border)]",
-        THEME_CLASSES[theme],
         className
       )}
       style={{
@@ -305,6 +306,8 @@ export const MetallicMetricShowcase = React.forwardRef<
       }}
       {...rest}
     >
+      <style>{SCOPED_THEME_STYLES}</style>
+
       {/* Subtle 60px architectural square grid with radial edge falloff */}
       {showGrid && (
         <div
@@ -377,7 +380,7 @@ export const MetallicMetricShowcase = React.forwardRef<
           {/* Rear 3D machined extrusion & deep cast shadow */}
           <span
             aria-hidden="true"
-            className="col-start-1 row-start-1 whitespace-nowrap font-bold tabular-nums leading-[1.02] tracking-[-0.036em] translate-y-[2.5px]"
+            className="relative z-0 col-start-1 row-start-1 whitespace-nowrap font-bold tabular-nums leading-[1.02] tracking-[-0.036em] translate-y-[2.5px]"
             style={{
               fontSize: "clamp(2rem, 12.2cqi, 5.65rem)",
               color: "var(--mm-extrude)",
@@ -390,12 +393,9 @@ export const MetallicMetricShowcase = React.forwardRef<
           {/* Primary brushed-chrome metallic gradient face */}
           <span
             aria-hidden="true"
-            className="col-start-1 row-start-1 whitespace-nowrap bg-clip-text font-bold tabular-nums leading-[1.02] tracking-[-0.036em] text-transparent"
+            className="mm-metric-face relative z-10 col-start-1 row-start-1 whitespace-nowrap font-bold tabular-nums leading-[1.02] tracking-[-0.036em]"
             style={{
               fontSize: "clamp(2rem, 12.2cqi, 5.65rem)",
-              backgroundImage: "var(--mm-face)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
             }}
           >
             {formattedDisplay}
@@ -405,12 +405,14 @@ export const MetallicMetricShowcase = React.forwardRef<
           {interactiveGlow && !prefersReducedMotion && (
             <motion.span
               aria-hidden="true"
-              className="pointer-events-none col-start-1 row-start-1 whitespace-nowrap bg-clip-text font-bold tabular-nums leading-[1.02] tracking-[-0.036em] text-transparent"
+              className="pointer-events-none relative z-20 col-start-1 row-start-1 whitespace-nowrap font-bold tabular-nums leading-[1.02] tracking-[-0.036em]"
               style={{
                 fontSize: "clamp(2rem, 12.2cqi, 5.65rem)",
                 backgroundImage: textGlint,
                 WebkitBackgroundClip: "text",
+                backgroundClip: "text",
                 WebkitTextFillColor: "transparent",
+                color: "transparent",
                 opacity: smoothGlowOpacity,
               }}
             >
