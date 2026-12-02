@@ -1,8 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T15:15:27.098Z",
-  "totalComponents": 117,
+  "updatedAt": "2026-12-02T15:51:00.112Z",
+  "totalComponents": 118,
   "components": [
+    {
+      "id": "metallic-metric-showcase",
+      "slug": "metallic-metric-showcase",
+      "name": "MetallicMetricShowcase",
+      "description": "Sculpted brushed-chrome financial milestone showcase card with 3D extruded metallic typography, radial-masked 60px architectural grid, smooth count-up transitions, and zero-rerender pointer-reactive studio lighting.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796226659934,
+      "lastRepoSyncAt": 1796226659934,
+      "path": "registry/components/metallic-metric-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "collaborative-agency-hero",
       "slug": "collaborative-agency-hero",
