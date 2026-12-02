@@ -41,12 +41,16 @@ export interface KineticPaymentsHeroProps
 
 interface TokenBadgeProps {
   label: string;
+  hint?: string;
   rotation: number;
+  floatX?: number;
   floatY: number;
   floatDuration: number;
   floatDelay?: number;
   animateTokens: boolean;
   reducedMotion: boolean;
+  interactive?: boolean;
+  onClick?: () => void;
   className?: string;
   sizeClassName?: string;
   children: React.ReactNode;
@@ -54,12 +58,16 @@ interface TokenBadgeProps {
 
 function TokenBadge({
   label,
+  hint,
   rotation,
+  floatX = 0,
   floatY,
   floatDuration,
   floatDelay = 0,
   animateTokens,
   reducedMotion,
+  interactive = false,
+  onClick,
   className,
   sizeClassName = "h-12 w-12 sm:h-14 sm:w-14 md:h-[68px] md:w-[68px]",
   children,
@@ -67,67 +75,92 @@ function TokenBadge({
   const [hovered, setHovered] = useState(false);
   const shouldFloat = animateTokens && !reducedMotion;
 
+  const sharedClasses = cn(
+    "relative flex items-center justify-center rounded-[15px] sm:rounded-[18px] md:rounded-[21px]",
+    "bg-[var(--kp-tile-bg)] border border-[var(--kp-tile-border)]",
+    "shadow-[var(--kp-tile-shadow)] text-[var(--kp-ink-strong)]",
+    interactive
+      ? "cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
+      : "cursor-default",
+    sizeClassName
+  );
+
+  const motionProps = {
+    initial: false as const,
+    animate: shouldFloat
+      ? {
+          x: [0, floatX, 0],
+          y: [0, -floatY, 0],
+          rotate: [rotation, rotation + (floatY >= 0 ? 1.4 : -1.4), rotation],
+        }
+      : { x: 0, y: 0, rotate: rotation },
+    transition: shouldFloat
+      ? {
+          duration: floatDuration,
+          delay: floatDelay,
+          repeat: Infinity,
+          ease: "easeInOut" as const,
+        }
+      : { duration: 0.25 },
+    whileHover: reducedMotion
+      ? undefined
+      : {
+          scale: 1.08,
+          rotate: rotation * 0.4,
+          transition: { type: "spring" as const, stiffness: 380, damping: 24 },
+        },
+    whileTap:
+      interactive && !reducedMotion
+        ? { scale: 0.94, transition: { type: "spring" as const, stiffness: 460, damping: 24 } }
+        : undefined,
+    onHoverStart: () => setHovered(true),
+    onHoverEnd: () => setHovered(false),
+  };
+
+  const tooltipNode = (
+    <AnimatePresence>
+      {hovered && (
+        <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 z-30">
+          <motion.span
+            initial={{ opacity: 0, y: 4, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 3, scale: 0.95 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            style={{ rotate: -rotation * 0.4 }}
+            className="flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--kp-ink-strong)] px-2.5 py-0.5 text-[10px] font-medium tracking-tight text-[var(--kp-bg)] shadow-md"
+          >
+            <span>{label}</span>
+            {hint && <span className="opacity-65">· {hint}</span>}
+          </motion.span>
+        </span>
+      )}
+    </AnimatePresence>
+  );
+
   return (
     <div className={cn("relative select-none", className)}>
-      <motion.div
-        initial={false}
-        animate={
-          shouldFloat
-            ? {
-                y: [0, -floatY, 0],
-                rotate: [rotation, rotation + (floatY > 0 ? 1.5 : -1.5), rotation],
-              }
-            : { y: 0, rotate: rotation }
-        }
-        transition={
-          shouldFloat
-            ? {
-                duration: floatDuration,
-                delay: floatDelay,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }
-            : { duration: 0.25 }
-        }
-        whileHover={
-          reducedMotion
-            ? undefined
-            : {
-                scale: 1.08,
-                rotate: rotation * 0.45,
-                transition: { type: "spring", stiffness: 360, damping: 24 },
-              }
-        }
-        onHoverStart={() => setHovered(true)}
-        onHoverEnd={() => setHovered(false)}
-        aria-label={label}
-        role="img"
-        className={cn(
-          "relative flex items-center justify-center rounded-[14px] sm:rounded-[17px] md:rounded-[20px]",
-          "bg-[var(--kp-tile-bg)] border border-[var(--kp-tile-border)]",
-          "shadow-[var(--kp-tile-shadow)] cursor-default",
-          sizeClassName
-        )}
-      >
-        {children}
-
-        <AnimatePresence>
-          {hovered && (
-            <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 z-30">
-              <motion.span
-                initial={{ opacity: 0, y: 4, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 3, scale: 0.95 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-                style={{ rotate: -rotation * 0.45 }}
-                className="block whitespace-nowrap rounded-full bg-[var(--kp-ink)] px-2.5 py-0.5 text-[10px] font-medium tracking-tight text-[var(--kp-bg)] shadow-md"
-              >
-                {label}
-              </motion.span>
-            </span>
-          )}
-        </AnimatePresence>
-      </motion.div>
+      {interactive ? (
+        <motion.button
+          type="button"
+          onClick={onClick}
+          aria-label={`${label}. Click to switch currency`}
+          className={sharedClasses}
+          {...motionProps}
+        >
+          {children}
+          {tooltipNode}
+        </motion.button>
+      ) : (
+        <motion.div
+          aria-label={label}
+          role="img"
+          className={sharedClasses}
+          {...motionProps}
+        >
+          {children}
+          {tooltipNode}
+        </motion.div>
+      )}
     </div>
   );
 }
@@ -271,43 +304,102 @@ function IndigoVaultEmblem() {
   );
 }
 
-function CurrencyGlyph({ symbol }: { symbol: "$" | "€" }) {
-  if (symbol === "$") {
-    return (
-      <svg viewBox="0 0 32 32" className="h-[46%] w-[46%]" fill="none" aria-hidden="true">
-        <path
-          d="M16 5.5V26.5M20.4 11.4C20.4 9.2 18.5 8 16 8C13.4 8 11.6 9.3 11.6 11.3C11.6 13.4 13.4 14.3 16 15C18.8 15.7 20.8 16.8 20.8 19.4C20.8 21.8 18.8 23.4 16 23.4C13.1 23.4 11.2 21.9 11.2 19.6"
-          stroke="currentColor"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
+type FiatSymbol = "USD" | "GBP" | "JPY" | "EUR" | "CHF" | "AUD";
+
+function CurrencyGlyph({ code }: { code: FiatSymbol }) {
+  switch (code) {
+    case "USD":
+      return (
+        <svg viewBox="0 0 32 32" className="h-[46%] w-[46%]" fill="none" aria-hidden="true">
+          <path
+            d="M16 5.5V26.5M20.4 11.4C20.4 9.2 18.5 8 16 8C13.4 8 11.6 9.3 11.6 11.3C11.6 13.4 13.4 14.3 16 15C18.8 15.7 20.8 16.8 20.8 19.4C20.8 21.8 18.8 23.4 16 23.4C13.1 23.4 11.2 21.9 11.2 19.6"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "GBP":
+      return (
+        <svg viewBox="0 0 32 32" className="h-[46%] w-[46%]" fill="none" aria-hidden="true">
+          <path
+            d="M21.5 11.5C21.5 9.2 19.8 7.8 17.3 7.8C14.7 7.8 13.1 9.5 13.1 12.4V20.5C13.1 22 12.2 23.5 10.5 24H22.2"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path d="M9.8 16.5H18.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+        </svg>
+      );
+    case "JPY":
+      return (
+        <svg viewBox="0 0 32 32" className="h-[46%] w-[46%]" fill="none" aria-hidden="true">
+          <path
+            d="M9.5 8L16 16.2L22.5 8M16 16.2V25M10.5 18.2H21.5M10.5 22H21.5"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "EUR":
+      return (
+        <svg viewBox="0 0 32 32" className="h-[46%] w-[46%]" fill="none" aria-hidden="true">
+          <path
+            d="M22.2 10.2C20.8 8.7 19 8 16.9 8C12.7 8 9.8 11.3 9.8 16C9.8 20.7 12.7 24 16.9 24C19.1 24 20.9 23.2 22.3 21.7"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M7.5 14H18.5M7.5 18H17.5"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case "CHF":
+      return (
+        <svg viewBox="0 0 32 32" className="h-[46%] w-[46%]" fill="none" aria-hidden="true">
+          <path
+            d="M12.5 24.5V8.5H21.5M12.5 15.8H19.8M9.5 20.4H17.5"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "AUD":
+      return (
+        <svg viewBox="0 0 32 32" className="h-[48%] w-[48%]" fill="none" aria-hidden="true">
+          <path
+            d="M7.5 23.5L12 9L16.5 23.5M9.2 18.8H14.8"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M22.2 7.5V24.5M25.2 12.2C25.2 10.7 23.9 9.8 22.2 9.8C20.4 9.8 19.2 10.7 19.2 12.1C19.2 13.5 20.4 14.2 22.2 14.7C24.1 15.2 25.4 16 25.4 17.9C25.4 19.7 24 20.8 22.2 20.8C20.2 20.8 19 19.7 19 18.1"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
   }
-  return (
-    <svg viewBox="0 0 32 32" className="h-[46%] w-[46%]" fill="none" aria-hidden="true">
-      <path
-        d="M22.2 10.2C20.8 8.7 19 8 16.9 8C12.7 8 9.8 11.3 9.8 16C9.8 20.7 12.7 24 16.9 24C19.1 24 20.9 23.2 22.3 21.7"
-        stroke="currentColor"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M7.5 14H18.5M7.5 18H17.5"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
 
 function PaperPlaneMark({ gradId }: { gradId: string }) {
   return (
     <svg
       viewBox="0 0 64 64"
-      className="h-11 w-11 sm:h-14 sm:w-14 md:h-[68px] md:w-[68px] drop-shadow-[0_12px_18px_rgba(0,0,0,0.09)]"
+      className="h-11 w-11 sm:h-14 sm:w-14 md:h-[68px] md:w-[68px] drop-shadow-[0_14px_20px_rgba(15,23,42,0.12)]"
       fill="none"
       aria-hidden="true"
     >
@@ -342,6 +434,18 @@ function PaperPlaneMark({ gradId }: { gradId: string }) {
   );
 }
 
+const LEFT_FIAT_CYCLE: Array<{ code: FiatSymbol; label: string }> = [
+  { code: "USD", label: "USD Rail" },
+  { code: "GBP", label: "GBP Rail" },
+  { code: "JPY", label: "JPY Rail" },
+];
+
+const RIGHT_FIAT_CYCLE: Array<{ code: FiatSymbol; label: string }> = [
+  { code: "EUR", label: "EUR Rail" },
+  { code: "CHF", label: "CHF Rail" },
+  { code: "AUD", label: "AUD Rail" },
+];
+
 const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroProps>(
   (
     {
@@ -370,7 +474,12 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState<string | null>(null);
     const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+    const [leftFiatIdx, setLeftFiatIdx] = useState(0);
+    const [rightFiatIdx, setRightFiatIdx] = useState(0);
+
     const planeControls = useAnimationControls();
+    const topSweepControls = useAnimationControls();
+    const bottomSweepControls = useAnimationControls();
 
     const stageRef = useRef<HTMLDivElement>(null);
     const pointerX = useMotionValue(0);
@@ -400,13 +509,29 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
       pointerY.set(0);
     };
 
+    const triggerPortalPulse = () => {
+      if (reducedMotion) return;
+      void topSweepControls.start({
+        x: ["-130%", "220%"],
+        opacity: [0, 0.75, 0],
+        transition: { duration: 0.62, ease: [0.22, 1, 0.36, 1] },
+      });
+      void bottomSweepControls.start({
+        x: ["-130%", "220%"],
+        opacity: [0, 0.75, 0],
+        transition: { duration: 0.62, delay: 0.14, ease: [0.22, 1, 0.36, 1] },
+      });
+    };
+
     const handlePlaneLaunch = () => {
       if (reducedMotion) return;
+      triggerPortalPulse();
       void planeControls.start({
-        x: [0, 26, -4, 0],
-        y: [0, 22, -3, 0],
-        scale: [1, 0.92, 1.04, 1],
-        transition: { duration: 0.68, ease: [0.22, 1, 0.36, 1] },
+        x: [0, 34, -4, 0],
+        y: [0, 28, -3, 0],
+        rotate: [0, 8, -3, 0],
+        scale: [1, 0.9, 1.05, 1],
+        transition: { duration: 0.76, ease: [0.22, 1, 0.36, 1] },
       });
     };
 
@@ -431,6 +556,7 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
       setSubmittedEmail(trimmed);
       onWaitlistSubmit?.(trimmed);
       setEmail("");
+      triggerPortalPulse();
     };
 
     const scopeClass = `kp-scope-${uid}`;
@@ -440,23 +566,23 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
         ? `
           .${scopeClass} {
             --kp-bg: #ffffff;
-            --kp-ink: #2a2a2a;
-            --kp-ink-strong: #171717;
-            --kp-muted: #9a9aa0;
+            --kp-ink: #27272a;
+            --kp-ink-strong: #111113;
+            --kp-muted: #8e8e95;
             --kp-nav-bg: rgba(255, 255, 255, 0.96);
-            --kp-nav-border: rgba(0, 0, 0, 0.06);
-            --kp-nav-shadow: 0 8px 28px rgba(0, 0, 0, 0.045);
+            --kp-nav-border: rgba(15, 23, 42, 0.08);
+            --kp-nav-shadow: 0 10px 30px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.04);
             --kp-nav-pill: #f4f4f5;
             --kp-tile-bg: #ffffff;
-            --kp-tile-border: rgba(0, 0, 0, 0.045);
-            --kp-tile-shadow: 0 14px 34px rgba(0, 0, 0, 0.085), 0 2px 6px rgba(0, 0, 0, 0.04);
-            --kp-slot-bg: linear-gradient(180deg, #171717 0%, #2a2a2a 52%, #131313 100%);
-            --kp-slot-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.72), inset 0 -2px 6px rgba(255, 255, 255, 0.08);
-            --kp-slot-ring: rgba(0, 0, 0, 0.14);
+            --kp-tile-border: rgba(15, 23, 42, 0.075);
+            --kp-tile-shadow: 0 18px 38px -6px rgba(15, 23, 42, 0.12), 0 6px 14px -3px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --kp-slot-bg: linear-gradient(180deg, #111113 0%, #27272a 48%, #0e0e10 100%);
+            --kp-slot-shadow: inset 0 12px 26px rgba(0, 0, 0, 0.8), inset 0 -2px 6px rgba(255, 255, 255, 0.12), 0 1px 0 rgba(255, 255, 255, 0.8);
+            --kp-slot-ring: rgba(15, 23, 42, 0.16);
             --kp-plane-light: #ffffff;
             --kp-plane-mid: #f4f4f6;
-            --kp-plane-shadow: #e4e4e7;
-            --kp-plane-stroke: rgba(0, 0, 0, 0.07);
+            --kp-plane-shadow: #dcdce2;
+            --kp-plane-stroke: rgba(15, 23, 42, 0.08);
           }
         `
         : theme === "dark"
@@ -467,41 +593,41 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
             --kp-ink-strong: #ffffff;
             --kp-muted: #8b8b93;
             --kp-nav-bg: rgba(24, 24, 27, 0.92);
-            --kp-nav-border: rgba(255, 255, 255, 0.09);
-            --kp-nav-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            --kp-nav-border: rgba(255, 255, 255, 0.1);
+            --kp-nav-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
             --kp-nav-pill: #27272a;
             --kp-tile-bg: #18181b;
-            --kp-tile-border: rgba(255, 255, 255, 0.1);
-            --kp-tile-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
-            --kp-slot-bg: linear-gradient(180deg, #000000 0%, #141417 55%, #050507 100%);
-            --kp-slot-shadow: inset 0 10px 24px rgba(0, 0, 0, 0.9), inset 0 -1px 4px rgba(255, 255, 255, 0.12);
-            --kp-slot-ring: rgba(255, 255, 255, 0.1);
+            --kp-tile-border: rgba(255, 255, 255, 0.12);
+            --kp-tile-shadow: 0 18px 38px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+            --kp-slot-bg: linear-gradient(180deg, #000000 0%, #151518 52%, #050507 100%);
+            --kp-slot-shadow: inset 0 12px 28px rgba(0, 0, 0, 0.95), inset 0 -1px 5px rgba(255, 255, 255, 0.14);
+            --kp-slot-ring: rgba(255, 255, 255, 0.12);
             --kp-plane-light: #fafafa;
             --kp-plane-mid: #e4e4e7;
             --kp-plane-shadow: #a1a1aa;
-            --kp-plane-stroke: rgba(255, 255, 255, 0.16);
+            --kp-plane-stroke: rgba(255, 255, 255, 0.18);
           }
         `
           : `
           .${scopeClass} {
             --kp-bg: #ffffff;
-            --kp-ink: #2a2a2a;
-            --kp-ink-strong: #171717;
-            --kp-muted: #9a9aa0;
+            --kp-ink: #27272a;
+            --kp-ink-strong: #111113;
+            --kp-muted: #8e8e95;
             --kp-nav-bg: rgba(255, 255, 255, 0.96);
-            --kp-nav-border: rgba(0, 0, 0, 0.06);
-            --kp-nav-shadow: 0 8px 28px rgba(0, 0, 0, 0.045);
+            --kp-nav-border: rgba(15, 23, 42, 0.08);
+            --kp-nav-shadow: 0 10px 30px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.04);
             --kp-nav-pill: #f4f4f5;
             --kp-tile-bg: #ffffff;
-            --kp-tile-border: rgba(0, 0, 0, 0.045);
-            --kp-tile-shadow: 0 14px 34px rgba(0, 0, 0, 0.085), 0 2px 6px rgba(0, 0, 0, 0.04);
-            --kp-slot-bg: linear-gradient(180deg, #171717 0%, #2a2a2a 52%, #131313 100%);
-            --kp-slot-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.72), inset 0 -2px 6px rgba(255, 255, 255, 0.08);
-            --kp-slot-ring: rgba(0, 0, 0, 0.14);
+            --kp-tile-border: rgba(15, 23, 42, 0.075);
+            --kp-tile-shadow: 0 18px 38px -6px rgba(15, 23, 42, 0.12), 0 6px 14px -3px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --kp-slot-bg: linear-gradient(180deg, #111113 0%, #27272a 48%, #0e0e10 100%);
+            --kp-slot-shadow: inset 0 12px 26px rgba(0, 0, 0, 0.8), inset 0 -2px 6px rgba(255, 255, 255, 0.12), 0 1px 0 rgba(255, 255, 255, 0.8);
+            --kp-slot-ring: rgba(15, 23, 42, 0.16);
             --kp-plane-light: #ffffff;
             --kp-plane-mid: #f4f4f6;
-            --kp-plane-shadow: #e4e4e7;
-            --kp-plane-stroke: rgba(0, 0, 0, 0.07);
+            --kp-plane-shadow: #dcdce2;
+            --kp-plane-stroke: rgba(15, 23, 42, 0.08);
           }
           .dark .${scopeClass} {
             --kp-bg: #09090b;
@@ -509,24 +635,32 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
             --kp-ink-strong: #ffffff;
             --kp-muted: #8b8b93;
             --kp-nav-bg: rgba(24, 24, 27, 0.92);
-            --kp-nav-border: rgba(255, 255, 255, 0.09);
-            --kp-nav-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            --kp-nav-border: rgba(255, 255, 255, 0.1);
+            --kp-nav-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
             --kp-nav-pill: #27272a;
             --kp-tile-bg: #18181b;
-            --kp-tile-border: rgba(255, 255, 255, 0.1);
-            --kp-tile-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
-            --kp-slot-bg: linear-gradient(180deg, #000000 0%, #141417 55%, #050507 100%);
-            --kp-slot-shadow: inset 0 10px 24px rgba(0, 0, 0, 0.9), inset 0 -1px 4px rgba(255, 255, 255, 0.12);
-            --kp-slot-ring: rgba(255, 255, 255, 0.1);
+            --kp-tile-border: rgba(255, 255, 255, 0.12);
+            --kp-tile-shadow: 0 18px 38px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+            --kp-slot-bg: linear-gradient(180deg, #000000 0%, #151518 52%, #050507 100%);
+            --kp-slot-shadow: inset 0 12px 28px rgba(0, 0, 0, 0.95), inset 0 -1px 5px rgba(255, 255, 255, 0.14);
+            --kp-slot-ring: rgba(255, 255, 255, 0.12);
             --kp-plane-light: #fafafa;
             --kp-plane-mid: #e4e4e7;
             --kp-plane-shadow: #a1a1aa;
-            --kp-plane-stroke: rgba(255, 255, 255, 0.16);
+            --kp-plane-stroke: rgba(255, 255, 255, 0.18);
           }
         `;
 
     const horizonGradId = `kp-horizon-${uid}`;
     const planeGradId = `kp-plane-${uid}`;
+
+    const leftFiat = LEFT_FIAT_CYCLE[leftFiatIdx];
+    const rightFiat = RIGHT_FIAT_CYCLE[rightFiatIdx];
+
+    const revealTransition = (delay: number) =>
+      reducedMotion
+        ? { duration: 0.01 }
+        : { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] as const };
 
     return (
       <section
@@ -537,7 +671,7 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
         style={style}
         className={cn(
           scopeClass,
-          "relative w-full overflow-hidden rounded-[28px] border border-[var(--kp-nav-border)] bg-[var(--kp-bg)] text-[var(--kp-ink)]",
+          "relative w-full overflow-hidden bg-[var(--kp-bg)] text-[var(--kp-ink)]",
           "font-sans antialiased selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-950",
           className
         )}
@@ -547,7 +681,7 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
 
         <div
           ref={stageRef}
-          className="relative mx-auto flex min-h-[540px] w-full max-w-[1160px] flex-col justify-between px-5 py-6 sm:min-h-[600px] sm:px-10 sm:py-8 md:min-h-[650px] md:px-14"
+          className="relative mx-auto flex min-h-[640px] w-full max-w-[1440px] flex-col justify-between px-6 py-6 sm:min-h-[680px] sm:px-10 sm:py-8 md:min-h-[720px] md:px-14"
         >
           {/* Top Navigation Bar */}
           <header className="relative z-30 flex items-center justify-between gap-4">
@@ -636,105 +770,40 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
             <div className="hidden w-[92px] sm:block" aria-hidden="true" />
           </header>
 
-          {/* Optional Interactive Waitlist Drawer (triggered by "Join waitlist") */}
-          <AnimatePresence>
-            {waitlistOpen && (
-              <motion.div
-                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="relative z-30 mx-auto mt-3 w-full max-w-[420px]"
-              >
-                <div className="rounded-2xl border border-[var(--kp-nav-border)] bg-[var(--kp-nav-bg)] p-2.5 shadow-[var(--kp-nav-shadow)] backdrop-blur-md">
-                  {submittedEmail ? (
-                    <div className="flex items-center justify-between gap-3 px-2 py-1">
-                      <div className="flex items-center gap-2 text-[13px] text-[var(--kp-ink-strong)]">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                          <Check className="h-3.5 w-3.5" />
-                        </span>
-                        <span>
-                          Added <strong className="font-medium">{submittedEmail}</strong> to early access.
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSubmittedEmail(null);
-                          setWaitlistOpen(false);
-                        }}
-                        aria-label="Close waitlist confirmation"
-                        className="rounded-full p-1 text-[var(--kp-muted)] hover:text-[var(--kp-ink-strong)]"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleWaitlistFormSubmit} noValidate className="flex flex-col gap-1.5">
-                      <div className="flex items-center gap-1.5">
-                        <label htmlFor={`kp-email-${uid}`} className="sr-only">
-                          Email address
-                        </label>
-                        <input
-                          id={`kp-email-${uid}`}
-                          type="email"
-                          value={email}
-                          onChange={(e) => {
-                            setEmail(e.target.value);
-                            if (emailError) setEmailError(null);
-                          }}
-                          placeholder="you@company.com"
-                          autoComplete="email"
-                          className="h-9 flex-1 rounded-xl bg-[var(--kp-nav-pill)] px-3 text-[13px] text-[var(--kp-ink-strong)] placeholder:text-[var(--kp-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
-                        />
-                        <button
-                          type="submit"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--kp-ink-strong)] px-3.5 text-[12.5px] font-medium text-[var(--kp-bg)] hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
-                        >
-                          <span>Join</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                      {emailError && (
-                        <p role="alert" className="px-2 text-[11px] text-rose-500">
-                          {emailError}
-                        </p>
-                      )}
-                    </form>
-                  )}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
           {/* Center Monumental Editorial Stage */}
-          <div className="relative z-10 my-auto flex flex-col items-center justify-center py-10 sm:py-12 md:py-14">
+          <div className="relative z-10 my-auto flex flex-col items-center justify-center py-12 sm:py-14 md:py-16">
             <h1 className="sr-only">Make your money move.</h1>
 
             <div
               aria-hidden="true"
-              className="flex w-full max-w-[940px] flex-col items-center gap-2 sm:gap-3 md:gap-4"
+              className="flex w-full max-w-[980px] flex-col items-center gap-2 sm:gap-3 md:gap-4"
             >
               {/* ROW 1: Make [Top Recessed Portal Well + Cascading Input Tokens] */}
-              <div className="relative flex w-full items-center justify-center gap-4 sm:gap-6 md:gap-8 md:pr-[16%]">
-                <span className="text-[clamp(3.3rem,10.5vw,7.4rem)] font-medium leading-[0.94] tracking-[-0.048em] text-[var(--kp-ink)] select-none">
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={revealTransition(0.04)}
+                className="relative flex w-full items-center justify-center gap-4 sm:gap-6 md:gap-8 md:pr-[16%]"
+              >
+                <span className="text-[clamp(3.3rem,10.5vw,7.6rem)] font-medium leading-[0.93] tracking-[-0.052em] text-[var(--kp-ink)] select-none">
                   Make
                 </span>
 
                 {/* Top Portal Slot Wrapper */}
                 <div className="relative flex items-center">
-                  {/* Floating Token 1 (Top-most Emerald Stablecoin) */}
+                  {/* Floating Token 1 (Top-most Emerald Stablecoin — drifts toward portal) */}
                   <motion.div
                     style={
                       interactiveTilt && !reducedMotion
                         ? { x: topLayerX, y: topLayerY }
                         : undefined
                     }
-                    className="pointer-events-auto absolute -top-[82px] -left-[46px] sm:-top-[104px] sm:-left-[64px] md:-top-[126px] md:-left-[78px] z-20"
+                    className="pointer-events-auto absolute -top-[82px] -left-[46px] sm:-top-[104px] sm:-left-[64px] md:-top-[128px] md:-left-[78px] z-20"
                   >
                     <TokenBadge
                       label="Instant Stable"
                       rotation={21}
+                      floatX={3}
                       floatY={7}
                       floatDuration={4.6}
                       animateTokens={animateTokens}
@@ -756,9 +825,10 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     <TokenBadge
                       label="Digital Dollar"
                       rotation={-19}
+                      floatX={2}
                       floatY={6}
                       floatDuration={4.1}
-                      floatDelay={0.4}
+                      floatDelay={0.35}
                       animateTokens={animateTokens}
                       reducedMotion={reducedMotion}
                     >
@@ -766,31 +836,43 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     </TokenBadge>
                   </motion.div>
 
-                  {/* Recessed Dark Capsule Well (clips sinking token inside) */}
+                  {/* Recessed Dark Capsule Well (clips sinking token inside + specular sweep) */}
                   <div
                     style={{
                       background: "var(--kp-slot-bg)",
                       boxShadow: "var(--kp-slot-shadow)",
                     }}
-                    className="relative h-[58px] w-[148px] sm:h-[74px] sm:w-[192px] md:h-[94px] md:w-[240px] overflow-hidden rounded-full ring-1 ring-[var(--kp-slot-ring)]"
+                    className="relative h-[58px] w-[148px] sm:h-[74px] sm:w-[192px] md:h-[94px] md:w-[244px] overflow-hidden rounded-full ring-1 ring-[var(--kp-slot-ring)]"
                   >
-                    {/* Subtle specular bottom rim */}
+                    {/* Subtle cylindrical specular highlight along top/bottom lips */}
+                    <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-white/15" />
                     <div className="pointer-events-none absolute inset-x-6 bottom-0 h-px bg-white/10" />
 
-                    {/* Token 3 (Sinking Slate Prism inside the dark well) */}
+                    {/* Triggered Portal Pulse Sweep */}
+                    <motion.div
+                      initial={{ x: "-130%", opacity: 0 }}
+                      animate={topSweepControls}
+                      className="pointer-events-none absolute inset-y-0 w-24 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/25 to-transparent z-20"
+                    />
+
+                    {/* Token 3 (Sinking Slate Prism travelling into the dark well) */}
                     <motion.div
                       initial={false}
                       animate={
                         animateTokens && !reducedMotion
-                          ? { y: [0, 5, 0], x: [0, 2, 0] }
-                          : { y: 0, x: 0 }
+                          ? {
+                              x: [-6, 10, -6],
+                              y: [-10, 12, -10],
+                              opacity: [0.98, 0.72, 0.98],
+                            }
+                          : { x: 0, y: 0, opacity: 1 }
                       }
                       transition={
                         animateTokens && !reducedMotion
                           ? { duration: 4.8, repeat: Infinity, ease: "easeInOut" }
                           : { duration: 0.25 }
                       }
-                      className="absolute right-[14px] -bottom-[10px] sm:right-[18px] sm:-bottom-[12px] md:right-[22px] md:-bottom-[16px]"
+                      className="absolute right-[16px] -bottom-[10px] sm:right-[20px] sm:-bottom-[12px] md:right-[24px] md:-bottom-[14px] z-10"
                     >
                       <div
                         style={{ transform: "rotate(22deg)" }}
@@ -800,15 +882,20 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                       </div>
                     </motion.div>
 
-                    {/* Inner bottom depth gradient to sink the tile into the well */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-black/75 to-transparent" />
+                    {/* Inner ambient tunnel depth vignette */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/80 to-transparent z-10" />
                   </div>
                 </div>
-              </div>
+              </motion.div>
 
-              {/* ROW 2: [$] your money [€] */}
-              <div className="relative flex w-full items-center justify-center gap-3 sm:gap-5 md:gap-7">
-                {/* Floating $ Fiat Tile */}
+              {/* ROW 2: [$] your money [€] — Interactive Currency Slot-Flip Tiles */}
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={revealTransition(0.14)}
+                className="relative flex w-full items-center justify-center gap-3 sm:gap-5 md:gap-7"
+              >
+                {/* Interactive Left Fiat Tile ($ -> £ -> ¥) */}
                 <motion.div
                   style={
                     interactiveTilt && !reducedMotion
@@ -818,23 +905,42 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                   className="shrink-0"
                 >
                   <TokenBadge
-                    label="USD Rail"
+                    label={leftFiat.label}
+                    hint="Click to swap"
                     rotation={0}
                     floatY={4}
                     floatDuration={5.2}
                     animateTokens={animateTokens}
                     reducedMotion={reducedMotion}
+                    interactive
+                    onClick={() => {
+                      setLeftFiatIdx((i) => (i + 1) % LEFT_FIAT_CYCLE.length);
+                      triggerPortalPulse();
+                    }}
                     sizeClassName="h-11 w-11 sm:h-14 sm:w-14 md:h-[66px] md:w-[66px]"
                   >
-                    <CurrencyGlyph symbol="$" />
+                    <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[inherit]">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.span
+                          key={leftFiat.code}
+                          initial={reducedMotion ? { opacity: 0 } : { y: 12, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          exit={reducedMotion ? { opacity: 0 } : { y: -12, opacity: 0 }}
+                          transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                          className="flex h-full w-full items-center justify-center"
+                        >
+                          <CurrencyGlyph code={leftFiat.code} />
+                        </motion.span>
+                      </AnimatePresence>
+                    </span>
                   </TokenBadge>
                 </motion.div>
 
-                <span className="text-[clamp(3.3rem,10.5vw,7.4rem)] font-medium leading-[0.94] tracking-[-0.048em] text-[var(--kp-ink)] select-none whitespace-nowrap">
+                <span className="text-[clamp(3.3rem,10.5vw,7.6rem)] font-medium leading-[0.93] tracking-[-0.052em] text-[var(--kp-ink)] select-none whitespace-nowrap">
                   your money
                 </span>
 
-                {/* Floating € Fiat Tile */}
+                {/* Interactive Right Fiat Tile (€ -> CHF -> AUD) */}
                 <motion.div
                   style={
                     interactiveTilt && !reducedMotion
@@ -844,46 +950,84 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                   className="shrink-0"
                 >
                   <TokenBadge
-                    label="EUR Rail"
+                    label={rightFiat.label}
+                    hint="Click to swap"
                     rotation={0}
                     floatY={-4}
                     floatDuration={5.4}
                     floatDelay={0.6}
                     animateTokens={animateTokens}
                     reducedMotion={reducedMotion}
+                    interactive
+                    onClick={() => {
+                      setRightFiatIdx((i) => (i + 1) % RIGHT_FIAT_CYCLE.length);
+                      triggerPortalPulse();
+                    }}
                     sizeClassName="h-11 w-11 sm:h-14 sm:w-14 md:h-[66px] md:w-[66px]"
                   >
-                    <CurrencyGlyph symbol="€" />
+                    <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[inherit]">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.span
+                          key={rightFiat.code}
+                          initial={reducedMotion ? { opacity: 0 } : { y: 12, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          exit={reducedMotion ? { opacity: 0 } : { y: -12, opacity: 0 }}
+                          transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                          className="flex h-full w-full items-center justify-center"
+                        >
+                          <CurrencyGlyph code={rightFiat.code} />
+                        </motion.span>
+                      </AnimatePresence>
+                    </span>
                   </TokenBadge>
                 </motion.div>
-              </div>
+              </motion.div>
 
               {/* ROW 3: [Bottom Recessed Portal Well + Emerging Output Tokens] move. [Paper Plane] */}
-              <div className="relative flex w-full items-center justify-center gap-4 sm:gap-6 md:gap-8 md:pl-[15%]">
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={revealTransition(0.24)}
+                className="relative flex w-full items-center justify-center gap-4 sm:gap-6 md:gap-8 md:pl-[15%]"
+              >
                 {/* Bottom Portal Slot Wrapper */}
                 <div className="relative flex items-center">
-                  {/* Recessed Dark Capsule Well (clips emerging crimson token inside) */}
+                  {/* Recessed Dark Capsule Well (clips emerging crimson token inside + specular sweep) */}
                   <div
                     style={{
                       background: "var(--kp-slot-bg)",
                       boxShadow: "var(--kp-slot-shadow)",
                     }}
-                    className="relative h-[58px] w-[148px] sm:h-[74px] sm:w-[192px] md:h-[94px] md:w-[240px] overflow-hidden rounded-full ring-1 ring-[var(--kp-slot-ring)]"
+                    className="relative h-[58px] w-[148px] sm:h-[74px] sm:w-[192px] md:h-[94px] md:w-[244px] overflow-hidden rounded-full ring-1 ring-[var(--kp-slot-ring)]"
                   >
-                    {/* Token 4 (Emerging Crimson Rail inside upper-left of bottom well) */}
+                    <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-white/15" />
+                    <div className="pointer-events-none absolute inset-x-6 bottom-0 h-px bg-white/10" />
+
+                    {/* Triggered Portal Pulse Sweep */}
+                    <motion.div
+                      initial={{ x: "-130%", opacity: 0 }}
+                      animate={bottomSweepControls}
+                      className="pointer-events-none absolute inset-y-0 w-24 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/25 to-transparent z-20"
+                    />
+
+                    {/* Token 4 (Emerging Crimson Rail gliding out of upper-left of bottom well) */}
                     <motion.div
                       initial={false}
                       animate={
                         animateTokens && !reducedMotion
-                          ? { y: [0, -5, 0], x: [0, -2, 0] }
-                          : { y: 0, x: 0 }
+                          ? {
+                              x: [-4, 10, -4],
+                              y: [-10, 10, -10],
+                              opacity: [0.78, 1, 0.78],
+                            }
+                          : { x: 0, y: 0, opacity: 1 }
                       }
                       transition={
                         animateTokens && !reducedMotion
                           ? { duration: 4.5, repeat: Infinity, ease: "easeInOut" }
                           : { duration: 0.25 }
                       }
-                      className="absolute left-[14px] -top-[14px] sm:left-[18px] sm:-top-[16px] md:left-[24px] md:-top-[18px]"
+                      className="absolute left-[14px] -top-[14px] sm:left-[18px] sm:-top-[16px] md:left-[24px] md:-top-[18px] z-10"
                     >
                       <div
                         style={{ transform: "rotate(-18deg)" }}
@@ -893,8 +1037,8 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                       </div>
                     </motion.div>
 
-                    {/* Inner top depth shadow */}
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-black/65 to-transparent" />
+                    {/* Inner top tunnel depth shadow */}
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-7 bg-gradient-to-b from-black/75 to-transparent z-10" />
                   </div>
 
                   {/* Floating Token 5 (Cerulean Horizon Disc emerging from lower lip) */}
@@ -909,6 +1053,7 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     <TokenBadge
                       label="Fast Layer"
                       rotation={-11}
+                      floatX={-2}
                       floatY={-6}
                       floatDuration={4.4}
                       floatDelay={0.2}
@@ -931,6 +1076,7 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     <TokenBadge
                       label="Cross-Chain Vault"
                       rotation={16}
+                      floatX={-3}
                       floatY={-7}
                       floatDuration={4.9}
                       floatDelay={0.5}
@@ -944,7 +1090,7 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
 
                 {/* "move." + Interactive 3D Paper Plane launching from the period */}
                 <div className="relative inline-flex items-baseline">
-                  <span className="text-[clamp(3.3rem,10.5vw,7.4rem)] font-medium leading-[0.94] tracking-[-0.048em] text-[var(--kp-ink)] select-none">
+                  <span className="text-[clamp(3.3rem,10.5vw,7.6rem)] font-medium leading-[0.93] tracking-[-0.052em] text-[var(--kp-ink)] select-none">
                     move
                   </span>
 
@@ -954,7 +1100,7 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
 
                     <button
                       type="button"
-                      aria-label="Send payment animation"
+                      aria-label="Send payment pulse"
                       onClick={handlePlaneLaunch}
                       className="pointer-events-auto absolute top-[2px] left-[2px] sm:top-[4px] sm:left-[4px] z-20 cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
                     >
@@ -963,7 +1109,7 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                         whileHover={
                           reducedMotion
                             ? undefined
-                            : { x: 6, y: 5, scale: 1.05 }
+                            : { x: 6, y: 5, scale: 1.06 }
                         }
                         className="block"
                       >
@@ -972,15 +1118,91 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     </button>
                   </span>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </div>
 
-          {/* Bottom-Left Supporting Copy */}
-          <footer className="relative z-20 mt-10 flex items-end justify-between sm:mt-8">
-            <p className="max-w-[260px] text-[13px] sm:text-[13.5px] font-normal leading-[1.52] tracking-[-0.01em] text-[var(--kp-muted)]">
+          {/* Bottom Bar: Left Editorial Subtitle + Right Non-Overlapping Waitlist Pill */}
+          <footer className="relative z-30 mt-10 flex flex-col items-start justify-between gap-4 sm:mt-8 sm:flex-row sm:items-end">
+            <motion.p
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={revealTransition(0.32)}
+              className="max-w-[270px] text-[13px] sm:text-[13.5px] font-normal leading-[1.52] tracking-[-0.01em] text-[var(--kp-muted)]"
+            >
               {subtitle}
-            </p>
+            </motion.p>
+
+            {/* Non-Overlapping Waitlist Capture Pill (opens cleanly in bottom-right) */}
+            <AnimatePresence>
+              {waitlistOpen && (
+                <motion.div
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  className="w-full sm:w-auto sm:min-w-[340px] max-w-[400px]"
+                >
+                  <div className="rounded-2xl border border-[var(--kp-nav-border)] bg-[var(--kp-nav-bg)] p-2 shadow-[var(--kp-nav-shadow)] backdrop-blur-md">
+                    {submittedEmail ? (
+                      <div className="flex items-center justify-between gap-3 px-2 py-1">
+                        <div className="flex items-center gap-2 text-[12.5px] text-[var(--kp-ink-strong)]">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                            <Check className="h-3.5 w-3.5" />
+                          </span>
+                          <span className="truncate">
+                            Added <strong className="font-medium">{submittedEmail}</strong>
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSubmittedEmail(null);
+                            setWaitlistOpen(false);
+                          }}
+                          aria-label="Close waitlist confirmation"
+                          className="rounded-full p-1 text-[var(--kp-muted)] hover:text-[var(--kp-ink-strong)]"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleWaitlistFormSubmit} noValidate className="flex flex-col gap-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <label htmlFor={`kp-email-${uid}`} className="sr-only">
+                            Email address
+                          </label>
+                          <input
+                            id={`kp-email-${uid}`}
+                            type="email"
+                            value={email}
+                            onChange={(e) => {
+                              setEmail(e.target.value);
+                              if (emailError) setEmailError(null);
+                            }}
+                            placeholder="you@company.com"
+                            autoComplete="email"
+                            className="h-9 flex-1 rounded-xl bg-[var(--kp-nav-pill)] px-3 text-[13px] text-[var(--kp-ink-strong)] placeholder:text-[var(--kp-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
+                          />
+                          <button
+                            type="submit"
+                            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--kp-ink-strong)] px-3.5 text-[12.5px] font-medium text-[var(--kp-bg)] hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
+                          >
+                            <span>Join</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        {emailError && (
+                          <p role="alert" className="px-2 text-[11px] text-rose-500">
+                            {emailError}
+                          </p>
+                        )}
+                      </form>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </footer>
         </div>
       </section>

@@ -35,16 +35,14 @@ export default function KineticPaymentsHeroDemo(
       : settings.subtitle;
 
   return (
-    <div className="flex min-h-[680px] w-full items-center justify-center p-4 sm:p-6 md:p-8">
-      <div className="w-full max-w-[1160px]">
-        <KineticPaymentsHero
-          theme={theme}
-          brandName={brandName}
-          subtitle={subtitle}
-          animateTokens={Boolean(config.animateTokens)}
-          interactiveTilt={Boolean(config.interactiveTilt)}
-        />
-      </div>
+    <div className="w-full">
+      <KineticPaymentsHero
+        theme={theme}
+        brandName={brandName}
+        subtitle={subtitle}
+        animateTokens={Boolean(config.animateTokens)}
+        interactiveTilt={Boolean(config.interactiveTilt)}
+      />
     </div>
   );
 }
