@@ -1,17 +1,17 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T07:50:10.832Z",
+  "updatedAt": "2026-12-02T07:52:34.653Z",
   "totalComponents": 112,
   "components": [
     {
       "id": "spotlight-bento-grid",
       "slug": "spotlight-bento-grid",
       "name": "Spotlight Bento Grid",
-      "description": "Asymmetric 5-card Bento grid matching the exact CardSpotlight aesthetic with spring-smoothed cursor tracking, 1px specular border rim illumination, staggered blur-to-crisp entrance animations, micro-lift hover springs, and cobalt-violet WebGL2 dot-matrix reveal shaders.",
+      "description": "Responsive asymmetric 5-card Bento grid matching the exact CardSpotlight aesthetic—2-column Bento on mobile and 6-column asymmetric Bento on tablet/desktop—with spring-smoothed cursor tracking, 1px specular border rim illumination, staggered entrance animations, and WebGL2 dot-matrix reveal shaders.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796197424714,
-      "lastRepoSyncAt": 1796197810453,
+      "updatedAt": 1796197944284,
+      "lastRepoSyncAt": 1796197954485,
       "path": "registry/components/spotlight-bento-grid",
       "files": [
         "component.tsx",

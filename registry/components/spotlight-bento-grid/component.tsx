@@ -458,7 +458,7 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
               }
         }
         className={cn(
-          "group/spotlight p-10 rounded-md relative border border-neutral-800 bg-black dark:border-neutral-800",
+          "group/spotlight min-w-0 overflow-hidden p-5 sm:p-10 rounded-md relative border border-neutral-800 bg-black dark:border-neutral-800",
           className
         )}
         onMouseMove={handleMouseMove}
@@ -551,7 +551,7 @@ const Step = ({ title }: { title: string }) => {
       className="group/step flex gap-2 items-start cursor-default"
     >
       <CheckIcon />
-      <p className="text-white">{title}</p>
+      <p className="text-white text-sm sm:text-base">{title}</p>
     </motion.li>
   );
 };
@@ -584,21 +584,21 @@ export const SpotlightBentoGrid = React.forwardRef<
         aria-label="Card Spotlight Bento Grid"
         className={cn("w-full max-w-5xl mx-auto", className)}
       >
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-          {/* Card 1: Authentication steps (4 cols) */}
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 sm:gap-4">
+          {/* Card 1: Authentication steps (Mobile: 2 cols | sm+: 4 cols) */}
           <CardSpotlight
             radius={radius}
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
             entranceDelay={0}
-            className="md:col-span-4 flex flex-col justify-between"
+            className="col-span-2 sm:col-span-4 flex flex-col justify-between"
           >
             <div>
-              <p className="text-xl font-bold relative z-20 mt-2 text-white">
+              <p className="text-lg sm:text-xl font-bold relative z-20 mt-1 sm:mt-2 text-white">
                 Authentication steps
               </p>
-              <div className="text-neutral-200 mt-4 relative z-20">
+              <div className="text-neutral-200 mt-3 sm:mt-4 relative z-20 text-sm sm:text-base">
                 Follow these steps to secure your account:
                 <ul className="list-none mt-2 space-y-1">
                   <Step title="Enter your email address" />
@@ -608,78 +608,77 @@ export const SpotlightBentoGrid = React.forwardRef<
                 </ul>
               </div>
             </div>
-            <p className="text-neutral-300 mt-4 relative z-20 text-sm">
+            <p className="text-neutral-300 mt-4 relative z-20 text-xs sm:text-sm">
               Ensuring your account is properly secured helps protect your
               personal information and data.
             </p>
           </CardSpotlight>
 
-          {/* Card 2: Edge reliability (2 cols) */}
+          {/* Card 2: Edge reliability (Mobile: 1 col | sm+: 2 cols) */}
           <CardSpotlight
             radius={radius}
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
             entranceDelay={0.07}
-            className="md:col-span-2 flex flex-col justify-between"
+            className="col-span-1 sm:col-span-2 flex flex-col justify-between"
           >
             <div>
-              <p className="text-xl font-bold relative z-20 mt-2 text-white">
+              <p className="text-base sm:text-xl font-bold relative z-20 mt-1 sm:mt-2 text-white">
                 Edge reliability
               </p>
-              <p className="text-4xl font-bold relative z-20 mt-4 text-white tabular-nums">
+              <p className="text-2xl sm:text-4xl font-bold relative z-20 mt-3 sm:mt-4 text-white tabular-nums">
                 99.998%
               </p>
-              <p className="text-neutral-200 mt-2 relative z-20">
+              <p className="text-neutral-200 mt-2 relative z-20 text-xs sm:text-base">
                 Global uptime across 42 active regions.
               </p>
             </div>
-            <p className="text-neutral-300 mt-4 relative z-20 text-sm">
-              Continuous health checks keep every verification node online
-              without interruption.
+            <p className="text-neutral-300 mt-4 relative z-20 text-xs sm:text-sm">
+              Continuous health checks keep every node online.
             </p>
           </CardSpotlight>
 
-          {/* Card 3: Encrypted vault (2 cols) */}
+          {/* Card 3: Encrypted vault (Mobile: 1 col | sm+: 2 cols) */}
           <CardSpotlight
             radius={radius}
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
             entranceDelay={0.14}
-            className="md:col-span-2 flex flex-col justify-between"
+            className="col-span-1 sm:col-span-2 flex flex-col justify-between"
           >
             <div>
-              <p className="text-xl font-bold relative z-20 mt-2 text-white">
+              <p className="text-base sm:text-xl font-bold relative z-20 mt-1 sm:mt-2 text-white">
                 Encrypted vault
               </p>
-              <div className="text-neutral-200 mt-4 relative z-20">
-                Isolated hardware key protection:
+              <div className="text-neutral-200 mt-3 sm:mt-4 relative z-20 text-xs sm:text-base">
+                Hardware key protection:
                 <ul className="list-none mt-2 space-y-1">
                   <Step title="AES-256-GCM cipher" />
-                  <Step title="Automatic 24h rotation" />
+                  <Step title="24h key rotation" />
                 </ul>
               </div>
             </div>
-            <p className="text-neutral-300 mt-4 relative z-20 text-sm">
-              Private keys never leave dedicated hardware security enclaves.
+            <p className="text-neutral-300 mt-4 relative z-20 text-xs sm:text-sm">
+              Private keys stay inside dedicated enclaves.
             </p>
           </CardSpotlight>
 
-          {/* Card 4: Threat protection (4 cols) */}
+          {/* Card 4: Threat protection (Mobile: 2 cols | sm+: 4 cols) */}
           <CardSpotlight
             radius={radius}
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
             entranceDelay={0.21}
-            className="md:col-span-4 flex flex-col justify-between"
+            className="col-span-2 sm:col-span-4 flex flex-col justify-between"
           >
             <div>
-              <p className="text-xl font-bold relative z-20 mt-2 text-white">
+              <p className="text-lg sm:text-xl font-bold relative z-20 mt-1 sm:mt-2 text-white">
                 Threat protection
               </p>
-              <div className="text-neutral-200 mt-4 relative z-20">
+              <div className="text-neutral-200 mt-3 sm:mt-4 relative z-20 text-sm sm:text-base">
                 Real-time inspection enforced on every request:
                 <ul className="list-none mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                   <Step title="mTLS client certificates" />
@@ -689,50 +688,56 @@ export const SpotlightBentoGrid = React.forwardRef<
                 </ul>
               </div>
             </div>
-            <p className="text-neutral-300 mt-4 relative z-20 text-sm">
+            <p className="text-neutral-300 mt-4 relative z-20 text-xs sm:text-sm">
               Suspicious sessions are blocked at the edge before reaching your
               application servers.
             </p>
           </CardSpotlight>
 
-          {/* Card 5: Global verification fabric (6 cols) */}
+          {/* Card 5: Global verification fabric (Mobile: 2 cols | sm+: 6 cols) */}
           <CardSpotlight
             radius={radius}
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
             entranceDelay={0.28}
-            className="md:col-span-6"
+            className="col-span-2 sm:col-span-6"
           >
-            <div className="relative z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-8">
+            <div className="relative z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-8">
               <div className="max-w-md">
-                <p className="text-xl font-bold mt-2 text-white">
+                <p className="text-lg sm:text-xl font-bold mt-1 sm:mt-2 text-white">
                   Global verification fabric
                 </p>
-                <p className="text-neutral-300 mt-2 text-sm">
+                <p className="text-neutral-300 mt-2 text-xs sm:text-sm">
                   Every authentication event is cryptographically verified and
                   replicated with sub-20ms finality worldwide.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-6 sm:gap-8 sm:border-l sm:border-neutral-800 sm:pl-8 shrink-0">
+              <div className="grid grid-cols-3 gap-4 sm:gap-8 sm:border-l sm:border-neutral-800 sm:pl-8 shrink-0">
                 <div>
-                  <p className="text-2xl font-bold text-white tabular-nums">
+                  <p className="text-lg sm:text-2xl font-bold text-white tabular-nums">
                     2.4M
                   </p>
-                  <p className="text-neutral-300 mt-1 text-sm">Daily checks</p>
+                  <p className="text-neutral-300 mt-1 text-xs sm:text-sm">
+                    Daily checks
+                  </p>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-white tabular-nums">
+                  <p className="text-lg sm:text-2xl font-bold text-white tabular-nums">
                     14ms
                   </p>
-                  <p className="text-neutral-300 mt-1 text-sm">p99 verify</p>
+                  <p className="text-neutral-300 mt-1 text-xs sm:text-sm">
+                    p99 verify
+                  </p>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-white tabular-nums">
+                  <p className="text-lg sm:text-2xl font-bold text-white tabular-nums">
                     SOC 2
                   </p>
-                  <p className="text-neutral-300 mt-1 text-sm">Type II ready</p>
+                  <p className="text-neutral-300 mt-1 text-xs sm:text-sm">
+                    Type II ready
+                  </p>
                 </div>
               </div>
             </div>
