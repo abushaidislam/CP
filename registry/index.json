@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T04:05:20.844Z",
+  "updatedAt": "2026-12-02T04:52:01.761Z",
   "totalComponents": 109,
   "components": [
     {
-      "id": "matrix-chevron-button",
-      "slug": "matrix-chevron-button",
-      "name": "MatrixChevronButton",
-      "description": "Tactile CTA button in shadcn/ui monochrome zinc light/dark colors with a glossy expanding dot-matrix chevron pill and cascading left-to-right LED wave, plus optional lime, amber, cyan, and coral presets.",
-      "category": "Buttons",
+      "id": "comp-1794668174105-ojojo",
+      "slug": "schedulecalendar",
+      "name": "Schedulecalendar",
+      "description": "",
+      "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796184310729,
-      "lastRepoSyncAt": 1796184320424,
-      "path": "registry/components/matrix-chevron-button",
+      "updatedAt": 1796187111512,
+      "lastRepoSyncAt": 1796187121388,
+      "path": "registry/components/schedulecalendar",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,7 +21,10 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
       ]
     },
     {
@@ -539,6 +542,27 @@
       "updatedAt": 1795878753965,
       "lastRepoSyncAt": 1795878761582,
       "path": "registry/components/pocket-assistant-cards",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "matrix-chevron-button",
+      "slug": "matrix-chevron-button",
+      "name": "MatrixChevronButton",
+      "description": "Tactile dark-chassis CTA button with a glossy neon-lime dot-matrix chevron pill that expands smoothly across the full button on hover or keyboard focus, uncovering a cascading left-to-right LED chevron wave.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1795878622831,
+      "lastRepoSyncAt": 1795878629471,
+      "path": "registry/components/matrix-chevron-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -1754,29 +1778,6 @@
         "preview.png"
       ],
       "dependencies": []
-    },
-    {
-      "id": "comp-1794668174105-ojojo",
-      "slug": "schedulecalendar",
-      "name": "Schedulecalendar",
-      "description": "",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1794668572435,
-      "lastRepoSyncAt": 1794678932190,
-      "path": "registry/components/schedulecalendar",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
     },
     {
       "id": "comp-1794667946115-uzl1i",
