@@ -1,10 +1,28 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T09:58:04.163Z",
-  "totalComponents": 109,
-  "updatedAt": "2026-12-02T09:54:15.888Z",
-  "totalComponents": 113,
+  "updatedAt": "2026-12-02T10:14:54.289Z",
+  "totalComponents": 114,
   "components": [
+    {
+      "id": "voice-agent-hero-card",
+      "slug": "voice-agent-hero-card",
+      "name": "VoiceAgentHeroCard",
+      "description": "Editorial split-layout voice AI feature card with a soft-focus meadow backdrop, subtle binary matrix overlay, and an interactive glassmorphic incoming-call audio player with real Web Audio playback and WAV download.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796206494012,
+      "lastRepoSyncAt": 1796206494012,
+      "path": "registry/components/voice-agent-hero-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "number-wheel-switch",
       "slug": "number-wheel-switch",
