@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useStudioStore } from "@/lib/store/studio-store";
 
 export interface McpSyncBannerInfo {
@@ -79,6 +80,10 @@ export function useMcpLiveSync(activeSlug?: string) {
 
           if (!cancelled) {
             setLastSyncedEvent(newest);
+            toast.info(newest.message, {
+              id: `mcp-sync-${newest.slug}-${newest.updatedAt}`,
+              duration: 4500,
+            });
             if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
             dismissTimerRef.current = setTimeout(() => {
               setLastSyncedEvent(null);

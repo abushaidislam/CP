@@ -153,7 +153,7 @@ export function StudioHeader() {
   const activeSlug = activeComp
     ? activeComp.repoSlug || activeComp.id
     : currentTemplateId;
-  const { lastSyncedEvent } = useMcpLiveSync(activeSlug);
+  useMcpLiveSync(activeSlug);
 
   React.useEffect(() => {
     let successTimer: NodeJS.Timeout | number | undefined;
@@ -1318,13 +1318,6 @@ export function StudioHeader() {
           </DropdownMenu>
         </div>
       </div>
-
-      {lastSyncedEvent && (
-        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-md bg-card border border-sky-500/40 px-3 py-2 shadow-lg font-sans text-xs text-foreground">
-          <Cpu className="size-3.5 text-sky-400 shrink-0" />
-          <span>{lastSyncedEvent.message}</span>
-        </div>
-      )}
 
       {isMcpConnectOpen && (
         <McpConnectDialog open={isMcpConnectOpen} onOpenChange={setIsMcpConnectOpen} />

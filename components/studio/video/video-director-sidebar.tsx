@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/tooltip";
 import {
   ArrowDownUp,
-  Check,
   Download,
   Hand,
   Loader2,
@@ -43,7 +42,6 @@ export interface VideoDirectorSidebarProps {
   supportsNativeMp4: boolean;
   isTranscodingMp4: boolean;
   countdownValue: number;
-  exportToast?: string | null;
   stopBtnTimecodeRef: React.RefObject<HTMLSpanElement | null>;
   onUpdateConfig: (partial: Partial<RecordingConfig>) => void;
   onSetZeroLagReplay: (enabled: boolean) => void;
@@ -74,7 +72,6 @@ export function VideoDirectorSidebar({
   supportsNativeMp4,
   isTranscodingMp4,
   countdownValue,
-  exportToast,
   stopBtnTimecodeRef,
   onUpdateConfig,
   onSetZeroLagReplay,
@@ -154,18 +151,6 @@ export function VideoDirectorSidebar({
           )}
         </div>
       </div>
-
-      {/* Inline Export Toast */}
-      {exportToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex items-center gap-1.5 border-b border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-sans text-emerald-600 dark:text-emerald-400 shrink-0"
-        >
-          <Check className="size-3.5 shrink-0" />
-          <span className="truncate">{exportToast}</span>
-        </div>
-      )}
 
       {/* Scrollable Inspector Body — Matches DemoControlsPanel divide-y cadence */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden divide-y divide-border/70">
