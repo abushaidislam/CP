@@ -1446,9 +1446,23 @@ export async function DELETE(req: NextRequest) {
       const resolvedSlug =
         target?.manifest.slug || redisExisting?.manifest.slug || candidateSlug;
 
+      let localFsReadOnly = false;
+      const isReadOnlyFsError = (err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        return /EROFS|EACCES|EPERM|read-only/i.test(msg);
+      };
+
       if (hasDiskDir && resolvedSlug) {
-        const compAbsDir = resolveSafeComponentDir(cwd, resolvedSlug);
-        await fs.rm(compAbsDir, { recursive: true, force: true });
+        try {
+          const compAbsDir = resolveSafeComponentDir(cwd, resolvedSlug);
+          await fs.rm(compAbsDir, { recursive: true, force: true });
+        } catch (fsErr: unknown) {
+          if (isReadOnlyFsError(fsErr)) {
+            localFsReadOnly = true;
+          } else {
+            throw fsErr;
+          }
+        }
       }
 
       if (resolvedSlug || id) {
@@ -1459,8 +1473,26 @@ export async function DELETE(req: NextRequest) {
 
       invalidateRepoReadCache();
       const { indexEntries } = await readAllRepoComponents(cwd, true);
-      await writeRegistryIndexFile(cwd, indexEntries);
-      if (hasDiskDir) {
+      const filteredEntries = localFsReadOnly
+        ? indexEntries.filter(
+            (entry) =>
+              entry.slug !== resolvedSlug && (!id || entry.id !== id)
+          )
+        : indexEntries;
+
+      if (!localFsReadOnly) {
+        try {
+          await writeRegistryIndexFile(cwd, filteredEntries);
+        } catch (fsErr: unknown) {
+          if (isReadOnlyFsError(fsErr)) {
+            localFsReadOnly = true;
+          } else {
+            throw fsErr;
+          }
+        }
+      }
+
+      if (hasDiskDir && !localFsReadOnly) {
         await tryLocalGitCommit(
           cwd,
           `chore(registry): remove ${
@@ -1472,8 +1504,9 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({
         success: true,
         removed: true,
+        readOnlyFs: localFsReadOnly,
         slug: resolvedSlug,
-        totalRepoComponents: indexEntries.length,
+        totalRepoComponents: filteredEntries.length,
       });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
