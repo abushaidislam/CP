@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T16:05:33.061Z",
+  "updatedAt": "2026-12-02T16:05:48.992Z",
   "totalComponents": 118,
   "components": [
     {
-      "id": "metallic-metric-showcase",
-      "slug": "metallic-metric-showcase",
-      "name": "MetallicMetricShowcase",
-      "description": "Sculpted brushed-chrome financial milestone showcase card with 3D extruded metallic typography, radial-masked 60px architectural grid, smooth count-up transitions, and zero-rerender pointer-reactive studio lighting.",
-      "category": "Cards",
+      "id": "signal-hub-diagram",
+      "slug": "signal-hub-diagram",
+      "name": "SignalHubDiagram",
+      "description": "Symmetrical hub-and-spoke data integration diagram with vertical spotlight falloff, curved dashed SVG Bézier connectors, directional signal pulses, and interactive row focus.",
+      "category": "Widgets",
       "isBuiltIn": false,
-      "updatedAt": 1796227522059,
-      "lastRepoSyncAt": 1796227532656,
-      "path": "registry/components/metallic-metric-showcase",
+      "updatedAt": 1796227538659,
+      "lastRepoSyncAt": 1796227548809,
+      "path": "registry/components/signal-hub-diagram",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,7 +21,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {

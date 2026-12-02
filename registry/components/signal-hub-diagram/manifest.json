@@ -6,13 +6,13 @@
   "category": "Widgets",
   "isBuiltIn": false,
   "createdAt": 1796226764205,
-  "updatedAt": 1796226764205,
-  "lastRepoSyncAt": 1796226764205,
+  "updatedAt": 1796227538659,
+  "lastRepoSyncAt": 1796227548809,
   "dependencies": [
     "framer-motion",
     "lucide-react"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",
