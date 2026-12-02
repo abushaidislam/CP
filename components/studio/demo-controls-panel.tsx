@@ -346,7 +346,7 @@ export function DemoControlsPanel({
                               }
                             }}
                             aria-label={`${ctrl.label} numeric value`}
-                            className="h-7 w-20 px-2 text-right font-mono text-[11px] tabular-nums rounded-none"
+                            className="h-7 w-20 px-2 text-right font-sans text-[11px] tabular-nums rounded-none"
                           />
                         </div>
 
@@ -364,7 +364,7 @@ export function DemoControlsPanel({
                                     min: Number(e.target.value),
                                   })
                                 }
-                                className="h-6 px-1.5 font-mono text-[10px] tabular-nums rounded-none"
+                                className="h-6 px-1.5 font-sans text-[10px] tabular-nums rounded-none"
                               />
                             </div>
                             <div className="space-y-1">
@@ -379,7 +379,7 @@ export function DemoControlsPanel({
                                     max: Number(e.target.value),
                                   })
                                 }
-                                className="h-6 px-1.5 font-mono text-[10px] tabular-nums rounded-none"
+                                className="h-6 px-1.5 font-sans text-[10px] tabular-nums rounded-none"
                               />
                             </div>
                             <div className="space-y-1">
@@ -396,7 +396,7 @@ export function DemoControlsPanel({
                                     step: Number(e.target.value),
                                   })
                                 }
-                                className="h-6 px-1.5 font-mono text-[10px] tabular-nums rounded-none"
+                                className="h-6 px-1.5 font-sans text-[10px] tabular-nums rounded-none"
                               />
                             </div>
                           </div>
@@ -730,7 +730,7 @@ export default function Demo(
                 variant="default"
                 size="sm"
                 onClick={onScaffoldControls}
-                className="w-full h-8 gap-1.5 rounded-none text-xs font-sans"
+                className="w-full h-8 gap-1.5 rounded-md text-xs font-sans"
               >
                 <Wand2 className="size-3.5" />
                 <span>
@@ -749,7 +749,7 @@ export default function Demo(
         <div className="shrink-0 border-t border-border bg-muted/20 p-2.5 space-y-1.5">
           <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5">
             <span>21st.dev Native Sync</span>
-            <span className="font-mono text-[10px] tabular-nums">
+            <span className="font-sans text-[10px] tabular-nums">
               {hasModifications ? `${modifiedKeys.length} tuned` : "defaults"}
             </span>
           </div>
@@ -758,7 +758,7 @@ export default function Demo(
               variant="outline"
               size="sm"
               onClick={handleCopyClick}
-              className="flex-1 h-7 gap-1.5 rounded-none text-[11px] font-sans"
+              className="flex-1 h-7 gap-1.5 rounded-md text-[11px] font-sans"
             >
               {copiedBaked ? (
                 <Check className="size-3 text-emerald-500" />
@@ -778,7 +778,7 @@ export default function Demo(
                     size="sm"
                     disabled={!hasModifications}
                     onClick={handleApplyClick}
-                    className="h-7 px-2.5 gap-1.5 rounded-none text-[11px] font-sans shrink-0"
+                    className="h-7 px-2.5 gap-1.5 rounded-md text-[11px] font-sans shrink-0"
                   >
                     {appliedToEditor ? (
                       <Check className="size-3" />

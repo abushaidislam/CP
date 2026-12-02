@@ -108,7 +108,7 @@ describe("useAppTheme", () => {
     expect(classSet.has("dark")).toBe(false);
     expect(classSet.has("theme-switching")).toBe(true);
     expect(storageMap.get("cp-app-theme")).toBe("light");
-    expect(metaContent).toBe("#f8f9fa");
+    expect(metaContent).toBe("#ffffff");
     expect(styleMap.get("--vt-x")).toBe("1116px");
     expect(styleMap.get("--vt-y")).toBe("26px");
     expect(styleMap.get("--vt-r")).toBeTruthy();

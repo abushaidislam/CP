@@ -430,7 +430,7 @@ export function ThumbnailSelectionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl gap-4 p-5 font-sans">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-4xl max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col gap-4 p-5 rounded-lg font-sans">
         <DialogHeader className="gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <DialogTitle className="flex items-center gap-2">
@@ -440,7 +440,7 @@ export function ThumbnailSelectionDialog({
             {exportInfo && (
               <Badge
                 variant="outline"
-                className="rounded-none px-1.5 py-0 h-5 text-[11px] font-sans font-normal tabular-nums text-muted-foreground"
+                className="rounded-md px-1.5 py-0 h-5 text-[11px] font-sans font-normal tabular-nums text-muted-foreground"
               >
                 {exportInfo.output.width} × {exportInfo.output.height} px
               </Badge>
@@ -454,12 +454,12 @@ export function ThumbnailSelectionDialog({
         {/* Aspect Ratio & Quick Framing Controls */}
         <div className="flex flex-wrap items-center justify-between gap-2 border border-border/80 bg-muted/25 px-2.5 py-2">
           <Tabs value={aspectPreset} onValueChange={handleAspectChange}>
-            <TabsList className="h-7 rounded-none bg-background/80 border border-border/70 p-0.5 gap-0.5">
+            <TabsList className="h-7 rounded-md bg-background/80 border border-border/70 p-0.5 gap-0.5">
               {ASPECT_OPTIONS.map((opt) => (
                 <TabsTrigger
                   key={opt.value}
                   value={opt.value}
-                  className="h-6 rounded-none px-2.5 text-[11px] font-sans"
+                  className="h-6 rounded-md px-2.5 text-[11px] font-sans"
                 >
                   {opt.label}
                 </TabsTrigger>
@@ -473,7 +473,7 @@ export function ThumbnailSelectionDialog({
               variant="outline"
               size="sm"
               onClick={handleRecenter}
-              className="h-7 rounded-none px-2.5 text-xs font-sans gap-1.5"
+              className="h-7 rounded-md px-2.5 text-xs font-sans gap-1.5"
             >
               <RotateCcw className="size-3" />
               Reset Frame
@@ -483,7 +483,7 @@ export function ThumbnailSelectionDialog({
               variant="outline"
               size="sm"
               onClick={handleResetFullFrame}
-              className="h-7 rounded-none px-2.5 text-xs font-sans gap-1.5"
+              className="h-7 rounded-md px-2.5 text-xs font-sans gap-1.5"
             >
               <Maximize2 className="size-3" />
               Full Preview
@@ -494,7 +494,7 @@ export function ThumbnailSelectionDialog({
         {/* Main Workspace: Interactive Crop Stage + Live Hub Card Preview */}
         {image && (
           <div className="flex flex-col md:flex-row gap-3 items-stretch">
-            <div className="flex-1 min-w-0 max-h-[58vh] overflow-auto border border-border bg-zinc-950 p-3 flex items-center justify-center">
+            <div className="flex-1 min-w-0 max-h-[58vh] overflow-auto rounded-md border border-border bg-muted/40 p-3 flex items-center justify-center">
               <div
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
@@ -522,7 +522,7 @@ export function ThumbnailSelectionDialog({
 
                 {selection && selection.width > 0 && selection.height > 0 && (
                   <div
-                    className="pointer-events-none absolute border border-white/95 shadow-[0_0_0_9999px_rgba(9,9,11,0.62)] transition-none"
+                    className="pointer-events-none absolute border border-primary shadow-[0_0_0_9999px_oklch(0_0_0/0.6)] transition-none"
                     style={{
                       left: selection.left,
                       top: selection.top,
@@ -533,10 +533,10 @@ export function ThumbnailSelectionDialog({
                     {/* Rule-of-thirds guides while dragging */}
                     {isDragging && (
                       <>
-                        <div className="absolute inset-y-0 left-1/3 w-px bg-white/25" />
-                        <div className="absolute inset-y-0 left-2/3 w-px bg-white/25" />
-                        <div className="absolute inset-x-0 top-1/3 h-px bg-white/25" />
-                        <div className="absolute inset-x-0 top-2/3 h-px bg-white/25" />
+                        <div className="absolute inset-y-0 left-1/3 w-px bg-primary/40" />
+                        <div className="absolute inset-y-0 left-2/3 w-px bg-primary/40" />
+                        <div className="absolute inset-x-0 top-1/3 h-px bg-primary/40" />
+                        <div className="absolute inset-x-0 top-2/3 h-px bg-primary/40" />
                       </>
                     )}
 
@@ -559,13 +559,13 @@ export function ThumbnailSelectionDialog({
                   </span>
                   <Badge
                     variant="secondary"
-                    className="rounded-none px-1.5 py-0 h-4 text-[10px] font-sans"
+                    className="rounded-md px-1.5 py-0 h-4 text-[10px] font-sans"
                   >
                     {aspectPreset === "free" ? "Free" : aspectPreset}
                   </Badge>
                 </div>
 
-                <div className="aspect-[4/3] w-full overflow-hidden border border-border/70 bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950 flex items-center justify-center">
+                <div className="aspect-[4/3] w-full overflow-hidden rounded-md border border-border/70 bg-muted/40 flex items-center justify-center">
                   <canvas
                     ref={previewCanvasRef}
                     className="h-full w-full block"
@@ -585,7 +585,7 @@ export function ThumbnailSelectionDialog({
               <div className="border-t border-border/60 pt-2 text-[11px] text-muted-foreground font-sans space-y-1">
                 <div className="flex items-center justify-between">
                   <span>Export Format</span>
-                  <span className="font-mono text-[10px] text-foreground">PNG</span>
+                  <span className="font-sans text-[10px] font-medium text-foreground">PNG</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>Resolution</span>
@@ -608,7 +608,7 @@ export function ThumbnailSelectionDialog({
               variant="outline"
               onClick={handleCopyPng}
               disabled={!hasValidSelection}
-              className="rounded-none font-sans gap-1.5"
+              className="rounded-md font-sans gap-1.5"
             >
               {exportFeedback === "copied" ? (
                 <Check className="size-3.5 text-emerald-500" />
@@ -622,7 +622,7 @@ export function ThumbnailSelectionDialog({
               variant="outline"
               onClick={handleDownloadPng}
               disabled={!hasValidSelection}
-              className="rounded-none font-sans gap-1.5"
+              className="rounded-md font-sans gap-1.5"
             >
               {exportFeedback === "downloaded" ? (
                 <Check className="size-3.5 text-emerald-500" />
@@ -638,7 +638,7 @@ export function ThumbnailSelectionDialog({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="rounded-none font-sans"
+              className="rounded-md font-sans"
             >
               Cancel
             </Button>
@@ -646,7 +646,7 @@ export function ThumbnailSelectionDialog({
               type="button"
               onClick={confirm}
               disabled={!hasValidSelection}
-              className="rounded-none font-sans gap-1.5"
+              className="rounded-md font-sans gap-1.5"
             >
               <Check className="size-3.5" />
               Save Thumbnail

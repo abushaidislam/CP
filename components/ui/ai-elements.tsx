@@ -213,7 +213,7 @@ export function Reasoning({
   return (
     <div
       className={cn(
-        "w-full my-1.5 rounded-none border border-border/80 bg-card/60 overflow-hidden select-none font-sans transition-colors",
+        "w-full my-1.5 rounded-lg border border-border/80 bg-card/60 overflow-hidden select-none font-sans transition-colors",
         isStreaming && "border-primary/40 bg-card/85",
         className
       )}
@@ -226,11 +226,11 @@ export function Reasoning({
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
             {isStreaming ? (
-              <div className="flex size-5 shrink-0 items-center justify-center rounded-none border border-primary/40 bg-primary/10 text-primary">
+              <div className="flex size-5 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-primary">
                 <Loader2 className="size-3 animate-spin" />
               </div>
             ) : (
-              <div className="flex size-5 shrink-0 items-center justify-center rounded-none border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">
+              <div className="flex size-5 shrink-0 items-center justify-center rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">
                 <CheckCircle2 className="size-3" />
               </div>
             )}
@@ -259,7 +259,7 @@ export function Reasoning({
             <Badge
               variant="outline"
               className={cn(
-                "rounded-none px-1.5 py-0 text-[9px] font-mono tabular-nums border-border/80",
+                "rounded-md px-1.5 py-0 text-[9px] font-sans tabular-nums border-border/80",
                 isStreaming
                   ? "bg-primary/10 text-primary border-primary/30"
                   : "bg-background/80 text-muted-foreground"
@@ -271,10 +271,13 @@ export function Reasoning({
             </Badge>
 
             {durationSeconds !== undefined && durationSeconds > 0 && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-border/70 bg-background/80 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <Badge
+                variant="outline"
+                className="rounded-md px-1.5 py-0 text-[10px] font-sans text-muted-foreground tabular-nums bg-background/80 border-border/70"
+              >
                 <Clock className="size-2.5 text-muted-foreground/70" />
                 {durationSeconds}s
-              </span>
+              </Badge>
             )}
 
             <div className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground group-hover/trigger:text-foreground font-sans pl-0.5">
@@ -363,7 +366,7 @@ export function Reasoning({
                     {/* Left Step Status / Category Box */}
                     <div
                       className={cn(
-                        "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-none border text-[10px] font-mono",
+                        "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border text-[10px] font-sans",
                         isRunning
                           ? "border-primary/50 bg-primary/15 text-primary"
                           : isDone
@@ -383,7 +386,7 @@ export function Reasoning({
                       {/* Step Header Row: Index + Title + Detail / Status Badge */}
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="font-mono text-[10px] font-semibold text-muted-foreground/75 shrink-0">
+                          <span className="font-sans tabular-nums text-[10px] font-semibold text-muted-foreground/75 shrink-0">
                             {stepNum}
                           </span>
                           <span
@@ -404,7 +407,7 @@ export function Reasoning({
                           {st.detail && (
                             <Badge
                               variant="outline"
-                              className="rounded-none px-1.5 py-0 text-[9px] font-mono font-normal text-muted-foreground bg-muted/30 border-border/70"
+                              className="rounded-md px-1.5 py-0 text-[9px] font-mono font-normal text-muted-foreground bg-muted/30 border-border/70"
                             >
                               {st.detail}
                             </Badge>
@@ -446,7 +449,7 @@ export function Reasoning({
                             >
                               <span
                                 className={cn(
-                                  "size-1 rounded-none shrink-0",
+                                  "size-1 rounded-full shrink-0",
                                   isRunning ? "bg-primary animate-ping" : "bg-emerald-500"
                                 )}
                               />
@@ -676,7 +679,7 @@ export function ChangeApprovalCard({
   return (
     <div
       className={cn(
-        "mt-3 rounded-none border bg-card/80 overflow-hidden transition-all font-sans select-none",
+        "mt-3 rounded-lg border bg-card/80 overflow-hidden transition-all font-sans select-none",
         approvalStatus === "pending" && "border-border",
         approvalStatus === "approved" && "border-emerald-500/35 bg-emerald-500/[0.02]",
         approvalStatus === "rejected" && "border-border/50 opacity-75",
@@ -704,7 +707,7 @@ export function ChangeApprovalCard({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 font-mono text-[10px] px-1.5 py-0.5 rounded-none bg-background border border-border/70">
+          <div className="flex items-center gap-1.5 font-sans tabular-nums text-[10px] px-1.5 py-0.5 rounded-md bg-background border border-border/70">
             <span className="text-emerald-500 font-medium">
               +{totalStats.added}
             </span>
@@ -718,7 +721,7 @@ export function ChangeApprovalCard({
             variant="ghost"
             size="sm"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground font-sans gap-1 rounded-none border border-transparent hover:border-border/70"
+            className="h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground font-sans gap-1 rounded-md border border-transparent hover:border-border/70"
           >
             <Eye className="size-3" />
             <span>{isExpanded ? "Hide diff" : "Inspect diff"}</span>
@@ -755,13 +758,13 @@ export function ChangeApprovalCard({
                 </span>
                 <Badge
                   variant="secondary"
-                  className="rounded-none text-[9px] py-0 px-1.5 font-normal font-sans"
+                  className="rounded-md text-[9px] py-0 px-1.5 font-normal font-sans"
                 >
                   {approvalStatus === "approved" ? "Applied" : "Modified"}
                 </Badge>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 font-mono text-[10px]">
+              <div className="flex items-center gap-2 shrink-0 font-sans tabular-nums text-[10px]">
                 <span className="text-emerald-500">+{st?.added || 0}</span>
                 <span className="text-rose-400">-{st?.removed || 0}</span>
               </div>
@@ -781,7 +784,7 @@ export function ChangeApprovalCard({
                 <Badge
                   key={dep}
                   variant="outline"
-                  className="rounded-none text-[9px] py-0 px-1.5 font-mono text-foreground border-border/70"
+                  className="rounded-md text-[9px] py-0 px-1.5 font-mono text-foreground border-border/70"
                 >
                   {dep}
                 </Badge>
@@ -803,7 +806,7 @@ export function ChangeApprovalCard({
                   variant={selectedFile === fname ? "secondary" : "ghost"}
                   size="sm"
                   onClick={() => setSelectedFile(fname)}
-                  className="h-6 px-2 text-[10px] font-mono rounded-none"
+                  className="h-6 px-2 text-[10px] font-mono rounded-md"
                 >
                   {fname}
                 </Button>
@@ -815,7 +818,7 @@ export function ChangeApprovalCard({
                 variant={viewMode === "diff" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setViewMode("diff")}
-                className="h-6 px-2 text-[10px] font-sans rounded-none"
+                className="h-6 px-2 text-[10px] font-sans rounded-md"
               >
                 Diff
               </Button>
@@ -823,7 +826,7 @@ export function ChangeApprovalCard({
                 variant={viewMode === "full" ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setViewMode("full")}
-                className="h-6 px-2 text-[10px] font-sans rounded-none"
+                className="h-6 px-2 text-[10px] font-sans rounded-md"
               >
                 Full File
               </Button>
@@ -831,7 +834,7 @@ export function ChangeApprovalCard({
                 variant="ghost"
                 size="sm"
                 onClick={handleCopyActiveFile}
-                className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground font-sans gap-1 rounded-none"
+                className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground font-sans gap-1 rounded-md"
               >
                 {copied ? (
                   <>
@@ -922,7 +925,7 @@ export function ChangeApprovalCard({
                 variant="outline"
                 size="sm"
                 onClick={onReject}
-                className="h-7 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground gap-1 rounded-none font-sans"
+                className="h-7 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans"
               >
                 <X className="size-3" />
                 <span>Reject</span>
@@ -932,7 +935,7 @@ export function ChangeApprovalCard({
                 variant="default"
                 size="sm"
                 onClick={onApprove}
-                className="h-7 px-3 text-xs font-medium gap-1.5 rounded-none font-sans"
+                className="h-7 px-3 text-xs font-medium gap-1.5 rounded-md font-sans"
               >
                 <Check className="size-3.5" />
                 <span>Approve & Apply</span>
@@ -959,7 +962,7 @@ export function ChangeApprovalCard({
                   variant="ghost"
                   size="sm"
                   onClick={() => setConfirmRevert(false)}
-                  className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground font-sans rounded-none"
+                  className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground font-sans rounded-md"
                 >
                   Cancel
                 </Button>
@@ -970,7 +973,7 @@ export function ChangeApprovalCard({
                     setConfirmRevert(false);
                     onRevert();
                   }}
-                  className="h-6 px-2 text-[10px] font-sans rounded-none gap-1"
+                  className="h-6 px-2 text-[10px] font-sans rounded-md gap-1"
                 >
                   <RotateCcw className="size-2.5" />
                   <span>Confirm Revert</span>
@@ -983,7 +986,7 @@ export function ChangeApprovalCard({
                     variant="outline"
                     size="sm"
                     onClick={onSaveCheckpoint}
-                    className="h-6.5 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-none font-sans shrink-0"
+                    className="h-6.5 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans shrink-0"
                   >
                     <BookmarkPlus className="size-3" />
                     <span className="hidden @[380px]:inline">Checkpoint</span>
@@ -993,7 +996,7 @@ export function ChangeApprovalCard({
                   variant="outline"
                   size="sm"
                   onClick={() => setConfirmRevert(true)}
-                  className="h-6.5 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-none font-sans shrink-0"
+                  className="h-6.5 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans shrink-0"
                 >
                   <RotateCcw className="size-3" />
                   <span>Revert</span>
@@ -1013,7 +1016,7 @@ export function ChangeApprovalCard({
               variant="outline"
               size="sm"
               onClick={onApprove}
-              className="h-6.5 px-2.5 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-none font-sans shrink-0"
+              className="h-6.5 px-2.5 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans shrink-0"
             >
               <Code2 className="size-3" />
               <span>Approve Anyway</span>
@@ -1255,7 +1258,7 @@ export function AttachCodeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg font-sans">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <div className="flex size-7 items-center justify-center rounded-md bg-muted border border-border/60">
@@ -1417,7 +1420,7 @@ export function ImagePreviewDialog({
 
   return (
     <Dialog open={!!image} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl font-sans p-4">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-4">
         <DialogHeader>
           <div className="flex items-center justify-between">
             <DialogTitle className="text-xs font-medium text-foreground truncate max-w-[80%] font-sans">
@@ -1469,7 +1472,7 @@ export function CodePreviewDialog({
 
   return (
     <Dialog open={!!snippet} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl font-sans">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans">
         <DialogHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -1789,7 +1792,7 @@ export function PromptInput({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "@container relative flex flex-col rounded-none border border-border bg-background/95 shadow-2xs transition-all duration-150 focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/20 focus-within:bg-background",
+        "@container relative flex flex-col rounded-lg border border-border bg-background/95 shadow-2xs transition-all duration-150 focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/20 focus-within:bg-background",
         isDragOver && "border-primary ring-2 ring-primary/20 bg-primary/5",
         className
       )}
@@ -1811,12 +1814,12 @@ export function PromptInput({
                 variant={idx === selectedSlashIndex ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => handleSelectCommand(cmd)}
-                className="w-full h-auto justify-between items-center px-2 py-1.5 rounded-none text-left font-sans"
+                className="w-full h-auto justify-between items-center px-2 py-1.5 rounded-md text-left font-sans"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <Badge
                     variant="outline"
-                    className="rounded-none font-mono text-[10px] px-1.5 py-0 text-primary border-primary/30 bg-primary/5 shrink-0"
+                    className="rounded-md font-mono text-[10px] px-1.5 py-0 text-primary border-primary/30 bg-primary/5 shrink-0"
                   >
                     {cmd.command}
                   </Badge>
@@ -1845,7 +1848,7 @@ export function PromptInput({
           {hasAttachments && (
             <Badge
               variant="secondary"
-              className="rounded-none px-1.5 py-0 text-[10px] font-sans tabular-nums"
+              className="rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums"
             >
               {attachedImages.length + attachedCodeSnippets.length} attached
             </Badge>
@@ -1866,7 +1869,7 @@ export function PromptInput({
           {attachedImages.map((img) => (
             <div
               key={img.id}
-              className="group relative flex items-center gap-2 rounded-none border border-border/80 bg-card/90 p-1.5 pr-2 hover:bg-muted/60 transition-colors min-w-0"
+              className="group relative flex items-center gap-2 rounded-md border border-border/80 bg-card/90 p-1.5 pr-2 hover:bg-muted/60 transition-colors min-w-0"
             >
               {/* Thumbnail image with preview zoom on click */}
               <Button
@@ -1875,7 +1878,7 @@ export function PromptInput({
                 size="icon-sm"
                 onClick={() => onPreviewImage?.(img)}
                 title="Click to preview image"
-                className="relative size-7 p-0 shrink-0 overflow-hidden rounded-none border border-border/70 cursor-pointer"
+                className="relative size-7 p-0 shrink-0 overflow-hidden rounded-sm border border-border/70 cursor-pointer"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -1909,7 +1912,7 @@ export function PromptInput({
                     e.stopPropagation();
                     onRemoveImage(img.id);
                   }}
-                  className="size-5 rounded-none p-0 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
+                  className="size-5 rounded-sm p-0 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
                   title="Remove image"
                 >
                   <X className="size-3" />
@@ -1923,14 +1926,14 @@ export function PromptInput({
           {attachedCodeSnippets.map((snip) => (
             <div
               key={snip.id}
-              className="group relative flex items-center gap-2 rounded-none border border-border/80 bg-card/90 px-2 py-1.5 hover:bg-muted/60 transition-colors min-w-0"
+              className="group relative flex items-center gap-2 rounded-md border border-border/80 bg-card/90 px-2 py-1.5 hover:bg-muted/60 transition-colors min-w-0"
             >
               <div
                 onClick={() => onPreviewCodeSnippet?.(snip)}
                 className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
                 title={snip.title}
               >
-                <div className="flex size-6 shrink-0 items-center justify-center rounded-none border border-border/70 bg-muted/50">
+                <div className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-border/70 bg-muted/50">
                   <Code2 className="size-3 text-muted-foreground" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -1954,7 +1957,7 @@ export function PromptInput({
                     e.stopPropagation();
                     onRemoveCodeSnippet(snip.id);
                   }}
-                  className="size-5 rounded-none p-0 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
+                  className="size-5 rounded-sm p-0 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
                   title="Remove code snippet"
                 >
                   <X className="size-3" />
@@ -1994,7 +1997,7 @@ export function PromptInput({
                 variant={showSlashMenu ? "secondary" : "outline"}
                 size="sm"
                 onClick={() => setShowSlashMenu((prev) => !prev)}
-                className="h-6.5 gap-1 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-none shrink-0"
+                className="h-6.5 gap-1 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
               >
                 <Slash className="size-3 shrink-0" />
                 <span className="hidden @[380px]:inline">Commands</span>
@@ -2014,7 +2017,7 @@ export function PromptInput({
                   variant="outline"
                   size="sm"
                   onClick={onAttachImageClick}
-                  className="h-6.5 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-none shrink-0"
+                  className="h-6.5 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
                 >
                   <ImagePlus className="size-3.5 shrink-0" />
                   <span>Image</span>
@@ -2035,7 +2038,7 @@ export function PromptInput({
                   variant="outline"
                   size="sm"
                   onClick={onAttachCodeClick}
-                  className="h-6.5 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-none shrink-0"
+                  className="h-6.5 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
                 >
                   <Code2 className="size-3.5 shrink-0" />
                   <span className="hidden @[360px]:inline">Code</span>
@@ -2057,7 +2060,7 @@ export function PromptInput({
                   size="sm"
                   onClick={onOpenRegistryRefsClick}
                   className={cn(
-                    "h-6.5 gap-1.5 px-2 text-[11px] font-normal font-sans rounded-none shrink-0 transition-colors",
+                    "h-6.5 gap-1.5 px-2 text-[11px] font-normal font-sans rounded-md shrink-0 transition-colors",
                     registryRefActive
                       ? "border-primary/45 bg-primary/10 text-foreground hover:bg-primary/15"
                       : "text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70"
@@ -2078,7 +2081,7 @@ export function PromptInput({
 
         <div className="flex items-center gap-2 shrink-0 ml-auto">
           <span className="text-[10px] text-muted-foreground/70 hidden @[420px]:inline-flex items-center gap-1 font-sans">
-            <kbd className="px-1 py-0.5 rounded-none bg-muted font-mono text-[9px] border border-border/60">
+            <kbd className="px-1 py-0.5 rounded-sm bg-muted font-mono text-[9px] border border-border/60">
               Enter
             </kbd>
             <span>to send</span>
@@ -2090,7 +2093,7 @@ export function PromptInput({
               variant="destructive"
               size="sm"
               onClick={onStop}
-              className="h-6.5 px-2.5 gap-1 rounded-none shrink-0 font-sans text-[11px] font-medium shadow-none"
+              className="h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium shadow-none"
               title="Stop AI generation"
             >
               <Square className="size-3 fill-current shrink-0" />
@@ -2104,7 +2107,7 @@ export function PromptInput({
               onClick={onSubmit}
               disabled={!canSubmit}
               className={cn(
-                "h-6.5 px-2.5 gap-1 rounded-none shrink-0 font-sans text-[11px] font-medium transition-all duration-150 shadow-none",
+                "h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium transition-all duration-150 shadow-none",
                 canSubmit
                   ? "bg-primary text-primary-foreground hover:bg-primary/90"
                   : "opacity-45"

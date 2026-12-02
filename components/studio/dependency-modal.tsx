@@ -156,16 +156,16 @@ export function DependencyModal() {
 
   return (
     <Dialog open={isDependencyModalOpen} onOpenChange={setDependencyModalOpen}>
-      <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col border border-border bg-card p-0 gap-0 rounded-none font-sans">
+      <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col border border-border bg-card p-0 gap-0 rounded-md font-sans">
         {/* Architectural Header Bar */}
         <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
           <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-none">
+            <Badge variant="eyebrow" className="rounded-md">
               ESM MODULE REGISTRY
             </Badge>
           </div>
           <div className="flex items-start gap-3 mt-1.5">
-            <div className="flex size-9 items-center justify-center rounded-none border border-border bg-background text-foreground shrink-0 mt-0.5">
+            <div className="flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shrink-0 mt-0.5">
               <Package className="size-4" />
             </div>
             <div>
@@ -173,7 +173,7 @@ export function DependencyModal() {
                 <DialogTitle className="text-base font-semibold tracking-tight text-foreground">
                   Dependency Manager
                 </DialogTitle>
-                <Badge variant="outline" className="rounded-none text-[10px]">
+                <Badge variant="outline" className="rounded-md text-[10px]">
                   {dependencies.length} Active
                 </Badge>
               </div>
@@ -187,11 +187,11 @@ export function DependencyModal() {
         {/* Scrollable Body */}
         <div className="px-6 py-5 space-y-4">
           {/* Smart Code Import Sync Bar */}
-          <div className="rounded-none border border-border bg-background p-3 text-xs">
+          <div className="rounded-md border border-border bg-background p-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[11px]">
                 <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <span className="size-1.5 rounded-none bg-primary" />
+                  <span className="size-1.5 rounded-md bg-primary" />
                   Code references: <strong className="text-foreground">{codeImports.length}</strong>
                 </span>
                 <Separator orientation="vertical" className="h-3" />
@@ -212,7 +212,7 @@ export function DependencyModal() {
                     variant="default"
                     size="sm"
                     onClick={handleSyncWithCode}
-                    className="rounded-none h-6 px-2.5 text-[11px] gap-1"
+                    className="rounded-md h-6 px-2.5 text-[11px] gap-1"
                   >
                     <Sparkles className="size-3" />
                     <span>Auto-Sync ({missingImports.length})</span>
@@ -224,7 +224,7 @@ export function DependencyModal() {
                     variant="ghost"
                     size="sm"
                     onClick={handlePruneUnused}
-                    className="rounded-none h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                    className="rounded-md h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
                     title="Remove packages not imported in current code"
                   >
                     <FolderMinus className="size-3 mr-1" />
@@ -257,7 +257,7 @@ export function DependencyModal() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search npm registry (e.g. vaul, recharts, @radix-ui/react-tooltip)..."
-                  className="pl-9 pr-8 h-9 text-xs rounded-none bg-background border-border"
+                  className="pl-9 pr-8 h-9 text-xs rounded-md bg-background border-border"
                 />
                 {isSearching && (
                   <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground animate-spin pointer-events-none" />
@@ -268,7 +268,7 @@ export function DependencyModal() {
                 variant="default"
                 size="sm"
                 disabled={!searchQuery.trim()}
-                className="rounded-none h-9 px-3.5 text-xs"
+                className="rounded-md h-9 px-3.5 text-xs"
               >
                 <Plus className="size-3.5" />
                 <span>Add</span>
@@ -287,7 +287,7 @@ export function DependencyModal() {
 
             {/* Live Search Results Dropdown Overlay */}
             {searchResults.length > 0 && (
-              <div className="absolute left-0 right-0 top-10 z-50 max-h-56 overflow-y-auto rounded-none border border-border bg-popover p-1 shadow-xl animate-in fade-in">
+              <div className="absolute left-0 right-0 top-10 z-50 max-h-56 overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-xl animate-in fade-in">
                 <div className="px-2.5 py-1 text-[10px] font-mono uppercase text-muted-foreground">
                   NPM Search Results ({searchResults.length})
                 </div>
@@ -297,14 +297,14 @@ export function DependencyModal() {
                   return (
                     <div
                       key={result.name}
-                      className="flex items-center justify-between rounded-none p-2 hover:bg-accent transition-colors duration-150"
+                      className="flex items-center justify-between rounded-md p-2 hover:bg-accent transition-colors duration-150"
                     >
                       <div className="flex-1 pr-3 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-xs font-semibold text-foreground truncate">
                             {result.name}
                           </span>
-                          <Badge variant="outline" className="rounded-none text-[9px] px-1 py-0 font-mono">
+                          <Badge variant="outline" className="rounded-sm text-[9px] px-1 py-0 font-sans">
                             v{result.version}
                           </Badge>
                         </div>
@@ -318,7 +318,7 @@ export function DependencyModal() {
                           href={result.npmUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-none p-1 text-muted-foreground hover:text-foreground transition-colors"
+                          className="rounded-md p-1 text-muted-foreground hover:text-foreground transition-colors"
                           title="View on npmjs.com"
                         >
                           <ExternalLink className="size-3.5" />
@@ -328,7 +328,7 @@ export function DependencyModal() {
                           variant={isInstalled ? "secondary" : "default"}
                           size="sm"
                           onClick={() => toggleDependency(result.name)}
-                          className="rounded-none h-7 px-2.5 text-xs"
+                          className="rounded-md h-7 px-2.5 text-xs"
                         >
                           {isInstalled ? (
                             <>
@@ -362,7 +362,7 @@ export function DependencyModal() {
                   size="sm"
                   type="button"
                   onClick={clearAllDependencies}
-                  className="rounded-none h-5 px-1.5 text-[10px] text-muted-foreground hover:text-destructive cursor-pointer font-sans"
+                  className="rounded-md h-5 px-1.5 text-[10px] text-muted-foreground hover:text-destructive cursor-pointer font-sans"
                 >
                   Clear all
                 </Button>
@@ -377,10 +377,10 @@ export function DependencyModal() {
                     <Badge
                       key={dep}
                       variant="outline"
-                      className="group flex items-center gap-1.5 rounded-none bg-background px-2.5 py-1 text-xs text-foreground font-normal border-border"
+                      className="group flex items-center gap-1.5 rounded-md bg-background px-2.5 py-1 text-xs text-foreground font-normal border-border"
                     >
                       <span
-                        className={`size-1.5 rounded-none ${
+                        className={`size-1.5 rounded-md ${
                           isUsedInCode ? "bg-emerald-500" : "bg-muted-foreground/50"
                         }`}
                         title={isUsedInCode ? "Referenced in TSX code" : "Not imported in code"}
@@ -392,7 +392,7 @@ export function DependencyModal() {
                         size="icon"
                         type="button"
                         onClick={() => removeDependency(dep)}
-                        className="size-4 rounded-none p-0 ml-1 text-muted-foreground hover:text-destructive cursor-pointer"
+                        className="size-4 rounded-md p-0 ml-1 text-muted-foreground hover:text-destructive cursor-pointer"
                         title={`Remove ${dep}`}
                         aria-label={`Remove package ${dep}`}
                       >
@@ -417,7 +417,7 @@ export function DependencyModal() {
               </span>
 
               <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-                <TabsList className="h-6 p-0.5 rounded-none border border-border bg-muted/60">
+                <TabsList className="h-6 p-0.5 rounded-md border border-border bg-muted/60">
                   {[
                     { id: "all", label: "All" },
                     { id: "animation", label: "Animation" },
@@ -429,7 +429,7 @@ export function DependencyModal() {
                     <TabsTrigger
                       key={cat.id}
                       value={cat.id}
-                      className="h-5 px-2 text-[10px] rounded-none data-[state=active]:bg-background"
+                      className="h-5 px-2 text-[10px] rounded-md data-[state=active]:bg-background"
                     >
                       {cat.label}
                     </TabsTrigger>
@@ -439,7 +439,7 @@ export function DependencyModal() {
             </div>
 
             {/* Connected Hairline Curated Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border max-h-52 overflow-y-auto rounded-none">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border max-h-52 overflow-y-auto rounded-md">
               {filteredCurated.map((pkg) => {
                 const isInstalled = dependencies.includes(pkg.name);
                 const isUsedInCode = codeImports.includes(pkg.name);
@@ -452,7 +452,7 @@ export function DependencyModal() {
                     aria-pressed={isInstalled}
                     onClick={() => toggleDependency(pkg.name)}
                     className={cn(
-                      "h-auto w-full whitespace-normal overflow-hidden text-left flex cursor-pointer items-start justify-between rounded-none p-3 transition-colors select-none",
+                      "h-auto w-full whitespace-normal overflow-hidden text-left flex cursor-pointer items-start justify-between rounded-md p-3 transition-colors select-none",
                       isInstalled
                         ? "bg-muted/80 text-foreground ring-1 ring-inset ring-primary"
                         : "bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground"
@@ -464,12 +464,12 @@ export function DependencyModal() {
                           {pkg.name}
                         </span>
                         {isInstalled && (
-                          <Badge variant="blue" className="rounded-none text-[9px] px-1 py-0">
+                          <Badge variant="blue" className="rounded-md text-[9px] px-1 py-0">
                             Active
                           </Badge>
                         )}
                         {isUsedInCode && (
-                          <Badge variant="success" className="rounded-none text-[9px] px-1 py-0">
+                          <Badge variant="success" className="rounded-md text-[9px] px-1 py-0">
                             In Code
                           </Badge>
                         )}
@@ -494,7 +494,7 @@ export function DependencyModal() {
         </div>
 
         {/* Sticky Architectural Footer */}
-        <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-between border-t border-border px-6 py-3.5 bg-card/95 backdrop-blur-xs">
+        <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-between border-t border-border px-6 py-3.5 bg-card/95 ">
           <div className="text-[11px] text-muted-foreground">
             Runtime CDN: <span className="text-foreground font-medium">esm.sh (React 19)</span>
           </div>
@@ -502,7 +502,7 @@ export function DependencyModal() {
             variant="default"
             size="sm"
             onClick={() => setDependencyModalOpen(false)}
-            className="rounded-none px-5 h-8 text-xs font-medium"
+            className="rounded-md px-5 h-8 text-xs font-medium"
           >
             Done
           </Button>

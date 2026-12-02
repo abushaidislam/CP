@@ -229,7 +229,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
           <div className="fixed inset-0 z-50 cursor-col-resize select-none bg-transparent" />
         )}
 
-        {/* Workspace Split Area (Editor + Splitter + Canvas) */}
+        {/* Workspace Split Area (Editor + Splitter + Canvas + Docked AI Copilot) */}
         <div className="relative flex flex-1 overflow-hidden">
           {/* Editor Column */}
           <div
@@ -240,7 +240,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
               mobileTab === "editor" ? "flex w-full" : "hidden"
             } md:flex ${
               layoutMode === "editor"
-                ? "md:w-full"
+                ? "md:flex-1"
                 : layoutMode === "preview"
                 ? "md:hidden"
                 : "md:w-[var(--split-width)]"
@@ -279,7 +279,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
             >
               <div
                 className={`h-full w-px transition-colors duration-150 ease-smooth-out ${
-                  isDragging ? "bg-primary shadow-[0_0_8px_rgba(0,112,243,0.5)]" : "bg-border group-hover:bg-primary"
+                  isDragging ? "bg-primary shadow-sm" : "bg-border group-hover:bg-primary"
                 }`}
               />
             </div>
@@ -298,21 +298,19 @@ export function StudioContainer(props: StudioContainerProps = {}) {
             <CanvasPreview iframeRef={iframeRef} />
           </div>
 
-          {/* Desktop AI Assistant Slide-over with AnimatePresence */}
-          <AnimatePresence>
+          {/* Desktop AI Assistant Docked Right-Hand Pane */}
+          <AnimatePresence initial={false}>
             {isAiPanelOpen && (
               <motion.div
                 key="desktop-ai-copilot-drawer"
-                initial={{ x: "100%", opacity: 0.8 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: "100%", opacity: 0.8 }}
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: "auto", opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
                 transition={{
-                  type: "spring",
-                  damping: 30,
-                  stiffness: 320,
-                  mass: 0.8,
+                  duration: 0.22,
+                  ease: [0.22, 1, 0.36, 1],
                 }}
-                className="hidden md:flex absolute top-0 right-0 bottom-0 z-30 shadow-2xl max-w-[calc(100vw-48px)]"
+                className="hidden md:flex h-full shrink-0 overflow-hidden bg-background"
               >
                 <AiAssistantPanel
                   isMobile={false}

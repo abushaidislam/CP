@@ -633,18 +633,18 @@ export function RepoSyncModal() {
 
   return (
     <Dialog open={isOpen} onOpenChange={setRepoSyncModalOpen}>
-      <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col border border-border bg-card p-0 gap-0 rounded-none overflow-hidden font-sans">
+      <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col border border-border bg-card p-0 gap-0 rounded-lg overflow-y-auto overflow-x-hidden font-sans">
         {/* Architectural Header Bar (Fixed) */}
         <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <Badge variant="eyebrow" className="rounded-none font-mono">
+            <Badge variant="eyebrow" className="rounded-sm font-sans">
               REPO STORAGE &amp; EXPORT PIPELINE
             </Badge>
             <div className="flex items-center gap-1.5">
               {repoGitInfo?.branch && (
                 <Badge
                   variant="outline"
-                  className="rounded-none text-[10px] py-0 px-1.5 font-mono text-muted-foreground border-border/80 bg-background gap-1"
+                  className="rounded-md text-[10px] py-0 px-1.5 font-sans text-muted-foreground border-border/80 bg-background gap-1"
                 >
                   <GitBranch className="size-2.5 text-primary" />
                   <span>{repoGitInfo.branch}</span>
@@ -653,7 +653,7 @@ export function RepoSyncModal() {
               <Badge
                 variant="secondary"
                 className={cn(
-                  "rounded-none text-[10px] py-0 px-1.5 font-sans font-medium",
+                  "rounded-md text-[10px] py-0 px-1.5 font-sans font-medium",
                   isActiveSavedInRepo
                     ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
                     : "bg-amber-500/15 text-amber-500 border border-amber-500/30"
@@ -667,7 +667,7 @@ export function RepoSyncModal() {
           </div>
 
           <div className="flex items-start gap-3 mt-1.5">
-            <div className="flex size-9 items-center justify-center rounded-none border border-border bg-background text-foreground shrink-0 mt-0.5">
+            <div className="flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shrink-0 mt-0.5">
               <FolderGit2 className="size-4 text-primary" />
             </div>
             <div className="min-w-0 flex-1">
@@ -693,17 +693,17 @@ export function RepoSyncModal() {
         >
           {/* Mode Switcher Strip (Fixed) */}
           <div className="shrink-0 border-b border-border bg-background/60 px-6 py-2.5 flex items-center justify-between gap-3">
-            <TabsList className="h-8 rounded-none border border-border bg-card p-0.5 font-sans shrink-0">
+            <TabsList className="h-8 rounded-md border border-border bg-card p-0.5 font-sans shrink-0">
               <TabsTrigger
                 value="repo"
-                className="rounded-none h-7 px-3 text-xs font-sans gap-1.5"
+                className="rounded-md h-7 px-3 text-xs font-sans gap-1.5"
               >
                 <FolderGit2 className="size-3.5 text-primary" />
                 <span>Project Repo &amp; Export</span>
               </TabsTrigger>
               <TabsTrigger
                 value="publish"
-                className="rounded-none h-7 px-3 text-xs font-sans gap-1.5"
+                className="rounded-md h-7 px-3 text-xs font-sans gap-1.5"
               >
                 <UploadCloud className="size-3.5 text-sky-500" />
                 <span>CLI Publish (21st.dev)</span>
@@ -811,7 +811,7 @@ export function RepoSyncModal() {
                     ? `Sync ${syncableComponentsCount} loaded components (${allComponentsCount - syncableComponentsCount} untouched repo components are already saved on disk)`
                     : `Sync all ${allComponentsCount} workspace components to project repo`
                 }
-                className="rounded-none h-8 gap-1.5 text-xs font-sans shrink-0"
+                className="rounded-md h-8 gap-1.5 text-xs font-sans shrink-0"
               >
                 {isSyncing ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -826,7 +826,7 @@ export function RepoSyncModal() {
                   variant="outline"
                   size="sm"
                   onClick={() => setRepoSyncModalOpen(false)}
-                  className="rounded-none h-8 px-3.5 text-xs font-sans"
+                  className="rounded-md h-8 px-3.5 text-xs font-sans"
                 >
                   Close
                 </Button>
@@ -836,7 +836,7 @@ export function RepoSyncModal() {
                   size="sm"
                   disabled={isSyncing}
                   onClick={handleSaveActiveToRepo}
-                  className="rounded-none h-8 gap-1.5 px-4 font-medium text-xs font-sans"
+                  className="rounded-md h-8 gap-1.5 px-4 font-medium text-xs font-sans"
                 >
                   {isSyncing ? (
                     <>
@@ -872,7 +872,7 @@ export function RepoSyncModal() {
                   variant="outline"
                   size="sm"
                   onClick={() => handleCopyFile("component.tsx", compCode)}
-                  className="rounded-none h-8 gap-1.5 text-xs font-sans"
+                  className="rounded-md h-8 gap-1.5 text-xs font-sans"
                 >
                   {copiedFileKey === "component.tsx" ? (
                     <Check className="size-3 text-emerald-500" />
@@ -885,7 +885,7 @@ export function RepoSyncModal() {
                   variant="ghost"
                   size="sm"
                   asChild
-                  className="rounded-none h-8 gap-1.5 text-xs font-sans text-muted-foreground hover:text-foreground"
+                  className="rounded-md h-8 gap-1.5 text-xs font-sans text-muted-foreground hover:text-foreground"
                 >
                   <a href="https://21st.dev" target="_blank" rel="noreferrer">
                     <span>Visit 21st.dev</span>
@@ -899,7 +899,7 @@ export function RepoSyncModal() {
                   variant="outline"
                   size="sm"
                   onClick={() => setRepoSyncModalOpen(false)}
-                  className="rounded-none h-8 px-3.5 text-xs font-sans"
+                  className="rounded-md h-8 px-3.5 text-xs font-sans"
                 >
                   Close
                 </Button>
@@ -907,7 +907,7 @@ export function RepoSyncModal() {
                   variant="default"
                   size="sm"
                   onClick={handleCopyPublishCli}
-                  className="rounded-none h-8 gap-1.5 px-4 font-medium text-xs font-sans"
+                  className="rounded-md h-8 gap-1.5 px-4 font-medium text-xs font-sans"
                 >
                   {copiedPublishCli ? (
                     <Check className="size-3.5 text-emerald-400" />

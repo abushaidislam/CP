@@ -193,20 +193,22 @@ export function EditorPanel() {
           <div
             role="tablist"
             aria-label="Component source files"
-            className="relative flex items-center bg-muted/60 p-0.5 rounded-none border border-border/80 min-w-0 max-w-full overflow-x-auto scrollbar-none"
+            className="relative flex items-center bg-muted/60 p-0.5 rounded-md border border-border/80 min-w-0 max-w-full overflow-x-auto scrollbar-none"
           >
             {tabs.map((tab) => {
               const isActive = effectiveTab === tab.id || activeTab === tab.id;
               return (
-                <button
+                <Button
                   key={tab.id}
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   role="tab"
                   aria-selected={isActive}
                   aria-label={tab.label}
                   onClick={() => setActiveTab(tab.id as StudioFileName)}
                   className={cn(
-                    "relative z-10 flex h-6 shrink-0 items-center gap-1.5 px-2 @[420px]:px-2.5 text-xs font-sans whitespace-nowrap transition-colors cursor-pointer select-none rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "relative z-10 flex h-6 shrink-0 items-center gap-1.5 px-2 @[420px]:px-2.5 text-xs font-sans whitespace-nowrap transition-colors cursor-pointer select-none rounded-sm hover:bg-transparent",
                     isActive
                       ? "text-foreground font-medium"
                       : "text-muted-foreground hover:text-foreground"
@@ -215,21 +217,21 @@ export function EditorPanel() {
                   {isActive && (
                     <motion.div
                       layoutId="active-editor-file-tab-pill"
-                      className="absolute inset-0 rounded-none bg-background border border-border/80 shadow-2xs z-[-1]"
+                      className="absolute inset-0 rounded-sm bg-background border border-border/80 shadow-2xs z-[-1]"
                       transition={{ type: "spring", bounce: 0, duration: 0.2 }}
                     />
                   )}
                   <span className="shrink-0">{tab.icon}</span>
                   <span className="hidden @[420px]:inline font-mono text-[11px]">{tab.label}</span>
                   <span className="@[420px]:hidden font-mono text-[11px]">{tab.shortLabel}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
 
           <Badge
             variant="outline"
-            className="hidden @[540px]:inline-flex h-5 rounded-none px-1.5 text-[11px] font-sans font-normal text-muted-foreground border-border/60 bg-muted/30 tabular-nums whitespace-nowrap shrink-0"
+            className="hidden @[540px]:inline-flex h-5 rounded-md px-1.5 text-[11px] font-sans font-normal text-muted-foreground border-border/60 bg-muted/30 tabular-nums whitespace-nowrap shrink-0"
           >
             {lineCount} lines
           </Badge>
@@ -246,7 +248,7 @@ export function EditorPanel() {
                 onClick={handleFormat}
                 disabled={isFormatting}
                 aria-label="Format code with Prettier"
-                className="studio-icon-btn size-7 shrink-0 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+                className="studio-icon-btn size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
               >
                 {isFormatting ? (
                   <Loader2 className="size-3.5 animate-spin text-primary" />
@@ -271,14 +273,14 @@ export function EditorPanel() {
                 size="icon-sm"
                 onClick={() => setDependencyModalOpen(true)}
                 aria-label="Configure NPM packages"
-                className="studio-icon-btn relative hidden @[350px]:inline-flex size-7 shrink-0 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+                className="studio-icon-btn relative hidden @[350px]:inline-flex size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
               >
                 <Package className="size-3.5" />
                 <span className="sr-only">Packages</span>
                 {dependencies.length > 0 && (
                   <Badge
                     variant="secondary"
-                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-none px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
+                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
                   >
                     {dependencies.length}
                   </Badge>
@@ -298,7 +300,7 @@ export function EditorPanel() {
                 size="icon-sm"
                 onClick={resetCurrentTemplate}
                 aria-label="Reset template"
-                className="studio-icon-btn hidden @[500px]:inline-flex size-7 shrink-0 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+                className="studio-icon-btn hidden @[500px]:inline-flex size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw className="size-3.5" />
                 <span className="sr-only">Reset template</span>
@@ -317,7 +319,7 @@ export function EditorPanel() {
                   <Button
                     variant="outline"
                     size="icon-sm"
-                    className="studio-icon-btn size-7 shrink-0 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+                    className="studio-icon-btn size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
                   >
                     <MoreHorizontal className="size-3.5" />
                     <span className="sr-only">More editor options</span>
@@ -328,7 +330,7 @@ export function EditorPanel() {
                 More options
               </TooltipContent>
             </Tooltip>
-            <DropdownMenuContent align="end" className="w-52 rounded-none font-sans">
+            <DropdownMenuContent align="end" className="w-52 rounded-md font-sans">
               <DropdownMenuLabel className="text-[10px] uppercase font-sans text-muted-foreground flex items-center justify-between">
                 <span>Editor Options</span>
                 <span className="text-[10px] text-muted-foreground/80 font-normal tabular-nums">
@@ -338,7 +340,7 @@ export function EditorPanel() {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => setDependencyModalOpen(true)}
-                className="flex items-center justify-between rounded-none text-xs cursor-pointer"
+                className="flex items-center justify-between rounded-md text-xs cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <Package className="size-3.5" />
@@ -346,7 +348,7 @@ export function EditorPanel() {
                 </span>
                 <Badge
                   variant="secondary"
-                  className="h-4 min-w-4 px-1.5 rounded-none text-[10px] font-sans font-medium tabular-nums"
+                  className="h-4 min-w-4 px-1.5 rounded-md text-[10px] font-sans font-medium tabular-nums"
                 >
                   {dependencies.length}
                 </Badge>
@@ -354,20 +356,20 @@ export function EditorPanel() {
               <DropdownMenuItem
                 onClick={handleFormat}
                 disabled={isFormatting}
-                className="flex items-center justify-between rounded-none text-xs cursor-pointer"
+                className="flex items-center justify-between rounded-md text-xs cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <AlignLeft className="size-3.5" />
                   <span>Format Code</span>
                 </span>
-                <kbd className="font-mono text-[10px] text-muted-foreground/70 bg-muted px-1 rounded-none border border-border/40">
+                <kbd className="font-mono text-[10px] text-muted-foreground/70 bg-muted px-1 rounded-md border border-border/40">
                   Shift+Alt+F
                 </kbd>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={resetCurrentTemplate}
-                className="flex items-center gap-2 rounded-none text-xs text-destructive focus:text-destructive cursor-pointer"
+                className="flex items-center gap-2 rounded-md text-xs text-destructive focus:text-destructive cursor-pointer"
               >
                 <RotateCcw className="size-3.5" />
                 <span>Reset Starter Blueprint</span>
@@ -405,7 +407,7 @@ export function EditorPanel() {
                   size="icon-sm"
                   onClick={() => setFormatError(null)}
                   aria-label="Dismiss format error"
-                  className="size-5 rounded-none text-destructive hover:bg-destructive/15 shrink-0"
+                  className="size-5 rounded-md text-destructive hover:bg-destructive/15 shrink-0"
                 >
                   <X className="size-3" />
                 </Button>
@@ -491,7 +493,7 @@ export function EditorPanel() {
                 size="icon-sm"
                 onClick={handleCopyFor21st}
                 aria-label="Copy for 21st.dev"
-                className="studio-icon-btn size-6 shrink-0 rounded-none text-muted-foreground hover:text-foreground"
+                className="studio-icon-btn size-6 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
               >
                 {copied ? (
                   <Check className="size-3 text-emerald-500" />

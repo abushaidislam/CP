@@ -15,18 +15,20 @@ import { ComponentCard } from "./component-card";
 import { CreateComponentDialog } from "./create-component-dialog";
 import { EditComponentDialog } from "./edit-component-dialog";
 import { QuickPreviewModal } from "./quick-preview-modal";
+import { HubSidebar } from "./hub-sidebar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { AppLogo } from "@/components/ui/app-logo";
-import { APP_VERSION_LABEL } from "@/lib/app-version";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 import {
   Plus,
   Search,
@@ -34,10 +36,6 @@ import {
   RotateCcw,
   ArrowLeft,
   X,
-  Keyboard,
-  ShieldCheck,
-  Lock,
-  FolderGit2,
   Cpu,
 } from "lucide-react";
 import { KeyboardShortcutsDialog } from "@/components/studio/keyboard-shortcuts-dialog";
@@ -404,57 +402,96 @@ export function ComponentHub({
   );
 
   return (
-      <div className="flex flex-col min-h-screen w-full bg-background text-foreground font-sans selection:bg-primary/20 selection:text-foreground">
-        {/* 1. Top Navigation Bar with Pure Icon Action Buttons */}
-        <header className="studio-glass-header sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between border-b border-border px-4 sm:px-6 select-none">
-          {/* Brand / Title & Workspace Eyebrow */}
-          <div className="flex items-center gap-2.5">
-            <AppLogo size="md" priority />
-            <div className="flex items-center gap-2">
-              <h1 className="font-sans font-semibold text-sm sm:text-base tracking-tight text-foreground m-0">
-                Comp
-              </h1>
-              <Badge
-                variant="eyebrow"
-                className="rounded-none font-sans tabular-nums"
-                title={`App version ${APP_VERSION_LABEL}`}
-              >
-                {APP_VERSION_LABEL}
-              </Badge>
-              <Badge variant="eyebrow" className="rounded-none font-sans">
-                21ST WORKSPACE
-              </Badge>
-            </div>
-          </div>
+    <SidebarProvider className="bg-background text-foreground font-sans selection:bg-primary/20 selection:text-foreground">
+      <HubSidebar
+        categories={CATEGORIES}
+        selectedCategory={selectedCategory}
+        categoryCounts={categoryCounts}
+        onSelectCategory={setSelectedCategory}
+        isOwnerAuthenticated={isOwnerAuthenticated}
+        onOpenRepoSync={() => setRepoSyncModalOpen?.(true)}
+        onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
+        onOpenSecurity={() => setSecurityModalOpen(true)}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+      />
 
-          {/* Right Actions: Command Palette, Security Shield, Keyboard Shortcuts, Theme Toggle & New Component Button */}
-          <div className="flex items-center gap-1.5">
+      <SidebarInset id="main-content" tabIndex={-1} className="focus:outline-none">
+        {/* Single clean sticky top bar */}
+        <header className="studio-glass-header sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-4 sm:px-6 select-none">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <SidebarTrigger className="-ml-1 shrink-0" />
+            <h1 className="truncate font-sans text-sm sm:text-base font-semibold tracking-tight text-foreground m-0">
+              {searchQuery.trim()
+                ? "Search results"
+                : selectedCategory === "All"
+                  ? "All Components"
+                  : selectedCategory}
+            </h1>
+            <Badge
+              variant="secondary"
+              suppressHydrationWarning
+              className="shrink-0 rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums"
+            >
+              {filteredComponents.length}
+            </Badge>
+            {(selectedCategory !== "All" || searchQuery.trim()) && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setSelectedCategory("All");
+                      setSearchQuery("");
+                    }}
+                    aria-label="Back to all components"
+                    className="h-7 shrink-0 rounded-md px-2 text-xs font-sans text-muted-foreground hover:text-foreground gap-1"
+                  >
+                    <ArrowLeft className="size-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">Back to all</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="font-sans text-xs">
+                  Back to all components
+                </TooltipContent>
+              </Tooltip>
+            )}
             {lastSyncedEvent && (
               <Badge
                 variant="secondary"
-                className="hidden sm:inline-flex font-sans text-[10px] rounded-none bg-sky-500/10 text-sky-400 border border-sky-500/30 gap-1.5 px-2 py-0.5"
+                className="hidden xl:inline-flex font-sans text-[10px] rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/30 gap-1.5 px-2 py-0.5"
               >
-                <Cpu className="size-3" />
+                <Cpu className="size-3" aria-hidden="true" />
                 <span>{lastSyncedEvent.message}</span>
               </Badge>
             )}
+          </div>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="relative w-40 sm:w-64 lg:w-72">
+              <Search
+                aria-hidden="true"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none"
+              />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search components by name or description"
+                placeholder="Search components by name or description..."
+                className="pl-8 pr-8 rounded-md font-sans text-xs h-8 bg-background border-border"
+              />
+              {searchQuery.trim().length > 0 && (
                 <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setIsCommandPaletteOpen(true)}
-                  className="sm:hidden studio-icon-btn size-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
-                  aria-label="Open Command Palette (Ctrl+K)"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search query"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 size-6 rounded-md text-muted-foreground hover:text-foreground"
                 >
-                  <Search className="size-4" aria-hidden="true" />
+                  <X className="size-3.5" aria-hidden="true" />
                 </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="font-sans text-xs">
-                Quick Jump (⌘K)
-              </TooltipContent>
-            </Tooltip>
+              )}
+            </div>
 
             <Tooltip>
               <TooltipTrigger asChild>
@@ -462,12 +499,12 @@ export function ComponentHub({
                   variant="outline"
                   size="sm"
                   onClick={() => setIsCommandPaletteOpen(true)}
-                  className="hidden sm:inline-flex h-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground font-sans text-xs gap-2 px-2.5"
+                  className="h-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground font-sans text-xs gap-1.5 px-2.5 shrink-0"
                   aria-label="Open Command Palette (Ctrl+K)"
                 >
-                  <Search className="size-3.5" aria-hidden="true" />
-                  <span>Quick Jump</span>
-                  <kbd className="font-mono text-[10px] bg-muted px-1 py-0.2 border border-border/60">
+                  <Search className="size-3.5 md:hidden" aria-hidden="true" />
+                  <span className="hidden md:inline">Quick Jump</span>
+                  <kbd className="font-mono text-[10px] bg-muted px-1 py-0.5 rounded border border-border/60">
                     ⌘K
                   </kbd>
                 </Button>
@@ -476,117 +513,22 @@ export function ComponentHub({
                 Command Palette &amp; shadcn CLI Search (⌘K / Ctrl+K)
               </TooltipContent>
             </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setSecurityModalOpen(true)}
-                  className={cn(
-                    "studio-icon-btn size-8 rounded-none border-border/80",
-                    isOwnerAuthenticated
-                      ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/40 hover:bg-emerald-500/20"
-                      : "bg-card/70 text-amber-500 hover:text-amber-400 border-amber-500/30"
-                  )}
-                  aria-label={
-                    isOwnerAuthenticated
-                      ? "Security Shield (Owner Session Active)"
-                      : "Security Shield (Read-Only · Unlock Owner Session)"
-                  }
-                >
-                  {isOwnerAuthenticated ? (
-                    <ShieldCheck className="size-4 text-emerald-500" aria-hidden="true" />
-                  ) : (
-                    <Lock className="size-4 text-amber-500" aria-hidden="true" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="font-sans text-xs">
-                {isOwnerAuthenticated
-                  ? "Security Shield: Owner Verified (AI Credits Active)"
-                  : "Security Shield: Read-Only Mode (Click to Unlock AI Credits)"}
-              </TooltipContent>
-            </Tooltip>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setIsShortcutsOpen(true)}
-                  className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
-                  aria-label="Keyboard shortcuts"
-                >
-                  <Keyboard className="size-4" aria-hidden="true" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="font-sans text-xs">
-                Keyboard shortcuts (?)
-              </TooltipContent>
-            </Tooltip>
-
-            <ThemeToggle />
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setRepoSyncModalOpen?.(true)}
-                  className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
-                  aria-label="Sync components to project repository & GitHub"
-                >
-                  <FolderGit2 className="size-4 text-primary" aria-hidden="true" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="font-sans text-xs">
-                Save & Sync Components to Project Repo (registry/components/)
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setIsMcpConnectOpen(true)}
-                  className="studio-icon-btn size-8 rounded-none border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
-                  aria-label="Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)"
-                >
-                  <Cpu className="size-4 text-sky-400" aria-hidden="true" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="font-sans text-xs">
-                Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="default"
-                  size="icon"
-                  onClick={() => setCreateComponentDialogOpen(true)}
-                  aria-label="Create new component"
-                  className="size-8 rounded-none shadow-none"
-                >
-                  <Plus className="size-4" aria-hidden="true" />
-                  <span className="sr-only">New Component</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="font-sans text-xs">
-                Create New Component
-              </TooltipContent>
-            </Tooltip>
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => setCreateComponentDialogOpen(true)}
+              aria-label="Create new component"
+              className="h-8 rounded-md shadow-none font-sans text-xs gap-1.5 px-3 shrink-0"
+            >
+              <Plus className="size-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">New Component</span>
+            </Button>
           </div>
         </header>
 
-        {/* Main Showcase Area */}
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="flex-1 container mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6 focus:outline-none"
-        >
+        {/* Main Component Cards Grid */}
+        <div className="flex-1 p-4 sm:p-6">
           {/* Screen-reader live region announcing filter/search result count */}
           <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
             {`Showing ${filteredComponents.length} ${
@@ -594,205 +536,75 @@ export function ComponentHub({
             } in ${selectedCategory}${searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ""}`}
           </div>
 
-          {/* Architectural Filter & Search Control Bar (Zero Radius) */}
-          <section
-            aria-label="Filter and search toolbar"
-            className="studio-toolbar-surface rounded-none border border-border p-2 sm:p-2.5 flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between"
-          >
-            {/* Category Filter Navigation */}
-            <div
-              role="group"
-              aria-label="Component category filters"
-              className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0 scrollbar-none"
-            >
-              {CATEGORIES.map((category) => {
-                const isActive = selectedCategory === category;
-                const count = categoryCounts[category];
-                return (
-                  <Button
-                    key={category}
-                    variant={isActive ? "default" : "ghost"}
-                    size="sm"
-                    aria-pressed={isActive}
-                    onClick={() => setSelectedCategory(category)}
-                    className={cn(
-                      "h-8 rounded-none px-3 text-xs font-sans gap-1.5 transition-colors select-none shrink-0",
-                      isActive
-                        ? "bg-primary text-primary-foreground shadow-none"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                    )}
-                  >
-                    <span>{category}</span>
-                    <Badge
-                      variant="secondary"
-                      suppressHydrationWarning
-                      className={cn(
-                        "px-1.5 py-0 text-[10px] font-sans tabular-nums rounded-none",
-                        isActive
-                          ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-muted text-muted-foreground"
-                      )}
-                    >
-                      {count}
-                    </Badge>
-                  </Button>
-                );
-              })}
-            </div>
-
-            {/* Search Input with Search Icon */}
-            <div className="relative w-full lg:w-80 shrink-0">
-              <Search
-                aria-hidden="true"
-                className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none"
-              />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search components by name or description"
-                placeholder="Search components by name or description..."
-                className="pl-9 pr-8 rounded-none font-sans text-xs h-8 bg-background border-border"
-              />
-              {searchQuery.trim().length > 0 && (
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search query"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 size-6 rounded-none text-muted-foreground hover:text-foreground"
-                >
-                  <X className="size-3.5" aria-hidden="true" />
-                </Button>
-              )}
-            </div>
-          </section>
-
-          {/* Single time-sorted component library */}
-          <section aria-label="Component cards grid" className="space-y-8">
+          <section aria-label="Component cards grid">
             {filteredComponents.length > 0 ? (
-              <div className="rounded-none bg-transparent">
-                  {/* Integrated Architectural Filtered Header Bar */}
-                  <div className="studio-toolbar-surface flex items-center justify-between border border-b-0 border-border px-4 py-2.5 rounded-none">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-sans text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                        {searchQuery.trim() ? "SEARCH QUERY" : "COMPONENT LIBRARY"}
-                      </span>
-                      <span className="text-border select-none">/</span>
-                      <h2 className="font-sans text-sm sm:text-base font-semibold tracking-tight text-foreground">
-                        {searchQuery.trim()
-                          ? `Search results (${filteredComponents.length})`
-                          : selectedCategory === "All" ? "All Components" : selectedCategory}
-                      </h2>
-                      <Badge
-                        variant="secondary"
-                        className="rounded-none px-1.5 py-0 text-[10px] font-sans tabular-nums"
-                      >
-                        {filteredComponents.length}
-                      </Badge>
-                    </div>
-                    {(selectedCategory !== "All" || searchQuery.trim()) && (
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            onClick={() => {
-                              setSelectedCategory("All");
-                              setSearchQuery("");
-                            }}
-                            aria-label="Back to all components"
-                            className="studio-icon-btn size-7 rounded-none border-border/80 bg-background/80 text-muted-foreground hover:text-foreground"
-                          >
-                            <ArrowLeft className="size-3.5" />
-                            <span className="sr-only">Back to all</span>
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent side="left" className="font-sans text-xs">
-                          Back to all components
-                        </TooltipContent>
-                      </Tooltip>
-                    )}
-                  </div>
-                  {renderCardGrid(filteredComponents.slice(0, visibleComponentCount), true)}
-                  {visibleComponentCount < filteredComponents.length && (
-                    <div
-                      ref={loadMoreRef}
-                      aria-label="Loading more components as you scroll"
-                      className="h-8"
-                    />
-                  )}
+              <div>
+                {renderCardGrid(filteredComponents.slice(0, visibleComponentCount), true)}
+                {visibleComponentCount < filteredComponents.length && (
+                  <div
+                    ref={loadMoreRef}
+                    aria-label="Loading more components as you scroll"
+                    className="h-8"
+                  />
+                )}
               </div>
             ) : (
-              /* Clean Sharp Empty State (Zero Radius) */
-              <div className="flex flex-col items-center justify-center rounded-none border border-dashed border-border p-12 text-center my-6 bg-card/60 backdrop-blur-xs">
+              <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-border p-12 text-center my-6 bg-card/60">
                 <FolderSearch className="size-10 text-muted-foreground/60 mb-3" />
-                <h3 className="font-sans font-medium text-base text-foreground">
+                <h2 className="font-sans font-medium text-base text-foreground">
                   No components found
-                </h3>
+                </h2>
                 <p className="font-sans text-xs text-muted-foreground max-w-sm mt-1 mb-4">
                   No components match your search query or category filter. Try resetting your search or create a new component.
                 </p>
                 <div className="flex items-center gap-2">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => {
-                          setSearchQuery("");
-                          setSelectedCategory("All");
-                        }}
-                        aria-label="Reset filters"
-                        className="studio-icon-btn size-8 rounded-none"
-                      >
-                        <RotateCcw className="size-3.5" />
-                        <span className="sr-only">Reset filters</span>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" className="font-sans text-xs">
-                      Reset filters
-                    </TooltipContent>
-                  </Tooltip>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSelectedCategory("All");
+                    }}
+                    aria-label="Reset filters"
+                    className="h-8 rounded-md font-sans text-xs gap-1.5"
+                  >
+                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    <span>Reset filters</span>
+                  </Button>
 
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="default"
-                        size="icon"
-                        onClick={() => setCreateComponentDialogOpen(true)}
-                        aria-label="Create new component"
-                        className="size-8 rounded-none shadow-none"
-                      >
-                        <Plus className="size-3.5" />
-                        <span className="sr-only">New Component</span>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" className="font-sans text-xs">
-                      Create New Component
-                    </TooltipContent>
-                  </Tooltip>
+                  <Button
+                    variant="default"
+                    size="sm"
+                    onClick={() => setCreateComponentDialogOpen(true)}
+                    aria-label="Create new component"
+                    className="h-8 rounded-md shadow-none font-sans text-xs gap-1.5"
+                  >
+                    <Plus className="size-3.5" aria-hidden="true" />
+                    <span>New Component</span>
+                  </Button>
                 </div>
               </div>
             )}
           </section>
-        </main>
+        </div>
+      </SidebarInset>
 
-        {/* Modal Integration (Conditionally mounted when active to avoid idle hook/render overhead) */}
-        {isCreateComponentDialogOpen && <CreateComponentDialog onCreated={handleCreated} />}
-        {isEditComponentDialogOpen && <EditComponentDialog />}
-        {Boolean(quickPreviewComponentId) && <QuickPreviewModal onOpenStudio={handleOpenStudio} />}
-        <KeyboardShortcutsDialog open={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />
-        {isSecurityModalOpen && <SecurityShieldModal />}
-        {(isRepoSyncModalOpen || isPublishModalOpen) && <RepoSyncModal />}
-        <McpConnectDialog open={isMcpConnectOpen} onOpenChange={setIsMcpConnectOpen} />
-        {isCommandPaletteOpen && (
-          <CommandPaletteDialog
-            open={isCommandPaletteOpen}
-            onOpenChange={setIsCommandPaletteOpen}
-            onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
-            onOpenCreateComponent={() => setCreateComponentDialogOpen(true)}
-          />
-        )}
-      </div>
+      {/* Modal Integration (Conditionally mounted when active to avoid idle hook/render overhead) */}
+      {isCreateComponentDialogOpen && <CreateComponentDialog onCreated={handleCreated} />}
+      {isEditComponentDialogOpen && <EditComponentDialog />}
+      {Boolean(quickPreviewComponentId) && <QuickPreviewModal onOpenStudio={handleOpenStudio} />}
+      <KeyboardShortcutsDialog open={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />
+      {isSecurityModalOpen && <SecurityShieldModal />}
+      {(isRepoSyncModalOpen || isPublishModalOpen) && <RepoSyncModal />}
+      <McpConnectDialog open={isMcpConnectOpen} onOpenChange={setIsMcpConnectOpen} />
+      {isCommandPaletteOpen && (
+        <CommandPaletteDialog
+          open={isCommandPaletteOpen}
+          onOpenChange={setIsCommandPaletteOpen}
+          onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
+          onOpenCreateComponent={() => setCreateComponentDialogOpen(true)}
+        />
+      )}
+    </SidebarProvider>
   );
 }

@@ -37,7 +37,7 @@ export function AppLogo({
         "relative inline-flex shrink-0 items-center justify-center select-none",
         boxClass,
         variant === "tile" &&
-          "bg-zinc-900/80 dark:bg-zinc-900 ring-1 ring-inset ring-white/10 dark:ring-white/15 shadow-2xs rounded-[6px] overflow-hidden p-0.5",
+          "bg-card border border-border shadow-2xs rounded-md overflow-hidden p-0.5",
         className
       )}
     >

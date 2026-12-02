@@ -139,16 +139,16 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
 
   return (
     <Dialog open={isCreateComponentDialogOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-none border border-border bg-card">
+      <DialogContent className="sm:max-w-xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-lg border border-border bg-card">
         {/* Architectural Header Bar */}
         <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
           <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-none">
+            <Badge variant="eyebrow" className="rounded-sm">
               NEW COMPONENT
             </Badge>
           </div>
           <div className="flex items-start gap-3 mt-1.5">
-            <div className="flex size-9 items-center justify-center rounded-none border border-border bg-background text-foreground shrink-0 mt-0.5">
+            <div className="flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shrink-0 mt-0.5">
               <Layers className="size-4" />
             </div>
             <div className="min-w-0">
@@ -190,7 +190,7 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
                   if (error) setError("");
                 }}
                 placeholder="e.g. Animated Pricing Card"
-                className="text-xs font-sans h-9 rounded-none bg-background border-border"
+                className="text-xs font-sans h-9 rounded-md bg-background border-border"
                 autoFocus
                 maxLength={60}
               />
@@ -213,7 +213,7 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
               <div
                 role="group"
                 aria-labelledby="component-category-label"
-                className="grid grid-cols-5 gap-px bg-border border border-border rounded-none overflow-hidden"
+                className="grid grid-cols-5 gap-px bg-border border border-border rounded-md overflow-hidden"
               >
                 {COMPONENT_CATEGORIES.map((cat) => {
                   const isSelected = category === cat;
@@ -261,7 +261,7 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
                   setDescription(e.target.value);
                 }}
                 placeholder="e.g. Interactive glassmorphic card with dynamic lighting and tilt physics"
-                className="text-xs font-sans min-h-[56px] rounded-none resize-none bg-background border-border"
+                className="text-xs font-sans min-h-[56px] rounded-md resize-none bg-background border-border"
                 rows={2}
                 maxLength={200}
               />
@@ -281,7 +281,7 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
               <div
                 role="group"
                 aria-labelledby="starter-template-label"
-                className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-none overflow-hidden"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-md overflow-hidden"
               >
                 {STARTER_TEMPLATES.map((tmpl, index) => {
                   const isSelected = selectedTemplateId === tmpl.id;
@@ -307,7 +307,7 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
                         <div className="flex items-center gap-2 min-w-0 flex-1">
                           <div
                             className={cn(
-                              "flex size-6 shrink-0 items-center justify-center rounded-none border",
+                              "flex size-6 shrink-0 items-center justify-center rounded-sm border",
                               isSelected
                                 ? "border-primary bg-primary text-primary-foreground"
                                 : "border-border bg-muted/40 text-muted-foreground"
@@ -322,12 +322,12 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
                         <div className="flex items-center gap-1.5 shrink-0">
                           <Badge
                             variant={isSelected ? "default" : "secondary"}
-                            className="rounded-none text-[10px] px-1.5 py-0 font-sans leading-tight"
+                            className="rounded-sm text-[10px] px-1.5 py-0 font-sans leading-tight"
                           >
                             {tmpl.badge}
                           </Badge>
                           {isSelected && (
-                            <div className="flex size-4 items-center justify-center rounded-none bg-primary text-primary-foreground">
+                            <div className="flex size-4 items-center justify-center rounded-sm bg-primary text-primary-foreground">
                               <Check className="size-2.5" />
                             </div>
                           )}
@@ -344,13 +344,13 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
           </div>
 
           {/* Sticky Architectural Dialog Footer */}
-          <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-end gap-2 px-6 py-3.5 border-t border-border bg-card/95 backdrop-blur-xs">
+          <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-end gap-2 px-6 py-3.5 border-t border-border bg-card">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => handleOpenChange(false)}
-              className="rounded-none font-sans text-xs h-8 px-3.5"
+              className="rounded-md font-sans text-xs h-8 px-3.5"
             >
               Cancel
             </Button>
@@ -359,7 +359,7 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
               size="sm"
               disabled={isSubmitting}
               onClick={handleSubmit}
-              className="rounded-none font-sans text-xs h-8 px-4 gap-1.5"
+              className="rounded-md font-sans text-xs h-8 px-4 gap-1.5"
             >
               {isSubmitting ? (
                 <>

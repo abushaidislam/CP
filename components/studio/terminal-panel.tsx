@@ -367,7 +367,7 @@ export function TerminalPanel() {
     <div
       style={{ height: `${terminalHeight}px` }}
       className={cn(
-        "relative flex w-full flex-col border-t border-border bg-zinc-950 text-zinc-100 font-sans text-xs select-none shadow-2xl z-20",
+        "relative flex w-full flex-col border-t border-border bg-card text-card-foreground font-sans text-xs select-none shadow-lg z-20",
         isResizing ? "transition-none" : "transition-[height] duration-200 ease-smooth-out"
       )}
     >
@@ -397,11 +397,11 @@ export function TerminalPanel() {
       </div>
 
       {/* Terminal Header & Filter Tabs */}
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-zinc-800/80 bg-zinc-900/90 px-3 pt-1">
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-muted/40 px-3 pt-1">
         {/* Left: Terminal Title & Filters */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-zinc-300 font-semibold text-xs mr-1">
-            <Terminal className="size-3.5 text-emerald-400" />
+          <div className="flex items-center gap-1.5 text-foreground font-semibold text-xs mr-1">
+            <Terminal className="size-3.5 text-emerald-500 dark:text-emerald-400" />
             <span>Terminal</span>
           </div>
 
@@ -409,7 +409,7 @@ export function TerminalPanel() {
           <div
             role="group"
             aria-label="Terminal log filters"
-            className="relative flex items-center bg-zinc-950/70 p-0.5 rounded-md border border-zinc-800 text-[11px]"
+            className="relative flex items-center bg-muted/60 p-0.5 rounded-md border border-border text-[11px]"
           >
             {(
               [
@@ -419,14 +419,14 @@ export function TerminalPanel() {
                   label: "Errors",
                   count: counts.errorCount,
                   icon: AlertCircle,
-                  color: "text-red-400",
+                  color: "text-destructive",
                 },
                 {
                   id: "warnings",
                   label: "Warnings",
                   count: counts.warnCount,
                   icon: AlertTriangle,
-                  color: "text-amber-400",
+                  color: "text-amber-500 dark:text-amber-400",
                 },
                 { id: "logs", label: `Logs (${counts.logCount})` },
                 { id: "system", label: "System" },
@@ -435,20 +435,22 @@ export function TerminalPanel() {
               const isActive = terminalFilter === tab.id;
               const Icon = "icon" in tab ? tab.icon : null;
               return (
-                <button
+                <Button
                   key={tab.id}
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   aria-pressed={isActive}
                   onClick={() => setTerminalFilter(tab.id)}
                   className={cn(
-                    "relative z-10 flex h-6 items-center gap-1 px-2 py-0.5 rounded text-[11px] font-sans font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-                    isActive ? "text-white" : "text-zinc-400 hover:text-zinc-200"
+                    "relative z-10 flex h-6 items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-sans font-medium transition-colors cursor-pointer hover:bg-transparent",
+                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="active-terminal-filter-pill"
-                      className="absolute inset-0 rounded bg-zinc-800 shadow-xs z-[-1]"
+                      className="absolute inset-0 rounded-sm bg-background border border-border/80 shadow-xs z-[-1]"
                       transition={{ type: "spring", bounce: 0, duration: 0.2 }}
                     />
                   )}
@@ -459,18 +461,19 @@ export function TerminalPanel() {
                   )}
                   <span>{tab.label}</span>
                   {"count" in tab && tab.count > 0 && (
-                    <span
+                    <Badge
+                      variant="secondary"
                       className={cn(
-                        "text-[10px] px-1 py-0 rounded-full font-bold tabular-nums",
+                        "text-[10px] px-1 py-0 h-4 rounded-full font-sans font-bold tabular-nums border-0",
                         tab.id === "errors"
-                          ? "bg-red-500/20 text-red-300"
-                          : "bg-amber-500/20 text-amber-300"
+                          ? "bg-destructive/15 text-destructive"
+                          : "bg-amber-500/20 text-amber-600 dark:text-amber-300"
                       )}
                     >
                       {tab.count}
-                    </span>
+                    </Badge>
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -502,7 +505,7 @@ export function TerminalPanel() {
                     ].join("\n"),
                   });
                 }}
-                className="size-6 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
+                className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
               >
                 <HelpCircle className="size-3" />
                 <span className="sr-only">Commands Help</span>
@@ -518,7 +521,7 @@ export function TerminalPanel() {
                 variant="ghost"
                 size="icon"
                 onClick={clearTerminalLogs}
-                className="size-6 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
+                className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
               >
                 <Trash2 className="size-3" />
                 <span className="sr-only">Clear logs</span>
@@ -534,7 +537,7 @@ export function TerminalPanel() {
                 variant="ghost"
                 size="icon"
                 onClick={toggleTerminal}
-                className="size-6 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
+                className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
               >
                 <ChevronDown className="size-3.5" />
                 <span className="sr-only">Close terminal</span>
@@ -554,7 +557,7 @@ export function TerminalPanel() {
         className="flex-1 overflow-y-auto overflow-x-hidden p-2 space-y-1 select-text scroll-smooth"
       >
         {filteredLogs.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-zinc-500 text-xs italic select-none">
+          <div className="flex h-full items-center justify-center text-muted-foreground text-xs italic select-none">
             No {terminalFilter !== "all" ? terminalFilter : ""} logs recorded yet.
           </div>
         ) : (
@@ -568,57 +571,57 @@ export function TerminalPanel() {
             return (
               <div
                 key={log.id}
-                className={`group relative flex items-start gap-2 rounded px-2 py-1 leading-relaxed transition-colors hover:bg-zinc-900/60 ${
+                className={`group relative flex items-start gap-2 rounded-sm px-2 py-1 leading-relaxed transition-colors hover:bg-muted/50 ${
                   isError
-                    ? "bg-red-500/10 text-red-300 border-l border-red-500/50"
+                    ? "bg-destructive/10 text-destructive border-l border-destructive/50"
                     : isWarn
-                    ? "bg-amber-500/10 text-amber-300 border-l border-amber-500/50"
+                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-300 border-l border-amber-500/50"
                     : isCommand
-                    ? "text-emerald-400 font-semibold"
+                    ? "text-emerald-600 dark:text-emerald-400 font-semibold"
                     : isResult
-                    ? "text-sky-300 bg-sky-950/20"
+                    ? "text-sky-600 dark:text-sky-300 bg-sky-500/10"
                     : isSystem
-                    ? "text-purple-300/90 text-[11px]"
-                    : "text-zinc-300"
+                    ? "text-purple-600 dark:text-purple-300/90 text-[11px]"
+                    : "text-foreground/90"
                 }`}
               >
                 {/* Timestamp */}
-                <span className="shrink-0 text-[10px] text-zinc-500 tabular-nums select-none pt-0.5">
+                <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums select-none pt-0.5">
                   [{log.timestamp}]
                 </span>
 
                 {/* Level Tag / Symbol */}
                 <span className="shrink-0 select-none pt-0.5">
                   {isError && (
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-red-400 uppercase">
-                      <AlertCircle className="size-3 text-red-400 inline" />
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-destructive uppercase">
+                      <AlertCircle className="size-3 text-destructive inline" />
                       ERR
                     </span>
                   )}
                   {isWarn && (
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-amber-400 uppercase">
-                      <AlertTriangle className="size-3 text-amber-400 inline" />
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-amber-500 dark:text-amber-400 uppercase">
+                      <AlertTriangle className="size-3 text-amber-500 dark:text-amber-400 inline" />
                       WARN
                     </span>
                   )}
                   {isCommand && (
-                    <span className="text-emerald-400 font-bold">&gt;</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">&gt;</span>
                   )}
                   {isResult && (
-                    <span className="text-sky-400 font-bold">&lt;</span>
+                    <span className="text-sky-600 dark:text-sky-400 font-bold">&lt;</span>
                   )}
                   {isSystem && (
-                    <span className="text-[10px] text-purple-400 uppercase font-semibold">
+                    <span className="text-[10px] text-purple-600 dark:text-purple-400 uppercase font-semibold">
                       SYS
                     </span>
                   )}
                   {log.type === "log" && (
-                    <span className="text-[10px] text-zinc-400 uppercase font-semibold">
+                    <span className="text-[10px] text-muted-foreground uppercase font-semibold">
                       LOG
                     </span>
                   )}
                   {log.type === "info" && (
-                    <span className="text-[10px] text-sky-400 uppercase font-semibold">
+                    <span className="text-[10px] text-sky-600 dark:text-sky-400 uppercase font-semibold">
                       INFO
                     </span>
                   )}
@@ -633,7 +636,7 @@ export function TerminalPanel() {
                 {log.count > 1 && (
                   <Badge
                     variant="outline"
-                    className="shrink-0 text-[10px] px-1 py-0 h-4 bg-zinc-800 border-zinc-700 text-zinc-300 select-none"
+                    className="shrink-0 text-[10px] px-1 py-0 h-4 bg-muted border-border text-muted-foreground select-none"
                   >
                     {log.count}x
                   </Badge>
@@ -644,11 +647,11 @@ export function TerminalPanel() {
                   variant="ghost"
                   size="icon"
                   onClick={() => handleCopyLog(log.id, log.message)}
-                  className="size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-0 text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/80 select-none cursor-pointer"
+                  className="size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-0 text-muted-foreground hover:text-foreground hover:bg-muted select-none cursor-pointer"
                   title="Copy log entry"
                 >
                   {copiedId === log.id ? (
-                    <Check className="size-3 text-emerald-400" />
+                    <Check className="size-3 text-emerald-500 dark:text-emerald-400" />
                   ) : (
                     <Copy className="size-3" />
                   )}
@@ -663,12 +666,12 @@ export function TerminalPanel() {
       {/* Interactive Command Prompt Line (REPL) */}
       <form
         onSubmit={handleExecute}
-        className="flex h-8 shrink-0 items-center gap-2 border-t border-zinc-800/80 bg-zinc-900/90 px-3"
+        className="flex h-8 shrink-0 items-center gap-2 border-t border-border bg-muted/40 px-3"
       >
         <label htmlFor="terminal-repl-input" className="sr-only">
           Terminal command or JavaScript expression
         </label>
-        <span className="text-emerald-400 font-bold select-none" aria-hidden="true">
+        <span className="text-emerald-600 dark:text-emerald-400 font-bold select-none" aria-hidden="true">
           &gt;
         </span>
         <input
@@ -679,14 +682,14 @@ export function TerminalPanel() {
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Type JS expression or command (help, clear, install <pkg>, theme dark/light)..."
-          className="flex-1 bg-transparent text-xs font-mono text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+          className="flex-1 bg-transparent text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
         <Button
           type="submit"
           variant="ghost"
           size="icon"
           aria-label="Execute command"
-          className="size-5 text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800"
+          className="size-5 text-muted-foreground hover:text-emerald-500 dark:hover:text-emerald-400 hover:bg-muted"
           title="Execute (Enter)"
         >
           <CornerDownLeft className="size-3" />

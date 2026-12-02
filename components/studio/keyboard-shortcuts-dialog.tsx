@@ -107,15 +107,15 @@ export function KeyboardShortcutsDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-lg w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-none border border-border bg-card">
+      <DialogContent className="sm:max-w-lg w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-md border border-border bg-card">
         <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
           <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-none">
+            <Badge variant="eyebrow" className="rounded-md">
               ACCESSIBILITY & NAVIGATION
             </Badge>
           </div>
           <div className="flex items-start gap-3 mt-1.5 text-foreground">
-            <div className="flex size-8 items-center justify-center rounded-none border border-border bg-background text-primary shrink-0 mt-0.5">
+            <div className="flex size-8 items-center justify-center rounded-md border border-border bg-background text-primary shrink-0 mt-0.5">
               <Keyboard className="size-4" aria-hidden="true" />
             </div>
             <div>
@@ -146,7 +146,7 @@ export function KeyboardShortcutsDialog({
                       {item.keys.map((k) => (
                         <kbd
                           key={k}
-                          className="px-1.5 py-0.5 text-[10px] font-mono bg-muted border border-border text-foreground rounded-none"
+                          className="px-1.5 py-0.5 text-[10px] font-mono bg-muted border border-border text-foreground rounded-md"
                         >
                           {k}
                         </kbd>
@@ -159,7 +159,7 @@ export function KeyboardShortcutsDialog({
           ))}
         </div>
 
-        <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-between border-t border-border px-6 py-3.5 bg-card/95 backdrop-blur-xs">
+        <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-between border-t border-border px-6 py-3.5 bg-card/95 ">
           <span className="text-[11px] text-muted-foreground font-sans">
             Press <kbd className="px-1 py-0.5 font-mono text-[10px] bg-muted border border-border">?</kbd> anytime outside inputs to toggle this guide
           </span>
@@ -168,7 +168,7 @@ export function KeyboardShortcutsDialog({
             variant="default"
             size="sm"
             onClick={() => setOpen(false)}
-            className="rounded-none font-sans text-xs h-8 px-4"
+            className="rounded-md font-sans text-xs h-8 px-4"
           >
             Got it
           </Button>

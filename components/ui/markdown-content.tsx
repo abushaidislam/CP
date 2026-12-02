@@ -24,7 +24,7 @@ export function CodeBlock({ code, language = "tsx" }: CodeBlockProps) {
   };
 
   return (
-    <div className="my-2.5 overflow-hidden rounded-lg border border-border/70 bg-muted/40 font-mono text-xs">
+    <div className="my-2.5 overflow-hidden rounded-lg border border-border/70 bg-muted/40 font-sans text-xs">
       <div className="flex h-8 items-center justify-between border-b border-border/60 bg-muted/70 px-3 select-none">
         <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] font-sans">
           <FileCode2 className="size-3.5" />
@@ -32,7 +32,7 @@ export function CodeBlock({ code, language = "tsx" }: CodeBlockProps) {
             {language}
           </span>
           <span className="text-[10px] text-muted-foreground/60">•</span>
-          <span className="text-[10px] text-muted-foreground/80 font-mono">
+          <span className="text-[10px] text-muted-foreground/80 font-sans tabular-nums">
             {code.trim().split("\n").length} lines
           </span>
         </div>
@@ -178,7 +178,7 @@ export function MarkdownContent({ content, className }: MarkdownContentProps) {
             key={`oli-${segmentIdx}-${lineIdx}`}
             className="flex items-start gap-2 my-1 text-xs text-foreground/90 leading-relaxed"
           >
-            <span className="font-mono text-[10px] text-muted-foreground font-medium shrink-0 mt-0.5 min-w-[14px]">
+            <span className="font-sans tabular-nums text-[10px] text-muted-foreground font-medium shrink-0 mt-0.5 min-w-[14px]">
               {orderedMatch[1]}.
             </span>
             <div className="flex-1 font-sans">

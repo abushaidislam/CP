@@ -111,10 +111,10 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl font-sans">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans">
         <DialogHeader className="gap-1.5 border-b border-border pb-4">
           <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-none bg-primary/10 text-primary border border-primary/20">
+            <div className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary border border-primary/20">
               <Cpu className="size-4" />
             </div>
             <div>
@@ -127,30 +127,30 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-2">
-            <Badge variant="secondary" className="font-sans text-[10px] rounded-none bg-emerald-500/10 text-emerald-500 border-emerald-500/30">
+            <Badge variant="secondary" className="font-sans text-[10px] rounded-md bg-emerald-500/10 text-emerald-500 border-emerald-500/30">
               Stdio Active
             </Badge>
-            <Badge variant="secondary" className="font-sans text-[10px] rounded-none bg-sky-500/10 text-sky-500 border-sky-500/30">
+            <Badge variant="secondary" className="font-sans text-[10px] rounded-md bg-sky-500/10 text-sky-500 border-sky-500/30">
               HTTP &amp; SSE Active
             </Badge>
-            <Badge variant="outline" className="font-sans text-[10px] rounded-none">
+            <Badge variant="outline" className="font-sans text-[10px] rounded-md">
               MCP Spec v2024-11-05
             </Badge>
           </div>
         </DialogHeader>
 
         <Tabs defaultValue="gemini" className="w-full flex flex-col gap-4">
-          <TabsList className="grid grid-cols-4 w-full h-9 rounded-none bg-muted/40 p-1 border border-border">
-            <TabsTrigger value="gemini" className="font-sans text-xs rounded-none data-[state=active]:bg-background">
+          <TabsList className="grid grid-cols-4 w-full h-9 rounded-md bg-muted/40 p-1 border border-border">
+            <TabsTrigger value="gemini" className="font-sans text-xs rounded-sm data-[state=active]:bg-background">
               Gemini Web
             </TabsTrigger>
-            <TabsTrigger value="antigravity" className="font-sans text-xs rounded-none data-[state=active]:bg-background">
+            <TabsTrigger value="antigravity" className="font-sans text-xs rounded-sm data-[state=active]:bg-background">
               Antigravity
             </TabsTrigger>
-            <TabsTrigger value="claude" className="font-sans text-xs rounded-none data-[state=active]:bg-background">
+            <TabsTrigger value="claude" className="font-sans text-xs rounded-sm data-[state=active]:bg-background">
               Claude
             </TabsTrigger>
-            <TabsTrigger value="cursor" className="font-sans text-xs rounded-none data-[state=active]:bg-background">
+            <TabsTrigger value="cursor" className="font-sans text-xs rounded-sm data-[state=active]:bg-background">
               Cursor
             </TabsTrigger>
           </TabsList>
@@ -167,7 +167,7 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               </p>
             </div>
 
-            <div className="flex items-center gap-2 bg-muted/40 border border-border p-2">
+            <div className="flex items-center gap-2 rounded-md bg-muted/40 border border-border p-2">
               <span className="font-mono text-xs text-foreground flex-1 truncate select-all">
                 {mcpUrl}
               </span>
@@ -175,7 +175,7 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
                 variant="outline"
                 size="sm"
                 onClick={() => copyToClipboard(mcpUrl, "gemini-url")}
-                className="font-sans text-xs rounded-none h-7 px-2.5 gap-1.5 shrink-0"
+                className="font-sans text-xs rounded-md h-7 px-2.5 gap-1.5 shrink-0"
               >
                 {copiedKey === "gemini-url" ? (
                   <>
@@ -226,12 +226,12 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               </p>
             </div>
 
-            <div className="relative bg-muted/30 border border-border p-3">
+            <div className="relative rounded-md bg-muted/30 border border-border p-3">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => copyToClipboard(antigravityConfig, "antigravity-cfg")}
-                className="absolute top-2 right-2 font-sans text-xs rounded-none h-7 px-2 gap-1.5"
+                className="absolute top-2 right-2 font-sans text-xs rounded-md h-7 px-2 gap-1.5"
               >
                 {copiedKey === "antigravity-cfg" ? (
                   <>
@@ -263,12 +263,12 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               </p>
             </div>
 
-            <div className="relative bg-muted/30 border border-border p-3">
+            <div className="relative rounded-md bg-muted/30 border border-border p-3">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => copyToClipboard(claudeDesktopConfig, "claude-cfg")}
-                className="absolute top-2 right-2 font-sans text-xs rounded-none h-7 px-2 gap-1.5"
+                className="absolute top-2 right-2 font-sans text-xs rounded-md h-7 px-2 gap-1.5"
               >
                 {copiedKey === "claude-cfg" ? (
                   <>
@@ -300,12 +300,12 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               </p>
             </div>
 
-            <div className="relative bg-muted/30 border border-border p-3">
+            <div className="relative rounded-md bg-muted/30 border border-border p-3">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => copyToClipboard(cursorConfig, "cursor-cfg")}
-                className="absolute top-2 right-2 font-sans text-xs rounded-none h-7 px-2 gap-1.5"
+                className="absolute top-2 right-2 font-sans text-xs rounded-md h-7 px-2 gap-1.5"
               >
                 {copiedKey === "cursor-cfg" ? (
                   <>
@@ -334,12 +334,12 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
                 MCP Health &amp; Discovery Test
               </span>
               {testStatus === "success" && (
-                <Badge variant="secondary" className="font-sans text-[10px] rounded-none bg-emerald-500/10 text-emerald-500">
+                <Badge variant="secondary" className="font-sans text-[10px] rounded-md bg-emerald-500/10 text-emerald-500">
                   Healthy
                 </Badge>
               )}
               {testStatus === "error" && (
-                <Badge variant="destructive" className="font-sans text-[10px] rounded-none">
+                <Badge variant="destructive" className="font-sans text-[10px] rounded-md">
                   Failed
                 </Badge>
               )}
@@ -349,7 +349,7 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               size="sm"
               disabled={testStatus === "testing"}
               onClick={handleTestConnection}
-              className="font-sans text-xs rounded-none h-7 gap-1.5"
+              className="font-sans text-xs rounded-md h-7 gap-1.5"
             >
               <RefreshCw className={testStatus === "testing" ? "size-3 animate-spin" : "size-3"} />
               {testStatus === "testing" ? "Testing..." : "Test Endpoint"}
@@ -358,7 +358,7 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
 
           {testResult && (
             <div
-              className={`font-mono text-[11px] p-2.5 border rounded-none ${
+              className={`font-mono text-[11px] p-2.5 border rounded-md ${
                 testStatus === "success"
                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
                   : "bg-destructive/10 border-destructive/30 text-destructive"

@@ -258,17 +258,17 @@ export function SecurityShieldModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-none border border-border bg-card">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-md border border-border bg-card">
         {/* Architectural Header */}
         <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 gap-1.5 shrink-0">
           <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-none">
+            <Badge variant="eyebrow" className="rounded-md">
               SECURITY & CREDIT SHIELD
             </Badge>
             <Badge
               variant="outline"
               className={cn(
-                "rounded-none font-sans text-[11px] px-2 py-0",
+                "rounded-md font-sans text-[11px] px-2 py-0",
                 isOwnerAuthenticated
                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                   : "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
@@ -295,7 +295,7 @@ export function SecurityShieldModal({
             <div
               id="security-passcode-error"
               role="alert"
-              className="flex items-start gap-2.5 rounded-none border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive font-sans"
+              className="flex items-start gap-2.5 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive font-sans"
             >
               <AlertTriangle className="size-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
@@ -306,7 +306,7 @@ export function SecurityShieldModal({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-start gap-2.5 rounded-none border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400 font-sans"
+              className="flex items-start gap-2.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400 font-sans"
             >
               <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
               <span>{statusNotice}</span>
@@ -317,7 +317,7 @@ export function SecurityShieldModal({
           {!isOwnerAuthenticated ? (
             <form
               onSubmit={handleUnlockSubmit}
-              className="rounded-none border border-border bg-background/60 p-4 flex flex-col gap-3.5"
+              className="rounded-md border border-border bg-background/60 p-4 flex flex-col gap-3.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -377,7 +377,7 @@ export function SecurityShieldModal({
                     aria-required="true"
                     aria-invalid={Boolean(errorMsg)}
                     aria-describedby={errorMsg ? "security-passcode-error" : undefined}
-                    className="pl-9 pr-9 h-9 rounded-none font-sans text-xs bg-background"
+                    className="pl-9 pr-9 h-9 rounded-md font-sans text-xs bg-background"
                   />
                   <Button
                     type="button"
@@ -385,7 +385,7 @@ export function SecurityShieldModal({
                     size="icon-sm"
                     onClick={() => setShowPasscode((prev) => !prev)}
                     aria-label={showPasscode ? "Hide passcode" : "Show passcode"}
-                    className="absolute right-1 size-7 rounded-none text-muted-foreground hover:text-foreground"
+                    className="absolute right-1 size-7 rounded-md text-muted-foreground hover:text-foreground"
                   >
                     {showPasscode ? (
                       <EyeOff className="size-3.5" />
@@ -401,7 +401,7 @@ export function SecurityShieldModal({
                   type="submit"
                   size="sm"
                   disabled={isSubmitting || passcode.trim().length < 4}
-                  className="rounded-none font-sans text-xs gap-1.5"
+                  className="rounded-md font-sans text-xs gap-1.5"
                 >
                   {isSubmitting ? (
                     <Loader2 className="size-3.5 animate-spin" />
@@ -417,7 +417,7 @@ export function SecurityShieldModal({
               </div>
             </form>
           ) : (
-            <div className="rounded-none border border-emerald-500/30 bg-emerald-500/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
                 <Unlock className="size-4 text-emerald-500 shrink-0 mt-0.5" />
                 <div>
@@ -437,7 +437,7 @@ export function SecurityShieldModal({
                 size="sm"
                 onClick={handleLockSession}
                 disabled={isSubmitting}
-                className="rounded-none font-sans text-xs gap-1.5 shrink-0 border-border"
+                className="rounded-md font-sans text-xs gap-1.5 shrink-0 border-border"
               >
                 <Lock className="size-3.5" />
                 <span>Lock Session</span>
@@ -446,7 +446,7 @@ export function SecurityShieldModal({
           )}
 
           {/* Daily AI Credit Quota Guard Section */}
-          <div className="rounded-none border border-border bg-background/60 p-4 flex flex-col gap-3">
+          <div className="rounded-md border border-border bg-background/60 p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Activity className="size-4 text-primary shrink-0" />
@@ -454,7 +454,7 @@ export function SecurityShieldModal({
                   Daily AI Credit Quota Guard
                 </h3>
               </div>
-              <span className="font-mono text-xs font-medium text-foreground tabular-nums">
+              <span className="font-sans text-xs font-medium text-foreground tabular-nums">
                 {dailyUsed} / {dailyLimit} used ({dailyRemaining} left)
               </span>
             </div>
@@ -462,7 +462,7 @@ export function SecurityShieldModal({
             {/* Quota Progress Bar */}
             <div
               aria-hidden="true"
-              className="h-1.5 w-full bg-muted overflow-hidden rounded-none"
+              className="h-1.5 w-full bg-muted overflow-hidden rounded-md"
             >
               <div
                 style={{ width: `${quotaPercent}%` }}
@@ -497,7 +497,7 @@ export function SecurityShieldModal({
                       disabled={!isOwnerAuthenticated || isSubmitting}
                       aria-pressed={isActive}
                       onClick={() => handleUpdateDailyLimit(preset)}
-                      className="h-6 px-2 rounded-none font-mono text-[11px] tabular-nums"
+                      className="h-6 px-2 rounded-md font-sans text-[11px] tabular-nums"
                     >
                       {preset}
                     </Button>
@@ -511,7 +511,7 @@ export function SecurityShieldModal({
                     onClick={handleResetQuotaCounter}
                     disabled={isSubmitting}
                     title="Reset today's used request counter"
-                    className="h-6 px-2 rounded-none font-sans text-[11px] text-muted-foreground hover:text-foreground gap-1"
+                    className="h-6 px-2 rounded-md font-sans text-[11px] text-muted-foreground hover:text-foreground gap-1"
                   >
                     <RefreshCw className="size-3" />
                     <span>Reset</span>
@@ -522,12 +522,12 @@ export function SecurityShieldModal({
           </div>
 
           {/* Active Backend Security Shields Matrix */}
-          <div className="rounded-none border border-border bg-background/40 p-4 flex flex-col gap-2.5">
+          <div className="rounded-md border border-border bg-background/40 p-4 flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                 ACTIVE BACKEND SHIELDS
               </span>
-              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+              <span className="font-sans text-[11px] text-muted-foreground tabular-nums">
                 {blockedCount} unauthorized reqs blocked
               </span>
             </div>
@@ -541,7 +541,7 @@ export function SecurityShieldModal({
               </div>
               <div className="flex items-center justify-between border border-border/70 bg-card/70 px-3 py-2">
                 <span className="text-muted-foreground">Burst Rate Limit</span>
-                <span className="font-mono text-[11px] text-foreground tabular-nums">
+                <span className="font-sans text-[11px] text-foreground tabular-nums">
                   {limitPerMin} req/min
                 </span>
               </div>
@@ -553,7 +553,7 @@ export function SecurityShieldModal({
               </div>
               <div className="flex items-center justify-between border border-border/70 bg-card/70 px-3 py-2">
                 <span className="text-muted-foreground">Brute-Force Lockout</span>
-                <span className="font-mono text-[11px] text-foreground tabular-nums">
+                <span className="font-sans text-[11px] text-foreground tabular-nums">
                   5 tries / 15m
                 </span>
               </div>
@@ -572,7 +572,7 @@ export function SecurityShieldModal({
             variant="outline"
             size="sm"
             onClick={() => handleOpenChange(false)}
-            className="rounded-none font-sans text-xs h-8"
+            className="rounded-md font-sans text-xs h-8"
           >
             Done
           </Button>

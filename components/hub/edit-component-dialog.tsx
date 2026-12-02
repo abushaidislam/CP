@@ -134,16 +134,16 @@ export function EditComponentDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(val) => !val && handleClose()}>
-      <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:max-w-md max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-none border border-border bg-card shadow-2xl">
+      <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:max-w-md max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-lg border border-border bg-card shadow-lg">
         {/* Header Bar */}
         <DialogHeader className="studio-toolbar-surface border-b border-border px-5 py-4 pr-12 shrink-0">
           <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-none font-sans">
+            <Badge variant="eyebrow" className="rounded-sm font-sans">
               COMPONENT DETAILS
             </Badge>
           </div>
           <div className="flex items-start gap-3 mt-1.5">
-            <div className="flex size-8 items-center justify-center rounded-none border border-border bg-background text-foreground shrink-0 mt-0.5">
+            <div className="flex size-8 items-center justify-center rounded-md border border-border bg-background text-foreground shrink-0 mt-0.5">
               <Pencil className="size-3.5 text-primary" />
             </div>
             <div className="min-w-0">
@@ -184,7 +184,7 @@ export function EditComponentDialog({
                   if (error) setError("");
                 }}
                 className={cn(
-                  "h-9 font-sans text-xs rounded-none bg-background",
+                  "h-9 font-sans text-xs rounded-md bg-background",
                   error && "border-destructive focus-visible:ring-destructive"
                 )}
                 aria-invalid={Boolean(error)}
@@ -202,13 +202,15 @@ export function EditComponentDialog({
                   <Tag className="size-3 text-muted-foreground" />
                   <span>Category</span>
                 </label>
-                <button
+                <Button
                   type="button"
+                  variant="link"
+                  size="sm"
                   onClick={() => setIsCustomCategory(!isCustomCategory)}
-                  className="text-[11px] text-primary hover:underline font-sans cursor-pointer"
+                  className="h-auto p-0 text-[11px] font-sans"
                 >
                   {isCustomCategory ? "Choose from presets" : "Custom category"}
-                </button>
+                </Button>
               </div>
 
               {!isCustomCategory ? (
@@ -216,19 +218,21 @@ export function EditComponentDialog({
                   {PRESET_CATEGORIES.map((cat) => {
                     const isSelected = category.toLowerCase() === cat.toLowerCase();
                     return (
-                      <button
+                      <Button
                         key={cat}
                         type="button"
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
                         onClick={() => handleCategorySelect(cat)}
                         className={cn(
-                          "px-2.5 py-1 text-xs font-sans transition-colors cursor-pointer border select-none rounded-none",
+                          "h-7 px-2.5 text-xs font-sans",
                           isSelected
-                            ? "bg-primary text-primary-foreground border-primary font-medium"
-                            : "bg-muted/40 text-muted-foreground border-border hover:bg-muted hover:text-foreground"
+                            ? "font-medium"
+                            : "bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
                         )}
                       >
                         {cat}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -238,7 +242,7 @@ export function EditComponentDialog({
                   value={category}
                   placeholder="e.g. Marketing, Footers, AI Tools"
                   onChange={(e) => setCategory(e.target.value)}
-                  className="h-8 font-sans text-xs rounded-none bg-background mt-1"
+                  className="h-8 font-sans text-xs rounded-md bg-background mt-1"
                 />
               )}
             </div>
@@ -261,7 +265,7 @@ export function EditComponentDialog({
                 rows={3}
                 placeholder="A high-performance modern card with interactive dynamic lighting..."
                 onChange={(e) => setDescription(e.target.value)}
-                className="font-sans text-xs rounded-none resize-none bg-background"
+                className="font-sans text-xs rounded-md resize-none bg-background"
               />
               <p className="text-[11px] text-muted-foreground font-sans">
                 Shown in the component templates menu and library cards.
@@ -276,7 +280,7 @@ export function EditComponentDialog({
               variant="outline"
               size="sm"
               onClick={handleClose}
-              className="h-8 font-sans text-xs rounded-none"
+              className="h-8 font-sans text-xs rounded-md"
             >
               <X className="size-3 mr-1" />
               <span>Cancel</span>
@@ -285,7 +289,7 @@ export function EditComponentDialog({
               type="submit"
               variant="default"
               size="sm"
-              className="h-8 font-sans text-xs rounded-none gap-1.5"
+              className="h-8 font-sans text-xs rounded-md gap-1.5"
             >
               <Check className="size-3.5" />
               <span>Save Changes</span>

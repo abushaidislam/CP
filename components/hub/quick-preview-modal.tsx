@@ -520,7 +520,7 @@ export function QuickPreviewModal({
       return (
         <div
           key={ctrl.key}
-          className="flex items-center justify-between gap-3 rounded-none border border-border bg-muted/35 px-3 py-2.5 transition-colors hover:bg-muted/55"
+          className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/35 px-3 py-2.5 transition-colors hover:bg-muted/55"
         >
           <span className="text-xs font-medium text-foreground truncate">
             {ctrl.label}
@@ -552,7 +552,7 @@ export function QuickPreviewModal({
       return (
         <div
           key={ctrl.key}
-          className="relative h-9 rounded-none border border-border bg-muted/35 overflow-hidden flex items-center justify-between gap-2 px-3 select-none transition-colors hover:bg-muted/55"
+          className="relative h-9 rounded-md border border-border bg-muted/35 overflow-hidden flex items-center justify-between gap-2 px-3 select-none transition-colors hover:bg-muted/55"
         >
           <div
             aria-hidden="true"
@@ -588,7 +588,7 @@ export function QuickPreviewModal({
                 handleQuickControlChange(ctrl.key, parsedNum);
               }
             }}
-            className="relative z-20 w-20 bg-transparent text-right font-mono text-xs font-medium text-foreground tabular-nums focus:outline-none focus:ring-1 focus:ring-ring rounded-none px-1"
+            className="relative z-20 w-20 bg-transparent text-right font-sans text-xs font-medium text-foreground tabular-nums focus:outline-none focus:ring-1 focus:ring-ring rounded-md px-1"
           />
         </div>
       );
@@ -602,7 +602,7 @@ export function QuickPreviewModal({
       return (
         <div
           key={ctrl.key}
-          className="flex items-center justify-between gap-2 rounded-none border border-border bg-muted/35 px-3 py-1.5 transition-colors hover:bg-muted/55"
+          className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/35 px-3 py-1.5 transition-colors hover:bg-muted/55"
         >
           <span className="text-xs font-medium text-foreground truncate">
             {ctrl.label}
@@ -612,7 +612,7 @@ export function QuickPreviewModal({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 px-2 rounded-none text-xs font-semibold text-foreground hover:bg-muted gap-1"
+                className="h-6 px-2 rounded-md text-xs font-semibold text-foreground hover:bg-muted gap-1"
               >
                 <span>{formatOptionLabel(selected)}</span>
                 <ChevronDown className="size-3.5 text-muted-foreground" />
@@ -620,13 +620,13 @@ export function QuickPreviewModal({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-36 rounded-none border-border bg-popover text-popover-foreground font-sans"
+              className="w-36 rounded-md border-border bg-popover text-popover-foreground font-sans"
             >
               {ctrl.options.map((opt) => (
                 <DropdownMenuItem
                   key={opt}
                   onClick={() => handleQuickControlChange(ctrl.key, opt)}
-                  className="flex items-center justify-between rounded-none text-xs cursor-pointer"
+                  className="flex items-center justify-between rounded-md text-xs cursor-pointer"
                 >
                   <span>{formatOptionLabel(opt)}</span>
                   {selected === opt && (
@@ -648,14 +648,14 @@ export function QuickPreviewModal({
       return (
         <div
           key={ctrl.key}
-          className="flex items-center justify-between gap-2 rounded-none border border-border bg-muted/35 px-3 py-2 transition-colors hover:bg-muted/55"
+          className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/35 px-3 py-2 transition-colors hover:bg-muted/55"
         >
           <span className="text-xs font-medium text-foreground truncate">
             {ctrl.label}
           </span>
           <div className="flex items-center gap-1.5">
             <label
-              className="relative flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-none border border-border overflow-hidden"
+              className="relative flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border overflow-hidden"
               style={{ backgroundColor: colorStr }}
               title={`Pick color for ${ctrl.label}`}
             >
@@ -676,7 +676,7 @@ export function QuickPreviewModal({
                 handleQuickControlChange(ctrl.key, e.target.value)
               }
               aria-label={`${ctrl.label} color value`}
-              className="w-20 bg-transparent text-right font-mono text-[11px] text-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-none px-1"
+              className="w-20 bg-transparent text-right font-mono text-[11px] text-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-md px-1"
             />
           </div>
         </div>
@@ -692,7 +692,7 @@ export function QuickPreviewModal({
       return (
         <div
           key={ctrl.key}
-          className="rounded-none border border-border bg-muted/35 px-3 py-2 space-y-2"
+          className="rounded-md border border-border bg-muted/35 px-3 py-2 space-y-2"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-foreground truncate">
@@ -705,7 +705,7 @@ export function QuickPreviewModal({
                 onClick={() =>
                   handleQuickControlChange(ctrl.key, [...palette, "#38bdf8"])
                 }
-                className="h-5 px-1.5 rounded-none text-[10px] gap-0.5"
+                className="h-5 px-1.5 rounded-md text-[10px] gap-0.5"
               >
                 <Plus className="size-2.5" />
                 <span>Add</span>
@@ -716,10 +716,10 @@ export function QuickPreviewModal({
             {palette.map((swatch, idx) => (
               <div
                 key={`${ctrl.key}-${idx}`}
-                className="flex items-center gap-1 rounded-none bg-background border border-border pl-1 pr-1 py-0.5"
+                className="flex items-center gap-1 rounded-md bg-background border border-border pl-1 pr-1 py-0.5"
               >
                 <label
-                  className="relative block size-4 rounded-none cursor-pointer"
+                  className="relative block size-4 rounded-md cursor-pointer"
                   style={{ backgroundColor: swatch }}
                 >
                   <input
@@ -741,7 +741,7 @@ export function QuickPreviewModal({
                       const next = palette.filter((_, i) => i !== idx);
                       handleQuickControlChange(ctrl.key, next);
                     }}
-                    className="size-4 rounded-none text-muted-foreground hover:text-destructive"
+                    className="size-4 rounded-md text-muted-foreground hover:text-destructive"
                   >
                     <X className="size-2.5" />
                   </Button>
@@ -757,7 +757,7 @@ export function QuickPreviewModal({
       return (
         <div
           key={ctrl.key}
-          className="rounded-none border border-border bg-muted/35 px-3 py-2 space-y-1.5"
+          className="rounded-md border border-border bg-muted/35 px-3 py-2 space-y-1.5"
         >
           <span className="block text-xs font-medium text-foreground truncate">
             {ctrl.label}
@@ -771,7 +771,7 @@ export function QuickPreviewModal({
             onChange={(e) => handleQuickControlChange(ctrl.key, e.target.value)}
             aria-label={ctrl.label}
             rows={2}
-            className="min-h-[48px] bg-background border-border text-xs text-foreground rounded-none font-sans resize-y"
+            className="min-h-[48px] bg-background border-border text-xs text-foreground rounded-md font-sans resize-y"
           />
         </div>
       );
@@ -786,7 +786,7 @@ export function QuickPreviewModal({
       return (
         <div
           key={ctrl.key}
-          className="rounded-none border border-border bg-muted/35 px-3 py-2 space-y-1.5"
+          className="rounded-md border border-border bg-muted/35 px-3 py-2 space-y-1.5"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-foreground truncate">
@@ -799,7 +799,7 @@ export function QuickPreviewModal({
                 onClick={() =>
                   handleQuickControlChange(ctrl.key, [...list, "Item"])
                 }
-                className="h-5 px-1.5 rounded-none text-[10px] gap-0.5"
+                className="h-5 px-1.5 rounded-md text-[10px] gap-0.5"
               >
                 <Plus className="size-2.5" />
                 <span>Add</span>
@@ -817,7 +817,7 @@ export function QuickPreviewModal({
                     next[idx] = e.target.value;
                     handleQuickControlChange(ctrl.key, next);
                   }}
-                  className="h-6 flex-1 px-2 text-xs bg-background border-border text-foreground rounded-none font-sans"
+                  className="h-6 flex-1 px-2 text-xs bg-background border-border text-foreground rounded-md font-sans"
                 />
                 {list.length > 1 && (
                   <Button
@@ -827,7 +827,7 @@ export function QuickPreviewModal({
                       const next = list.filter((_, i) => i !== idx);
                       handleQuickControlChange(ctrl.key, next);
                     }}
-                    className="size-6 rounded-none text-muted-foreground hover:text-destructive"
+                    className="size-6 rounded-md text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="size-3" />
                   </Button>
@@ -842,7 +842,7 @@ export function QuickPreviewModal({
     return (
       <div
         key={ctrl.key}
-        className="flex items-center justify-between gap-2 rounded-none border border-border bg-muted/35 px-3 py-2 transition-colors hover:bg-muted/55"
+        className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/35 px-3 py-2 transition-colors hover:bg-muted/55"
       >
         <span className="text-xs font-medium text-foreground truncate shrink-0">
           {ctrl.label}
@@ -856,7 +856,7 @@ export function QuickPreviewModal({
           }
           onChange={(e) => handleQuickControlChange(ctrl.key, e.target.value)}
           aria-label={ctrl.label}
-          className="w-32 bg-transparent text-right text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-none px-1.5 py-0.5"
+          className="w-32 bg-transparent text-right text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-md px-1.5 py-0.5"
         />
       </div>
     );
@@ -864,11 +864,11 @@ export function QuickPreviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-screen max-w-none h-screen max-h-screen overflow-hidden flex flex-col font-sans p-0 gap-0 rounded-none border-0 bg-background/95 backdrop-blur-md shadow-none">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-6xl h-[90vh] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-lg border border-border bg-background shadow-lg">
         {/* 1. PINNED VIEWPORT TOP BAR: Top-Left Component Identity & Top-Right Action Icons */}
         <DialogHeader className="studio-glass-header w-full px-4 py-4 pr-12 shrink-0 z-20 border-b border-border">
           <div className="sr-only">
-            <Badge variant="eyebrow" className="rounded-none">
+            <Badge variant="eyebrow" className="rounded-md">
               21ST QUICK PREVIEW
             </Badge>
             <DialogDescription>
@@ -879,19 +879,19 @@ export function QuickPreviewModal({
           <div className="flex items-center justify-between gap-3 w-full min-w-0">
             {/* Top-Left Corner of Screen: Creator Avatar + Title + Category */}
             <div className="flex items-center gap-2 min-w-0 flex-1">
-              <div className="size-6 rounded-none border border-border bg-card flex items-center justify-center text-[11px] font-semibold text-foreground shrink-0">
+              <div className="size-6 rounded-md border border-border bg-card flex items-center justify-center text-[11px] font-semibold text-foreground shrink-0">
                 {component.name.charAt(0).toUpperCase()}
               </div>
               <DialogTitle className="font-sans font-semibold text-sm tracking-tight text-foreground truncate min-w-0">
                 {component.name}
               </DialogTitle>
-              <Badge variant="secondary" className="rounded-none font-sans text-[11px] shrink-0">
+              <Badge variant="secondary" className="rounded-md font-sans text-[11px] shrink-0">
                 {component.category || "Custom"}
               </Badge>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="size-6 rounded-none shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted"
+                className="size-6 rounded-md shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted"
                 onClick={() => {
                   useStudioStore
                     .getState()
@@ -909,7 +909,7 @@ export function QuickPreviewModal({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-7 px-2.5 rounded-none border-border/80 bg-background/80 gap-1.5 font-sans text-xs"
+                className="h-7 px-2.5 rounded-md border-border/80 bg-background/80 gap-1.5 font-sans text-xs"
                 onClick={handleOpenStudio}
               >
                 <ExternalLink className="size-3.5" />
@@ -919,7 +919,7 @@ export function QuickPreviewModal({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="size-7 rounded-none border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="size-7 rounded-md border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
                 onClick={handleCopyCli}
                 title="Copy npx shadcn CLI command"
               >
@@ -934,7 +934,7 @@ export function QuickPreviewModal({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="size-7 rounded-none border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="size-7 rounded-md border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
                 onClick={() => {
                   const nextTheme: PreviewTheme =
                     previewTheme === "dark" ? "light" : "dark";
@@ -968,7 +968,7 @@ export function QuickPreviewModal({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="size-7 rounded-none border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="size-7 rounded-md border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
                 onClick={() => {
                   setReloadKey((k) => k + 1);
                   setIsIframeLoading(true);
@@ -982,7 +982,7 @@ export function QuickPreviewModal({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="size-7 rounded-none border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="size-7 rounded-md border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
                 onClick={() => setIsSaved((v) => !v)}
                 title={isSaved ? "Saved" : "Save component"}
               >
@@ -1021,13 +1021,13 @@ export function QuickPreviewModal({
                 {compileError && (
                   <div
                     role="alert"
-                    className="rounded-none border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive font-sans flex items-center justify-between gap-2 shrink-0"
+                    className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive font-sans flex items-center justify-between gap-2 shrink-0"
                   >
                     <span>Preview compilation error: {compileError}</span>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="rounded-none gap-1.5 font-sans h-8 text-xs shrink-0"
+                      className="rounded-md gap-1.5 font-sans h-8 text-xs shrink-0"
                       onClick={() => {
                         setReloadKey((k) => k + 1);
                         setIsIframeLoading(true);
@@ -1043,8 +1043,7 @@ export function QuickPreviewModal({
                   {/* Left: Standalone Preview Stage Box (Never covered by Controls) */}
                   <div
                     className={cn(
-                      "relative flex-1 min-w-0 h-full min-h-[380px] rounded-none border border-border shadow-2xl overflow-hidden transition-colors duration-200",
-                      previewTheme === "dark" ? "bg-zinc-950" : "bg-white"
+                      "relative flex-1 min-w-0 h-full min-h-[380px] rounded-lg border border-border shadow-sm overflow-hidden transition-colors duration-200 bg-background"
                     )}
                   >
                     {isIframeLoading && !compileError && (
@@ -1052,14 +1051,14 @@ export function QuickPreviewModal({
                         role="status"
                         aria-live="polite"
                         aria-busy="true"
-                        className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/85 backdrop-blur-xs gap-3 font-sans select-none pointer-events-none p-6"
+                        className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/90 gap-3 font-sans select-none pointer-events-none p-6"
                       >
-                        <div className="w-full max-w-sm rounded-none border border-border bg-card/95 p-4 shadow-vercel-floating flex flex-col gap-3">
+                        <div className="w-full max-w-sm rounded-lg border border-border bg-card p-4 shadow-sm flex flex-col gap-3">
                           <div className="flex items-center justify-between gap-2">
-                            <Badge variant="eyebrow" className="rounded-none">
+                            <Badge variant="eyebrow" className="rounded-sm">
                               SANDBOX HYDRATION
                             </Badge>
-                            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                            <span className="font-sans text-[11px] text-muted-foreground tabular-nums">
                               {previewHydrationStage === "compiling"
                                 ? "35%"
                                 : previewHydrationStage === "hydrating-deps"
@@ -1118,7 +1117,7 @@ export function QuickPreviewModal({
                         onClick={() => setShowControls(true)}
                         aria-label="Open controls"
                         title="Show Controls"
-                        className="absolute top-3 right-3 z-20 size-9 rounded-none border-border bg-card/95 text-muted-foreground hover:bg-muted hover:text-foreground backdrop-blur-xs shadow-vercel-floating"
+                        className="absolute top-3 right-3 z-20 size-9 rounded-md border-border bg-card/95 text-muted-foreground hover:bg-muted hover:text-foreground backdrop-blur-xs shadow-vercel-floating"
                       >
                         <SlidersHorizontal className="size-4" />
                       </Button>
@@ -1129,7 +1128,7 @@ export function QuickPreviewModal({
                   {showControls && (
                     <aside
                       aria-label="Component Controls"
-                      className="w-full lg:w-72 shrink-0 h-full rounded-none border border-border bg-card shadow-2xl flex flex-col overflow-hidden select-none"
+                      className="w-full lg:w-72 shrink-0 h-full rounded-md border border-border bg-card shadow-sm flex flex-col overflow-hidden select-none"
                     >
                       <div className="studio-toolbar-surface flex h-10 shrink-0 items-center justify-between border-b border-border px-3.5">
                         <span className="text-xs font-semibold tracking-tight text-foreground">
@@ -1141,7 +1140,7 @@ export function QuickPreviewModal({
                           onClick={() => setShowControls(false)}
                           aria-label="Collapse controls"
                           title="Collapse controls"
-                          className="size-7 rounded-none text-muted-foreground hover:text-foreground"
+                          className="size-7 rounded-md text-muted-foreground hover:text-foreground"
                         >
                           <ChevronsRight className="size-4" />
                         </Button>
@@ -1153,7 +1152,7 @@ export function QuickPreviewModal({
                         )}
 
                         {!hasNativeThemeControl && (
-                          <div className="flex items-center justify-between gap-2 rounded-none border border-border bg-muted/35 px-3 py-1.5 transition-colors hover:bg-muted/55">
+                          <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/35 px-3 py-1.5 transition-colors hover:bg-muted/55">
                             <span className="text-xs font-medium text-foreground truncate">
                               Theme
                             </span>
@@ -1162,7 +1161,7 @@ export function QuickPreviewModal({
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-6 px-2 rounded-none text-xs font-semibold text-foreground hover:bg-muted gap-1"
+                                  className="h-6 px-2 rounded-md text-xs font-semibold text-foreground hover:bg-muted gap-1"
                                 >
                                   <span>{formatOptionLabel(stageThemeSelect)}</span>
                                   <ChevronDown className="size-3.5 text-muted-foreground" />
@@ -1170,7 +1169,7 @@ export function QuickPreviewModal({
                               </DropdownMenuTrigger>
                               <DropdownMenuContent
                                 align="end"
-                                className="w-36 rounded-none border-border bg-popover text-popover-foreground font-sans"
+                                className="w-36 rounded-md border-border bg-popover text-popover-foreground font-sans"
                               >
                                 {(["auto", "dark", "light"] as const).map((opt) => (
                                   <DropdownMenuItem
@@ -1179,7 +1178,7 @@ export function QuickPreviewModal({
                                       setStageThemeSelect(opt);
                                       setPreviewTheme(opt === "light" ? "light" : "dark");
                                     }}
-                                    className="flex items-center justify-between rounded-none text-xs cursor-pointer"
+                                    className="flex items-center justify-between rounded-md text-xs cursor-pointer"
                                   >
                                     <span>{formatOptionLabel(opt)}</span>
                                     {stageThemeSelect === opt && (
@@ -1198,7 +1197,7 @@ export function QuickPreviewModal({
                           variant="outline"
                           size="sm"
                           onClick={handleQuickResetAll}
-                          className="w-full h-8 rounded-none text-muted-foreground hover:text-foreground text-xs font-medium gap-1.5"
+                          className="w-full h-8 rounded-md text-muted-foreground hover:text-foreground text-xs font-medium gap-1.5"
                         >
                           <RotateCcw className="size-3.5" />
                           <span>Reset all</span>
@@ -1212,7 +1211,7 @@ export function QuickPreviewModal({
               {/* CODE STAGE */}
               <TabsContent
                 value="code"
-                className="w-full h-full flex flex-col gap-3 m-0 rounded-none border border-border bg-card p-5 shadow-2xl overflow-hidden"
+                className="w-full h-full flex flex-col gap-3 m-0 rounded-md border border-border bg-card p-5 shadow-sm overflow-hidden"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
                   <Tabs
@@ -1222,22 +1221,22 @@ export function QuickPreviewModal({
                     }
                     className="w-auto"
                   >
-                    <TabsList className="font-sans h-8 rounded-none border border-border bg-muted/50 p-0.5">
+                    <TabsList className="font-sans h-8 rounded-md border border-border bg-muted/50 p-0.5">
                       <TabsTrigger
                         value="component.tsx"
-                        className="rounded-none font-sans text-xs"
+                        className="rounded-md font-sans text-xs"
                       >
                         component.tsx
                       </TabsTrigger>
                       <TabsTrigger
                         value="default.tsx"
-                        className="rounded-none font-sans text-xs"
+                        className="rounded-md font-sans text-xs"
                       >
                         default.tsx
                       </TabsTrigger>
                       <TabsTrigger
                         value="index.css"
-                        className="rounded-none font-sans text-xs"
+                        className="rounded-md font-sans text-xs"
                       >
                         index.css
                       </TabsTrigger>
@@ -1247,7 +1246,7 @@ export function QuickPreviewModal({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="rounded-none gap-1.5 font-sans text-xs h-8"
+                    className="rounded-md gap-1.5 font-sans text-xs h-8"
                     onClick={handleCopyCode}
                   >
                     {copiedCode ? (
@@ -1259,12 +1258,12 @@ export function QuickPreviewModal({
                   </Button>
                 </div>
 
-                <div className="flex items-center justify-between bg-muted/60 px-3 py-2 rounded-none font-mono text-xs border border-border shrink-0">
+                <div className="flex items-center justify-between bg-muted/60 px-3 py-2 rounded-md font-mono text-xs border border-border shrink-0">
                   <span className="truncate select-all">{`npx shadcn@latest add ${cliSlug}`}</span>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-7 rounded-none shrink-0 text-muted-foreground hover:text-foreground"
+                    className="size-7 rounded-md shrink-0 text-muted-foreground hover:text-foreground"
                     aria-label="Copy CLI command"
                     onClick={handleCopyCli}
                   >
@@ -1283,7 +1282,7 @@ export function QuickPreviewModal({
                   </span>
                 </div>
 
-                <div className="relative flex-1 min-h-0 rounded-none border border-border bg-muted/30 overflow-hidden">
+                <div className="relative flex-1 min-h-0 rounded-md border border-border bg-muted/30 overflow-hidden">
                   <div className="h-full max-h-[420px] overflow-auto p-4">
                     <pre className="font-mono text-xs leading-relaxed">
                       <code>
@@ -1306,10 +1305,10 @@ export function QuickPreviewModal({
               {/* HISTORY STAGE */}
               <TabsContent
                 value="history"
-                className="w-full h-full flex flex-col gap-3 m-0 rounded-none border border-border bg-card p-5 shadow-2xl overflow-y-auto"
+                className="w-full h-full flex flex-col gap-3 m-0 rounded-md border border-border bg-card p-5 shadow-sm overflow-y-auto"
               >
                 {componentVariants.length === 0 ? (
-                  <div className="flex flex-1 flex-col items-center justify-center p-8 text-center border border-dashed border-border rounded-none bg-muted/20">
+                  <div className="flex flex-1 flex-col items-center justify-center p-8 text-center border border-dashed border-border rounded-md bg-muted/20">
                     <History className="size-8 text-muted-foreground/60 mb-2" />
                     <h4 className="font-sans font-medium text-sm text-foreground">
                       No History Recorded
@@ -1334,7 +1333,7 @@ export function QuickPreviewModal({
                         return (
                           <div
                             key={variant.id}
-                            className="rounded-none border border-border bg-background p-4 flex flex-col gap-3"
+                            className="rounded-md border border-border bg-background p-4 flex flex-col gap-3"
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
@@ -1342,12 +1341,12 @@ export function QuickPreviewModal({
                                   {variant.name}
                                 </h4>
                                 {isActive && (
-                                  <Badge variant="secondary" className="rounded-none font-sans text-[10px]">
+                                  <Badge variant="secondary" className="rounded-md font-sans text-[10px]">
                                     Active
                                   </Badge>
                                 )}
                               </div>
-                              <Badge variant="outline" className="rounded-none font-sans text-xs">
+                              <Badge variant="outline" className="rounded-md font-sans text-xs">
                                 {`${variant.checkpoints?.length || 0} ${variant.checkpoints?.length === 1 ? "checkpoint" : "checkpoints"}`}
                               </Badge>
                             </div>
@@ -1363,7 +1362,7 @@ export function QuickPreviewModal({
                                   {variant.checkpoints.map((cp) => (
                                     <div
                                       key={cp.id}
-                                      className="flex flex-col sm:flex-row sm:items-center justify-between rounded-none bg-muted/40 px-3 py-2 text-xs gap-1 border border-border/60"
+                                      className="flex flex-col sm:flex-row sm:items-center justify-between rounded-md bg-muted/40 px-3 py-2 text-xs gap-1 border border-border/60"
                                     >
                                       <div className="flex items-center gap-2">
                                         <span className="font-sans font-medium text-foreground">
@@ -1399,7 +1398,7 @@ export function QuickPreviewModal({
                   variant="ghost"
                   size="sm"
                   onClick={handleOpenStudio}
-                  className="h-8 px-3 rounded-none border border-transparent hover:border-border bg-background/60 hover:bg-card gap-1.5 text-xs font-medium"
+                  className="h-8 px-3 rounded-md border border-transparent hover:border-border bg-background/60 hover:bg-card gap-1.5 text-xs font-medium"
                 >
                   <Sparkles className="size-3.5" />
                   <span>Remix</span>
@@ -1409,7 +1408,7 @@ export function QuickPreviewModal({
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsSaved((v) => !v)}
-                  className="h-8 px-3 rounded-none border border-transparent hover:border-border bg-background/60 hover:bg-card gap-1.5 text-xs font-medium"
+                  className="h-8 px-3 rounded-md border border-transparent hover:border-border bg-background/60 hover:bg-card gap-1.5 text-xs font-medium"
                 >
                   <Bookmark
                     className={cn(
@@ -1421,12 +1420,12 @@ export function QuickPreviewModal({
                 </Button>
 
                 {/* Split Primary "Copy code | v" Button */}
-                <div className="inline-flex items-center rounded-none border border-border overflow-hidden shadow-lg">
+                <div className="inline-flex items-center rounded-md border border-border overflow-hidden shadow-lg">
                   <Button
                     variant="default"
                     size="sm"
                     onClick={handleFloatingCopyPrimary}
-                    className="h-8 pl-3.5 pr-3 rounded-none text-xs font-medium gap-1.5 border-0"
+                    className="h-8 pl-3.5 pr-3 rounded-md text-xs font-medium gap-1.5 border-0"
                   >
                     {copiedFloatingCode ? (
                       <Check className="size-3.5" />
@@ -1442,35 +1441,35 @@ export function QuickPreviewModal({
                         variant="default"
                         size="sm"
                         aria-label="More copy options"
-                        className="h-8 px-2 rounded-none border-l border-primary-foreground/20"
+                        className="h-8 px-2 rounded-md border-l border-primary-foreground/20"
                       >
                         <ChevronDown className="size-3.5" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                       align="end"
-                      className="w-56 rounded-none border-border bg-popover text-popover-foreground font-sans"
+                      className="w-56 rounded-md border-border bg-popover text-popover-foreground font-sans"
                     >
                       <DropdownMenuItem
                         onClick={async () => {
                           await copyText(resolveComponentFile("component.tsx"));
                           setCopiedFloatingCode(true);
                         }}
-                        className="rounded-none text-xs cursor-pointer gap-2"
+                        className="rounded-md text-xs cursor-pointer gap-2"
                       >
                         <Copy className="size-3.5 text-muted-foreground" />
                         <span>Copy component.tsx</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={handleCopyBakedDemo}
-                        className="rounded-none text-xs cursor-pointer gap-2"
+                        className="rounded-md text-xs cursor-pointer gap-2"
                       >
                         <SlidersHorizontal className="size-3.5 text-muted-foreground" />
                         <span>Copy default.tsx (baked controls)</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={handleCopyCli}
-                        className="rounded-none text-xs cursor-pointer gap-2"
+                        className="rounded-md text-xs cursor-pointer gap-2"
                       >
                         <Link2 className="size-3.5 text-muted-foreground" />
                         <span>Copy npx shadcn CLI</span>
@@ -1478,7 +1477,7 @@ export function QuickPreviewModal({
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onClick={() => setActiveTab("code")}
-                        className="rounded-none text-xs cursor-pointer gap-2"
+                        className="rounded-md text-xs cursor-pointer gap-2"
                       >
                         <Code2 className="size-3.5 text-muted-foreground" />
                         <span>Inspect source files</span>
@@ -1488,24 +1487,24 @@ export function QuickPreviewModal({
                 </div>
 
                 {/* Preview / Code / History Switcher */}
-                <TabsList className="font-sans h-8 w-fit rounded-none border border-border bg-card/90 p-0.5">
+                <TabsList className="font-sans h-8 w-fit rounded-md border border-border bg-card/90 p-0.5">
                   <TabsTrigger
                     value="preview"
-                    className="rounded-none gap-1.5 font-sans text-xs h-7 px-2.5"
+                    className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
                   >
                     <Eye className="size-3.5" />
                     <span>Preview</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="code"
-                    className="rounded-none gap-1.5 font-sans text-xs h-7 px-2.5"
+                    className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
                   >
                     <Code2 className="size-3.5" />
                     <span>Code</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="history"
-                    className="rounded-none gap-1.5 font-sans text-xs h-7 px-2.5"
+                    className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
                   >
                     <History className="size-3.5" />
                     <span>History</span>
@@ -1519,7 +1518,7 @@ export function QuickPreviewModal({
                   variant="outline"
                   size="sm"
                   onClick={handleScrollToSimilar}
-                  className="h-7 px-3.5 rounded-none border-border bg-card/90 text-xs font-medium gap-1.5"
+                  className="h-7 px-3.5 rounded-md border-border bg-card/90 text-xs font-medium gap-1.5"
                 >
                   <span>See similar</span>
                   <ChevronDown className="size-3.5 text-muted-foreground" />
@@ -1535,7 +1534,7 @@ export function QuickPreviewModal({
               aria-label="Similar components"
               className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 pt-6 pb-16 shrink-0"
             >
-              <div className="rounded-none border border-border overflow-hidden bg-border shadow-2xl">
+              <div className="rounded-md border border-border overflow-hidden bg-border shadow-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border">
                   {similarComponents.map((sim, idx) => {
                     const variants = variantsByTemplate?.[sim.id] || [];

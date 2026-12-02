@@ -15,6 +15,12 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
@@ -301,64 +307,45 @@ export function VersionHistorySheet() {
   );
 
   return (
-    <AnimatePresence>
-      {isHistorySheetOpen && (
-        <>
-          {/* Dark semi-transparent backdrop overlay */}
-          <motion.div
-            key="version-history-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{
-              duration: 0.22,
-              ease: [0.22, 1, 0.36, 1],
-            }}
+    <Sheet
+      open={isHistorySheetOpen}
+      onOpenChange={(open) => {
+        if (!open) handleClose();
+      }}
+    >
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="flex flex-col bg-background border-l border-border shadow-lg w-full sm:w-[540px] md:w-[600px] lg:w-[680px] sm:max-w-none p-0 gap-0"
+      >
+        {/* Drawer Header */}
+        <SheetHeader className="flex flex-row items-center justify-between px-4 py-3 border-b border-border shrink-0 space-y-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <SheetTitle className="font-sans font-semibold text-base text-foreground truncate">
+              Version History
+            </SheetTitle>
+            <Badge variant="outline" className="font-sans text-xs gap-1 shrink-0">
+              <GitBranch className="size-3" />
+              <span className="truncate max-w-[120px]">
+                {activeVariant?.name || "Default"}
+              </span>
+            </Badge>
+            <Badge variant="secondary" className="font-sans text-xs shrink-0">
+              {`${checkpoints.length} ${checkpoints.length === 1 ? "checkpoint" : "checkpoints"}`}
+            </Badge>
+          </div>
+
+          <Button
+            ref={closeBtnRef}
+            variant="ghost"
+            size="icon"
+            className="size-8"
             onClick={handleClose}
-            className="fixed inset-0 z-40 bg-black/60 pointer-events-auto"
-            aria-hidden="true"
-          />
-
-          {/* Drawer container */}
-          <motion.div
-            key="version-history-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Version History"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%", transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}
-            transition={{ type: "spring", damping: 30, stiffness: 320, mass: 0.8 }}
-            className="fixed inset-y-0 right-0 z-50 flex flex-col bg-background border-l border-border shadow-2xl w-full sm:w-[540px] md:w-[600px] lg:w-[680px] will-change-transform"
+            aria-label="Close version history"
           >
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <h2 className="font-sans font-semibold text-base text-foreground truncate">
-                  Version History
-                </h2>
-                <Badge variant="outline" className="font-sans text-xs gap-1 shrink-0">
-                  <GitBranch className="size-3" />
-                  <span className="truncate max-w-[120px]">
-                    {activeVariant?.name || "Default"}
-                  </span>
-                </Badge>
-                <Badge variant="secondary" className="font-sans text-xs shrink-0">
-                  {`${checkpoints.length} ${checkpoints.length === 1 ? "checkpoint" : "checkpoints"}`}
-                </Badge>
-              </div>
-
-              <Button
-                ref={closeBtnRef}
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={handleClose}
-                aria-label="Close version history"
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
+            <X className="size-4" />
+          </Button>
+        </SheetHeader>
 
             {/* View Switching: Diff Inspection View vs Timeline View */}
             {selectedCheckpointId !== null ? (
@@ -900,9 +887,7 @@ export function VersionHistorySheet() {
                 )}
               </div>
             )}
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+      </SheetContent>
+    </Sheet>
   );
 }
