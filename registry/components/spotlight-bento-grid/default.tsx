@@ -4,10 +4,10 @@ import React from "react";
 import { SpotlightBentoGrid } from "@/components/ui/component";
 
 const settings = {
-  radius: 320,
-  animationSpeed: 4.5,
+  radius: 350,
+  color: "#262626",
+  animationSpeed: 5,
   dotSize: 3,
-  showDots: true,
 };
 
 export default function SpotlightBentoGridDemo(props: Partial<typeof settings>) {
@@ -17,9 +17,9 @@ export default function SpotlightBentoGridDemo(props: Partial<typeof settings>) 
     <div className="flex min-h-[640px] w-full items-center justify-center p-4 sm:p-8">
       <SpotlightBentoGrid
         radius={s.radius}
+        color={s.color}
         animationSpeed={s.animationSpeed}
         dotSize={s.dotSize}
-        showDots={s.showDots}
       />
     </div>
   );

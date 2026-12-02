@@ -21,6 +21,10 @@ function cn(...inputs: ClassValue[]) {
 }
 
 export interface CanvasRevealEffectProps {
+  /**
+   * 0.1 - slower
+   * 1.0 - faster
+   */
   animationSpeed?: number;
   opacities?: number[];
   colors?: number[][];
@@ -56,7 +60,7 @@ export const CanvasRevealEffect = ({
         />
       </div>
       {showGradient && (
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 to-[84%]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-gray-950 to-[84%]" />
       )}
     </div>
   );
@@ -354,7 +358,6 @@ export interface CardSpotlightProps extends React.HTMLAttributes<HTMLDivElement>
   animationSpeed?: number;
   dotSize?: number;
   colors?: number[][];
-  showDots?: boolean;
   children: React.ReactNode;
 }
 
@@ -362,15 +365,14 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
   (
     {
       children,
-      radius = 320,
-      color = "#1f1f23",
-      animationSpeed = 4.5,
+      radius = 350,
+      color = "#262626",
+      animationSpeed = 5,
       dotSize = 3,
       colors = [
         [59, 130, 246],
         [139, 92, 246],
       ],
-      showDots = true,
       className,
       onMouseMove,
       onMouseEnter,
@@ -413,7 +415,7 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
       <div
         ref={ref}
         className={cn(
-          "group/spotlight relative overflow-hidden rounded-xl border border-zinc-800/90 dark:border-zinc-800/90 bg-zinc-950 dark:bg-zinc-950 p-6 sm:p-7 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]",
+          "group/spotlight p-10 rounded-md relative border border-neutral-800 bg-black dark:border-neutral-800",
           className
         )}
         onMouseMove={handleMouseMove}
@@ -423,7 +425,7 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
       >
         <motion.div
           className={cn(
-            "pointer-events-none absolute z-0 -inset-px rounded-xl opacity-0 group-hover/spotlight:opacity-100",
+            "pointer-events-none absolute z-0 -inset-px rounded-md opacity-0 group-hover/spotlight:opacity-100",
             !prefersReducedMotion && "transition duration-300"
           )}
           style={{
@@ -432,7 +434,7 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
             WebkitMaskImage: maskImage,
           }}
         >
-          {isHovering && showDots && (
+          {isHovering && (
             <CanvasRevealEffect
               animationSpeed={animationSpeed}
               containerClassName="bg-transparent absolute inset-0 pointer-events-none"
@@ -441,7 +443,7 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
             />
           )}
         </motion.div>
-        <div className="relative z-20 h-full">{children}</div>
+        {children}
       </div>
     );
   }
@@ -449,63 +451,37 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
 
 CardSpotlight.displayName = "CardSpotlight";
 
-const AUTH_STEPS = [
-  { id: "passkey", title: "Passkey cryptographic handshake", latency: "4ms" },
-  { id: "enclave", title: "Hardware enclave key derivation", latency: "3ms" },
-  { id: "biometric", title: "Biometric attestation check", latency: "5ms" },
-  { id: "session", title: "Scoped session token issued", latency: "2ms" },
-];
-
-const UPTIME_BARS = [92, 98, 95, 100, 99, 96, 100, 98, 100, 97, 99, 100, 98, 100, 100, 99];
-
-const TELEMETRY_EVENTS = [
-  { rule: "mTLS Client Cert", region: "iad-01", latency: "11ms", status: "Verified" },
-  { rule: "Rate Limit Shield", region: "fra-04", latency: "6ms", status: "Blocked" },
-  { rule: "WebAuthn Assertion", region: "sin-02", latency: "14ms", status: "Verified" },
-];
-
-const CheckBadgeIcon = ({ active }: { active: boolean }) => (
+const CheckIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="16"
-    height="16"
+    width="24"
+    height="24"
     viewBox="0 0 24 24"
     fill="currentColor"
-    className={cn(
-      "h-4 w-4 shrink-0 mt-0.5 transition-colors duration-200",
-      active ? "text-blue-400" : "text-zinc-600"
-    )}
+    className="h-4 w-4 text-blue-500 mt-1 shrink-0"
     aria-hidden="true"
   >
     <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-    <path d="M12 2c-.218 0 -.432 .002 -.642 .005l-.616 .017l-.299 .013l-.579 .034l-.553 .046c-4.785 .464 -6.732 2.411 -7.196 7.196l-.046 .553l-.034 .579c-.005 .098 -.01 .198 -.013 .299l-.017 .616l-.004 .318l-.001 .324c0 .218 .002 .432 .005 .642l.017 .616l.013 .299l.034 .579l.046 .553c.464 4.785 2.411 6.732 7.196 7.196l.553 .046l.579 .034c.098 .005 .198 .01 .299 .013l.616 .017l.642 .005l.642 -.005l.616 -.017l.299 -.013l.579 -.034l.553 -.046c4.785 -.464 6.732 -2.411 7.196 -7.196l.046 -.553l.034 -.579c.005 -.098 .01 -.198 .013 -.299l.017 -.616l.005 -.642l-.005 -.642l-.017 -.616l-.013 -.299l-.034 -.579l-.046 -.553c-.464 -4.785 -2.411 -6.732 -7.196 -7.196l-.553 -.046l-.579 -.034a28.058 28.058 0 0 0 -.299 -.013l-.616 -.017l-.318 -.004l-.324 -.001zm2.293 7.293a1 1 0 0 1 1.497 1.32l-.083 .094l-4 4a1 1 0 0 1 -1.32 .083l-.094 -.083l-2 -2a1 1 0 0 1 1.32 -1.497l.094 .083l1.293 1.292l3.293 -3.292z" />
+    <path
+      d="M12 2c-.218 0 -.432 .002 -.642 .005l-.616 .017l-.299 .013l-.579 .034l-.553 .046c-4.785 .464 -6.732 2.411 -7.196 7.196l-.046 .553l-.034 .579c-.005 .098 -.01 .198 -.013 .299l-.017 .616l-.004 .318l-.001 .324c0 .218 .002 .432 .005 .642l.017 .616l.013 .299l.034 .579l.046 .553c.464 4.785 2.411 6.732 7.196 7.196l.553 .046l.579 .034c.098 .005 .198 .01 .299 .013l.616 .017l.642 .005l.642 -.005l.616 -.017l.299 -.013l.579 -.034l.553 -.046c4.785 -.464 6.732 -2.411 7.196 -7.196l.046 -.553l.034 -.579c.005 -.098 .01 -.198 .013 -.299l.017 -.616l.005 -.642l-.005 -.642l-.017 -.616l-.013 -.299l-.034 -.579l-.046 -.553c-.464 -4.785 -2.411 -6.732 -7.196 -7.196l-.553 -.046l-.579 -.034a28.058 28.058 0 0 0 -.299 -.013l-.616 -.017l-.318 -.004l-.324 -.001zm2.293 7.293a1 1 0 0 1 1.497 1.32l-.083 .094l-4 4a1 1 0 0 1 -1.32 .083l-.094 -.083l-2 -2a1 1 0 0 1 1.32 -1.497l.094 .083l1.293 1.292l3.293 -3.292z"
+      fill="currentColor"
+      strokeWidth="0"
+    />
   </svg>
 );
 
-const VaultShieldIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.75"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="h-5 w-5 text-cyan-400"
-    aria-hidden="true"
-  >
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-    <path d="M9 12l2 2 4-4" />
-  </svg>
+const Step = ({ title }: { title: string }) => (
+  <li className="flex gap-2 items-start">
+    <CheckIcon />
+    <p className="text-white">{title}</p>
+  </li>
 );
 
 export interface SpotlightBentoGridProps {
   radius?: number;
+  color?: string;
   animationSpeed?: number;
   dotSize?: number;
-  showDots?: boolean;
   className?: string;
 }
 
@@ -515,274 +491,164 @@ export const SpotlightBentoGrid = React.forwardRef<
 >(
   (
     {
-      radius = 320,
-      animationSpeed = 4.5,
+      radius = 350,
+      color = "#262626",
+      animationSpeed = 5,
       dotSize = 3,
-      showDots = true,
       className,
     },
     ref
   ) => {
-    const [activeStepIndex, setActiveStepIndex] = useState<number>(3);
-
     return (
       <section
         ref={ref}
-        aria-label="Security Infrastructure Bento Grid"
+        aria-label="Card Spotlight Bento Grid"
         className={cn("w-full max-w-5xl mx-auto", className)}
       >
         <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-          {/* Card 1: Zero-Trust Auth Pipeline (Col Span 4) */}
+          {/* Card 1: Authentication steps (4 cols) */}
           <CardSpotlight
             radius={radius}
+            color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
-            showDots={showDots}
-            color="#1c1d24"
-            colors={[
-              [59, 130, 246],
-              [139, 92, 246],
-            ]}
             className="md:col-span-4 flex flex-col justify-between"
           >
-            <div className="flex flex-col h-full justify-between gap-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-widest text-blue-400">
-                    Authentication Pipeline
-                  </p>
-                  <h3 className="mt-1.5 text-xl font-semibold tracking-tight text-white dark:text-white">
-                    Zero-Trust Verification Steps
-                  </h3>
-                </div>
-                <span className="inline-flex items-center rounded-full border border-zinc-800 bg-zinc-900/90 px-2.5 py-1 text-xs font-medium text-zinc-300 tabular-nums">
-                  14ms total
-                </span>
+            <div>
+              <p className="text-xl font-bold relative z-20 mt-2 text-white">
+                Authentication steps
+              </p>
+              <div className="text-neutral-200 mt-4 relative z-20">
+                Follow these steps to secure your account:
+                <ul className="list-none mt-2 space-y-1">
+                  <Step title="Enter your email address" />
+                  <Step title="Create a strong password" />
+                  <Step title="Set up two-factor authentication" />
+                  <Step title="Verify your identity" />
+                </ul>
               </div>
-
-              <ul className="space-y-2.5" role="list">
-                {AUTH_STEPS.map((step, index) => {
-                  const completed = index <= activeStepIndex;
-                  return (
-                    <li key={step.id}>
-                      <button
-                        type="button"
-                        onClick={() => setActiveStepIndex(index)}
-                        className={cn(
-                          "w-full flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60",
-                          completed
-                            ? "border-zinc-800/90 bg-zinc-900/70 text-zinc-100"
-                            : "border-zinc-800/40 bg-zinc-950/40 text-zinc-400 hover:border-zinc-700/70"
-                        )}
-                      >
-                        <span className="flex items-start gap-2.5 text-sm font-medium">
-                          <CheckBadgeIcon active={completed} />
-                          <span>{step.title}</span>
-                        </span>
-                        <span className="text-xs text-zinc-400 tabular-nums shrink-0">
-                          {step.latency}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
             </div>
+            <p className="text-neutral-300 mt-4 relative z-20 text-sm">
+              Ensuring your account is properly secured helps protect your
+              personal information and data.
+            </p>
           </CardSpotlight>
 
-          {/* Card 2: Edge Uptime Telemetry (Col Span 2) */}
+          {/* Card 2: Edge reliability (2 cols) */}
           <CardSpotlight
             radius={radius}
+            color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
-            showDots={showDots}
-            color="#16211e"
-            colors={[
-              [16, 185, 129],
-              [20, 184, 166],
-            ]}
-            className="md:col-span-2"
+            className="md:col-span-2 flex flex-col justify-between"
           >
-            <div className="flex flex-col h-full justify-between gap-6">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-widest text-emerald-400">
-                  Edge Reliability
-                </p>
-                <div className="mt-3 flex items-baseline gap-1">
-                  <span className="text-4xl font-semibold tracking-tight text-white dark:text-white tabular-nums">
-                    99.998%
-                  </span>
-                </div>
-                <p className="mt-1.5 text-sm text-zinc-400">
-                  Measured across 42 active global PoPs over 90 days.
-                </p>
-              </div>
-
-              <div>
-                <div
-                  className="flex items-end gap-1 h-16"
-                  aria-label="16-period uptime sparkline"
-                >
-                  {UPTIME_BARS.map((val, i) => (
-                    <div
-                      key={i}
-                      className="flex-1 rounded-sm bg-emerald-500/30 border border-emerald-400/30 transition-colors duration-200 group-hover/spotlight:bg-emerald-400/50"
-                      style={{ height: `${Math.max(24, (val - 88) * 8)}%` }}
-                    />
-                  ))}
-                </div>
-                <div className="mt-2.5 flex items-center justify-between text-xs text-zinc-500 tabular-nums">
-                  <span>90d ago</span>
-                  <span className="text-emerald-400 font-medium">All operational</span>
-                </div>
-              </div>
+            <div>
+              <p className="text-xl font-bold relative z-20 mt-2 text-white">
+                Edge reliability
+              </p>
+              <p className="text-4xl font-bold relative z-20 mt-4 text-white tabular-nums">
+                99.998%
+              </p>
+              <p className="text-neutral-200 mt-2 relative z-20">
+                Global uptime across 42 active regions.
+              </p>
             </div>
+            <p className="text-neutral-300 mt-4 relative z-20 text-sm">
+              Continuous health checks keep every verification node online
+              without interruption.
+            </p>
           </CardSpotlight>
 
-          {/* Card 3: Encrypted Key Vault (Col Span 2) */}
+          {/* Card 3: Encrypted vault (2 cols) */}
           <CardSpotlight
             radius={radius}
+            color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
-            showDots={showDots}
-            color="#152028"
-            colors={[
-              [6, 182, 212],
-              [59, 130, 246],
-            ]}
-            className="md:col-span-2"
+            className="md:col-span-2 flex flex-col justify-between"
           >
-            <div className="flex flex-col h-full justify-between gap-6">
-              <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/90">
-                  <VaultShieldIcon />
-                </div>
-                <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-medium text-cyan-300 tabular-nums">
-                  AES-256-GCM
-                </span>
-              </div>
-
-              <div>
-                <h3 className="text-lg font-semibold tracking-tight text-white dark:text-white">
-                  Hardware Key Vault
-                </h3>
-                <p className="mt-1.5 text-sm text-zinc-400 leading-relaxed">
-                  Automatic ephemeral key rotation isolated inside dedicated HSM enclaves.
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-zinc-800/90 bg-zinc-900/60 px-3.5 py-2.5 flex items-center justify-between">
-                <span className="text-xs text-zinc-400">Next rotation</span>
-                <span className="text-xs font-semibold text-white tabular-nums">
-                  23h 14m
-                </span>
+            <div>
+              <p className="text-xl font-bold relative z-20 mt-2 text-white">
+                Encrypted vault
+              </p>
+              <div className="text-neutral-200 mt-4 relative z-20">
+                Isolated hardware key protection:
+                <ul className="list-none mt-2 space-y-1">
+                  <Step title="AES-256-GCM cipher" />
+                  <Step title="Automatic 24h rotation" />
+                </ul>
               </div>
             </div>
+            <p className="text-neutral-300 mt-4 relative z-20 text-sm">
+              Private keys never leave dedicated hardware security enclaves.
+            </p>
           </CardSpotlight>
 
-          {/* Card 4: Real-Time Threat Telemetry (Col Span 4) */}
+          {/* Card 4: Threat protection (4 cols) */}
           <CardSpotlight
             radius={radius}
+            color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
-            showDots={showDots}
-            color="#1f1926"
-            colors={[
-              [99, 102, 241],
-              [168, 85, 247],
-            ]}
-            className="md:col-span-4"
+            className="md:col-span-4 flex flex-col justify-between"
           >
-            <div className="flex flex-col h-full justify-between gap-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-widest text-indigo-400">
-                    Edge Inspection
-                  </p>
-                  <h3 className="mt-1.5 text-xl font-semibold tracking-tight text-white dark:text-white">
-                    Real-Time Threat Telemetry
-                  </h3>
-                </div>
-                <span className="text-xs text-zinc-400 tabular-nums">
-                  3 rules active
-                </span>
-              </div>
-
-              <div className="divide-y divide-zinc-800/80 rounded-lg border border-zinc-800/90 bg-zinc-900/60 overflow-hidden">
-                {TELEMETRY_EVENTS.map((ev) => (
-                  <div
-                    key={ev.rule}
-                    className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-medium text-zinc-100 truncate">{ev.rule}</p>
-                      <p className="text-xs text-zinc-500 tabular-nums">{ev.region}</p>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-xs text-zinc-400 tabular-nums">
-                        {ev.latency}
-                      </span>
-                      <span
-                        className={cn(
-                          "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium border",
-                          ev.status === "Verified"
-                            ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-300"
-                            : "border-rose-500/30 bg-rose-500/10 text-rose-300"
-                        )}
-                      >
-                        {ev.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+            <div>
+              <p className="text-xl font-bold relative z-20 mt-2 text-white">
+                Threat protection
+              </p>
+              <div className="text-neutral-200 mt-4 relative z-20">
+                Real-time inspection enforced on every request:
+                <ul className="list-none mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+                  <Step title="mTLS client certificates" />
+                  <Step title="Adaptive rate limiting" />
+                  <Step title="WebAuthn assertions" />
+                  <Step title="Signed audit logs" />
+                </ul>
               </div>
             </div>
+            <p className="text-neutral-300 mt-4 relative z-20 text-sm">
+              Suspicious sessions are blocked at the edge before reaching your
+              application servers.
+            </p>
           </CardSpotlight>
 
-          {/* Card 5: Global Key Distribution Strip (Col Span 6) */}
+          {/* Card 5: Global verification fabric (6 cols) */}
           <CardSpotlight
-            radius={radius + 60}
+            radius={radius}
+            color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
-            showDots={showDots}
-            color="#181c24"
-            colors={[
-              [56, 189, 248],
-              [99, 102, 241],
-            ]}
             className="md:col-span-6"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="relative z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-8">
               <div className="max-w-md">
-                <p className="text-xs font-medium uppercase tracking-widest text-sky-400">
-                  Global Audit Fabric
+                <p className="text-xl font-bold mt-2 text-white">
+                  Global verification fabric
                 </p>
-                <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-white dark:text-white">
-                  Deterministic compliance at edge speed
-                </h3>
-                <p className="mt-1 text-sm text-zinc-400">
-                  Every authentication event is cryptographically signed and replicated with sub-20ms finality.
+                <p className="text-neutral-300 mt-2 text-sm">
+                  Every authentication event is cryptographically verified and
+                  replicated with sub-20ms finality worldwide.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-6 sm:gap-8 sm:border-l sm:border-zinc-800/90 sm:pl-8 shrink-0">
+              <div className="grid grid-cols-3 gap-6 sm:gap-8 sm:border-l sm:border-neutral-800 sm:pl-8 shrink-0">
                 <div>
-                  <p className="text-2xl font-semibold tracking-tight text-white dark:text-white tabular-nums">
+                  <p className="text-2xl font-bold text-white tabular-nums">
                     2.4M
                   </p>
-                  <p className="mt-0.5 text-xs text-zinc-400">Daily checks</p>
+                  <p className="text-neutral-300 mt-1 text-sm">Daily checks</p>
                 </div>
                 <div>
-                  <p className="text-2xl font-semibold tracking-tight text-white dark:text-white tabular-nums">
+                  <p className="text-2xl font-bold text-white tabular-nums">
                     14ms
                   </p>
-                  <p className="mt-0.5 text-xs text-zinc-400">p99 verify</p>
+                  <p className="text-neutral-300 mt-1 text-sm">p99 verify</p>
                 </div>
                 <div>
-                  <p className="text-2xl font-semibold tracking-tight text-white dark:text-white tabular-nums">
+                  <p className="text-2xl font-bold text-white tabular-nums">
                     SOC 2
                   </p>
-                  <p className="mt-0.5 text-xs text-zinc-400">Type II ready</p>
+                  <p className="text-neutral-300 mt-1 text-sm">Type II ready</p>
                 </div>
               </div>
             </div>

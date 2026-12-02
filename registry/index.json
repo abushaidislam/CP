@@ -1,22 +1,24 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T07:30:15.171Z",
+  "updatedAt": "2026-12-02T07:33:26.386Z",
   "totalComponents": 112,
   "components": [
     {
       "id": "spotlight-bento-grid",
       "slug": "spotlight-bento-grid",
       "name": "Spotlight Bento Grid",
-      "description": "Asymmetric 5-card security infrastructure Bento grid powered by pointer-tracking radial spotlight masks and per-card WebGL2 GLSL3 dot-matrix reveal shaders, with interactive auth steps, uptime sparklines, and reduced-motion support.",
+      "description": "Asymmetric 5-card Bento grid matching the exact Aceternity-style CardSpotlight aesthetic—pure black surfaces, rounded-md corners, p-10 padding, neutral-800 borders, #262626 radial spotlight, and cobalt-violet WebGL2 GLSL3 dot-matrix shader.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796196614961,
-      "lastRepoSyncAt": 1796196614961,
+      "updatedAt": 1796196795134,
+      "lastRepoSyncAt": 1796196806043,
       "path": "registry/components/spotlight-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
@@ -37,6 +39,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
+        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -58,11 +61,78 @@
       "files": [
         "component.tsx",
         "default.tsx",
+        "index.css",
         "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1794668174105-ojojo",
+      "slug": "schedulecalendar",
+      "name": "Schedulecalendar",
+      "description": "",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796187111512,
+      "lastRepoSyncAt": 1796187121388,
+      "path": "registry/components/schedulecalendar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "matrix-chevron-button",
+      "slug": "matrix-chevron-button",
+      "name": "MatrixChevronButton",
+      "description": "Tactile CTA button in shadcn/ui monochrome zinc light/dark colors with a glossy expanding dot-matrix chevron pill and cascading left-to-right LED wave, plus optional lime, amber, cyan, and coral presets.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1796184310729,
+      "lastRepoSyncAt": 1796184320424,
+      "path": "registry/components/matrix-chevron-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "liquid-morph-text",
+      "slug": "liquid-morph-text",
+      "name": "LiquidMorphText",
+      "description": "Interactive liquid-ink typography that organically inflates and fuses letterforms with real-time metaball physics on cursor hover. Supports custom text, theme-aware styling, spring-damped trail inertia, and reduced-motion accessibility.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1796149594054,
+      "lastRepoSyncAt": 1796149604109,
+      "path": "registry/components/liquid-morph-text",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -87,20 +157,43 @@
       ]
     },
     {
+      "id": "editorial-article-grid",
+      "slug": "editorial-article-grid",
+      "name": "EditorialArticleGrid",
+      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796148490386,
+      "lastRepoSyncAt": 1796148500966,
+      "path": "registry/components/editorial-article-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
       "id": "logo-bento-grid",
       "slug": "logo-bento-grid",
       "name": "LogoBentoGrid",
-      "description": "Architectural 4x4 bento logo wall featuring 12 hairline-framed partner cells surrounding a recessed 2x2 diagonal-hatched statement panel with full light/dark theme support and spring hover micro-interactions.",
+      "description": "Official shadcn-style 4x4 bento logo wall with automatic organic blur-flip shuffling and hover-triggered instant 3D blur-flip pair swapping across 12 hairline-framed cells surrounding a recessed diagonal-hatched statement panel.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796147287049,
-      "lastRepoSyncAt": 1796147287049,
+      "updatedAt": 1796148465146,
+      "lastRepoSyncAt": 1796148477023,
       "path": "registry/components/logo-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -122,27 +215,6 @@
         "index.css",
         "manifest.json",
         "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "editorial-article-grid",
-      "slug": "editorial-article-grid",
-      "name": "EditorialArticleGrid",
-      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1796146600704,
-      "lastRepoSyncAt": 1796146600704,
-      "path": "registry/components/editorial-article-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -590,27 +662,6 @@
       ]
     },
     {
-      "id": "matrix-chevron-button",
-      "slug": "matrix-chevron-button",
-      "name": "MatrixChevronButton",
-      "description": "Tactile dark-chassis CTA button with a glossy neon-lime dot-matrix chevron pill that expands smoothly across the full button on hover or keyboard focus, uncovering a cascading left-to-right LED chevron wave.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1795878622831,
-      "lastRepoSyncAt": 1795878629471,
-      "path": "registry/components/matrix-chevron-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
       "id": "account-switcher-menu",
       "slug": "account-switcher-menu",
       "name": "AccountSwitcherMenu",
@@ -762,27 +813,6 @@
         "preview.png"
       ],
       "dependencies": []
-    },
-    {
-      "id": "liquid-morph-text",
-      "slug": "liquid-morph-text",
-      "name": "LiquidMorphText",
-      "description": "Interactive liquid-ink typography that organically inflates and fuses letterforms with real-time metaball physics on cursor hover. Supports custom text, theme-aware styling, spring-damped trail inertia, and reduced-motion accessibility.",
-      "category": "Effects",
-      "isBuiltIn": false,
-      "updatedAt": 1795590308461,
-      "lastRepoSyncAt": 1795590313192,
-      "path": "registry/components/liquid-morph-text",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
     },
     {
       "id": "daily-ritual-checklist",
@@ -1814,29 +1844,6 @@
         "preview.png"
       ],
       "dependencies": []
-    },
-    {
-      "id": "comp-1794668174105-ojojo",
-      "slug": "schedulecalendar",
-      "name": "Schedulecalendar",
-      "description": "",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1794668572435,
-      "lastRepoSyncAt": 1794678932190,
-      "path": "registry/components/schedulecalendar",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
     },
     {
       "id": "comp-1794667946115-uzl1i",
