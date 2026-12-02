@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T18:52:30.181Z",
+  "updatedAt": "2026-12-02T18:53:46.189Z",
   "totalComponents": 122,
   "components": [
     {
-      "id": "matrix-chevron-button",
-      "slug": "matrix-chevron-button",
-      "name": "MatrixChevronButton",
-      "description": "Tactile CTA button in shadcn/ui monochrome zinc light/dark colors with a glossy expanding dot-matrix chevron pill and cascading left-to-right LED wave, plus optional lime, amber, cyan, and coral presets.",
-      "category": "Buttons",
+      "id": "comp-1794668174105-ojojo",
+      "slug": "schedulecalendar",
+      "name": "Schedulecalendar",
+      "description": "",
+      "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796237539765,
-      "lastRepoSyncAt": 1796237550020,
-      "path": "registry/components/matrix-chevron-button",
+      "updatedAt": 1796237615455,
+      "lastRepoSyncAt": 1796237625743,
+      "path": "registry/components/schedulecalendar",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,7 +21,10 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
       ]
     },
     {
@@ -307,15 +310,15 @@
       ]
     },
     {
-      "id": "comp-1794668174105-ojojo",
-      "slug": "schedulecalendar",
-      "name": "Schedulecalendar",
-      "description": "",
-      "category": "Cards",
+      "id": "matrix-chevron-button",
+      "slug": "matrix-chevron-button",
+      "name": "MatrixChevronButton",
+      "description": "Tactile CTA button in shadcn/ui monochrome zinc light/dark colors with a glossy expanding dot-matrix chevron pill and cascading left-to-right LED wave, plus optional lime, amber, cyan, and coral presets.",
+      "category": "Buttons",
       "isBuiltIn": false,
-      "updatedAt": 1796187111512,
-      "lastRepoSyncAt": 1796187121388,
-      "path": "registry/components/schedulecalendar",
+      "updatedAt": 1796184310729,
+      "lastRepoSyncAt": 1796184320424,
+      "path": "registry/components/matrix-chevron-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -324,10 +327,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
+        "framer-motion"
       ]
     },
     {

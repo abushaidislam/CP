@@ -6,8 +6,8 @@
   "category": "Cards",
   "isBuiltIn": false,
   "createdAt": 1794668174105,
-  "updatedAt": 1796187111512,
-  "lastRepoSyncAt": 1796187121388,
+  "updatedAt": 1796237615455,
+  "lastRepoSyncAt": 1796237625743,
   "dependencies": [
     "framer-motion",
     "lucide-react",
