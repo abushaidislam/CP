@@ -2,7 +2,114 @@
   "schemaVersion": "1.0.0",
   "updatedAt": "2026-12-02T13:44:07.473Z",
   "totalComponents": 113,
+  "updatedAt": "2026-12-02T11:10:44.367Z",
+  "totalComponents": 118,
   "components": [
+    {
+      "id": "collaborative-agency-hero",
+      "slug": "collaborative-agency-hero",
+      "name": "CollaborativeAgencyHero",
+      "description": "Editorial agency hero featuring a 4-stage live collaborative headline where multiplayer cursors style, format, annotate, and unite around design, development, branding, and collaboration.",
+      "category": "Hero",
+      "isBuiltIn": false,
+      "updatedAt": 1796209832609,
+      "lastRepoSyncAt": 1796209844229,
+      "path": "registry/components/collaborative-agency-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "scatter-cluster",
+      "slug": "scatter-cluster",
+      "name": "ScatterCluster",
+      "description": "Scroll-scrubbed editorial card cluster that radially scatters seven tilted media and telemetry cards to reveal centered hero typography with critically damped Framer Motion springs.",
+      "category": "Hero",
+      "isBuiltIn": false,
+      "updatedAt": 1796209349620,
+      "lastRepoSyncAt": 1796209349620,
+      "path": "registry/components/scatter-cluster",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "ink-wave-field",
+      "slug": "ink-wave-field",
+      "name": "InkWaveField",
+      "description": "Generative charcoal ink-filament ribbon wave rendered on a high-DPR HTML5 canvas with curl-noise tendrils, subtle breathing undulation, pointer deflection, and automatic light/dark ink adaptation.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1796208393164,
+      "lastRepoSyncAt": 1796208404221,
+      "path": "registry/components/ink-wave-field",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "editorial-blog-bento",
+      "slug": "editorial-blog-bento",
+      "name": "EditorialBlogBento",
+      "description": "Asymmetric Swiss-editorial blog showcase featuring a 1.4:1 featured bento layout, stepped bracket header divider, pointer-responsive procedural halftone dot-matrix cover art, and an accessible article reader modal.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796206980034,
+      "lastRepoSyncAt": 1796206992235,
+      "path": "registry/components/editorial-blog-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "voice-agent-hero-card",
+      "slug": "voice-agent-hero-card",
+      "name": "VoiceAgentHeroCard",
+      "description": "Editorial split-layout voice AI feature card with a soft-focus meadow backdrop, subtle binary matrix overlay, and an interactive glassmorphic incoming-call audio player with real Web Audio playback and WAV download.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796206634351,
+      "lastRepoSyncAt": 1796206646016,
+      "path": "registry/components/voice-agent-hero-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "number-wheel-switch",
       "slug": "number-wheel-switch",
