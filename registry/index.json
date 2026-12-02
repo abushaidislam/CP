@@ -1,17 +1,17 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T03:56:39.558Z",
+  "updatedAt": "2026-12-02T04:05:20.844Z",
   "totalComponents": 109,
   "components": [
     {
       "id": "matrix-chevron-button",
       "slug": "matrix-chevron-button",
       "name": "MatrixChevronButton",
-      "description": "Tactile dark-chassis CTA button with a glossy neon-lime dot-matrix chevron pill that expands smoothly across the full button on hover or keyboard focus, uncovering a cascading left-to-right LED chevron wave.",
+      "description": "Tactile CTA button in shadcn/ui monochrome zinc light/dark colors with a glossy expanding dot-matrix chevron pill and cascading left-to-right LED wave, plus optional lime, amber, cyan, and coral presets.",
       "category": "Buttons",
       "isBuiltIn": false,
-      "updatedAt": 1796183789658,
-      "lastRepoSyncAt": 1796183799417,
+      "updatedAt": 1796184310729,
+      "lastRepoSyncAt": 1796184320424,
       "path": "registry/components/matrix-chevron-button",
       "files": [
         "component.tsx",

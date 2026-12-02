@@ -7,7 +7,7 @@ function cn(...classes: Array<string | undefined | null | false>): string {
   return classes.filter(Boolean).join(" ");
 }
 
-export type MatrixChevronAccent = "lime" | "amber" | "cyan" | "coral";
+export type MatrixChevronAccent = "default" | "lime" | "amber" | "cyan" | "coral";
 export type MatrixChevronSize = "sm" | "md" | "lg";
 export type MatrixChevronTrigger = "click" | "hover";
 
@@ -15,7 +15,7 @@ export interface MatrixChevronButtonProps
   extends Omit<HTMLMotionProps<"button">, "children" | "className"> {
   /** Primary button label displayed in the resting state. */
   label?: string;
-  /** Accent color preset for the tactile expanding pill. */
+  /** Accent color preset: "default" uses shadcn/ui monochrome zinc light/dark colors. */
   accent?: MatrixChevronAccent;
   /** Size preset scaling height, pill width, chevron matrix, and typography. */
   size?: MatrixChevronSize;
@@ -34,6 +34,7 @@ export interface MatrixChevronButtonProps
 interface AccentPalette {
   pillGradient: string;
   pillInnerShadow: string;
+  pillGloss: string;
   dotActive: string;
   dotMid: string;
   dotDimFill: string;
@@ -43,12 +44,14 @@ interface AccentPalette {
   focusRing: string;
 }
 
-const ACCENT_PALETTES: Record<MatrixChevronAccent, AccentPalette> = {
+const ACCENT_PALETTES: Record<Exclude<MatrixChevronAccent, "default">, AccentPalette> = {
   lime: {
     pillGradient:
       "linear-gradient(180deg, #e7ff72 0%, #d8fd35 46%, #d2fe00 100%)",
     pillInnerShadow:
       "inset 0 1.5px 1px rgba(255, 255, 255, 0.8), inset 0 -1.5px 1.5px rgba(120, 152, 0, 0.35), inset 1px 0 1px rgba(255, 255, 255, 0.35), inset -1px 0 1px rgba(255, 255, 255, 0.35)",
+    pillGloss:
+      "linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 100%)",
     dotActive: "#1a2016",
     dotMid: "#5b7119",
     dotDimFill: "#d6fe28",
@@ -62,6 +65,8 @@ const ACCENT_PALETTES: Record<MatrixChevronAccent, AccentPalette> = {
       "linear-gradient(180deg, #ffe27a 0%, #ffc426 48%, #ffaa00 100%)",
     pillInnerShadow:
       "inset 0 1.5px 1px rgba(255, 255, 255, 0.8), inset 0 -1.5px 1.5px rgba(168, 96, 0, 0.35), inset 1px 0 1px rgba(255, 255, 255, 0.35), inset -1px 0 1px rgba(255, 255, 255, 0.35)",
+    pillGloss:
+      "linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 100%)",
     dotActive: "#23190b",
     dotMid: "#82560c",
     dotDimFill: "#ffbe1f",
@@ -75,6 +80,8 @@ const ACCENT_PALETTES: Record<MatrixChevronAccent, AccentPalette> = {
       "linear-gradient(180deg, #8ef8ff 0%, #3ce9ff 48%, #00d9f5 100%)",
     pillInnerShadow:
       "inset 0 1.5px 1px rgba(255, 255, 255, 0.82), inset 0 -1.5px 1.5px rgba(0, 125, 150, 0.35), inset 1px 0 1px rgba(255, 255, 255, 0.35), inset -1px 0 1px rgba(255, 255, 255, 0.35)",
+    pillGloss:
+      "linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 100%)",
     dotActive: "#0b1e26",
     dotMid: "#126072",
     dotDimFill: "#2be4fc",
@@ -88,6 +95,8 @@ const ACCENT_PALETTES: Record<MatrixChevronAccent, AccentPalette> = {
       "linear-gradient(180deg, #ff9d7e 0%, #ff744d 48%, #ff572c 100%)",
     pillInnerShadow:
       "inset 0 1.5px 1px rgba(255, 255, 255, 0.72), inset 0 -1.5px 1.5px rgba(156, 36, 10, 0.38), inset 1px 0 1px rgba(255, 255, 255, 0.3), inset -1px 0 1px rgba(255, 255, 255, 0.3)",
+    pillGloss:
+      "linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 100%)",
     dotActive: "#260f0a",
     dotMid: "#7d2914",
     dotDimFill: "#ff6e47",
@@ -181,7 +190,7 @@ export const MatrixChevronButton = React.forwardRef<
 >(function MatrixChevronButton(
   {
     label = "Book a demo",
-    accent = "lime",
+    accent = "default",
     size = "md",
     trigger = "click",
     waveSpeed = 1.6,
@@ -210,7 +219,11 @@ export const MatrixChevronButton = React.forwardRef<
   const [isFocused, setIsFocused] = useState(false);
   const [buttonWidth, setButtonWidth] = useState<number>(0);
 
-  const palette = ACCENT_PALETTES[accent] ?? ACCENT_PALETTES.lime;
+  const isShadcnDefault = accent === "default" || !(accent in ACCENT_PALETTES);
+  const customPalette = !isShadcnDefault
+    ? ACCENT_PALETTES[accent as Exclude<MatrixChevronAccent, "default">]
+    : null;
+
   const metrics = SIZE_METRICS[size] ?? SIZE_METRICS.md;
   const clampedWaveSpeed = Number.isFinite(waveSpeed)
     ? Math.min(Math.max(waveSpeed, 0.5), 5)
@@ -290,47 +303,101 @@ export const MatrixChevronButton = React.forwardRef<
       ? expandedInnerWidth
       : `calc(100% - ${metrics.inset * 2}px)`;
 
+  const scopeClass = `mcb-scope-${safeId}`;
   const keyframesName = `mcb-wave-${safeId}`;
 
   return (
-    <div className="relative isolate inline-flex items-center justify-center">
-      {/* Scoped keyframes for zero-rerender 60fps dot-matrix traveling wave */}
-      {!prefersReducedMotion && (
-        <style>{`
-          @keyframes ${keyframesName} {
-            0%, 100% {
-              fill: ${palette.dotActive};
-              stroke: ${palette.dotActive};
-              stroke-opacity: 0;
-              opacity: 1;
-            }
-            18% {
-              fill: ${palette.dotMid};
-              stroke: ${palette.dotDimStroke};
-              stroke-opacity: 0.4;
-              opacity: 0.92;
-            }
-            42% {
-              fill: ${palette.dotDimFill};
-              stroke: ${palette.dotDimStroke};
-              stroke-opacity: 0.95;
-              opacity: 0.82;
-            }
-            68% {
-              fill: ${palette.dotMid};
-              stroke: ${palette.dotDimStroke};
-              stroke-opacity: 0.35;
-              opacity: 0.94;
-            }
-            88% {
-              fill: ${palette.dotActive};
-              stroke: ${palette.dotActive};
-              stroke-opacity: 0;
-              opacity: 1;
-            }
-          }
-        `}</style>
+    <div
+      className={cn(
+        scopeClass,
+        "relative isolate inline-flex items-center justify-center"
       )}
+    >
+      {/* Scoped theme tokens + zero-rerender 60fps dot-matrix traveling wave */}
+      <style>{`
+        .${scopeClass} {
+          --mcb-pill-bg: ${
+            customPalette
+              ? customPalette.pillGradient
+              : "linear-gradient(180deg, #ffffff 0%, #f4f4f5 52%, #e4e4e7 100%)"
+          };
+          --mcb-pill-shadow: ${
+            customPalette
+              ? customPalette.pillInnerShadow
+              : "inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1.5px 1.5px rgba(24, 24, 27, 0.16), inset 1px 0 1px rgba(255, 255, 255, 0.65), inset -1px 0 1px rgba(255, 255, 255, 0.65)"
+          };
+          --mcb-pill-gloss: ${
+            customPalette
+              ? customPalette.pillGloss
+              : "linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 100%)"
+          };
+          --mcb-dot-active: ${customPalette ? customPalette.dotActive : "#18181b"};
+          --mcb-dot-mid: ${customPalette ? customPalette.dotMid : "#71717a"};
+          --mcb-dot-dim-fill: ${customPalette ? customPalette.dotDimFill : "#e4e4e7"};
+          --mcb-dot-dim-stroke: ${
+            customPalette ? customPalette.dotDimStroke : "rgba(24, 24, 27, 0.34)"
+          };
+          --mcb-dot-glow: ${
+            customPalette ? customPalette.dotGlow : "rgba(255, 255, 255, 0.65)"
+          };
+          --mcb-glow-dark: ${
+            customPalette ? customPalette.ambientGlowDark : "rgba(250, 250, 250, 0.16)"
+          };
+        }
+        ${
+          isShadcnDefault
+            ? `
+        .dark .${scopeClass} {
+          --mcb-pill-bg: linear-gradient(180deg, #3f3f46 0%, #27272a 48%, #18181b 100%);
+          --mcb-pill-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.22), inset 0 -1.5px 1.5px rgba(0, 0, 0, 0.55), inset 1px 0 1px rgba(255, 255, 255, 0.08), inset -1px 0 1px rgba(255, 255, 255, 0.08);
+          --mcb-pill-gloss: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 100%);
+          --mcb-dot-active: #fafafa;
+          --mcb-dot-mid: #a1a1aa;
+          --mcb-dot-dim-fill: #27272a;
+          --mcb-dot-dim-stroke: rgba(250, 250, 250, 0.34);
+          --mcb-dot-glow: rgba(255, 255, 255, 0.12);
+          --mcb-glow-dark: rgba(250, 250, 250, 0.14);
+        }`
+            : ""
+        }
+        ${
+          !prefersReducedMotion
+            ? `
+        @keyframes ${keyframesName} {
+          0%, 100% {
+            fill: var(--mcb-dot-active);
+            stroke: var(--mcb-dot-active);
+            stroke-opacity: 0;
+            opacity: 1;
+          }
+          18% {
+            fill: var(--mcb-dot-mid);
+            stroke: var(--mcb-dot-dim-stroke);
+            stroke-opacity: 0.4;
+            opacity: 0.92;
+          }
+          42% {
+            fill: var(--mcb-dot-dim-fill);
+            stroke: var(--mcb-dot-dim-stroke);
+            stroke-opacity: 0.95;
+            opacity: 0.82;
+          }
+          68% {
+            fill: var(--mcb-dot-mid);
+            stroke: var(--mcb-dot-dim-stroke);
+            stroke-opacity: 0.35;
+            opacity: 0.94;
+          }
+          88% {
+            fill: var(--mcb-dot-active);
+            stroke: var(--mcb-dot-active);
+            stroke-opacity: 0;
+            opacity: 1;
+          }
+        }`
+            : ""
+        }
+      `}</style>
 
       {/* Dynamic elevation shadow anchored to the expanding tactile pill */}
       <motion.span
@@ -348,11 +415,10 @@ export const MatrixChevronButton = React.forwardRef<
           bottom: 2,
           height: Math.round(metrics.height * 0.55),
           borderRadius: metrics.innerRadius,
-          ["--mcb-glow-dark" as string]: palette.ambientGlowDark,
         }}
         className={cn(
           "pointer-events-none absolute z-0",
-          "shadow-[0_14px_24px_-4px_rgba(15,23,42,0.34),0_6px_12px_-3px_rgba(15,23,42,0.2)]",
+          "shadow-[0_14px_24px_-4px_rgba(24,24,27,0.28),0_6px_12px_-3px_rgba(24,24,27,0.16)]",
           "dark:shadow-[0_14px_28px_-4px_var(--mcb-glow-dark),0_8px_16px_-4px_rgba(0,0,0,0.65)]"
         )}
       />
@@ -412,10 +478,14 @@ export const MatrixChevronButton = React.forwardRef<
         }}
         className={cn(
           "relative z-10 inline-flex select-none items-center justify-center overflow-hidden",
-          "bg-[#1d2129] text-white font-bold tracking-[-0.015em] whitespace-nowrap",
-          "ring-1 ring-inset ring-white/[0.06] dark:ring-white/[0.12]",
-          "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          palette.focusRing,
+          "font-semibold tracking-[-0.015em] whitespace-nowrap",
+          isShadcnDefault
+            ? "bg-zinc-900 text-zinc-50 ring-1 ring-inset ring-zinc-800/80 dark:bg-zinc-50 dark:text-zinc-900 dark:ring-zinc-200/80 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-300"
+            : cn(
+                "bg-zinc-900 text-zinc-50 ring-1 ring-inset ring-white/[0.08] dark:ring-white/[0.12]",
+                customPalette?.focusRing
+              ),
+          "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950",
           disabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
           metrics.fontSizeClass,
           className
@@ -440,8 +510,8 @@ export const MatrixChevronButton = React.forwardRef<
             bottom: metrics.inset,
             left: metrics.inset,
             borderRadius: metrics.innerRadius,
-            background: palette.pillGradient,
-            boxShadow: palette.pillInnerShadow,
+            background: "var(--mcb-pill-bg)",
+            boxShadow: "var(--mcb-pill-shadow)",
           }}
           className="pointer-events-none absolute z-10 overflow-hidden"
         >
@@ -449,8 +519,7 @@ export const MatrixChevronButton = React.forwardRef<
           <span
             className="pointer-events-none absolute inset-x-0 top-0 h-[44%]"
             style={{
-              background:
-                "linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 100%)",
+              background: "var(--mcb-pill-gloss)",
             }}
           />
 
@@ -505,14 +574,14 @@ export const MatrixChevronButton = React.forwardRef<
                           cx={cx}
                           cy={cy}
                           r={2.65}
-                          fill={palette.dotGlow}
+                          fill="var(--mcb-dot-glow)"
                         />
                         <circle
                           cx={cx}
                           cy={cy}
                           r={2.2}
-                          fill={palette.dotActive}
-                          stroke={palette.dotDimStroke}
+                          fill="var(--mcb-dot-active)"
+                          stroke="var(--mcb-dot-dim-stroke)"
                           strokeWidth={0.55}
                           strokeOpacity={0}
                           style={

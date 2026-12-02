@@ -10,14 +10,20 @@ import {
 
 const settings = {
   label: "Book a demo",
-  accent: "lime",
+  accent: "default",
   size: "md",
   trigger: "click",
   waveSpeed: 1.6,
   disabled: false,
 };
 
-const VALID_ACCENTS: MatrixChevronAccent[] = ["lime", "amber", "cyan", "coral"];
+const VALID_ACCENTS: MatrixChevronAccent[] = [
+  "default",
+  "lime",
+  "amber",
+  "cyan",
+  "coral",
+];
 const VALID_SIZES: MatrixChevronSize[] = ["sm", "md", "lg"];
 const VALID_TRIGGERS: MatrixChevronTrigger[] = ["click", "hover"];
 
@@ -30,7 +36,7 @@ export default function MatrixChevronButtonDemo(
     config.accent as MatrixChevronAccent
   )
     ? (config.accent as MatrixChevronAccent)
-    : "lime";
+    : "default";
 
   const size: MatrixChevronSize = VALID_SIZES.includes(
     config.size as MatrixChevronSize
