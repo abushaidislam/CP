@@ -86,9 +86,25 @@ const COLOR_SWATCHES = [
   "#4F46E5",
 ] as const;
 
+// Horizontal offsets (px) from the center of the 148px Color Styles popover to each swatch center
+const SWATCH_CENTER_OFFSETS: Record<string, number> = {
+  "#E4E4E7": -54,
+  "#C4B5FD": -27,
+  "#9B6BF2": 0,
+  "#7C3AED": 27,
+  "#4F46E5": 54,
+};
+
+const BRANDING_OVAL_PATH =
+  "M 118 10 C 176 4, 244 12, 250 40 C 256 66, 202 82, 128 82 C 54 82, 8 68, 8 44 C 8 22, 54 11, 134 12";
+
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const EASE_SMOOTH = [0.22, 1, 0.36, 1] as const;
 
+/**
+ * Multiplayer cursor whose pointer tip is anchored at exact (0, 0)
+ * so any parent left/top coordinate places the tip directly on the target.
+ */
 function CursorBadge({
   name,
   color,
@@ -100,27 +116,57 @@ function CursorBadge({
   align?: "left" | "right";
   className?: string;
 }) {
+  if (align === "right") {
+    return (
+      <div
+        className={cn(
+          "pointer-events-none select-none relative h-0 w-0",
+          className
+        )}
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          fill="none"
+          aria-hidden="true"
+          className="absolute right-0 top-0 -scale-x-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
+        >
+          <path
+            d="M0.8 0.8L12.4 5.4L7.1 7.3L5.2 12.6L0.8 0.8Z"
+            fill={color}
+            stroke="#FFFFFF"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span
+          style={{ backgroundColor: color }}
+          className="absolute right-2 top-3 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-tight tracking-tight text-white shadow-[0_4px_12px_rgba(0,0,0,0.18)]"
+        >
+          {name}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
-        "pointer-events-none select-none inline-flex flex-col",
-        align === "right" ? "items-end" : "items-start",
+        "pointer-events-none select-none relative h-0 w-0",
         className
       )}
     >
       <svg
-        width="13"
-        height="13"
-        viewBox="0 0 16 16"
+        width="14"
+        height="14"
+        viewBox="0 0 14 14"
         fill="none"
         aria-hidden="true"
-        className={cn(
-          "drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]",
-          align === "right" ? "mr-1 -scale-x-100" : "-ml-1"
-        )}
+        className="absolute left-0 top-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
       >
         <path
-          d="M2.2 1.8L13.5 6.4L8.2 8.4L6.2 13.7L2.2 1.8Z"
+          d="M0.8 0.8L12.4 5.4L7.1 7.3L5.2 12.6L0.8 0.8Z"
           fill={color}
           stroke="#FFFFFF"
           strokeWidth="1.2"
@@ -129,10 +175,111 @@ function CursorBadge({
       </svg>
       <span
         style={{ backgroundColor: color }}
-        className="mt-0.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-tight tracking-tight text-white shadow-[0_4px_12px_rgba(0,0,0,0.18)]"
+        className="absolute left-2 top-3 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-tight tracking-tight text-white shadow-[0_4px_12px_rgba(0,0,0,0.18)]"
       >
         {name}
       </span>
+    </div>
+  );
+}
+
+/**
+ * Synchronized SVG marker oval + path-locked collaborator cursor.
+ * Uses getTotalLength() + getPointAtLength() via requestAnimationFrame so the
+ * cursor tip stays locked to the exact leading edge of the yellow stroke at any size.
+ */
+function BrandingMarkerOverlay({
+  active,
+  speed,
+  reducedMotion,
+  collaborator,
+}: {
+  active: boolean;
+  speed: number;
+  reducedMotion: boolean;
+  collaborator: CollaborativeHeroCollaborator;
+}) {
+  const pathRef = useRef<SVGPathElement | null>(null);
+  const cursorRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const pathEl = pathRef.current;
+    const cursorEl = cursorRef.current;
+    if (!pathEl || !cursorEl) return;
+
+    const totalLength = pathEl.getTotalLength();
+    pathEl.style.strokeDasharray = `${totalLength}`;
+
+    const placeCursorAt = (progress: number) => {
+      const clamped = Math.min(1, Math.max(0, progress));
+      pathEl.style.strokeDashoffset = `${totalLength * (1 - clamped)}`;
+      const pt = pathEl.getPointAtLength(clamped * totalLength);
+      cursorEl.style.left = `${(pt.x / 260) * 100}%`;
+      cursorEl.style.top = `${(pt.y / 88) * 100}%`;
+    };
+
+    if (reducedMotion) {
+      placeCursorAt(1);
+      return;
+    }
+
+    if (!active) {
+      placeCursorAt(0);
+      return;
+    }
+
+    const durationMs = 880 / speed;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      const eased =
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      placeCursorAt(eased);
+      if (t < 1) {
+        rafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+
+    rafRef.current = window.requestAnimationFrame(tick);
+
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, [active, speed, reducedMotion]);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -inset-x-[10%] -inset-y-[16%] z-20 h-[132%] w-[120%]"
+    >
+      <svg
+        viewBox="0 0 260 88"
+        fill="none"
+        preserveAspectRatio="none"
+        className="h-full w-full overflow-visible"
+      >
+        <path
+          ref={pathRef}
+          d={BRANDING_OVAL_PATH}
+          stroke="#ECC93B"
+          strokeWidth="4.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          opacity={0.95}
+        />
+      </svg>
+
+      <div
+        ref={cursorRef}
+        style={{ left: "45.4%", top: "11.4%" }}
+        className="pointer-events-none absolute z-30"
+      >
+        <CursorBadge name={collaborator.name} color={collaborator.color} />
+      </div>
     </div>
   );
 }
@@ -254,7 +401,7 @@ export const CollaborativeAgencyHero = React.forwardRef<
 ) {
   const rawId = useId();
   const uid = rawId.replace(/:/g, "");
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   const safeSpeed = Number.isFinite(cycleSpeed)
     ? Math.min(2.5, Math.max(0.4, cycleSpeed))
@@ -374,7 +521,6 @@ export const CollaborativeAgencyHero = React.forwardRef<
     window.setTimeout(() => setCtaPing(false), 1200);
   };
 
-  // Isolated atomic theme tokens (prevents global dark mode bleeding into forced light mode)
   const themeClass =
     theme === "light"
       ? "[--hero-bg:#FFFFFF] [--hero-border:#E4E4E7] [--hero-ink:#111113] [--hero-mid:#71717A] [--hero-muted:#A1A1AA] [--hero-pill-bg:#111113] [--hero-pill-fg:#FFFFFF] [--hero-pill-badge:rgba(255,255,255,0.16)] [--hero-menu-bg:#FFFFFF] [--hero-menu-hover:#F4F4F5]"
@@ -383,6 +529,7 @@ export const CollaborativeAgencyHero = React.forwardRef<
         : "[--hero-bg:#FFFFFF] [--hero-border:#E4E4E7] [--hero-ink:#111113] [--hero-mid:#71717A] [--hero-muted:#A1A1AA] [--hero-pill-bg:#111113] [--hero-pill-fg:#FFFFFF] [--hero-pill-badge:rgba(255,255,255,0.16)] [--hero-menu-bg:#FFFFFF] [--hero-menu-hover:#F4F4F5] dark:[--hero-bg:#09090B] dark:[--hero-border:#27272A] dark:[--hero-ink:#FAFAFA] dark:[--hero-mid:#A1A1AA] dark:[--hero-muted:#52525B] dark:[--hero-pill-bg:#FAFAFA] dark:[--hero-pill-fg:#09090B] dark:[--hero-pill-badge:rgba(9,9,11,0.12)] dark:[--hero-menu-bg:#18181B] dark:[--hero-menu-hover:#27272A]";
 
   const [collabOne, collabTwo, collabThree] = collaborators;
+  const activeSwatchOffset = SWATCH_CENTER_OFFSETS[selectedSwatch] ?? 0;
 
   return (
     <section
@@ -398,7 +545,6 @@ export const CollaborativeAgencyHero = React.forwardRef<
     >
       {/* Top Navigation Bar */}
       <header className="relative z-20 flex items-start justify-between gap-4">
-        {/* Left: Wordmark + Tagline */}
         <div className="flex flex-col">
           <span className="text-xl font-bold leading-none tracking-[-0.04em] text-[var(--hero-ink)] sm:text-[22px]">
             {brandName}
@@ -408,7 +554,6 @@ export const CollaborativeAgencyHero = React.forwardRef<
           </p>
         </div>
 
-        {/* Center: Floating Menu Pill */}
         <div
           ref={menuContainerRef}
           className="relative flex flex-col items-center"
@@ -475,7 +620,6 @@ export const CollaborativeAgencyHero = React.forwardRef<
           </AnimatePresence>
         </div>
 
-        {/* Right: Primary Coral-Orange CTA */}
         <button
           type="button"
           onClick={handleCtaPress}
@@ -509,7 +653,6 @@ export const CollaborativeAgencyHero = React.forwardRef<
           <span className="mt-0.5 inline-flex flex-wrap items-center justify-center gap-x-[0.22em]">
             <span className="text-[var(--hero-ink)]">great</span>
 
-            {/* Interactive Stage Slot */}
             <span
               role="button"
               tabIndex={0}
@@ -564,7 +707,7 @@ export const CollaborativeAgencyHero = React.forwardRef<
                     >
                       design
 
-                      {/* Figma Selection Bounding Box + 4 Corner Handles (subStep === 1) */}
+                      {/* Figma Selection Bounding Box + 4 Corner Handles */}
                       <AnimatePresence>
                         {subStep === 1 && (
                           <motion.span
@@ -588,7 +731,7 @@ export const CollaborativeAgencyHero = React.forwardRef<
                       </AnimatePresence>
                     </motion.span>
 
-                    {/* Floating "Color styles" Popover (subStep >= 2) */}
+                    {/* Floating "Color styles" Popover (148px wide, anchored 10px below word) */}
                     <AnimatePresence>
                       {subStep >= 2 && (
                         <div
@@ -610,14 +753,14 @@ export const CollaborativeAgencyHero = React.forwardRef<
                             transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
                             className="w-[148px] rounded-lg border border-white/10 bg-[#232327] p-2.5 text-left shadow-[0_14px_32px_rgba(0,0,0,0.34)]"
                           >
-                            <div className="mb-2 flex items-center justify-between text-[9px] font-medium tracking-normal text-zinc-400">
+                            <div className="mb-2 flex items-center justify-between text-[9px] font-medium leading-none tracking-normal text-zinc-400">
                               <span>Color styles</span>
                               <span className="inline-flex items-center gap-1.5 text-zinc-400">
                                 <Grid2X2 className="h-2.5 w-2.5" />
                                 <Plus className="h-2.5 w-2.5" />
                               </span>
                             </div>
-                            <div className="flex items-center justify-between gap-1.5">
+                            <div className="flex items-center justify-between">
                               {COLOR_SWATCHES.map((swatch) => {
                                 const isSelected =
                                   subStep >= 3 && selectedSwatch === swatch;
@@ -642,30 +785,33 @@ export const CollaborativeAgencyHero = React.forwardRef<
                       )}
                     </AnimatePresence>
 
-                    {/* Collaborator 1 Cursor (Marcus) */}
-                    <div className="pointer-events-none absolute left-1/2 top-full z-30">
-                      <motion.div
-                        initial={{ x: -24, y: 36, opacity: 0 }}
-                        animate={
-                          subStep === 0
-                            ? { x: -16, y: 26, opacity: 1 }
-                            : subStep === 1
-                              ? { x: 86, y: -38, opacity: 1 }
-                              : subStep === 2
-                                ? { x: 8, y: 22, opacity: 1 }
-                                : { x: -2, y: 36, opacity: 1 }
-                        }
-                        transition={{
-                          duration: 0.55 / safeSpeed,
-                          ease: EASE_SMOOTH,
-                        }}
-                      >
-                        <CursorBadge
-                          name={collabOne.name}
-                          color={collabOne.color}
-                        />
-                      </motion.div>
-                    </div>
+                    {/* Collaborator 1 Cursor (Marcus) — percentage + target-locked positioning */}
+                    <motion.div
+                      className="pointer-events-none absolute z-30"
+                      initial={{ left: "46%", top: "calc(100% + 26px)", opacity: 0 }}
+                      animate={
+                        subStep === 0
+                          ? { left: "48%", top: "calc(100% + 14px)", opacity: 1 }
+                          : subStep === 1
+                            ? { left: "calc(100% + 4px)", top: "18%", opacity: 1 }
+                            : subStep === 2
+                              ? { left: "calc(50% + 28px)", top: "calc(100% + 42px)", opacity: 1 }
+                              : {
+                                  left: `calc(50% + ${activeSwatchOffset}px)`,
+                                  top: "calc(100% + 46px)",
+                                  opacity: 1,
+                                }
+                      }
+                      transition={{
+                        duration: 0.5 / safeSpeed,
+                        ease: EASE_SMOOTH,
+                      }}
+                    >
+                      <CursorBadge
+                        name={collabOne.name}
+                        color={collabOne.color}
+                      />
+                    </motion.div>
                   </motion.span>
                 )}
 
@@ -705,7 +851,7 @@ export const CollaborativeAgencyHero = React.forwardRef<
                       development
                     </motion.span>
 
-                    {/* Floating Rich-Text Formatting Toolbar (subStep >= 2) */}
+                    {/* Floating Rich-Text Formatting Toolbar (148px wide, centered 10px below word) */}
                     <AnimatePresence>
                       {subStep >= 2 && (
                         <div
@@ -725,7 +871,7 @@ export const CollaborativeAgencyHero = React.forwardRef<
                                 : { opacity: 0, y: -4, scale: 0.94 }
                             }
                             transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                            className="flex items-center gap-0.5 rounded-md border border-white/10 bg-[#26262A] px-1.5 py-1 text-[10px] tracking-normal text-zinc-300 shadow-[0_12px_28px_rgba(0,0,0,0.3)]"
+                            className="flex w-[148px] items-center justify-between rounded-md border border-white/10 bg-[#26262A] px-1.5 py-1 text-[10px] tracking-normal text-zinc-300 shadow-[0_12px_28px_rgba(0,0,0,0.3)]"
                           >
                             <span
                               className={cn(
@@ -746,7 +892,7 @@ export const CollaborativeAgencyHero = React.forwardRef<
                             <span className="flex h-5 w-5 items-center justify-center rounded text-[9px] text-zinc-300">
                               X<sub className="text-[7px]">2</sub>
                             </span>
-                            <span className="mx-0.5 h-3 w-px bg-white/15" />
+                            <span className="h-3 w-px bg-white/15" />
                             <span className="flex h-5 w-5 items-center justify-center rounded text-zinc-300">
                               <Link2 className="h-3 w-3" />
                             </span>
@@ -758,34 +904,33 @@ export const CollaborativeAgencyHero = React.forwardRef<
                       )}
                     </AnimatePresence>
 
-                    {/* Collaborator 2 Cursor (Elena) */}
-                    <div className="pointer-events-none absolute left-1/2 top-full z-30">
-                      <motion.div
-                        initial={{ x: -120, y: 24, opacity: 0 }}
-                        animate={
-                          subStep === 0
-                            ? { x: -105, y: 18, opacity: 1 }
-                            : subStep === 1
-                              ? { x: 46, y: 12, opacity: 1 }
-                              : subStep === 2
-                                ? { x: -48, y: 24, opacity: 1 }
-                                : { x: -64, y: 22, opacity: 1 }
-                        }
-                        transition={{
-                          duration: 0.45 / safeSpeed,
-                          ease: EASE_SMOOTH,
-                        }}
-                      >
-                        <CursorBadge
-                          name={collabTwo.name}
-                          color={collabTwo.color}
-                        />
-                      </motion.div>
-                    </div>
+                    {/* Collaborator 2 Cursor (Elena) — sweeps highlight then clicks exact center of "B" button */}
+                    <motion.div
+                      className="pointer-events-none absolute z-30"
+                      initial={{ left: "6%", top: "calc(100% + 16px)", opacity: 0 }}
+                      animate={
+                        subStep === 0
+                          ? { left: "10%", top: "calc(100% + 10px)", opacity: 1 }
+                          : subStep === 1
+                            ? { left: "82%", top: "calc(100% + 8px)", opacity: 1 }
+                            : subStep === 2
+                              ? { left: "calc(50% - 36px)", top: "calc(100% + 26px)", opacity: 1 }
+                              : { left: "calc(50% - 58px)", top: "calc(100% + 24px)", opacity: 1 }
+                      }
+                      transition={{
+                        duration: 0.45 / safeSpeed,
+                        ease: EASE_SMOOTH,
+                      }}
+                    >
+                      <CursorBadge
+                        name={collabTwo.name}
+                        color={collabTwo.color}
+                      />
+                    </motion.div>
                   </motion.span>
                 )}
 
-                {/* STAGE 2: BRANDING (Elastic reveal + Hand-drawn golden yellow marker oval) */}
+                {/* STAGE 2: BRANDING (Elastic reveal + Path-locked Yellow Marker Oval & Cursor) */}
                 {stage === 2 && (
                   <motion.span
                     key="stage-branding"
@@ -807,65 +952,16 @@ export const CollaborativeAgencyHero = React.forwardRef<
                       branding
                     </span>
 
-                    {/* Hand-drawn Yellow Marker Oval SVG */}
-                    <svg
-                      viewBox="0 0 260 88"
-                      fill="none"
-                      aria-hidden="true"
-                      preserveAspectRatio="none"
-                      className="pointer-events-none absolute -inset-x-[10%] -inset-y-[16%] z-20 h-[132%] w-[120%] overflow-visible"
-                    >
-                      <motion.path
-                        d="M 118 10 C 176 4, 244 12, 250 40 C 256 66, 202 82, 128 82 C 54 82, 8 68, 8 44 C 8 22, 54 11, 134 12"
-                        stroke="#ECC93B"
-                        strokeWidth="4.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        initial={{
-                          pathLength: prefersReducedMotion ? 1 : 0,
-                          opacity: 0.95,
-                        }}
-                        animate={{
-                          pathLength: subStep >= 1 ? 1 : 0,
-                          opacity: 0.95,
-                        }}
-                        transition={{
-                          duration: 0.85 / safeSpeed,
-                          ease: [0.35, 0, 0.25, 1],
-                        }}
-                      />
-                    </svg>
-
-                    {/* Collaborator 3 Cursor (Devon) tracing the marker oval */}
-                    <div className="pointer-events-none absolute left-1/2 top-1/2 z-30">
-                      <motion.div
-                        initial={{ x: -10, y: -34, opacity: 0 }}
-                        animate={
-                          subStep === 0
-                            ? { x: -8, y: -32, opacity: 1 }
-                            : prefersReducedMotion
-                              ? { x: 12, y: 24, opacity: 1 }
-                              : {
-                                  x: [-8, 106, 94, -102, -88, 14],
-                                  y: [-32, -8, 28, 22, -22, -28],
-                                  opacity: 1,
-                                }
-                        }
-                        transition={{
-                          duration: 0.88 / safeSpeed,
-                          ease: [0.35, 0, 0.25, 1],
-                        }}
-                      >
-                        <CursorBadge
-                          name={collabThree.name}
-                          color={collabThree.color}
-                        />
-                      </motion.div>
-                    </div>
+                    <BrandingMarkerOverlay
+                      active={subStep >= 1}
+                      speed={safeSpeed}
+                      reducedMotion={prefersReducedMotion}
+                      collaborator={collabThree}
+                    />
                   </motion.span>
                 )}
 
-                {/* STAGE 3: COLLABORATION (Signature Coral-Orange + All 3 Collaborator Cursors) */}
+                {/* STAGE 3: COLLABORATION (Signature Coral-Orange + 3 Symmetrically Spaced Cursors) */}
                 {stage === 3 && (
                   <motion.span
                     key="stage-collaboration"
@@ -887,56 +983,53 @@ export const CollaborativeAgencyHero = React.forwardRef<
                       collaboration
                     </span>
 
-                    <div className="pointer-events-none absolute left-1/2 top-full z-30">
-                      <motion.div
-                        initial={{ x: -135, y: 28, opacity: 0 }}
-                        animate={{ x: -110, y: 12, opacity: 1 }}
-                        transition={{
-                          duration: 0.45 / safeSpeed,
-                          ease: EASE_OUT_EXPO,
-                        }}
-                      >
-                        <CursorBadge
-                          name={collabOne.name}
-                          color={collabOne.color}
-                        />
-                      </motion.div>
-                    </div>
+                    <motion.div
+                      className="pointer-events-none absolute z-30"
+                      initial={{ left: "10%", top: "calc(100% + 26px)", opacity: 0 }}
+                      animate={{ left: "16%", top: "calc(100% + 10px)", opacity: 1 }}
+                      transition={{
+                        duration: 0.45 / safeSpeed,
+                        ease: EASE_OUT_EXPO,
+                      }}
+                    >
+                      <CursorBadge
+                        name={collabOne.name}
+                        color={collabOne.color}
+                      />
+                    </motion.div>
 
-                    <div className="pointer-events-none absolute left-1/2 top-full z-30">
-                      <motion.div
-                        initial={{ x: -12, y: 34, opacity: 0 }}
-                        animate={{ x: -16, y: 16, opacity: 1 }}
-                        transition={{
-                          duration: 0.48 / safeSpeed,
-                          delay: 0.06,
-                          ease: EASE_OUT_EXPO,
-                        }}
-                      >
-                        <CursorBadge
-                          name={collabTwo.name}
-                          color={collabTwo.color}
-                        />
-                      </motion.div>
-                    </div>
+                    <motion.div
+                      className="pointer-events-none absolute z-30"
+                      initial={{ left: "48%", top: "calc(100% + 30px)", opacity: 0 }}
+                      animate={{ left: "48%", top: "calc(100% + 14px)", opacity: 1 }}
+                      transition={{
+                        duration: 0.48 / safeSpeed,
+                        delay: 0.06,
+                        ease: EASE_OUT_EXPO,
+                      }}
+                    >
+                      <CursorBadge
+                        name={collabTwo.name}
+                        color={collabTwo.color}
+                      />
+                    </motion.div>
 
-                    <div className="pointer-events-none absolute left-1/2 top-full z-30">
-                      <motion.div
-                        initial={{ x: 118, y: 26, opacity: 0 }}
-                        animate={{ x: 82, y: 10, opacity: 1 }}
-                        transition={{
-                          duration: 0.48 / safeSpeed,
-                          delay: 0.12,
-                          ease: EASE_OUT_EXPO,
-                        }}
-                      >
-                        <CursorBadge
-                          name={collabThree.name}
-                          color={collabThree.color}
-                          align="right"
-                        />
-                      </motion.div>
-                    </div>
+                    <motion.div
+                      className="pointer-events-none absolute z-30"
+                      initial={{ left: "90%", top: "calc(100% + 24px)", opacity: 0 }}
+                      animate={{ left: "84%", top: "calc(100% + 8px)", opacity: 1 }}
+                      transition={{
+                        duration: 0.48 / safeSpeed,
+                        delay: 0.12,
+                        ease: EASE_OUT_EXPO,
+                      }}
+                    >
+                      <CursorBadge
+                        name={collabThree.name}
+                        color={collabThree.color}
+                        align="right"
+                      />
+                    </motion.div>
                   </motion.span>
                 )}
               </AnimatePresence>

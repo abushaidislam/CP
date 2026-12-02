@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T11:10:31.507Z",
+  "updatedAt": "2026-12-02T11:10:44.367Z",
   "totalComponents": 118,
   "components": [
     {
-      "id": "scatter-cluster",
-      "slug": "scatter-cluster",
-      "name": "ScatterCluster",
-      "description": "Scroll-scrubbed editorial card cluster that radially scatters seven tilted media and telemetry cards to reveal centered hero typography with critically damped Framer Motion springs.",
+      "id": "collaborative-agency-hero",
+      "slug": "collaborative-agency-hero",
+      "name": "CollaborativeAgencyHero",
+      "description": "Editorial agency hero featuring a 4-stage live collaborative headline where multiplayer cursors style, format, annotate, and unite around design, development, branding, and collaboration.",
       "category": "Hero",
       "isBuiltIn": false,
-      "updatedAt": 1796209820107,
-      "lastRepoSyncAt": 1796209831352,
-      "path": "registry/components/scatter-cluster",
+      "updatedAt": 1796209832609,
+      "lastRepoSyncAt": 1796209844229,
+      "path": "registry/components/collaborative-agency-hero",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -21,19 +21,20 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
-      "id": "collaborative-agency-hero",
-      "slug": "collaborative-agency-hero",
-      "name": "CollaborativeAgencyHero",
-      "description": "Editorial agency hero featuring a 4-stage live collaborative headline where multiplayer cursors style, format, annotate, and unite around design, development, branding, and collaboration.",
+      "id": "scatter-cluster",
+      "slug": "scatter-cluster",
+      "name": "ScatterCluster",
+      "description": "Scroll-scrubbed editorial card cluster that radially scatters seven tilted media and telemetry cards to reveal centered hero typography with critically damped Framer Motion springs.",
       "category": "Hero",
       "isBuiltIn": false,
-      "updatedAt": 1796208489270,
-      "lastRepoSyncAt": 1796208489270,
-      "path": "registry/components/collaborative-agency-hero",
+      "updatedAt": 1796209349620,
+      "lastRepoSyncAt": 1796209349620,
+      "path": "registry/components/scatter-cluster",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -41,8 +42,7 @@
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
