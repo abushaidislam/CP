@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T03:53:25.080Z",
+  "updatedAt": "2026-12-02T03:56:39.558Z",
   "totalComponents": 109,
   "components": [
     {
@@ -10,8 +10,8 @@
       "description": "Tactile dark-chassis CTA button with a glossy neon-lime dot-matrix chevron pill that expands smoothly across the full button on hover or keyboard focus, uncovering a cascading left-to-right LED chevron wave.",
       "category": "Buttons",
       "isBuiltIn": false,
-      "updatedAt": 1796183594344,
-      "lastRepoSyncAt": 1796183604745,
+      "updatedAt": 1796183789658,
+      "lastRepoSyncAt": 1796183799417,
       "path": "registry/components/matrix-chevron-button",
       "files": [
         "component.tsx",
