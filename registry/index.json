@@ -1,8 +1,25 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T10:23:12.644Z",
-  "totalComponents": 114,
+  "updatedAt": "2026-12-02T10:41:20.504Z",
+  "totalComponents": 116,
   "components": [
+    {
+      "id": "ink-wave-field",
+      "slug": "ink-wave-field",
+      "name": "InkWaveField",
+      "description": "Generative charcoal ink-filament ribbon wave rendered on a high-DPR HTML5 canvas with curl-noise tendrils, subtle breathing undulation, pointer deflection, and automatic light/dark ink adaptation.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1796208080135,
+      "lastRepoSyncAt": 1796208080135,
+      "path": "registry/components/ink-wave-field",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
     {
       "id": "editorial-blog-bento",
       "slug": "editorial-blog-bento",
@@ -16,9 +33,27 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "voice-agent-hero-card",
+      "slug": "voice-agent-hero-card",
+      "name": "VoiceAgentHeroCard",
+      "description": "Editorial split-layout voice AI feature card with a soft-focus meadow backdrop, subtle binary matrix overlay, and an interactive glassmorphic incoming-call audio player with real Web Audio playback and WAV download.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796206634351,
+      "lastRepoSyncAt": 1796206646016,
+      "path": "registry/components/voice-agent-hero-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
