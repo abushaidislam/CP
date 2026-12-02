@@ -962,7 +962,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                   transformOrigin: "center center",
                 }}
                 className={cn(
-                  "relative rounded-none border border-border shadow-vercel-floating overflow-hidden flex flex-col",
+                  "relative rounded-lg border border-border shadow-none overflow-hidden flex flex-col",
                   previewTheme === "dark" ? "dark bg-background" : "bg-background",
                   isFluidResponsive ? "w-full" : "",
                   draggedWidth !== null
@@ -982,7 +982,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                       aria-hidden="true"
                       className="pointer-events-none absolute top-0 left-0 right-0 z-20 h-0.5 bg-muted/30 overflow-hidden"
                     >
-                      <div className="h-full w-1/3 bg-gradient-to-r from-transparent via-primary to-transparent animate-studio-progress" />
+                      <div className="h-full w-1/3 bg-primary/80 animate-studio-progress" />
                     </div>
                   )}
 
