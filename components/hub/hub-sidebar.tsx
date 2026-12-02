@@ -13,6 +13,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { AppLogo } from "@/components/ui/app-logo";
@@ -27,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { APP_VERSION_LABEL } from "@/lib/app-version";
 import {
+  ChevronRight,
   Clock,
   Cpu,
   CreditCard,
@@ -49,7 +53,9 @@ export interface HubSidebarProps {
   categories: readonly CategoryType[];
   selectedCategory: CategoryType;
   categoryCounts: Record<CategoryType, number>;
+  categoryComponents: Record<CategoryType, Array<{ id: string; name: string }>>;
   onSelectCategory: (category: CategoryType) => void;
+  onSelectComponent: (id: string) => void;
   isOwnerAuthenticated: boolean;
   onOpenRepoSync: () => void;
   onOpenMcpConnect: () => void;
@@ -75,13 +81,27 @@ export function HubSidebar({
   categories,
   selectedCategory,
   categoryCounts,
+  categoryComponents,
   onSelectCategory,
+  onSelectComponent,
   isOwnerAuthenticated,
   onOpenRepoSync,
   onOpenMcpConnect,
   onOpenSecurity,
   onOpenShortcuts,
 }: HubSidebarProps) {
+  const [expandedCategories, setExpandedCategories] = React.useState<
+    Partial<Record<CategoryType, boolean>>
+  >({});
+
+  const handleCategoryClick = (category: CategoryType) => {
+    onSelectCategory(category);
+    setExpandedCategories((prev) => ({
+      ...prev,
+      [category]: selectedCategory === category ? !prev[category] : true,
+    }));
+  };
+
   return (
     <Sidebar collapsible="icon" className="font-sans">
       <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3">
@@ -136,7 +156,9 @@ export function HubSidebar({
             <SidebarMenu>
               {categories.map((category) => {
                 const isActive = selectedCategory === category;
+                const isExpanded = Boolean(expandedCategories[category]);
                 const count = categoryCounts[category];
+                const items = categoryComponents[category] ?? [];
                 const Icon = CATEGORY_ICONS[category];
 
                 return (
@@ -144,20 +166,48 @@ export function HubSidebar({
                     <SidebarMenuButton
                       isActive={isActive}
                       tooltip={category}
-                      onClick={() => onSelectCategory(category)}
+                      onClick={() => handleCategoryClick(category)}
                       aria-pressed={isActive}
+                      aria-expanded={isExpanded}
                       className="font-sans"
                     >
                       <Icon className="size-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
                       <span className="truncate">{category}</span>
-                      <Badge
-                        variant={isActive ? "default" : "secondary"}
-                        suppressHydrationWarning
-                        className="ml-auto rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums group-data-[collapsible=icon]:hidden"
-                      >
-                        {count}
-                      </Badge>
+                      <div className="ml-auto flex items-center gap-1.5 group-data-[collapsible=icon]:hidden">
+                        <Badge
+                          variant={isActive ? "default" : "secondary"}
+                          suppressHydrationWarning
+                          className="rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums"
+                        >
+                          {count}
+                        </Badge>
+                        <ChevronRight
+                          className={cn(
+                            "size-3.5 shrink-0 text-muted-foreground transition-transform duration-200",
+                            isExpanded && "rotate-90"
+                          )}
+                          strokeWidth={1.65}
+                          aria-hidden="true"
+                        />
+                      </div>
                     </SidebarMenuButton>
+                    {isExpanded && items.length > 0 && (
+                      <SidebarMenuSub className="max-h-56 overflow-y-auto group-data-[collapsible=icon]:hidden">
+                        {items.map((comp) => (
+                          <SidebarMenuSubItem key={comp.id}>
+                            <SidebarMenuSubButton
+                              asChild={false}
+                              size="sm"
+                              title={comp.name}
+                              onClick={() => onSelectComponent(comp.id)}
+                              className="cursor-pointer font-sans text-xs"
+                            >
+                              <span>{comp.name}</span>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        ))}
+                      </SidebarMenuSub>
+                    )}
                   </SidebarMenuItem>
                 );
               })}

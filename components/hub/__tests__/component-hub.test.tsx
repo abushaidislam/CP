@@ -147,6 +147,47 @@ mock.module(import.meta.resolve("@/components/ui/tooltip"), () => ({
   TooltipContent: ({ children }: any) => <div>{children}</div>,
 }));
 
+// Mock @/components/ui/sidebar to record category/submenu clicks and preserve data-slot markers
+mock.module(import.meta.resolve("@/components/ui/sidebar"), () => ({
+  SidebarProvider: ({ children }: any) => <div data-slot="sidebar-wrapper">{children}</div>,
+  Sidebar: ({ children }: any) => <aside data-slot="sidebar">{children}</aside>,
+  SidebarHeader: ({ children, className }: any) => <div data-slot="sidebar-header" className={className}>{children}</div>,
+  SidebarContent: ({ children }: any) => <div data-slot="sidebar-content">{children}</div>,
+  SidebarFooter: ({ children, className }: any) => <div data-slot="sidebar-footer" className={className}>{children}</div>,
+  SidebarGroup: ({ children }: any) => <div data-slot="sidebar-group">{children}</div>,
+  SidebarGroupLabel: ({ children, className }: any) => <div data-slot="sidebar-group-label" className={className}>{children}</div>,
+  SidebarGroupContent: ({ children }: any) => <div data-slot="sidebar-group-content">{children}</div>,
+  SidebarMenu: ({ children }: any) => <ul data-slot="sidebar-menu">{children}</ul>,
+  SidebarMenuItem: ({ children }: any) => <li data-slot="sidebar-menu-item">{children}</li>,
+  SidebarMenuButton: ({ children, onClick, tooltip, isActive, asChild, ...props }: any) => {
+    if (onClick && typeof tooltip === "string") {
+      buttonClickMap.set(`sidebar-cat:${tooltip}`, onClick);
+    }
+    return (
+      <button type="button" data-slot="sidebar-menu-button" data-active={isActive} onClick={onClick} {...props}>
+        {children}
+      </button>
+    );
+  },
+  SidebarMenuSub: ({ children, className }: any) => (
+    <ul data-slot="sidebar-menu-sub" className={className}>{children}</ul>
+  ),
+  SidebarMenuSubItem: ({ children }: any) => <li data-slot="sidebar-menu-sub-item">{children}</li>,
+  SidebarMenuSubButton: ({ children, onClick, title, asChild, size, ...props }: any) => {
+    if (onClick && typeof title === "string") {
+      buttonClickMap.set(`sidebar-sub:${title}`, onClick);
+    }
+    return (
+      <button type="button" data-slot="sidebar-menu-sub-button" title={title} onClick={onClick} {...props}>
+        {children}
+      </button>
+    );
+  },
+  SidebarInset: ({ children, className }: any) => <div data-slot="sidebar-inset" className={className}>{children}</div>,
+  SidebarTrigger: (props: any) => <button type="button" data-slot="sidebar-trigger" {...props} />,
+  SidebarRail: () => <div data-slot="sidebar-rail" />,
+}));
+
 // Wrap useStudioStore hook
 const actualStore = await import("@/lib/store/studio-store");
 const storeWrapper = Object.assign(
@@ -162,6 +203,7 @@ mock.module(import.meta.resolve("@/lib/store/studio-store"), () => ({
 
 const { useStudioStore } = await import("@/lib/store/studio-store");
 const { ComponentCard } = await import("../component-card");
+const { HubSidebar } = await import("../hub-sidebar");
 const { ComponentHub } = await import("../component-hub");
 
 describe("ComponentCard & ComponentHub", () => {
@@ -590,6 +632,89 @@ describe("ComponentCard & ComponentHub", () => {
       const studioBtn = buttonClickMap.get("Studio");
       studioBtn?.();
       expect(useStudioStore.getState().currentTemplateId).toBe("sample-hero");
+    });
+
+    it("should expand category submenu on click in HubSidebar and navigate when a submenu component is clicked", () => {
+      const states: any[] = [];
+      let hookIdx = 0;
+      const originalUseState = React.useState;
+      (React as any).useState = (init: any) => {
+        const idx = hookIdx++;
+        if (!(idx in states)) {
+          states[idx] = typeof init === "function" ? init() : init;
+        }
+        const setState = (updater: any) => {
+          states[idx] = typeof updater === "function" ? updater(states[idx]) : updater;
+        };
+        return [states[idx], setState];
+      };
+
+      try {
+        let selectedCategory: any = "All";
+        let navigatedId = "";
+        const renderSidebar = () => {
+          hookIdx = 0;
+          return renderToString(
+            <HubSidebar
+              categories={["All", "Heroes", "Cards"] as const}
+              selectedCategory={selectedCategory}
+              categoryCounts={{ All: 2, Heroes: 1, Cards: 1 } as any}
+              categoryComponents={{
+                All: [
+                  { id: "sample-hero", name: "Sample Hero" },
+                  { id: "sample-card", name: "Sample Card" },
+                ],
+                Heroes: [{ id: "sample-hero", name: "Sample Hero" }],
+                Cards: [{ id: "sample-card", name: "Sample Card" }],
+              } as any}
+              onSelectCategory={(cat) => {
+                selectedCategory = cat;
+              }}
+              onSelectComponent={(id) => {
+                navigatedId = id;
+              }}
+              isOwnerAuthenticated={false}
+              onOpenRepoSync={() => {}}
+              onOpenMcpConnect={() => {}}
+              onOpenSecurity={() => {}}
+              onOpenShortcuts={() => {}}
+            />
+          );
+        };
+
+        // Initially collapsed: no submenu rendered
+        const initialHtml = renderSidebar();
+        expect(initialHtml).not.toContain('data-slot="sidebar-menu-sub"');
+        expect(initialHtml).toContain('aria-expanded="false"');
+
+        // Click "Heroes" category to select and expand its submenu
+        const heroesBtn = buttonClickMap.get("sidebar-cat:Heroes");
+        expect(heroesBtn).toBeDefined();
+        heroesBtn?.();
+        expect(selectedCategory).toBe("Heroes");
+
+        const expandedHtml = renderSidebar();
+        expect(expandedHtml).toContain('data-slot="sidebar-menu-sub"');
+        expect(expandedHtml).toContain("max-h-56 overflow-y-auto");
+        expect(expandedHtml).toContain("group-data-[collapsible=icon]:hidden");
+        expect(expandedHtml).toContain('data-slot="sidebar-menu-sub-item"');
+        expect(expandedHtml).toContain('data-slot="sidebar-menu-sub-button"');
+        expect(expandedHtml).toContain('title="Sample Hero"');
+        expect(expandedHtml).toContain('aria-expanded="true"');
+
+        // Click "Sample Hero" in the submenu to trigger studio navigation
+        const subItemBtn = buttonClickMap.get("sidebar-sub:Sample Hero");
+        expect(subItemBtn).toBeDefined();
+        subItemBtn?.();
+        expect(navigatedId).toBe("sample-hero");
+
+        // Clicking the already-selected "Heroes" category again collapses its submenu
+        buttonClickMap.get("sidebar-cat:Heroes")?.();
+        const collapsedHtml = renderSidebar();
+        expect(collapsedHtml).not.toContain('data-slot="sidebar-menu-sub"');
+      } finally {
+        (React as any).useState = originalUseState;
+      }
     });
   });
 });
