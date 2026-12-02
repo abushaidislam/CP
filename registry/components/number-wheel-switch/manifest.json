@@ -6,12 +6,12 @@
   "category": "Inputs",
   "isBuiltIn": false,
   "createdAt": 1796204570646,
-  "updatedAt": 1796204570646,
-  "lastRepoSyncAt": 1796204570646,
+  "updatedAt": 1796204796282,
+  "lastRepoSyncAt": 1796204806469,
   "dependencies": [
     "framer-motion"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T09:42:50.963Z",
+  "updatedAt": "2026-12-02T09:46:46.918Z",
   "totalComponents": 113,
   "components": [
     {
@@ -10,13 +10,15 @@
       "description": "Tactile 3D vertical wheel number switch inside a machined double-bezel capsule with drag-to-spin momentum, mouse-wheel scrolling, press-and-hold dual triangle steppers, keyboard spinbutton support, and isolated light/dark theme tokens.",
       "category": "Inputs",
       "isBuiltIn": false,
-      "updatedAt": 1796204570646,
-      "lastRepoSyncAt": 1796204570646,
+      "updatedAt": 1796204796282,
+      "lastRepoSyncAt": 1796204806469,
       "path": "registry/components/number-wheel-switch",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -49,17 +51,18 @@
       "id": "spotlight-bento-grid",
       "slug": "spotlight-bento-grid",
       "name": "Spotlight Bento Grid",
-      "description": "Asymmetric 5-card security infrastructure Bento grid powered by pointer-tracking radial spotlight masks and per-card WebGL2 GLSL3 dot-matrix reveal shaders, with interactive auth steps, uptime sparklines, and reduced-motion support.",
+      "description": "Responsive asymmetric 5-card Bento grid matching the exact CardSpotlight aesthetic—2-column Bento on mobile and 6-column asymmetric Bento on tablet/desktop—with spring-smoothed cursor tracking, 1px specular border rim illumination, staggered entrance animations, and WebGL2 dot-matrix reveal shaders.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796196614961,
-      "lastRepoSyncAt": 1796196614961,
+      "updatedAt": 1796197944284,
+      "lastRepoSyncAt": 1796197954485,
       "path": "registry/components/spotlight-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
