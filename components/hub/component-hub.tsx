@@ -36,7 +36,6 @@ import {
   RotateCcw,
   ArrowLeft,
   X,
-  Cpu,
 } from "lucide-react";
 import { KeyboardShortcutsDialog } from "@/components/studio/keyboard-shortcuts-dialog";
 import { SecurityShieldModal } from "@/components/studio/security-shield-modal";
@@ -129,7 +128,7 @@ export function ComponentHub({
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isMcpConnectOpen, setIsMcpConnectOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
-  const { lastSyncedEvent } = useMcpLiveSync();
+  useMcpLiveSync();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -455,15 +454,6 @@ export function ComponentHub({
                   Back to all components
                 </TooltipContent>
               </Tooltip>
-            )}
-            {lastSyncedEvent && (
-              <Badge
-                variant="secondary"
-                className="hidden xl:inline-flex font-sans text-[10px] rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/30 gap-1.5 px-2 py-0.5"
-              >
-                <Cpu className="size-3" aria-hidden="true" />
-                <span>{lastSyncedEvent.message}</span>
-              </Badge>
             )}
           </div>
 

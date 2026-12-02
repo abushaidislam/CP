@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const themeInitScript = String.raw`
@@ -120,6 +121,7 @@ export default function RootLayout({
         <TooltipProvider delayDuration={80}>
           {children}
         </TooltipProvider>
+        <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>
   );

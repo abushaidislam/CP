@@ -53,7 +53,6 @@ interface CanvasToolbarProps {
   draggedWidth: number | null;
   computedWidth: string;
   onSelectViewport: (vp: StudioViewport) => void;
-  toastMessage: string | null;
   isSimulatingHover: boolean;
   isSandboxLoading: boolean;
   error: string | null;
@@ -91,7 +90,6 @@ export function CanvasToolbar({
   draggedWidth,
   computedWidth,
   onSelectViewport,
-  toastMessage,
   isSimulatingHover,
   isSandboxLoading,
   error,
@@ -207,18 +205,13 @@ export function CanvasToolbar({
         </Badge>
       </div>
 
-      {/* Center: Subtle Status & Toast */}
+      {/* Center: Subtle Status */}
       <div
         role="status"
         aria-live="polite"
         className="flex items-center gap-2 min-w-0 overflow-hidden"
       >
-        {toastMessage ? (
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-none bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-sans font-medium truncate animate-in fade-in zoom-in-95 duration-200">
-            <Check className="size-3 shrink-0" />
-            <span className="truncate">{toastMessage}</span>
-          </div>
-        ) : isSimulatingHover ? (
+        {isSimulatingHover ? (
           <span className="text-[11px] font-sans text-muted-foreground animate-pulse truncate">
             Simulating pointer...
           </span>
@@ -440,7 +433,7 @@ export function CanvasToolbar({
           </TooltipTrigger>
           <TooltipContent side="bottom" className="font-sans text-xs">
             {captureSuccess
-              ? toastMessage || "Thumbnail updated!"
+              ? "Thumbnail updated!"
               : isCapturingSnapshot
               ? "Capturing preview snapshot..."
               : "Capture & frame thumbnail / export PNG"}

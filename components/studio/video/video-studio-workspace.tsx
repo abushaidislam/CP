@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import { useStudioStore } from "@/lib/store/studio-store";
 import { compileSandboxHtml } from "@/lib/sandbox/sandbox-compiler";
@@ -84,7 +85,6 @@ export function VideoStudioWorkspace({
   const [isTranscodingMp4, setIsTranscodingMp4] = useState<boolean>(false);
   const [serverFfmpegReady, setServerFfmpegReady] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [exportToast, setExportToast] = useState<string | null>(null);
 
   // Review player state
   const [isReviewPlaying, setIsReviewPlaying] = useState<boolean>(true);
@@ -125,7 +125,6 @@ export function VideoStudioWorkspace({
   const pendingReplayEngineRef = useRef<"auto" | "native" | "direct">("auto");
   const safetyStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stageReadyFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
@@ -372,11 +371,7 @@ export function VideoStudioWorkspace({
   ]);
 
   const showExportToast = useCallback((msg: string) => {
-    setExportToast(msg);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setExportToast(null);
-    }, 3200);
+    toast.success(msg, { duration: 3200 });
   }, []);
 
   const stopTimers = useCallback(() => {
@@ -452,9 +447,6 @@ export function VideoStudioWorkspace({
   useEffect(() => {
     return () => {
       stopTimers();
-      if (toastTimerRef.current) {
-        clearTimeout(toastTimerRef.current);
-      }
       if (stageReadyFallbackTimerRef.current) {
         clearTimeout(stageReadyFallbackTimerRef.current);
       }
@@ -982,7 +974,6 @@ export function VideoStudioWorkspace({
   const handleNewTake = () => {
     revokeMediaUrls();
     setErrorMessage(null);
-    setExportToast(null);
     setPhase("idle");
     clearParentCursorCanvas();
     pushStageConfig();
@@ -1103,7 +1094,6 @@ export function VideoStudioWorkspace({
         supportsNativeMp4={capabilities.supportsNativeMp4}
         isTranscodingMp4={isTranscodingMp4}
         countdownValue={countdownValue}
-        exportToast={exportToast}
         stopBtnTimecodeRef={stopBtnTimecodeRef}
         onUpdateConfig={setRecordingConfig}
         onSetZeroLagReplay={setZeroLagReplay}

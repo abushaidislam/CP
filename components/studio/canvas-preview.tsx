@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
+import { toast } from "sonner";
 import { useShallow } from "zustand/react/shallow";
 import {
   useStudioStore,
@@ -124,14 +125,13 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
   // Instant Snapshot Capture States
   const [isCapturingSnapshot, setIsCapturingSnapshot] = useState(false);
   const [captureSuccess, setCaptureSuccess] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [pendingThumbnail, setPendingThumbnail] = useState<{ id: string; image: string } | null>(null);
   const pendingThumbnailRef = useRef<{ id: string; image: string } | null>(null);
   const pendingCaptureActionRef = useRef<
     "thumbnail" | "both" | "download" | "copy" | null
   >(null);
   const captureTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
-  const toastTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
+  const captureSuccessTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
 
   const activeVariantId =
     activeVariantByTemplate?.[currentTemplateId] || "default";
@@ -195,7 +195,6 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     pendingCaptureActionRef.current = action;
     setIsCapturingSnapshot(true);
     setCaptureSuccess(false);
-    setToastMessage(null);
 
     if (captureTimeoutRef.current) {
       clearTimeout(captureTimeoutRef.current);
@@ -333,21 +332,27 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
   const showQuickToast = useCallback(
     (
       msg: string,
-      options?: { markCaptureSuccess?: boolean; durationMs?: number }
+      options?: {
+        variant?: "success" | "info";
+        markCaptureSuccess?: boolean;
+        durationMs?: number;
+      }
     ) => {
+      const duration = options?.durationMs ?? 2400;
+      if (options?.variant === "info") {
+        toast.info(msg, { duration });
+      } else {
+        toast.success(msg, { duration });
+      }
       if (options?.markCaptureSuccess) {
         setCaptureSuccess(true);
-      }
-      setToastMessage(msg);
-      if (toastTimeoutRef.current) {
-        clearTimeout(toastTimeoutRef.current);
-      }
-      toastTimeoutRef.current = setTimeout(() => {
-        if (options?.markCaptureSuccess) {
-          setCaptureSuccess(false);
+        if (captureSuccessTimeoutRef.current) {
+          clearTimeout(captureSuccessTimeoutRef.current);
         }
-        setToastMessage(null);
-      }, options?.durationMs ?? 2400);
+        captureSuccessTimeoutRef.current = setTimeout(() => {
+          setCaptureSuccess(false);
+        }, duration);
+      }
     },
     []
   );
@@ -622,6 +627,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
               pendingThumbnailRef.current = staged;
               setPendingThumbnail(staged);
               showQuickToast("Select the area for your thumbnail", {
+                variant: "info",
                 durationMs: 2600,
               });
               window.dispatchEvent(
@@ -707,7 +713,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     window.addEventListener("message", handleMessage);
     return () => {
       window.removeEventListener("message", handleMessage);
-      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+      if (captureSuccessTimeoutRef.current) clearTimeout(captureSuccessTimeoutRef.current);
       if (captureTimeoutRef.current) clearTimeout(captureTimeoutRef.current);
     };
   }, [
@@ -840,7 +846,6 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
         draggedWidth={draggedWidth}
         computedWidth={getComputedWidth()}
         onSelectViewport={handleSelectViewport}
-        toastMessage={toastMessage}
         isSimulatingHover={isSimulatingHover}
         isSandboxLoading={isSandboxLoading}
         error={error}
