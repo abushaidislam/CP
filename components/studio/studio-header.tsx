@@ -58,6 +58,8 @@ import {
   Pencil,
   Search,
   X,
+  Package,
+  Palette,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -98,6 +100,7 @@ export function StudioHeader() {
     setRecordingModalOpen,
     setCreateComponentDialogOpen,
     setEditComponentDialogOpen,
+    setDependencyModalOpen,
   } = useStudioStore(
     useShallow((state) => ({
       currentTemplateId: state.currentTemplateId,
@@ -128,6 +131,7 @@ export function StudioHeader() {
       setRecordingModalOpen: state.setRecordingModalOpen,
       setCreateComponentDialogOpen: state.setCreateComponentDialogOpen,
       setEditComponentDialogOpen: state.setEditComponentDialogOpen,
+      setDependencyModalOpen: state.setDependencyModalOpen,
     }))
   );
 
@@ -1002,61 +1006,6 @@ export function StudioHeader() {
 
         <Separator orientation="vertical" className="hidden md:block h-4 mx-0.5" />
 
-        {/* Owner Security & API Credit Shield Button */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setSecurityModalOpen(true)}
-              aria-label={
-                isOwnerAuthenticated
-                  ? "Security Shield (Owner Session Active)"
-                  : "Security Shield (Read-Only · Unlock Owner Session)"
-              }
-              className={cn(
-                "studio-icon-btn relative size-8 rounded-md border-border/80",
-                isOwnerAuthenticated
-                  ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/40 hover:bg-emerald-500/20"
-                  : "bg-card/60 text-amber-500 hover:text-amber-400 border-amber-500/30"
-              )}
-            >
-              {isOwnerAuthenticated ? (
-                <ShieldCheck className="size-3.5 text-emerald-500" />
-              ) : (
-                <Lock className="size-3.5 text-amber-500" />
-              )}
-              <span className="sr-only">Security Shield</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="font-sans text-xs">
-            {isOwnerAuthenticated
-              ? "Security Shield: Owner Verified (AI Credits Active)"
-              : "Security Shield: Read-Only Mode (Click to Unlock AI Credits)"}
-          </TooltipContent>
-        </Tooltip>
-
-        {/* Keyboard Shortcuts Button (Icon-Only) */}
-        <div className="hidden lg:flex items-center">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => window.dispatchEvent(new CustomEvent("studio:open-shortcuts"))}
-                aria-label="Keyboard shortcuts (?)"
-                className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
-              >
-                <Keyboard className="size-3.5" />
-                <span className="sr-only">Keyboard shortcuts</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="font-sans text-xs">
-              Keyboard shortcuts (?)
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
         {/* Theme Switcher (Icon-Only) */}
         <div className="hidden sm:flex items-center">
           <ThemeToggle className="bg-card/60" iconClassName="size-3.5" />
@@ -1100,53 +1049,8 @@ export function StudioHeader() {
           </TooltipContent>
         </Tooltip>
 
-        {/* Model Context Protocol (MCP) Connector Button */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setIsMcpConnectOpen(true)}
-              aria-label="Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)"
-              className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground shrink-0"
-            >
-              <Cpu className="size-3.5 text-sky-400" />
-              <span className="sr-only">Connect AI via MCP</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="font-sans text-xs">
-            Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)
-          </TooltipContent>
-        </Tooltip>
-
-        {/* 21st.dev Marketplace External Link (Icon-Only) */}
-        <div className="hidden xl:flex items-center">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                asChild
-                className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
-              >
-                <a
-                  href="https://21st.dev"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Visit 21st.dev"
-                >
-                  <ExternalLink className="size-3.5" />
-                </a>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="font-sans text-xs">
-              Browse 21st.dev marketplace
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        {/* Responsive Overflow (...) Menu - visible on screens < xl */}
-        <div className="xl:hidden flex items-center">
+        {/* Secondary Actions Overflow ("More actions" ...) Menu */}
+        <div className="flex items-center">
           <DropdownMenu>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -1155,14 +1059,14 @@ export function StudioHeader() {
                     variant="outline"
                     size="icon"
                     className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
-                    aria-label="More options"
+                    aria-label="More actions"
                   >
                     <MoreHorizontal className="size-4" />
                   </Button>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="font-sans text-xs">
-                More options & controls
+                More actions &amp; tools
               </TooltipContent>
             </Tooltip>
 
@@ -1172,13 +1076,40 @@ export function StudioHeader() {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
 
+              {/* Capture Snapshot */}
+              <DropdownMenuItem
+                onClick={handleCapturePreview}
+                disabled={isCapturing || capturedSuccess}
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
+              >
+                {capturedSuccess ? (
+                  <Check className="size-3.5 text-emerald-500" />
+                ) : isCapturing ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Camera className="size-3.5" />
+                )}
+                <span className="flex-1">
+                  {capturedSuccess ? "Snapshot Saved!" : isCapturing ? "Capturing..." : "Capture Preview"}
+                </span>
+              </DropdownMenuItem>
+
+              {/* Dependencies */}
+              <DropdownMenuItem
+                onClick={() => setDependencyModalOpen(true)}
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
+              >
+                <Package className="size-3.5 text-primary" />
+                <span className="flex-1">Dependencies</span>
+              </DropdownMenuItem>
+
               {/* Save to Project Repo */}
               <DropdownMenuItem
                 onClick={() => setRepoSyncModalOpen?.(true)}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
               >
                 <FolderGit2 className="size-3.5 text-primary" />
-                <span className="flex-1">Project Repo & GitHub</span>
+                <span className="flex-1">Repo Sync &amp; Publish</span>
                 <Badge
                   variant="secondary"
                   className={cn(
@@ -1221,7 +1152,7 @@ export function StudioHeader() {
                 ) : (
                   <Lock className="size-3.5 text-amber-500" />
                 )}
-                <span className="flex-1">Security & Credit Guard</span>
+                <span className="flex-1">Security Shield</span>
                 <Badge
                   variant="secondary"
                   className={cn(
@@ -1233,24 +1164,6 @@ export function StudioHeader() {
                 >
                   {isOwnerAuthenticated ? "Active" : "Locked"}
                 </Badge>
-              </DropdownMenuItem>
-
-              {/* Capture Snapshot */}
-              <DropdownMenuItem
-                onClick={handleCapturePreview}
-                disabled={isCapturing || capturedSuccess}
-                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs"
-              >
-                {capturedSuccess ? (
-                  <Check className="size-3.5 text-emerald-500" />
-                ) : isCapturing ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <Camera className="size-3.5" />
-                )}
-                <span className="flex-1">
-                  {capturedSuccess ? "Snapshot Saved!" : isCapturing ? "Capturing..." : "Capture Preview"}
-                </span>
               </DropdownMenuItem>
 
               {/* Video Capture Side Panel */}
@@ -1386,6 +1299,14 @@ export function StudioHeader() {
 
               <DropdownMenuSeparator />
 
+              {/* Design System Link */}
+              <DropdownMenuItem asChild className="gap-2.5 cursor-pointer rounded-md font-sans text-xs">
+                <Link href="/design-system">
+                  <Palette className="size-3.5 text-primary" />
+                  <span>Design System</span>
+                </Link>
+              </DropdownMenuItem>
+
               {/* 21st.dev Link */}
               <DropdownMenuItem asChild className="gap-2.5 cursor-pointer rounded-md font-sans text-xs">
                 <a href="https://21st.dev" target="_blank" rel="noreferrer">
@@ -1399,7 +1320,7 @@ export function StudioHeader() {
       </div>
 
       {lastSyncedEvent && (
-        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 bg-card border border-sky-500/40 px-3 py-2 shadow-lg font-sans text-xs text-foreground">
+        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-md bg-card border border-sky-500/40 px-3 py-2 shadow-lg font-sans text-xs text-foreground">
           <Cpu className="size-3.5 text-sky-400 shrink-0" />
           <span>{lastSyncedEvent.message}</span>
         </div>

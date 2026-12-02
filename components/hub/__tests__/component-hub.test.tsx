@@ -463,13 +463,17 @@ describe("ComponentCard & ComponentHub", () => {
   });
 
   describe("ComponentHub", () => {
-    it("should render Top Navigation Bar with brand, version badge, mono eyebrow badge, and New Component button", () => {
+    it("should render Sidebar shell with brand, version badge, navigation links, and New Component button", () => {
       const html = renderToString(<ComponentHub />);
 
       expect(html).toContain("Comp");
       expect(html).toContain(APP_VERSION_LABEL);
-      expect(html).toContain("21ST WORKSPACE");
+      expect(html).toContain("Component Library");
+      expect(html).toContain("Design System");
       expect(html).toContain("New Component");
+      expect(html).toContain('data-slot="sidebar-wrapper"');
+      expect(html).toContain('data-slot="sidebar-inset"');
+      expect(html).toContain('data-slot="sidebar-trigger"');
     });
 
     it("should open create component dialog when + New Component is clicked", () => {
@@ -483,11 +487,11 @@ describe("ComponentCard & ComponentHub", () => {
       expect(useStudioStore.getState().isCreateComponentDialogOpen).toBe(true);
     });
 
-    it("should render unified Component Library header without KPI card clutter", () => {
+    it("should render unified sticky top bar without KPI card clutter or redundant stacked bars", () => {
       const html = renderToString(<ComponentHub />);
 
-      expect(html).toContain("COMPONENT LIBRARY");
       expect(html).toContain("All Components");
+      expect(html).toContain("Quick Jump");
       expect(html).not.toContain("Total Components");
       expect(html).not.toContain("Saved Checkpoints");
     });
