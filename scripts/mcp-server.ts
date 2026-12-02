@@ -1,7 +1,15 @@
 #!/usr/bin/env bun
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { ZodError } from "zod";
 import { componentRegistryService } from "../lib/mcp/component-service";
+import {
+  DESIGN_GUIDELINES_RESOURCE_URI,
+  DESIGN_TOKENS_RESOURCE_URI,
+  getCreateComponentPromptMessages,
+  getDesignGuidelinesMarkdown,
+  getDesignTokensJson,
+} from "../lib/mcp/design-context";
 import {
   createComponentSchema,
   updateComponentSchema,
@@ -12,7 +20,24 @@ import {
   validateComponentSchema,
   patchComponentSchema,
   diffVersionsSchema,
+  getMcpToolsMetadata,
+  formatZodErrorForLlm,
 } from "../lib/mcp/schemas";
+
+const TOOL_DESCRIPTIONS = new Map(
+  getMcpToolsMetadata().map((tool) => [tool.name, tool.description])
+);
+
+function getToolDescription(name: string, fallback: string): string {
+  return TOOL_DESCRIPTIONS.get(name) ?? fallback;
+}
+
+function formatToolErrorMessage(prefix: string, err: unknown): string {
+  if (err instanceof ZodError) {
+    return `${prefix}: ${formatZodErrorForLlm(err)}`;
+  }
+  return `${prefix}: ${err instanceof Error ? err.message : String(err)}`;
+}
 
 export function createComponentStudioMcpServer(): McpServer {
   const server = new McpServer({
@@ -23,7 +48,10 @@ export function createComponentStudioMcpServer(): McpServer {
   // Tool: create_component
   server.tool(
     "create_component",
-    "Creates a new component in the Component Studio registry. Writes component.tsx, default.tsx, manifest.json, and index.css, and updates registry/index.json for instant live preview.",
+    getToolDescription(
+      "create_component",
+      "Creates a new component in the Component Studio registry and saves it instantly to Cloud Storage (Upstash Redis) for live preview at /studio/[slug]. Also exposes a shadcn registry endpoint at /api/registry/[slug]."
+    ),
     createComponentSchema.shape,
     async (args) => {
       try {
@@ -37,10 +65,11 @@ export function createComponentStudioMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
         return {
           isError: true,
-          content: [{ type: "text", text: `Failed to create component: ${msg}` }],
+          content: [
+            { type: "text", text: formatToolErrorMessage("Failed to create component", err) },
+          ],
         };
       }
     }
@@ -49,7 +78,10 @@ export function createComponentStudioMcpServer(): McpServer {
   // Tool: get_component
   server.tool(
     "get_component",
-    "Fetches the full code files, manifest, and metadata for a component by slug or ID.",
+    getToolDescription(
+      "get_component",
+      "Fetches code files, manifest, metadata, and npx shadcn@latest add command for a component by slug or ID. Historical checkpoint snapshots are omitted by default unless includeCheckpoints is true."
+    ),
     getComponentSchema.shape,
     async (args) => {
       try {
@@ -63,10 +95,11 @@ export function createComponentStudioMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
         return {
           isError: true,
-          content: [{ type: "text", text: `Failed to fetch component: ${msg}` }],
+          content: [
+            { type: "text", text: formatToolErrorMessage("Failed to fetch component", err) },
+          ],
         };
       }
     }
@@ -75,7 +108,10 @@ export function createComponentStudioMcpServer(): McpServer {
   // Tool: list_components
   server.tool(
     "list_components",
-    "Lists components in the Component Studio registry with optional category and search filters.",
+    getToolDescription(
+      "list_components",
+      "Lists components in the Component Studio registry with optional category and search filters."
+    ),
     listComponentsSchema.shape,
     async (args) => {
       try {
@@ -89,10 +125,11 @@ export function createComponentStudioMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
         return {
           isError: true,
-          content: [{ type: "text", text: `Failed to list components: ${msg}` }],
+          content: [
+            { type: "text", text: formatToolErrorMessage("Failed to list components", err) },
+          ],
         };
       }
     }
@@ -101,7 +138,10 @@ export function createComponentStudioMcpServer(): McpServer {
   // Tool: update_component
   server.tool(
     "update_component",
-    "Updates files or metadata of an existing component in the registry.",
+    getToolDescription(
+      "update_component",
+      "Updates files or metadata of an existing component in the registry, runs validation feedback, and preserves a version checkpoint in history unless createCheckpoint is false."
+    ),
     updateComponentSchema.shape,
     async (args) => {
       try {
@@ -115,10 +155,11 @@ export function createComponentStudioMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
         return {
           isError: true,
-          content: [{ type: "text", text: `Failed to update component: ${msg}` }],
+          content: [
+            { type: "text", text: formatToolErrorMessage("Failed to update component", err) },
+          ],
         };
       }
     }
@@ -127,7 +168,10 @@ export function createComponentStudioMcpServer(): McpServer {
   // Tool: delete_component
   server.tool(
     "delete_component",
-    "Deletes a component from the registry and removes its entry from registry/index.json.",
+    getToolDescription(
+      "delete_component",
+      "Deletes a component from the registry and removes its entry from registry/index.json. Requires confirm: true."
+    ),
     deleteComponentSchema.shape,
     async (args) => {
       try {
@@ -141,10 +185,11 @@ export function createComponentStudioMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
         return {
           isError: true,
-          content: [{ type: "text", text: `Failed to delete component: ${msg}` }],
+          content: [
+            { type: "text", text: formatToolErrorMessage("Failed to delete component", err) },
+          ],
         };
       }
     }
@@ -153,7 +198,10 @@ export function createComponentStudioMcpServer(): McpServer {
   // Tool: manage_versions
   server.tool(
     "manage_versions",
-    "Manages version history, checkpoints, and revisions of a component. Supports 'list' (view all version snapshots), 'restore' (rollback/switch to a past version), and 'delete' (prune/delete specific versions).",
+    getToolDescription(
+      "manage_versions",
+      "Manages version history, checkpoints, and revisions of a component. Supports 'list' (view all version snapshots), 'restore' (rollback/switch to a past version), and 'delete' (prune/delete specific versions)."
+    ),
     manageVersionsSchema.shape,
     async (args) => {
       try {
@@ -167,10 +215,14 @@ export function createComponentStudioMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
         return {
           isError: true,
-          content: [{ type: "text", text: `Failed to manage component versions: ${msg}` }],
+          content: [
+            {
+              type: "text",
+              text: formatToolErrorMessage("Failed to manage component versions", err),
+            },
+          ],
         };
       }
     }
@@ -179,7 +231,10 @@ export function createComponentStudioMcpServer(): McpServer {
   // Tool: patch_component
   server.tool(
     "patch_component",
-    "Applies fast, targeted search/replace code patches to an existing component without resending the entire file, and snapshots a new version checkpoint (e.g. v2, v3).",
+    getToolDescription(
+      "patch_component",
+      "Applies fast, targeted search/replace code patches to an existing component without resending the entire file, validates the result, and snapshots a new version checkpoint (e.g. v2, v3)."
+    ),
     patchComponentSchema.shape,
     async (args) => {
       try {
@@ -193,10 +248,11 @@ export function createComponentStudioMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
         return {
           isError: true,
-          content: [{ type: "text", text: `Failed to patch component: ${msg}` }],
+          content: [
+            { type: "text", text: formatToolErrorMessage("Failed to patch component", err) },
+          ],
         };
       }
     }
@@ -205,7 +261,10 @@ export function createComponentStudioMcpServer(): McpServer {
   // Tool: diff_versions
   server.tool(
     "diff_versions",
-    "Computes a line-by-line unified diff and change statistics between two versions of a component (e.g. 'v1' vs 'v2').",
+    getToolDescription(
+      "diff_versions",
+      "Computes a line-by-line unified diff and change statistics between two versions of a component (e.g. 'v1' vs 'v2')."
+    ),
     diffVersionsSchema.shape,
     async (args) => {
       try {
@@ -219,10 +278,14 @@ export function createComponentStudioMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
         return {
           isError: true,
-          content: [{ type: "text", text: `Failed to diff component versions: ${msg}` }],
+          content: [
+            {
+              type: "text",
+              text: formatToolErrorMessage("Failed to diff component versions", err),
+            },
+          ],
         };
       }
     }
@@ -231,7 +294,10 @@ export function createComponentStudioMcpServer(): McpServer {
   // Tool: validate_component
   server.tool(
     "validate_component",
-    "Pre-flight compiler and guideline validator. Checks React 19 TSX syntax via Sucrase, auto-detects imported npm dependencies, and scores 21st.dev guideline compliance (0-100).",
+    getToolDescription(
+      "validate_component",
+      "Pre-flight compiler and guideline validator. Checks React 19 TSX syntax via Sucrase, auto-detects imported npm dependencies, and scores 21st.dev guideline compliance (0-100) before or after saving."
+    ),
     validateComponentSchema.shape,
     async (args) => {
       try {
@@ -245,10 +311,11 @@ export function createComponentStudioMcpServer(): McpServer {
           ],
         };
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
         return {
           isError: true,
-          content: [{ type: "text", text: `Failed to validate component: ${msg}` }],
+          content: [
+            { type: "text", text: formatToolErrorMessage("Failed to validate component", err) },
+          ],
         };
       }
     }
@@ -258,6 +325,10 @@ export function createComponentStudioMcpServer(): McpServer {
   server.resource(
     "registry-index",
     "registry://index",
+    {
+      description: "Summary list of all components in the Component Studio registry.",
+      mimeType: "application/json",
+    },
     async (uri) => {
       const list = await componentRegistryService.listComponents({ limit: 1000 });
       return {
@@ -272,10 +343,55 @@ export function createComponentStudioMcpServer(): McpServer {
     }
   );
 
-  // Resource: component://{slug}
+  // Resource: design://guidelines
+  server.resource(
+    "design-guidelines",
+    DESIGN_GUIDELINES_RESOURCE_URI,
+    {
+      description:
+        "Authoritative TSX, demo controls, Tailwind v3 sandbox, and visual craft guidelines.",
+      mimeType: "text/markdown",
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: getDesignGuidelinesMarkdown(),
+          mimeType: "text/markdown",
+        },
+      ],
+    })
+  );
+
+  // Resource: design://tokens
+  server.resource(
+    "design-tokens",
+    DESIGN_TOKENS_RESOURCE_URI,
+    {
+      description:
+        "Tailwind v3 Play CDN CSS variables, Studio theme tokens, and sandbox import aliases.",
+      mimeType: "application/json",
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: JSON.stringify(getDesignTokensJson(), null, 2),
+          mimeType: "application/json",
+        },
+      ],
+    })
+  );
+
+  // Resource Template: component://{slug}
   server.resource(
     "component-source",
     new ResourceTemplate("component://{slug}", { list: undefined }),
+    {
+      description:
+        "Full source code (component.tsx, default.tsx, index.css) and manifest for a component by slug.",
+      mimeType: "application/json",
+    },
     async (uri, { slug }) => {
       const comp = await componentRegistryService.getComponent({ slug: String(slug) });
       return {
@@ -296,21 +412,8 @@ export function createComponentStudioMcpServer(): McpServer {
     "Guidelines and best practices for creating components for Component Studio",
     {},
     () => ({
-      messages: [
-        {
-          role: "user",
-          content: {
-            type: "text",
-            text: `You are creating a React 19 UI component for Component Studio.
-Rules:
-1. 'component.tsx' must export the main component (named or default export).
-2. 'default.tsx' must import the component from './component' and export a default function Demo() rendering it with sample props and a centered layout.
-3. Use Tailwind CSS v4 classes and Framer Motion for smooth physics and animations when relevant.
-4. Specify all required npm packages in the 'dependencies' array (e.g. ['framer-motion', 'lucide-react']).
-5. Ensure the component is accessible, responsive, and visually striking.`,
-          },
-        },
-      ],
+      description: "Guidelines and best practices for creating components for Component Studio",
+      messages: getCreateComponentPromptMessages(),
     })
   );
 

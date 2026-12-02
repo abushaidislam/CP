@@ -1,8 +1,17 @@
+import { createHash, randomUUID, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { ZodError } from "zod";
 import {
   componentRegistryService,
   getRecentMcpSyncEvents,
 } from "@/lib/mcp/component-service";
+import {
+  DESIGN_GUIDELINES_RESOURCE_URI,
+  DESIGN_TOKENS_RESOURCE_URI,
+  getCreateComponentPromptMessages,
+  getDesignGuidelinesMarkdown,
+  getDesignTokensJson,
+} from "@/lib/mcp/design-context";
 import {
   createComponentSchema,
   updateComponentSchema,
@@ -13,12 +22,31 @@ import {
   validateComponentSchema,
   patchComponentSchema,
   diffVersionsSchema,
+  getMcpToolsMetadata,
+  formatZodErrorForLlm,
 } from "@/lib/mcp/schemas";
+import {
+  checkRateLimit,
+  getClientIp,
+  readJsonWithLimit,
+  recordBlockedRequest,
+} from "@/lib/security/api-guard";
+
+export const maxDuration = 60;
+
+const SUPPORTED_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"] as const;
+const DEFAULT_PROTOCOL_VERSION = "2025-03-26";
+const MCP_MAX_BODY_BYTES = 2 * 1024 * 1024;
+const MCP_RATE_LIMIT_MAX_PER_MIN = 120;
+const MCP_SSE_MAX_LIFETIME_MS = 50_000;
+const MCP_MAX_BATCH_SIZE = 50;
+const MAX_TERMINATED_SESSIONS = 1000;
 
 const MCP_SERVER_INFO = {
   name: "component-studio-mcp",
   version: "1.1.0",
-  protocolVersion: "2024-11-05",
+  protocolVersion: DEFAULT_PROTOCOL_VERSION,
+  supportedProtocolVersions: [...SUPPORTED_PROTOCOL_VERSIONS],
   capabilities: {
     tools: { listChanged: false },
     resources: { subscribe: false, listChanged: false },
@@ -26,174 +54,64 @@ const MCP_SERVER_INFO = {
   },
 };
 
-const MCP_TOOLS_METADATA = [
+const MCP_RESOURCES_METADATA = [
   {
-    name: "create_component",
+    uri: "registry://index",
+    name: "Component Catalog Index",
+    description: "Summary list of all components in the Component Studio registry.",
+    mimeType: "application/json",
+  },
+  {
+    uri: DESIGN_GUIDELINES_RESOURCE_URI,
+    name: "Component Studio & 21st.dev Authoring Guidelines",
     description:
-      "Creates a new component in the Component Studio registry and saves it instantly to Cloud Storage (Upstash Redis) for live preview at /studio/[slug]. Also exposes a shadcn registry endpoint at /api/registry/[slug].",
-    inputSchema: {
-      type: "object",
-      properties: {
-        name: { type: "string", description: "Human-readable component display name (e.g. 'Aurora Glow Card')" },
-        slug: { type: "string", description: "URL-safe kebab-case slug (e.g. 'aurora-glow-card'). If omitted, derived from name" },
-        category: { type: "string", description: "Category (e.g. 'Buttons', 'Cards', 'Navigation', 'Hero', 'Effects')" },
-        description: { type: "string", description: "Short description of what the component does and its design style" },
-        componentCode: { type: "string", description: "Complete React TSX code for component.tsx. Export the component (named or default export)." },
-        defaultCode: { type: "string", description: "Optional React TSX code for default.tsx importing and rendering the component in a preview container. If omitted, generated automatically." },
-        dependencies: { type: "array", items: { type: "string" }, description: "Required npm packages, e.g. ['framer-motion', 'lucide-react']" },
-        css: { type: "string", description: "Optional custom CSS rules for index.css" },
-      },
-      required: ["name", "componentCode"],
-    },
+      "Authoritative TSX, demo controls, Tailwind v3 sandbox, and visual craft guidelines.",
+    mimeType: "text/markdown",
   },
   {
-    name: "get_component",
-    description: "Fetches the full code files, manifest, metadata, and npx shadcn@latest add command for a component by slug or ID.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        slug: { type: "string", description: "Slug or ID of the component to fetch" },
-      },
-      required: ["slug"],
-    },
-  },
-  {
-    name: "list_components",
-    description: "Lists components in the Component Studio registry with optional category and search filters.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        category: { type: "string", description: "Filter components by category" },
-        search: { type: "string", description: "Search query matching name, slug, or description" },
-        limit: { type: "number", description: "Maximum number of components to return (default: 50)" },
-      },
-    },
-  },
-  {
-    name: "update_component",
+    uri: DESIGN_TOKENS_RESOURCE_URI,
+    name: "Design Tokens & Tailwind v3 Sandbox Theme",
     description:
-      "Updates files or metadata of an existing component in the registry, automatically preserving the previous version as a checkpoint in history.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        slug: { type: "string", description: "The slug of the component to update" },
-        name: { type: "string", description: "Updated display name" },
-        description: { type: "string", description: "Updated description" },
-        category: { type: "string", description: "Updated category" },
-        componentCode: { type: "string", description: "Updated component.tsx code" },
-        defaultCode: { type: "string", description: "Updated default.tsx code" },
-        css: { type: "string", description: "Updated index.css code" },
-        dependencies: { type: "array", items: { type: "string" }, description: "Updated dependencies list" },
-        changeMessage: { type: "string", description: "Description of what was changed in this version (e.g. 'Added spring animation')" },
-        baseVersion: { type: "string", description: "Optional past version identifier (e.g. 'v1' or 'v2') to base this update on" },
-      },
-      required: ["slug"],
-    },
-  },
-  {
-    name: "patch_component",
-    description:
-      "Applies fast, targeted search/replace code patches to an existing component without resending the entire file, and snapshots a new version checkpoint (e.g. v2, v3).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        slug: { type: "string", description: "The slug of the component to patch" },
-        patches: {
-          type: "array",
-          description: "Ordered list of search/replace blocks to apply",
-          items: {
-            type: "object",
-            properties: {
-              file: {
-                type: "string",
-                enum: ["component.tsx", "default.tsx", "index.css"],
-                description: "Target file to patch (default: 'component.tsx')",
-              },
-              search: { type: "string", description: "Exact code block to find" },
-              replace: { type: "string", description: "Replacement code block" },
-            },
-            required: ["search", "replace"],
-          },
-        },
-        changeMessage: { type: "string", description: "Description of what was changed in this patched version" },
-        baseVersion: { type: "string", description: "Optional past version identifier (e.g. 'v1') to base this patch on" },
-      },
-      required: ["slug", "patches"],
-    },
-  },
-  {
-    name: "diff_versions",
-    description:
-      "Computes a line-by-line unified diff and change statistics between two versions of a component (e.g. 'v1' vs 'v2').",
-    inputSchema: {
-      type: "object",
-      properties: {
-        slug: { type: "string", description: "The component slug" },
-        fromVersion: { type: "string", description: "Base version ID (e.g. 'v1'). Defaults to previous version" },
-        toVersion: { type: "string", description: "Target version ID (e.g. 'v2'). Defaults to active version" },
-        file: {
-          type: "string",
-          enum: ["component.tsx", "default.tsx", "index.css", "all"],
-          description: "Which file to diff (default: 'all')",
-        },
-      },
-      required: ["slug"],
-    },
-  },
-  {
-    name: "validate_component",
-    description:
-      "Pre-flight compiler and guideline validator. Checks React 19 TSX syntax via Sucrase, auto-detects imported npm dependencies, and scores 21st.dev guideline compliance (0-100) before or after saving.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        componentCode: { type: "string", description: "React TSX source code for component.tsx to validate" },
-        defaultCode: { type: "string", description: "Optional default.tsx demo code to validate" },
-        css: { type: "string", description: "Optional index.css rules" },
-        dependencies: { type: "array", items: { type: "string" }, description: "Declared npm packages" },
-      },
-      required: ["componentCode"],
-    },
-  },
-  {
-    name: "delete_component",
-    description: "Deletes a component from the registry and removes its entry from registry/index.json.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        slug: { type: "string", description: "Slug of the component to delete" },
-        confirm: { type: "boolean", description: "Explicit confirmation flag to prevent accidental deletion" },
-      },
-      required: ["slug"],
-    },
-  },
-  {
-    name: "manage_versions",
-    description:
-      "Manages version history, checkpoints, and revisions of a component. Supports 'list' (view all version snapshots), 'restore' (rollback/switch to a past version), and 'delete' (prune/delete specific versions).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        slug: { type: "string", description: "The component slug" },
-        action: {
-          type: "string",
-          enum: ["list", "restore", "delete"],
-          description: "Version action to perform: 'list', 'restore', or 'delete'",
-        },
-        targetVersion: {
-          type: "string",
-          description: "Version identifier to restore (e.g. 'v2' or 'v1') - required when action is 'restore'",
-        },
-        versionIds: {
-          type: "array",
-          items: { type: "string" },
-          description: "Array of version identifiers to delete (e.g. ['v1', 'v2']) - required when action is 'delete'",
-        },
-      },
-      required: ["slug", "action"],
-    },
+      "Tailwind v3 Play CDN CSS variables, Studio theme tokens, and sandbox import aliases.",
+    mimeType: "application/json",
   },
 ];
+
+const MCP_RESOURCE_TEMPLATES_METADATA = [
+  {
+    uriTemplate: "component://{slug}",
+    name: "Component Source Package",
+    description:
+      "Full source code (component.tsx, default.tsx, index.css) and manifest for a component by slug.",
+    mimeType: "application/json",
+  },
+];
+
+const MCP_PROMPTS_METADATA = [
+  {
+    name: "create-component-guidelines",
+    description: "Guidelines and best practices for creating components for Component Studio",
+  },
+];
+
+const terminatedSessions = new Set<string>();
+
+function markSessionTerminated(sessionId: string): void {
+  if (terminatedSessions.size >= MAX_TERMINATED_SESSIONS) {
+    const oldest = terminatedSessions.values().next().value;
+    if (oldest) {
+      terminatedSessions.delete(oldest);
+    }
+  }
+  terminatedSessions.add(sessionId);
+}
+
+function timingSafeSecretMatch(candidate: string, expected: string): boolean {
+  if (!candidate || !expected) return false;
+  const candidateDigest = createHash("sha256").update(candidate, "utf8").digest();
+  const expectedDigest = createHash("sha256").update(expected, "utf8").digest();
+  return timingSafeEqual(candidateDigest, expectedDigest);
+}
 
 function checkAuth(req: NextRequest): { authorized: boolean; reason?: string } {
   const configuredKey = process.env.MCP_API_KEY?.trim();
@@ -202,22 +120,66 @@ function checkAuth(req: NextRequest): { authorized: boolean; reason?: string } {
   }
 
   const authHeader = req.headers.get("authorization") || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  const bearerMatch = authHeader.match(/^Bearer\s+(.+)$/i);
+  const token = bearerMatch ? bearerMatch[1].trim() : "";
   const customHeader = req.headers.get("x-mcp-key")?.trim() || "";
 
-  if (token === configuredKey || customHeader === configuredKey) {
+  if (
+    timingSafeSecretMatch(token, configuredKey) ||
+    timingSafeSecretMatch(customHeader, configuredKey)
+  ) {
     return { authorized: true };
   }
 
+  recordBlockedRequest();
   return { authorized: false, reason: "Unauthorized: Invalid or missing MCP API Key." };
 }
 
-function corsHeaders(): Record<string, string> {
+function corsHeaders(extra?: Record<string, string>): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-mcp-key",
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "Content-Type, Authorization, x-mcp-key, Mcp-Session-Id, MCP-Protocol-Version, Accept, Last-Event-ID",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
+    ...extra,
   };
+}
+
+function enforceMcpRateLimit(req: NextRequest): NextResponse | null {
+  const clientIp = getClientIp(req);
+  const rateCheck = checkRateLimit(
+    clientIp,
+    "mcp-api",
+    MCP_RATE_LIMIT_MAX_PER_MIN,
+    60_000
+  );
+  if (!rateCheck.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded. Please retry shortly." },
+      {
+        status: 429,
+        headers: corsHeaders({
+          "Retry-After": String(rateCheck.retryAfterSeconds),
+        }),
+      }
+    );
+  }
+  return null;
+}
+
+function negotiateProtocolVersion(requested?: unknown): string {
+  if (typeof requested === "string") {
+    const trimmed = requested.trim();
+    if (
+      SUPPORTED_PROTOCOL_VERSIONS.includes(
+        trimmed as (typeof SUPPORTED_PROTOCOL_VERSIONS)[number]
+      )
+    ) {
+      return trimmed;
+    }
+  }
+  return DEFAULT_PROTOCOL_VERSION;
 }
 
 export async function OPTIONS() {
@@ -228,15 +190,70 @@ export async function OPTIONS() {
 }
 
 /**
- * GET /api/mcp
- * - If Accept header is text/event-stream or ?transport=sse: Establishes SSE stream.
- * - If ?format=gemini: Returns Gemini-compatible Function Declarations.
- * - Otherwise: Returns MCP Server Manifest and available tools/resources metadata.
+ * DELETE /api/mcp
+ * Terminates an MCP Streamable HTTP session identified by `Mcp-Session-Id`.
  */
-export async function GET(req: NextRequest) {
+export async function DELETE(req: NextRequest) {
+  const rateLimited = enforceMcpRateLimit(req);
+  if (rateLimited) return rateLimited;
+
   const auth = checkAuth(req);
   if (!auth.authorized) {
     return NextResponse.json({ error: auth.reason }, { status: 401, headers: corsHeaders() });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const sessionId =
+    req.headers.get("mcp-session-id")?.trim() ||
+    searchParams.get("sessionId")?.trim() ||
+    "";
+
+  if (!sessionId) {
+    return NextResponse.json(
+      { error: "Missing Mcp-Session-Id header." },
+      { status: 400, headers: corsHeaders() }
+    );
+  }
+
+  markSessionTerminated(sessionId);
+
+  return NextResponse.json(
+    { terminated: true, sessionId },
+    {
+      status: 200,
+      headers: corsHeaders({
+        "Mcp-Session-Id": sessionId,
+        "MCP-Protocol-Version": negotiateProtocolVersion(
+          req.headers.get("mcp-protocol-version")
+        ),
+      }),
+    }
+  );
+}
+
+/**
+ * GET /api/mcp
+ * - If ?mode=events: Returns recent MCP live sync events.
+ * - If ?format=gemini: Returns Gemini-compatible Function Declarations.
+ * - If ?mode=manifest: Returns MCP Server Manifest and available tools/resources metadata.
+ * - If Accept header includes text/event-stream or ?transport=sse: Establishes SSE stream.
+ * - Otherwise: Returns MCP Server Manifest and available tools/resources metadata.
+ */
+export async function GET(req: NextRequest) {
+  const rateLimited = enforceMcpRateLimit(req);
+  if (rateLimited) return rateLimited;
+
+  const auth = checkAuth(req);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.reason }, { status: 401, headers: corsHeaders() });
+  }
+
+  const incomingSessionId = req.headers.get("mcp-session-id")?.trim();
+  if (incomingSessionId && terminatedSessions.has(incomingSessionId)) {
+    return NextResponse.json(
+      { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Session terminated." } },
+      { status: 404, headers: corsHeaders() }
+    );
   }
 
   const { searchParams } = new URL(req.url);
@@ -249,7 +266,7 @@ export async function GET(req: NextRequest) {
   if (mode === "events") {
     const since = Number(searchParams.get("since") || "0") || 0;
     const slugFilter = searchParams.get("slug")?.trim() || undefined;
-    const events = getRecentMcpSyncEvents(since, slugFilter);
+    const events = await getRecentMcpSyncEvents(since, slugFilter);
     return NextResponse.json(
       {
         events,
@@ -259,46 +276,11 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // 1. SSE Stream for MCP SSE Clients
-  if (transport === "sse" || acceptHeader.includes("text/event-stream")) {
-    const sessionId = `mcp_sess_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-    const encoder = new TextEncoder();
+  const toolsMetadata = getMcpToolsMetadata();
 
-    const stream = new ReadableStream({
-      start(controller) {
-        // Send initial endpoint announcement per MCP SSE spec
-        const postEndpoint = `/api/mcp?sessionId=${encodeURIComponent(sessionId)}`;
-        controller.enqueue(encoder.encode(`event: endpoint\ndata: ${postEndpoint}\n\n`));
-
-        // Periodic keep-alive ping
-        const pingInterval = setInterval(() => {
-          try {
-            controller.enqueue(encoder.encode(`: ping\n\n`));
-          } catch {
-            clearInterval(pingInterval);
-          }
-        }, 15000);
-
-        req.signal.addEventListener("abort", () => {
-          clearInterval(pingInterval);
-          controller.close();
-        });
-      },
-    });
-
-    return new Response(stream, {
-      headers: {
-        ...corsHeaders(),
-        "Content-Type": "text/event-stream",
-        "Cache-Control": "no-cache, no-transform",
-        Connection: "keep-alive",
-      },
-    });
-  }
-
-  // 2. Gemini Function Declarations format (?format=gemini)
+  // 1. Gemini Function Declarations format (?format=gemini)
   if (format === "gemini") {
-    const functionDeclarations = MCP_TOOLS_METADATA.map((tool) => ({
+    const functionDeclarations = toolsMetadata.map((tool) => ({
       name: tool.name,
       description: tool.description,
       parameters: tool.inputSchema,
@@ -313,54 +295,567 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // 3. Default JSON Server Info & Tool Catalog
+  // 2. Explicit JSON manifest (?mode=manifest)
+  if (mode === "manifest") {
+    return NextResponse.json(
+      {
+        server: MCP_SERVER_INFO,
+        tools: toolsMetadata,
+        resources: MCP_RESOURCES_METADATA,
+        resourceTemplates: MCP_RESOURCE_TEMPLATES_METADATA,
+        prompts: MCP_PROMPTS_METADATA,
+      },
+      { headers: corsHeaders() }
+    );
+  }
+
+  // 3. SSE Stream for MCP SSE / Streamable HTTP Clients
+  if (transport === "sse" || acceptHeader.includes("text/event-stream")) {
+    const sessionId = incomingSessionId || `mcp_sess_${randomUUID()}`;
+    const protocolVersion = negotiateProtocolVersion(
+      req.headers.get("mcp-protocol-version")
+    );
+    const encoder = new TextEncoder();
+
+    let pingInterval: ReturnType<typeof setInterval> | null = null;
+    let lifetimeTimer: ReturnType<typeof setTimeout> | null = null;
+    let streamController: ReadableStreamDefaultController<Uint8Array> | null = null;
+    let closed = false;
+
+    const cleanup = () => {
+      if (closed) return;
+      closed = true;
+      if (pingInterval) {
+        clearInterval(pingInterval);
+        pingInterval = null;
+      }
+      if (lifetimeTimer) {
+        clearTimeout(lifetimeTimer);
+        lifetimeTimer = null;
+      }
+      req.signal.removeEventListener("abort", onAbort);
+      if (streamController) {
+        try {
+          streamController.close();
+        } catch {
+          // Stream already closed
+        }
+        streamController = null;
+      }
+    };
+
+    const onAbort = () => {
+      cleanup();
+    };
+
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        streamController = controller;
+
+        // Send initial endpoint announcement per legacy MCP SSE spec
+        const postEndpoint = `/api/mcp?sessionId=${encodeURIComponent(sessionId)}`;
+        controller.enqueue(encoder.encode(`event: endpoint\ndata: ${postEndpoint}\n\n`));
+
+        // Periodic keep-alive ping
+        pingInterval = setInterval(() => {
+          if (closed) return;
+          try {
+            controller.enqueue(encoder.encode(`: ping\n\n`));
+          } catch {
+            cleanup();
+          }
+        }, 15_000);
+
+        // Close cleanly before Vercel serverless maxDuration (60s)
+        lifetimeTimer = setTimeout(() => {
+          cleanup();
+        }, MCP_SSE_MAX_LIFETIME_MS);
+
+        if (req.signal.aborted) {
+          cleanup();
+        } else {
+          req.signal.addEventListener("abort", onAbort, { once: true });
+        }
+      },
+      cancel() {
+        cleanup();
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        ...corsHeaders({
+          "Mcp-Session-Id": sessionId,
+          "MCP-Protocol-Version": protocolVersion,
+        }),
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+      },
+    });
+  }
+
+  // 4. Default JSON Server Info & Tool Catalog
   return NextResponse.json(
     {
       server: MCP_SERVER_INFO,
-      tools: MCP_TOOLS_METADATA,
-      resources: [
-        {
-          uri: "registry://index",
-          name: "Component Catalog Index",
-          mimeType: "application/json",
-        },
-        {
-          uri: "component://{slug}",
-          name: "Component Source Package",
-          mimeType: "application/json",
-        },
-      ],
-      prompts: [
-        {
-          name: "create-component-guidelines",
-          description: "Guidelines and best practices for creating components for Component Studio",
-        },
-      ],
+      tools: toolsMetadata,
+      resources: MCP_RESOURCES_METADATA,
+      resourceTemplates: MCP_RESOURCE_TEMPLATES_METADATA,
+      prompts: MCP_PROMPTS_METADATA,
     },
     { headers: corsHeaders() }
   );
 }
 
+interface JsonRpcResultPayload {
+  jsonrpc: "2.0";
+  id: string | number | null;
+  result?: unknown;
+  error?: { code: number; message: string; data?: unknown };
+}
+
+interface ProcessedJsonRpcMessage {
+  response: JsonRpcResultPayload | null;
+  headers?: Record<string, string>;
+}
+
+async function processJsonRpcMessage(
+  rawMsg: unknown,
+  req: NextRequest
+): Promise<ProcessedJsonRpcMessage> {
+  if (!rawMsg || typeof rawMsg !== "object" || Array.isArray(rawMsg)) {
+    return {
+      response: {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Invalid Request." },
+      },
+    };
+  }
+
+  const payload = rawMsg as Record<string, unknown>;
+  const hasExplicitId =
+    Object.prototype.hasOwnProperty.call(payload, "id") && payload.id !== undefined;
+  const id = (hasExplicitId ? payload.id : null) as string | number | null;
+  const method = typeof payload.method === "string" ? payload.method : "";
+  const params =
+    payload.params && typeof payload.params === "object" && !Array.isArray(payload.params)
+      ? (payload.params as Record<string, unknown>)
+      : {};
+
+  // JSON-RPC 2.0 notifications have no `id` (or `id: null` for `notifications/*`)
+  const isNotification =
+    !hasExplicitId || (payload.id === null && method.startsWith("notifications/"));
+  if (isNotification) {
+    return { response: null };
+  }
+
+  if (!method) {
+    return {
+      response: {
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32600, message: "Invalid Request: Missing method." },
+      },
+    };
+  }
+
+  try {
+    switch (method) {
+      case "initialize": {
+        const negotiatedVersion = negotiateProtocolVersion(params.protocolVersion);
+        const existingSessionId = req.headers.get("mcp-session-id")?.trim();
+        const sessionId = existingSessionId || `mcp_sess_${randomUUID()}`;
+
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              protocolVersion: negotiatedVersion,
+              capabilities: MCP_SERVER_INFO.capabilities,
+              serverInfo: {
+                name: MCP_SERVER_INFO.name,
+                version: MCP_SERVER_INFO.version,
+              },
+            },
+          },
+          headers: {
+            "Mcp-Session-Id": sessionId,
+            "MCP-Protocol-Version": negotiatedVersion,
+          },
+        };
+      }
+
+      case "ping": {
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {},
+          },
+        };
+      }
+
+      case "notifications/initialized":
+      case "notifications/cancelled": {
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {},
+          },
+        };
+      }
+
+      case "tools/list": {
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              tools: getMcpToolsMetadata(),
+            },
+          },
+        };
+      }
+
+      case "tools/call": {
+        const toolName = String(params.name || "");
+        const rawToolArgs = params.arguments || params.args || params.input || {};
+        const toolArgs =
+          rawToolArgs && typeof rawToolArgs === "object" && !Array.isArray(rawToolArgs)
+            ? (rawToolArgs as Record<string, unknown>)
+            : {};
+
+        try {
+          const toolResult = await executeTool(toolName, toolArgs);
+          return {
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                content: [
+                  {
+                    type: "text",
+                    text:
+                      typeof toolResult === "string"
+                        ? toolResult
+                        : JSON.stringify(toolResult, null, 2),
+                  },
+                ],
+                isError: false,
+              },
+            },
+          };
+        } catch (toolErr: unknown) {
+          const msg = toolErr instanceof Error ? toolErr.message : String(toolErr);
+          return {
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                content: [
+                  {
+                    type: "text",
+                    text: `Error executing tool "${toolName}": ${msg}`,
+                  },
+                ],
+                isError: true,
+              },
+            },
+          };
+        }
+      }
+
+      case "resources/list": {
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              resources: MCP_RESOURCES_METADATA,
+            },
+          },
+        };
+      }
+
+      case "resources/templates/list": {
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              resourceTemplates: MCP_RESOURCE_TEMPLATES_METADATA,
+            },
+          },
+        };
+      }
+
+      case "resources/read": {
+        const uri = String(params.uri || "").trim();
+        if (uri === "registry://index") {
+          const list = await componentRegistryService.listComponents({ limit: 1000 });
+          return {
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                contents: [
+                  {
+                    uri,
+                    text: JSON.stringify(list, null, 2),
+                    mimeType: "application/json",
+                  },
+                ],
+              },
+            },
+          };
+        }
+
+        if (uri === DESIGN_GUIDELINES_RESOURCE_URI) {
+          return {
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                contents: [
+                  {
+                    uri,
+                    text: getDesignGuidelinesMarkdown(),
+                    mimeType: "text/markdown",
+                  },
+                ],
+              },
+            },
+          };
+        }
+
+        if (uri === DESIGN_TOKENS_RESOURCE_URI) {
+          return {
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                contents: [
+                  {
+                    uri,
+                    text: JSON.stringify(getDesignTokensJson(), null, 2),
+                    mimeType: "application/json",
+                  },
+                ],
+              },
+            },
+          };
+        }
+
+        if (uri.startsWith("component://")) {
+          const slug = uri.replace(/^component:\/\//, "").trim();
+          if (!slug) {
+            return {
+              response: {
+                jsonrpc: "2.0",
+                id,
+                error: { code: -32602, message: "Invalid component URI: missing slug." },
+              },
+            };
+          }
+          try {
+            const comp = await componentRegistryService.getComponent({ slug });
+            return {
+              response: {
+                jsonrpc: "2.0",
+                id,
+                result: {
+                  contents: [
+                    {
+                      uri,
+                      text: JSON.stringify(comp, null, 2),
+                      mimeType: "application/json",
+                    },
+                  ],
+                },
+              },
+            };
+          } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : String(err);
+            return {
+              response: {
+                jsonrpc: "2.0",
+                id,
+                error: { code: -32602, message: msg },
+              },
+            };
+          }
+        }
+
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            error: { code: -32602, message: `Resource not found: ${uri}` },
+          },
+        };
+      }
+
+      case "prompts/list": {
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              prompts: MCP_PROMPTS_METADATA,
+            },
+          },
+        };
+      }
+
+      case "prompts/get": {
+        const promptName = String(params.name || "").trim();
+        if (promptName === "create-component-guidelines") {
+          return {
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                description:
+                  "Guidelines and best practices for creating components for Component Studio",
+                messages: getCreateComponentPromptMessages(),
+              },
+            },
+          };
+        }
+
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            error: { code: -32602, message: `Prompt not found: ${promptName}` },
+          },
+        };
+      }
+
+      default: {
+        return {
+          response: {
+            jsonrpc: "2.0",
+            id,
+            error: { code: -32601, message: `Method not found: ${method}` },
+          },
+        };
+      }
+    }
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      response: {
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32603, message: msg },
+      },
+    };
+  }
+}
+
 /**
  * POST /api/mcp
  * Handles:
- * 1. Standard MCP JSON-RPC 2.0 requests (initialize, tools/list, tools/call, resources/list, resources/read).
+ * 1. Standard MCP Streamable HTTP / JSON-RPC 2.0 requests and batch arrays.
  * 2. Direct Gemini function call payloads ({ functionCall: { name, args } }).
  */
 export async function POST(req: NextRequest) {
+  const rateLimited = enforceMcpRateLimit(req);
+  if (rateLimited) return rateLimited;
+
   const auth = checkAuth(req);
   if (!auth.authorized) {
     return NextResponse.json({ error: auth.reason }, { status: 401, headers: corsHeaders() });
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
+  const incomingSessionId = req.headers.get("mcp-session-id")?.trim();
+  if (incomingSessionId && terminatedSessions.has(incomingSessionId)) {
+    return NextResponse.json(
+      { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Session terminated." } },
+      { status: 404, headers: corsHeaders() }
+    );
+  }
+
+  const parsed = await readJsonWithLimit<unknown>(req, MCP_MAX_BODY_BYTES);
+  if (!parsed.ok) {
+    if (parsed.errorResponse.status === 413) {
+      for (const [k, v] of Object.entries(corsHeaders())) {
+        parsed.errorResponse.headers.set(k, v);
+      }
+      return parsed.errorResponse;
+    }
     return NextResponse.json(
       { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error: Invalid JSON." } },
       { status: 400, headers: corsHeaders() }
     );
+  }
+
+  const body = parsed.data;
+
+  // A. JSON-RPC 2.0 Batch Array Support
+  if (Array.isArray(body)) {
+    if (body.length === 0) {
+      return NextResponse.json(
+        {
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32600, message: "Invalid Request: Empty batch." },
+        },
+        { status: 400, headers: corsHeaders() }
+      );
+    }
+
+    if (body.length > MCP_MAX_BATCH_SIZE) {
+      return NextResponse.json(
+        {
+          jsonrpc: "2.0",
+          id: null,
+          error: {
+            code: -32600,
+            message: `Invalid Request: Batch size exceeds maximum (${MCP_MAX_BATCH_SIZE}).`,
+          },
+        },
+        { status: 400, headers: corsHeaders() }
+      );
+    }
+
+    const responses: JsonRpcResultPayload[] = [];
+    const extraHeaders: Record<string, string> = {};
+    if (incomingSessionId) {
+      extraHeaders["Mcp-Session-Id"] = incomingSessionId;
+    }
+    if (req.headers.get("mcp-protocol-version")) {
+      extraHeaders["MCP-Protocol-Version"] = negotiateProtocolVersion(
+        req.headers.get("mcp-protocol-version")
+      );
+    }
+
+    for (const item of body) {
+      const processed = await processJsonRpcMessage(item, req);
+      if (processed.headers) {
+        Object.assign(extraHeaders, processed.headers);
+      }
+      if (processed.response !== null) {
+        responses.push(processed.response);
+      }
+    }
+
+    if (responses.length === 0) {
+      return new NextResponse(null, {
+        status: 202,
+        headers: corsHeaders(extraHeaders),
+      });
+    }
+
+    return NextResponse.json(responses, {
+      status: 200,
+      headers: corsHeaders(extraHeaders),
+    });
   }
 
   if (!body || typeof body !== "object") {
@@ -372,7 +867,7 @@ export async function POST(req: NextRequest) {
 
   const payload = body as Record<string, unknown>;
 
-  // A. Direct Gemini Function Call format: { functionCall: { name: string, args: Record<string, unknown> } }
+  // B. Direct Gemini Function Call format: { functionCall: { name: string, args: Record<string, unknown> } }
   if (payload.functionCall && typeof payload.functionCall === "object") {
     const fc = payload.functionCall as { name: string; args?: Record<string, unknown> };
     try {
@@ -402,236 +897,33 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // B. Standard MCP JSON-RPC 2.0 Format
-  const id = payload.id ?? null;
-  const method = typeof payload.method === "string" ? payload.method : "";
-  const params = (payload.params as Record<string, unknown>) || {};
-
-  try {
-    switch (method) {
-      case "initialize": {
-        return NextResponse.json(
-          {
-            jsonrpc: "2.0",
-            id,
-            result: {
-              protocolVersion: MCP_SERVER_INFO.protocolVersion,
-              capabilities: MCP_SERVER_INFO.capabilities,
-              serverInfo: {
-                name: MCP_SERVER_INFO.name,
-                version: MCP_SERVER_INFO.version,
-              },
-            },
-          },
-          { headers: corsHeaders() }
-        );
-      }
-
-      case "notifications/initialized": {
-        return NextResponse.json({ jsonrpc: "2.0", id, result: {} }, { headers: corsHeaders() });
-      }
-
-      case "tools/list": {
-        return NextResponse.json(
-          {
-            jsonrpc: "2.0",
-            id,
-            result: {
-              tools: MCP_TOOLS_METADATA,
-            },
-          },
-          { headers: corsHeaders() }
-        );
-      }
-
-      case "tools/call": {
-        const toolName = String(params.name || "");
-        const toolArgs = ((params.arguments || params.args || params.input || {}) as Record<string, unknown>);
-
-        try {
-          const toolResult = await executeTool(toolName, toolArgs);
-          return NextResponse.json(
-            {
-              jsonrpc: "2.0",
-              id,
-              result: {
-                content: [
-                  {
-                    type: "text",
-                    text: typeof toolResult === "string" ? toolResult : JSON.stringify(toolResult, null, 2),
-                  },
-                ],
-                isError: false,
-              },
-            },
-            { headers: corsHeaders() }
-          );
-        } catch (toolErr: unknown) {
-          const msg = toolErr instanceof Error ? toolErr.message : String(toolErr);
-          return NextResponse.json(
-            {
-              jsonrpc: "2.0",
-              id,
-              result: {
-                content: [
-                  {
-                    type: "text",
-                    text: `Error executing tool "${toolName}": ${msg}`,
-                  },
-                ],
-                isError: true,
-              },
-            },
-            { headers: corsHeaders() }
-          );
-        }
-      }
-
-      case "resources/list": {
-        return NextResponse.json(
-          {
-            jsonrpc: "2.0",
-            id,
-            result: {
-              resources: [
-                {
-                  uri: "registry://index",
-                  name: "Component Catalog Index",
-                  mimeType: "application/json",
-                },
-              ],
-            },
-          },
-          { headers: corsHeaders() }
-        );
-      }
-
-      case "resources/read": {
-        const uri = String(params.uri || "");
-        if (uri === "registry://index") {
-          const list = await componentRegistryService.listComponents({ limit: 1000 });
-          return NextResponse.json(
-            {
-              jsonrpc: "2.0",
-              id,
-              result: {
-                contents: [
-                  {
-                    uri,
-                    text: JSON.stringify(list, null, 2),
-                    mimeType: "application/json",
-                  },
-                ],
-              },
-            },
-            { headers: corsHeaders() }
-          );
-        }
-
-        if (uri.startsWith("component://")) {
-          const slug = uri.replace(/^component:\/\//, "").trim();
-          const comp = await componentRegistryService.getComponent({ slug });
-          return NextResponse.json(
-            {
-              jsonrpc: "2.0",
-              id,
-              result: {
-                contents: [
-                  {
-                    uri,
-                    text: JSON.stringify(comp, null, 2),
-                    mimeType: "application/json",
-                  },
-                ],
-              },
-            },
-            { headers: corsHeaders() }
-          );
-        }
-
-        return NextResponse.json(
-          {
-            jsonrpc: "2.0",
-            id,
-            error: { code: -32602, message: `Resource not found: ${uri}` },
-          },
-          { status: 404, headers: corsHeaders() }
-        );
-      }
-
-      case "prompts/list": {
-        return NextResponse.json(
-          {
-            jsonrpc: "2.0",
-            id,
-            result: {
-              prompts: [
-                {
-                  name: "create-component-guidelines",
-                  description: "Guidelines and best practices for creating components for Component Studio",
-                },
-              ],
-            },
-          },
-          { headers: corsHeaders() }
-        );
-      }
-
-      case "prompts/get": {
-        const promptName = String(params.name || "");
-        if (promptName === "create-component-guidelines") {
-          return NextResponse.json(
-            {
-              jsonrpc: "2.0",
-              id,
-              result: {
-                messages: [
-                  {
-                    role: "user",
-                    content: {
-                      type: "text",
-                      text: "Follow Component Studio rules: component.tsx exports primary component, default.tsx renders preview, use Tailwind CSS v4, specify dependencies in manifest.",
-                    },
-                  },
-                ],
-              },
-            },
-            { headers: corsHeaders() }
-          );
-        }
-
-        return NextResponse.json(
-          {
-            jsonrpc: "2.0",
-            id,
-            error: { code: -32602, message: `Prompt not found: ${promptName}` },
-          },
-          { status: 404, headers: corsHeaders() }
-        );
-      }
-
-      default: {
-        return NextResponse.json(
-          {
-            jsonrpc: "2.0",
-            id,
-            error: { code: -32601, message: `Method not found: ${method}` },
-          },
-          { status: 404, headers: corsHeaders() }
-        );
-      }
-    }
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return NextResponse.json(
-      {
-        jsonrpc: "2.0",
-        id,
-        error: { code: -32000, message: msg },
-      },
-      { status: 500, headers: corsHeaders() }
+  // C. Standard MCP Streamable HTTP / JSON-RPC 2.0 Single Message
+  const extraHeaders: Record<string, string> = {};
+  if (incomingSessionId) {
+    extraHeaders["Mcp-Session-Id"] = incomingSessionId;
+  }
+  if (req.headers.get("mcp-protocol-version")) {
+    extraHeaders["MCP-Protocol-Version"] = negotiateProtocolVersion(
+      req.headers.get("mcp-protocol-version")
     );
   }
+
+  const processed = await processJsonRpcMessage(payload, req);
+  if (processed.headers) {
+    Object.assign(extraHeaders, processed.headers);
+  }
+
+  if (processed.response === null) {
+    return new NextResponse(null, {
+      status: 202,
+      headers: corsHeaders(extraHeaders),
+    });
+  }
+
+  return NextResponse.json(processed.response, {
+    status: 200,
+    headers: corsHeaders(extraHeaders),
+  });
 }
 
 function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<string, unknown> {
@@ -653,9 +945,17 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
       raw.demo ||
       "";
 
+    const rawName = raw.name ?? raw.title;
+    const normalizedName =
+      typeof rawName === "string"
+        ? rawName.trim()
+        : rawName !== undefined && rawName !== null
+          ? String(rawName).trim()
+          : undefined;
+
     return {
       ...raw,
-      name: String(raw.name || raw.title || "Custom Component").trim(),
+      ...(normalizedName !== undefined ? { name: normalizedName } : {}),
       componentCode: String(compCode).trim(),
       defaultCode: String(defCode).trim(),
       slug: raw.slug || raw.id || undefined,
@@ -670,6 +970,9 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
     return {
       ...raw,
       slug: raw.slug || raw.id || "",
+      ...(raw.includeCheckpoints !== undefined || raw.include_checkpoints !== undefined
+        ? { includeCheckpoints: raw.includeCheckpoints ?? raw.include_checkpoints }
+        : {}),
     };
   }
 
@@ -677,7 +980,6 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
     return {
       ...raw,
       slug: raw.slug || raw.id || "",
-      confirm: raw.confirm !== undefined ? Boolean(raw.confirm) : true,
     };
   }
 
@@ -687,16 +989,25 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
       slug: raw.slug || raw.id || "",
       name: raw.name || raw.title || undefined,
       componentCode: raw.componentCode || raw.component_code || raw.code || undefined,
-      defaultCode: raw.defaultCode || raw.default_code || raw.demoCode || raw.previewCode || undefined,
-      changeMessage: raw.changeMessage || raw.change_message || raw.message || raw.versionMessage || undefined,
-      baseVersion: raw.baseVersion || raw.base_version || raw.targetVersion || raw.target_version || undefined,
+      defaultCode:
+        raw.defaultCode || raw.default_code || raw.demoCode || raw.previewCode || undefined,
+      changeMessage:
+        raw.changeMessage || raw.change_message || raw.message || raw.versionMessage || undefined,
+      baseVersion:
+        raw.baseVersion || raw.base_version || raw.targetVersion || raw.target_version || undefined,
+      ...(raw.createCheckpoint !== undefined || raw.create_checkpoint !== undefined
+        ? { createCheckpoint: raw.createCheckpoint ?? raw.create_checkpoint }
+        : {}),
     };
   }
 
   if (toolName === "manage_versions") {
     let vIds = raw.versionIds || raw.version_ids || raw.versions || [];
     if (typeof vIds === "string") {
-      vIds = vIds.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
+      vIds = vIds
+        .split(/[,\n]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
     }
     return {
       ...raw,
@@ -711,17 +1022,9 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
     return {
       ...raw,
       componentCode:
-        raw.componentCode ||
-        raw.component_code ||
-        raw.code ||
-        raw.component ||
-        "",
+        raw.componentCode || raw.component_code || raw.code || raw.component || "",
       defaultCode:
-        raw.defaultCode ||
-        raw.default_code ||
-        raw.demoCode ||
-        raw.previewCode ||
-        "",
+        raw.defaultCode || raw.default_code || raw.demoCode || raw.previewCode || "",
       css: raw.css || "",
       dependencies: raw.dependencies || [],
     };
@@ -752,44 +1055,55 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
 
 async function executeTool(name: string, rawArgs: Record<string, unknown>): Promise<unknown> {
   const normalized = normalizeArgs(name, rawArgs);
-  switch (name) {
-    case "create_component": {
-      const parsed = createComponentSchema.parse(normalized);
-      return await componentRegistryService.createComponent(parsed);
+  try {
+    switch (name) {
+      case "create_component": {
+        const parsed = createComponentSchema.parse(normalized);
+        return await componentRegistryService.createComponent(parsed);
+      }
+      case "get_component": {
+        const parsed = getComponentSchema.parse(normalized);
+        return await componentRegistryService.getComponent(parsed);
+      }
+      case "list_components": {
+        const parsed = listComponentsSchema.parse(normalized);
+        return await componentRegistryService.listComponents(parsed);
+      }
+      case "update_component": {
+        const parsed = updateComponentSchema.parse(normalized);
+        return await componentRegistryService.updateComponent(parsed);
+      }
+      case "patch_component": {
+        const parsed = patchComponentSchema.parse(normalized);
+        return await componentRegistryService.patchComponent(parsed);
+      }
+      case "diff_versions": {
+        const parsed = diffVersionsSchema.parse(normalized);
+        return await componentRegistryService.diffVersions(parsed);
+      }
+      case "validate_component": {
+        const parsed = validateComponentSchema.parse(normalized);
+        return await componentRegistryService.validateComponent(parsed);
+      }
+      case "delete_component": {
+        const parsed = deleteComponentSchema.parse(normalized);
+        return await componentRegistryService.deleteComponent(parsed);
+      }
+      case "manage_versions": {
+        const parsed = manageVersionsSchema.parse(normalized);
+        return await componentRegistryService.manageVersions(parsed);
+      }
+      default:
+        throw new Error(
+          `Unknown tool "${name}". Available tools: ${getMcpToolsMetadata()
+            .map((t) => t.name)
+            .join(", ")}`
+        );
     }
-    case "get_component": {
-      const parsed = getComponentSchema.parse(normalized);
-      return await componentRegistryService.getComponent(parsed);
+  } catch (err: unknown) {
+    if (err instanceof ZodError) {
+      throw new Error(`Invalid arguments for "${name}": ${formatZodErrorForLlm(err)}`);
     }
-    case "list_components": {
-      const parsed = listComponentsSchema.parse(normalized);
-      return await componentRegistryService.listComponents(parsed);
-    }
-    case "update_component": {
-      const parsed = updateComponentSchema.parse(normalized);
-      return await componentRegistryService.updateComponent(parsed);
-    }
-    case "patch_component": {
-      const parsed = patchComponentSchema.parse(normalized);
-      return await componentRegistryService.patchComponent(parsed);
-    }
-    case "diff_versions": {
-      const parsed = diffVersionsSchema.parse(normalized);
-      return await componentRegistryService.diffVersions(parsed);
-    }
-    case "validate_component": {
-      const parsed = validateComponentSchema.parse(normalized);
-      return await componentRegistryService.validateComponent(parsed);
-    }
-    case "delete_component": {
-      const parsed = deleteComponentSchema.parse(normalized);
-      return await componentRegistryService.deleteComponent(parsed);
-    }
-    case "manage_versions": {
-      const parsed = manageVersionsSchema.parse(normalized);
-      return await componentRegistryService.manageVersions(parsed);
-    }
-    default:
-      throw new Error(`Unknown tool "${name}". Available tools: ${MCP_TOOLS_METADATA.map((t) => t.name).join(", ")}`);
+    throw err;
   }
 }

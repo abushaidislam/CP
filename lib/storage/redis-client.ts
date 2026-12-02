@@ -17,10 +17,23 @@ interface RedisLikeClient {
     key: string
   ): Promise<T | null>;
   hdel(key: string, ...fields: string[]): Promise<unknown>;
+  lpush<TData = string>(key: string, ...elements: TData[]): Promise<number>;
+  lrange<TData = string>(key: string, start: number, end: number): Promise<TData[]>;
+  ltrim(key: string, start: number, end: number): Promise<"OK">;
+  expire(key: string, seconds: number): Promise<0 | 1>;
 }
 
 const memoryKvStore = new Map<string, string>();
 const memoryHashStore = new Map<string, Map<string, string>>();
+const memoryListStore = new Map<string, string[]>();
+
+function resolveRedisListRange(len: number, start: number, end: number): [number, number] {
+  let s = start < 0 ? len + start : start;
+  let e = end < 0 ? len + end : end;
+  if (s < 0) s = 0;
+  if (e >= len) e = len - 1;
+  return [s, e];
+}
 
 const inMemoryRedisFallback: RedisLikeClient = {
   async get<T = unknown>(key: string): Promise<T | null> {
@@ -32,7 +45,9 @@ const inMemoryRedisFallback: RedisLikeClient = {
     return "OK";
   },
   async del(key: string): Promise<number> {
-    return memoryKvStore.delete(key) ? 1 : 0;
+    const deletedList = memoryListStore.delete(key);
+    const deletedKv = memoryKvStore.delete(key);
+    return deletedKv || deletedList ? 1 : 0;
   },
   async hset(key: string, kv: Record<string, string>): Promise<number> {
     let hash = memoryHashStore.get(key);
@@ -66,6 +81,38 @@ const inMemoryRedisFallback: RedisLikeClient = {
       if (hash.delete(f)) removed++;
     }
     return removed;
+  },
+  async lpush<TData = string>(key: string, ...elements: TData[]): Promise<number> {
+    let list = memoryListStore.get(key);
+    if (!list) {
+      list = [];
+      memoryListStore.set(key, list);
+    }
+    for (const el of elements) {
+      list.unshift(typeof el === "string" ? el : JSON.stringify(el));
+    }
+    return list.length;
+  },
+  async lrange<TData = string>(key: string, start: number, end: number): Promise<TData[]> {
+    const list = memoryListStore.get(key);
+    if (!list || list.length === 0) return [];
+    const [s, e] = resolveRedisListRange(list.length, start, end);
+    if (s > e || s >= list.length) return [];
+    return list.slice(s, e + 1) as unknown as TData[];
+  },
+  async ltrim(key: string, start: number, end: number): Promise<"OK"> {
+    const list = memoryListStore.get(key);
+    if (!list || list.length === 0) return "OK";
+    const [s, e] = resolveRedisListRange(list.length, start, end);
+    if (s > e || s >= list.length) {
+      memoryListStore.delete(key);
+    } else {
+      memoryListStore.set(key, list.slice(s, e + 1));
+    }
+    return "OK";
+  },
+  async expire(_key: string, _seconds: number): Promise<0 | 1> {
+    return 1;
   },
 };
 
@@ -142,6 +189,17 @@ export interface RedisComponentRecord {
 const REDIS_COMPONENT_KEY_PREFIX = "cp:comp:";
 const REDIS_SUMMARIES_HASH = "cp:summaries";
 const REDIS_PREVIEW_KEY_PREFIX = "cp:preview:";
+const REDIS_MCP_EVENTS_KEY = "cp:mcp:events";
+const REDIS_MCP_EVENTS_MAX_LEN = 100;
+const REDIS_MCP_EVENTS_TTL_SECONDS = 60 * 60 * 24;
+
+export interface RedisMcpEventRecord {
+  slug: string;
+  action: "create" | "update" | "patch" | "restore" | "delete";
+  version?: string;
+  updatedAt: number;
+  message: string;
+}
 
 export interface RedisPreviewRecord {
   slug: string;
@@ -401,5 +459,77 @@ export async function deleteRedisComponent(
   } catch (err) {
     console.warn(`[Redis] Error deleting component ${slug || componentId}:`, err);
     return false;
+  }
+}
+
+/**
+ * Append a live-sync MCP event to the distributed Redis list (`cp:mcp:events`),
+ * capped at 100 items with a 24-hour TTL. Falls back seamlessly to inMemoryRedisFallback.
+ */
+export async function appendRedisMcpEvent(
+  event: RedisMcpEventRecord
+): Promise<boolean> {
+  const redis = getRedisClient();
+  if (!redis || !event?.slug) return false;
+
+  try {
+    await redis.lpush(REDIS_MCP_EVENTS_KEY, JSON.stringify(event));
+    await Promise.all([
+      redis.ltrim(REDIS_MCP_EVENTS_KEY, 0, REDIS_MCP_EVENTS_MAX_LEN - 1),
+      redis.expire(REDIS_MCP_EVENTS_KEY, REDIS_MCP_EVENTS_TTL_SECONDS),
+    ]);
+    return true;
+  } catch (err) {
+    console.warn("[Redis] Error appending MCP event:", err);
+    return false;
+  }
+}
+
+/**
+ * List recent MCP live-sync events from Redis (`cp:mcp:events`), filtered by
+ * timestamp and optional slug, sorted newest-first.
+ */
+export async function listRedisMcpEvents(
+  sinceTimestamp = 0,
+  slugFilter?: string,
+  limit = REDIS_MCP_EVENTS_MAX_LEN
+): Promise<RedisMcpEventRecord[]> {
+  const redis = getRedisClient();
+  if (!redis) return [];
+
+  const cappedLimit = Math.max(1, Math.min(limit, REDIS_MCP_EVENTS_MAX_LEN));
+
+  try {
+    const rawItems = await redis.lrange<string | RedisMcpEventRecord>(
+      REDIS_MCP_EVENTS_KEY,
+      0,
+      cappedLimit - 1
+    );
+    if (!Array.isArray(rawItems) || rawItems.length === 0) return [];
+
+    const events: RedisMcpEventRecord[] = [];
+    for (const raw of rawItems) {
+      if (!raw) continue;
+      try {
+        const item: RedisMcpEventRecord =
+          typeof raw === "string" ? JSON.parse(raw) : raw;
+        if (
+          item &&
+          typeof item.slug === "string" &&
+          typeof item.updatedAt === "number" &&
+          item.updatedAt > sinceTimestamp &&
+          (!slugFilter || item.slug === slugFilter)
+        ) {
+          events.push(item);
+        }
+      } catch {
+        // Ignore malformed list entries
+      }
+    }
+
+    return events.sort((a, b) => b.updatedAt - a.updatedAt);
+  } catch (err) {
+    console.warn("[Redis] Error listing MCP events:", err);
+    return [];
   }
 }

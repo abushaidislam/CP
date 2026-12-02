@@ -19,8 +19,14 @@ import {
   saveRedisComponent,
   getRedisComponent,
   deleteRedisComponent,
+  appendRedisMcpEvent,
+  listRedisMcpEvents,
 } from "@/lib/storage/redis-client";
-import type { ComponentCheckpoint, ComponentVariant } from "@/lib/store/studio-store";
+import type {
+  ComponentCheckpoint,
+  ComponentVariant,
+  StudioFiles,
+} from "@/lib/store/studio-store";
 import { transpileTsx } from "@/lib/sandbox/sandbox-compiler";
 import { extractCodeImports } from "@/lib/sandbox/package-utils";
 import { auditComponentGuidelines } from "@/lib/sandbox/guideline-linter";
@@ -36,6 +42,7 @@ import {
   diffVersionsSchema,
   type CreateComponentInput,
   type UpdateComponentInput,
+  type UpdateComponentOutput,
   type GetComponentInput,
   type ListComponentsInput,
   type DeleteComponentInput,
@@ -109,26 +116,182 @@ export interface McpLiveSyncEvent {
 
 const recentMcpEvents: McpLiveSyncEvent[] = [];
 
-export function recordMcpSyncEvent(event: McpLiveSyncEvent): void {
+export async function emitMcpEvent(event: McpLiveSyncEvent): Promise<void> {
   recentMcpEvents.unshift(event);
-  if (recentMcpEvents.length > 50) {
-    recentMcpEvents.length = 50;
+  if (recentMcpEvents.length > 100) {
+    recentMcpEvents.length = 100;
   }
+  await appendRedisMcpEvent(event).catch((err) => {
+    console.warn("[ComponentRegistryService] Failed to persist MCP event to Redis:", err);
+    return false;
+  });
 }
 
-export function getRecentMcpSyncEvents(sinceTimestamp = 0, slugFilter?: string): McpLiveSyncEvent[] {
-  return recentMcpEvents.filter(
+export const recordMcpSyncEvent = emitMcpEvent;
+
+export async function getRecentMcpEvents(
+  sinceTimestamp = 0,
+  slugFilter?: string
+): Promise<McpLiveSyncEvent[]> {
+  const redisEvents = await listRedisMcpEvents(sinceTimestamp, slugFilter).catch(() => []);
+  const localEvents = recentMcpEvents.filter(
     (e) =>
       e.updatedAt > sinceTimestamp &&
       (!slugFilter || e.slug === slugFilter)
   );
+
+  const seen = new Set<string>();
+  const merged: McpLiveSyncEvent[] = [];
+  for (const ev of [...redisEvents, ...localEvents]) {
+    const key = `${ev.slug}:${ev.action}:${ev.updatedAt}:${ev.version || ""}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(ev);
+    }
+  }
+
+  return merged.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+export const getRecentMcpSyncEvents = getRecentMcpEvents;
+
+export interface LeanComponentCheckpoint extends Omit<ComponentCheckpoint, "files"> {
+  files?: StudioFiles;
+  fileCount?: number;
+  fileNames?: string[];
+}
+
+export interface LeanComponentVariant extends Omit<ComponentVariant, "checkpoints"> {
+  checkpoints: LeanComponentCheckpoint[];
+}
+
+export interface LeanRepoComponentManifest extends Omit<RepoComponentManifest, "variants"> {
+  variants?: LeanComponentVariant[];
+}
+
+export interface McpValidationIssue {
+  id: string;
+  title: string;
+  description: string;
+  fixSuggestion?: string;
+}
+
+export interface McpValidationFeedback {
+  valid: boolean;
+  compilesCleanly: boolean;
+  componentSyntaxError: string | null;
+  demoSyntaxError: string | null;
+  guidelineScore: number;
+  autoMergedDependencies: string[];
+  errors: McpValidationIssue[];
+  warnings: McpValidationIssue[];
+  fixSuggestions: string[];
+}
+
+function sanitizeManifestForResponse(
+  manifest: RepoComponentManifest,
+  includeCheckpoints: boolean
+): LeanRepoComponentManifest {
+  if (includeCheckpoints || !Array.isArray(manifest.variants)) {
+    return manifest;
+  }
+
+  return {
+    ...manifest,
+    variants: manifest.variants.map((variant) => ({
+      ...variant,
+      checkpoints: Array.isArray(variant.checkpoints)
+        ? variant.checkpoints.map((cp) => {
+            const { files, ...rest } = cp;
+            const fileNames =
+              files && typeof files === "object"
+                ? Object.keys(files).filter((k) =>
+                    Boolean((files as unknown as Record<string, unknown>)[k])
+                  )
+                : [];
+            return {
+              ...rest,
+              fileCount: fileNames.length,
+              fileNames,
+            };
+          })
+        : [],
+    })),
+  };
+}
+
+function buildValidationFeedback(
+  preflight: {
+    valid: boolean;
+    compilesCleanly: boolean;
+    componentSyntaxError: string | null;
+    demoSyntaxError: string | null;
+    guidelineScore: number;
+    errors: McpValidationIssue[];
+    warnings: McpValidationIssue[];
+  },
+  autoMergedDependencies: string[]
+): McpValidationFeedback {
+  const errors: McpValidationIssue[] = [];
+  if (preflight.componentSyntaxError) {
+    errors.push({
+      id: "component-syntax",
+      title: "Component TSX Syntax Error",
+      description: preflight.componentSyntaxError,
+      fixSuggestion: "Fix the TypeScript/JSX syntax error in component.tsx.",
+    });
+  }
+  if (preflight.demoSyntaxError) {
+    errors.push({
+      id: "demo-syntax",
+      title: "Demo TSX Syntax Error",
+      description: preflight.demoSyntaxError,
+      fixSuggestion: "Fix the TypeScript/JSX syntax error in default.tsx.",
+    });
+  }
+  errors.push(...preflight.errors);
+
+  const suggestionSet = new Set<string>();
+  for (const item of [...errors, ...preflight.warnings]) {
+    if (item.fixSuggestion?.trim()) {
+      suggestionSet.add(item.fixSuggestion.trim());
+    }
+  }
+
+  return {
+    valid: preflight.compilesCleanly && errors.length === 0,
+    compilesCleanly: preflight.compilesCleanly,
+    componentSyntaxError: preflight.componentSyntaxError,
+    demoSyntaxError: preflight.demoSyntaxError,
+    guidelineScore: preflight.guidelineScore,
+    autoMergedDependencies,
+    errors,
+    warnings: preflight.warnings,
+    fixSuggestions: Array.from(suggestionSet),
+  };
+}
+
+function countSubstringOccurrences(haystack: string, needle: string): number {
+  if (!needle) return 0;
+  let count = 0;
+  let pos = 0;
+  while (true) {
+    const idx = haystack.indexOf(needle, pos);
+    if (idx === -1) break;
+    count++;
+    pos = idx + needle.length;
+  }
+  return count;
 }
 
 /**
  * Strict checkpoint matcher that avoids prefix collisions (e.g. "v1" matching "v10")
  * and empty-digit false positives when users pass version IDs, numbers, or names.
  */
-export function matchCheckpointVersion(cp: ComponentCheckpoint, query: string): boolean {
+export function matchCheckpointVersion(
+  cp: Pick<ComponentCheckpoint, "id" | "name">,
+  query: string
+): boolean {
   const clean = query.trim().toLowerCase();
   if (!clean) return false;
 
@@ -510,12 +673,7 @@ export class ComponentRegistryService {
     commitSha?: string;
     commitUrl?: string;
     warning?: string;
-    validation?: {
-      compilesCleanly: boolean;
-      componentSyntaxError: string | null;
-      guidelineScore: number;
-      autoMergedDependencies: string[];
-    };
+    validation?: McpValidationFeedback;
     message: string;
   }> {
     const input = createComponentSchema.parse(rawInput);
@@ -610,7 +768,7 @@ export class ComponentRegistryService {
       });
 
       // Record live-sync event for open Studio / Hub tabs
-      recordMcpSyncEvent({
+      await emitMcpEvent({
         slug,
         action: "create",
         version: "v1",
@@ -742,12 +900,7 @@ export class ComponentRegistryService {
 
       const registryUrl = `/api/registry/${slug}`;
       const shadcnCommand = `npx shadcn@latest add ${registryUrl}`;
-      const validationSummary = {
-        compilesCleanly: preflight.compilesCleanly,
-        componentSyntaxError: preflight.componentSyntaxError,
-        guidelineScore: preflight.guidelineScore,
-        autoMergedDependencies: mergedDependencies,
-      };
+      const validationSummary = buildValidationFeedback(preflight, mergedDependencies);
 
       if (githubPushResult?.pushed) {
         return {
@@ -805,9 +958,12 @@ export class ComponentRegistryService {
     });
   }
 
-  async getComponent(rawInput: GetComponentInput): Promise<{
+  async getComponent(
+    rawInput: GetComponentInput,
+    options?: { includeCheckpoints?: boolean }
+  ): Promise<{
     slug: string;
-    manifest: RepoComponentManifest;
+    manifest: LeanRepoComponentManifest;
     files: {
       "component.tsx": string;
       "default.tsx": string;
@@ -817,7 +973,16 @@ export class ComponentRegistryService {
     registryUrl: string;
     shadcnCommand: string;
   }> {
+    const rawIncludeCheckpoints =
+      typeof (rawInput as { includeCheckpoints?: unknown })?.includeCheckpoints === "boolean"
+        ? (rawInput as { includeCheckpoints?: boolean }).includeCheckpoints
+        : undefined;
     const input = getComponentSchema.parse(rawInput);
+    const includeCheckpoints =
+      options?.includeCheckpoints ??
+      (input as { includeCheckpoints?: boolean }).includeCheckpoints ??
+      rawIncludeCheckpoints ??
+      false;
     const safeSlug = this.validateSafeSlug(input.slug);
     const resolved = await readSingleRepoComponent(safeSlug, this.cwd);
 
@@ -826,7 +991,7 @@ export class ComponentRegistryService {
       if (cached) {
         return {
           slug: cached.manifest.slug,
-          manifest: cached.manifest,
+          manifest: sanitizeManifestForResponse(cached.manifest, includeCheckpoints),
           files: cached.files,
           studioUrl: `/studio/${cached.manifest.slug}`,
           registryUrl: `/api/registry/${cached.manifest.slug}`,
@@ -838,7 +1003,7 @@ export class ComponentRegistryService {
 
     return {
       slug: resolved.manifest.slug,
-      manifest: resolved.manifest,
+      manifest: sanitizeManifestForResponse(resolved.manifest, includeCheckpoints),
       files: {
         "component.tsx": resolved.files["component.tsx"] || "",
         "default.tsx": resolved.files["default.tsx"] || "",
@@ -920,219 +1085,264 @@ export class ComponentRegistryService {
     };
   }
 
+  private async readComponentForMutation(slug: string): Promise<{
+    manifest: RepoComponentManifest;
+    componentTsx: string;
+    defaultTsx: string;
+    css: string;
+  }> {
+    const compDir = resolveSafeComponentDir(this.cwd, slug);
+    const manifestPath = path.join(compDir, "manifest.json");
+
+    const redisRecord = await getRedisComponent(slug).catch(() => null);
+    if (redisRecord) {
+      return {
+        manifest: redisRecord.manifest,
+        componentTsx: redisRecord.files["component.tsx"] || "",
+        defaultTsx: redisRecord.files["default.tsx"] || redisRecord.files["demo.tsx"] || "",
+        css: redisRecord.files["index.css"] || "",
+      };
+    }
+
+    try {
+      const raw = await fs.readFile(manifestPath, "utf-8");
+      const manifest = JSON.parse(raw) as RepoComponentManifest;
+      const [compTsx, defTsx, css] = await Promise.all([
+        fs.readFile(path.join(compDir, "component.tsx"), "utf-8").catch(() => ""),
+        fs.readFile(path.join(compDir, "default.tsx"), "utf-8").catch(() => ""),
+        fs.readFile(path.join(compDir, "index.css"), "utf-8").catch(() => ""),
+      ]);
+      return {
+        manifest,
+        componentTsx: compTsx,
+        defaultTsx: defTsx,
+        css,
+      };
+    } catch {
+      const cached = ephemeralComponentCache.get(slug);
+      if (cached) {
+        return {
+          manifest: cached.manifest,
+          componentTsx: cached.files["component.tsx"] || "",
+          defaultTsx: cached.files["default.tsx"] || "",
+          css: cached.files["index.css"] || "",
+        };
+      }
+      throw new Error(`Cannot update: component "${slug}" does not exist in registry.`);
+    }
+  }
+
+  private async applyUpdateLocked(
+    slug: string,
+    input: UpdateComponentOutput,
+    eventAction: "update" | "patch" = "update"
+  ): Promise<{
+    success: boolean;
+    slug: string;
+    version?: string;
+    totalVersions?: number;
+    updatedAt: number;
+    validation: McpValidationFeedback;
+    message: string;
+  }> {
+    const compDir = resolveSafeComponentDir(this.cwd, slug);
+    const manifestPath = path.join(compDir, "manifest.json");
+
+    const loaded = await this.readComponentForMutation(slug);
+    const manifest = loaded.manifest;
+    let existingComponentTsx = loaded.componentTsx;
+    let existingDefaultTsx = loaded.defaultTsx;
+    let existingCss = loaded.css;
+
+    const now = Date.now();
+    manifest.updatedAt = now;
+    manifest.lastRepoSyncAt = now;
+
+    // Ensure variants & version checkpoints are initialized
+    if (!Array.isArray(manifest.variants) || manifest.variants.length === 0) {
+      manifest.variants = [
+        {
+          id: "var-default",
+          name: "Default",
+          createdAt: manifest.createdAt || now,
+          updatedAt: now,
+          files: {
+            "component.tsx": existingComponentTsx,
+            "default.tsx": existingDefaultTsx,
+            "demo.tsx": existingDefaultTsx,
+            "index.css": existingCss,
+          },
+          dependencies: manifest.dependencies || [],
+          checkpoints: [
+            {
+              id: "v1",
+              name: "v1: Initial Base",
+              description: "Initial baseline version",
+              timestamp: new Date(manifest.createdAt || now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              createdAt: manifest.createdAt || now,
+              files: {
+                "component.tsx": existingComponentTsx,
+                "default.tsx": existingDefaultTsx,
+                "demo.tsx": existingDefaultTsx,
+                "index.css": existingCss,
+              },
+              dependencies: manifest.dependencies || [],
+            },
+          ],
+        },
+      ];
+      manifest.activeVariantId = "var-default";
+      manifest.version = "v1";
+    }
+
+    const activeVariant =
+      manifest.variants.find((v) => v.id === manifest.activeVariantId) ||
+      manifest.variants[0];
+
+    if (!Array.isArray(activeVariant.checkpoints)) {
+      activeVariant.checkpoints = [];
+    }
+
+    // If baseVersion is specified, load that checkpoint's files as the baseline
+    if (input.baseVersion) {
+      const baseCp = activeVariant.checkpoints.find((cp) =>
+        matchCheckpointVersion(cp, input.baseVersion!)
+      );
+      if (baseCp) {
+        existingComponentTsx = baseCp.files["component.tsx"] || existingComponentTsx;
+        existingDefaultTsx = baseCp.files["default.tsx"] || baseCp.files["demo.tsx"] || existingDefaultTsx;
+        existingCss = baseCp.files["index.css"] || existingCss;
+      }
+    }
+
+    if (input.name) manifest.name = input.name;
+    if (input.description !== undefined) manifest.description = input.description;
+    if (input.category) manifest.category = input.category;
+    if (input.dependencies) manifest.dependencies = input.dependencies;
+
+    const finalComponentTsx = input.componentCode !== undefined ? input.componentCode : existingComponentTsx;
+    const finalDefaultTsx = input.defaultCode !== undefined ? input.defaultCode : existingDefaultTsx;
+    const finalCss = input.css !== undefined ? input.css : existingCss;
+
+    // Run closed-loop validation & auto-merge newly imported dependencies so sandbox never fails
+    const preflight = await this.validateComponent({
+      componentCode: finalComponentTsx,
+      defaultCode: finalDefaultTsx,
+      css: finalCss,
+      dependencies: manifest.dependencies || [],
+    });
+    const mergedDependencies = Array.from(
+      new Set([...(manifest.dependencies || []), ...preflight.detectedDependencies])
+    );
+    manifest.dependencies = mergedDependencies;
+
+    const nextVersionNum = getNextVersionNumber(activeVariant.checkpoints);
+    const nextVersionId = `v${nextVersionNum}`;
+    const changeNote =
+      input.changeMessage?.trim() ||
+      (input.baseVersion ? `Revision ${nextVersionNum} (based on ${input.baseVersion})` : `Revision ${nextVersionNum}`);
+
+    if (input.createCheckpoint !== false) {
+      const newCp: ComponentCheckpoint = {
+        id: nextVersionId,
+        name: `${nextVersionId}: ${changeNote}`,
+        description: changeNote,
+        timestamp: new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        createdAt: now,
+        files: {
+          "component.tsx": finalComponentTsx,
+          "default.tsx": finalDefaultTsx,
+          "demo.tsx": finalDefaultTsx,
+          "index.css": finalCss,
+        },
+        dependencies: manifest.dependencies || [],
+      };
+      activeVariant.checkpoints.push(newCp);
+      manifest.version = nextVersionId;
+      activeVariant.files = { ...newCp.files };
+      activeVariant.dependencies = [...mergedDependencies];
+      activeVariant.updatedAt = now;
+    }
+
+    ephemeralComponentCache.set(slug, {
+      manifest,
+      files: {
+        "component.tsx": finalComponentTsx,
+        "default.tsx": finalDefaultTsx,
+        "index.css": finalCss,
+      },
+    });
+
+    await emitMcpEvent({
+      slug,
+      action: eventAction,
+      version: manifest.version || nextVersionId,
+      updatedAt: now,
+      message: `${eventAction === "patch" ? "Patched" : "Updated"} "${slug}" to ${manifest.version || nextVersionId} ("${changeNote}")`,
+    });
+
+    // 1. Update in Upstash Redis
+    await saveRedisComponent(slug, manifest, {
+      "component.tsx": finalComponentTsx,
+      "default.tsx": finalDefaultTsx,
+      "demo.tsx": finalDefaultTsx,
+      "index.css": finalCss,
+    }).catch(() => false);
+
+    // 2. Update local filesystem if directory exists or writable
+    try {
+      await fs.mkdir(compDir, { recursive: true });
+      const fileWritePromises: Promise<void>[] = [
+        fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf-8"),
+        fs.writeFile(path.join(compDir, "component.tsx"), finalComponentTsx, "utf-8"),
+        fs.writeFile(path.join(compDir, "default.tsx"), finalDefaultTsx, "utf-8"),
+        fs.writeFile(path.join(compDir, "index.css"), finalCss, "utf-8"),
+      ];
+      await Promise.all(fileWritePromises);
+
+      const entries = await this.readIndexFile();
+      const existingIdx = entries.findIndex((e) => e.slug === slug || e.id === slug);
+      if (existingIdx >= 0) {
+        entries[existingIdx].updatedAt = now;
+        entries[existingIdx].lastRepoSyncAt = now;
+        if (input.name) entries[existingIdx].name = input.name;
+        if (input.description !== undefined) entries[existingIdx].description = input.description;
+        if (input.category) entries[existingIdx].category = input.category;
+        entries[existingIdx].dependencies = manifest.dependencies;
+        await this.writeIndexFile(entries);
+      }
+    } catch {
+      // Disk update ignored if in serverless read-only environment
+    }
+
+    invalidateRepoReadCache();
+
+    const validation = buildValidationFeedback(preflight, mergedDependencies);
+
+    return {
+      success: true,
+      slug,
+      version: manifest.version || nextVersionId,
+      totalVersions: activeVariant.checkpoints.length,
+      updatedAt: now,
+      validation,
+      message: `Component "${slug}" successfully updated to version ${manifest.version || nextVersionId} ("${changeNote}").`,
+    };
+  }
+
   async updateComponent(rawInput: UpdateComponentInput): Promise<{
     success: boolean;
     slug: string;
     version?: string;
     totalVersions?: number;
     updatedAt: number;
+    validation: McpValidationFeedback;
     message: string;
   }> {
     const input = updateComponentSchema.parse(rawInput);
     const slug = this.validateSafeSlug(input.slug);
 
-    return withWriteLock(async () => {
-      const compDir = resolveSafeComponentDir(this.cwd, slug);
-      const manifestPath = path.join(compDir, "manifest.json");
-
-      let manifest: RepoComponentManifest;
-      let existingComponentTsx = "";
-      let existingDefaultTsx = "";
-      let existingCss = "";
-
-      const redisRecord = await getRedisComponent(slug).catch(() => null);
-      if (redisRecord) {
-        manifest = redisRecord.manifest;
-        existingComponentTsx = redisRecord.files["component.tsx"] || "";
-        existingDefaultTsx = redisRecord.files["default.tsx"] || redisRecord.files["demo.tsx"] || "";
-        existingCss = redisRecord.files["index.css"] || "";
-      } else {
-        try {
-          const raw = await fs.readFile(manifestPath, "utf-8");
-          manifest = JSON.parse(raw) as RepoComponentManifest;
-          const [compTsx, defTsx, css] = await Promise.all([
-            fs.readFile(path.join(compDir, "component.tsx"), "utf-8").catch(() => ""),
-            fs.readFile(path.join(compDir, "default.tsx"), "utf-8").catch(() => ""),
-            fs.readFile(path.join(compDir, "index.css"), "utf-8").catch(() => ""),
-          ]);
-          existingComponentTsx = compTsx;
-          existingDefaultTsx = defTsx;
-          existingCss = css;
-        } catch {
-          throw new Error(`Cannot update: component "${slug}" does not exist in registry.`);
-        }
-      }
-
-      const now = Date.now();
-      manifest.updatedAt = now;
-      manifest.lastRepoSyncAt = now;
-
-      // Ensure variants & version checkpoints are initialized
-      if (!Array.isArray(manifest.variants) || manifest.variants.length === 0) {
-        manifest.variants = [
-          {
-            id: "var-default",
-            name: "Default",
-            createdAt: manifest.createdAt || now,
-            updatedAt: now,
-            files: {
-              "component.tsx": existingComponentTsx,
-              "default.tsx": existingDefaultTsx,
-              "demo.tsx": existingDefaultTsx,
-              "index.css": existingCss,
-            },
-            dependencies: manifest.dependencies || [],
-            checkpoints: [
-              {
-                id: "v1",
-                name: "v1: Initial Base",
-                description: "Initial baseline version",
-                timestamp: new Date(manifest.createdAt || now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-                createdAt: manifest.createdAt || now,
-                files: {
-                  "component.tsx": existingComponentTsx,
-                  "default.tsx": existingDefaultTsx,
-                  "demo.tsx": existingDefaultTsx,
-                  "index.css": existingCss,
-                },
-                dependencies: manifest.dependencies || [],
-              },
-            ],
-          },
-        ];
-        manifest.activeVariantId = "var-default";
-        manifest.version = "v1";
-      }
-
-      const activeVariant =
-        manifest.variants.find((v) => v.id === manifest.activeVariantId) ||
-        manifest.variants[0];
-
-      if (!Array.isArray(activeVariant.checkpoints)) {
-        activeVariant.checkpoints = [];
-      }
-
-      // If baseVersion is specified, load that checkpoint's files as the baseline
-      if (input.baseVersion) {
-        const baseCp = activeVariant.checkpoints.find((cp) =>
-          matchCheckpointVersion(cp, input.baseVersion!)
-        );
-        if (baseCp) {
-          existingComponentTsx = baseCp.files["component.tsx"] || existingComponentTsx;
-          existingDefaultTsx = baseCp.files["default.tsx"] || baseCp.files["demo.tsx"] || existingDefaultTsx;
-          existingCss = baseCp.files["index.css"] || existingCss;
-        }
-      }
-
-      if (input.name) manifest.name = input.name;
-      if (input.description !== undefined) manifest.description = input.description;
-      if (input.category) manifest.category = input.category;
-      if (input.dependencies) manifest.dependencies = input.dependencies;
-
-      const finalComponentTsx = input.componentCode !== undefined ? input.componentCode : existingComponentTsx;
-      const finalDefaultTsx = input.defaultCode !== undefined ? input.defaultCode : existingDefaultTsx;
-      const finalCss = input.css !== undefined ? input.css : existingCss;
-
-      // Auto-detect any newly imported dependencies so sandbox never fails
-      const detectedImports = Array.from(
-        new Set([
-          ...extractCodeImports(finalComponentTsx),
-          ...extractCodeImports(finalDefaultTsx),
-        ])
-      );
-      manifest.dependencies = Array.from(
-        new Set([...(manifest.dependencies || []), ...detectedImports])
-      );
-
-      const nextVersionNum = getNextVersionNumber(activeVariant.checkpoints);
-      const nextVersionId = `v${nextVersionNum}`;
-      const changeNote =
-        input.changeMessage?.trim() ||
-        (input.baseVersion ? `Revision ${nextVersionNum} (based on ${input.baseVersion})` : `Revision ${nextVersionNum}`);
-
-      if (input.createCheckpoint !== false) {
-        const newCp: ComponentCheckpoint = {
-          id: nextVersionId,
-          name: `${nextVersionId}: ${changeNote}`,
-          description: changeNote,
-          timestamp: new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          createdAt: now,
-          files: {
-            "component.tsx": finalComponentTsx,
-            "default.tsx": finalDefaultTsx,
-            "demo.tsx": finalDefaultTsx,
-            "index.css": finalCss,
-          },
-          dependencies: manifest.dependencies || [],
-        };
-        activeVariant.checkpoints.push(newCp);
-        manifest.version = nextVersionId;
-        activeVariant.files = { ...newCp.files };
-        activeVariant.updatedAt = now;
-      }
-
-      ephemeralComponentCache.set(slug, {
-        manifest,
-        files: {
-          "component.tsx": finalComponentTsx,
-          "default.tsx": finalDefaultTsx,
-          "index.css": finalCss,
-        },
-      });
-
-      recordMcpSyncEvent({
-        slug,
-        action: "update",
-        version: manifest.version || nextVersionId,
-        updatedAt: now,
-        message: `Updated "${slug}" to ${manifest.version || nextVersionId} ("${changeNote}")`,
-      });
-
-      // 1. Update in Upstash Redis
-      await saveRedisComponent(slug, manifest, {
-        "component.tsx": finalComponentTsx,
-        "default.tsx": finalDefaultTsx,
-        "demo.tsx": finalDefaultTsx,
-        "index.css": finalCss,
-      }).catch(() => false);
-
-      // 2. Update local filesystem if directory exists or writable
-      try {
-        await fs.mkdir(compDir, { recursive: true });
-        const fileWritePromises: Promise<void>[] = [
-          fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf-8"),
-          fs.writeFile(path.join(compDir, "component.tsx"), finalComponentTsx, "utf-8"),
-          fs.writeFile(path.join(compDir, "default.tsx"), finalDefaultTsx, "utf-8"),
-          fs.writeFile(path.join(compDir, "index.css"), finalCss, "utf-8"),
-        ];
-        await Promise.all(fileWritePromises);
-
-        const entries = await this.readIndexFile();
-        const existingIdx = entries.findIndex((e) => e.slug === slug || e.id === slug);
-        if (existingIdx >= 0) {
-          entries[existingIdx].updatedAt = now;
-          entries[existingIdx].lastRepoSyncAt = now;
-          if (input.name) entries[existingIdx].name = input.name;
-          if (input.description !== undefined) entries[existingIdx].description = input.description;
-          if (input.category) entries[existingIdx].category = input.category;
-          entries[existingIdx].dependencies = manifest.dependencies;
-          await this.writeIndexFile(entries);
-        }
-      } catch {
-        // Disk update ignored if in serverless read-only environment
-      }
-
-      invalidateRepoReadCache();
-
-      return {
-        success: true,
-        slug,
-        version: manifest.version || nextVersionId,
-        totalVersions: activeVariant.checkpoints.length,
-        updatedAt: now,
-        message: `Component "${slug}" successfully updated to version ${manifest.version || nextVersionId} ("${changeNote}").`,
-      };
-    });
+    return withWriteLock(() => this.applyUpdateLocked(slug, input, "update"));
   }
 
   async patchComponent(rawInput: PatchComponentInput): Promise<{
@@ -1145,76 +1355,88 @@ export class ComponentRegistryService {
     studioUrl: string;
     registryUrl: string;
     shadcnCommand: string;
+    validation: McpValidationFeedback;
     message: string;
   }> {
     const input = patchComponentSchema.parse(rawInput);
     const slug = this.validateSafeSlug(input.slug);
 
-    const current = await this.getComponent({ slug });
-    let compCode = current.files["component.tsx"] || "";
-    let defCode = current.files["default.tsx"] || "";
-    let cssCode = current.files["index.css"] || "";
+    return withWriteLock(async () => {
+      const loaded = await this.readComponentForMutation(slug);
+      const filesMap: Record<"component.tsx" | "default.tsx" | "index.css", string> = {
+        "component.tsx": loaded.componentTsx,
+        "default.tsx": loaded.defaultTsx,
+        "index.css": loaded.css,
+      };
 
-    // If baseVersion is specified, start from that checkpoint's files
-    if (input.baseVersion && Array.isArray(current.manifest.variants)) {
-      const activeVar =
-        current.manifest.variants.find((v) => v.id === current.manifest.activeVariantId) ||
-        current.manifest.variants[0];
-      const baseCp = activeVar?.checkpoints?.find((cp) =>
-        matchCheckpointVersion(cp, input.baseVersion!)
+      // If baseVersion is specified, start from that checkpoint's files
+      if (input.baseVersion && Array.isArray(loaded.manifest.variants)) {
+        const activeVar =
+          loaded.manifest.variants.find((v) => v.id === loaded.manifest.activeVariantId) ||
+          loaded.manifest.variants[0];
+        const baseCp = activeVar?.checkpoints?.find((cp) =>
+          matchCheckpointVersion(cp, input.baseVersion!)
+        );
+        if (baseCp) {
+          filesMap["component.tsx"] = baseCp.files["component.tsx"] || filesMap["component.tsx"];
+          filesMap["default.tsx"] =
+            baseCp.files["default.tsx"] || baseCp.files["demo.tsx"] || filesMap["default.tsx"];
+          filesMap["index.css"] = baseCp.files["index.css"] || filesMap["index.css"];
+        }
+      }
+
+      let appliedPatches = 0;
+      for (const patch of input.patches) {
+        const targetFile = patch.file || "component.tsx";
+        const currentText = filesMap[targetFile];
+        const matchCount = countSubstringOccurrences(currentText, patch.search);
+        if (matchCount === 0) {
+          throw new Error(
+            `Patch search block not found in ${targetFile}: "${patch.search.slice(0, 80)}"`
+          );
+        }
+        if (matchCount > 1) {
+          throw new Error(
+            `Ambiguous patch in ${targetFile}: found ${matchCount} matches for "${patch.search.slice(0, 80)}". Include more surrounding context lines so the match is unique.`
+          );
+        }
+        const matchIndex = currentText.indexOf(patch.search);
+        filesMap[targetFile] =
+          currentText.slice(0, matchIndex) +
+          patch.replace +
+          currentText.slice(matchIndex + patch.search.length);
+        appliedPatches++;
+      }
+
+      const updateRes = await this.applyUpdateLocked(
+        slug,
+        {
+          slug,
+          componentCode: filesMap["component.tsx"],
+          defaultCode: filesMap["default.tsx"],
+          css: filesMap["index.css"],
+          changeMessage:
+            input.changeMessage ||
+            `Applied ${appliedPatches} code patch${appliedPatches === 1 ? "" : "es"}`,
+          createCheckpoint: true,
+        },
+        "patch"
       );
-      if (baseCp) {
-        compCode = baseCp.files["component.tsx"] || compCode;
-        defCode = baseCp.files["default.tsx"] || baseCp.files["demo.tsx"] || defCode;
-        cssCode = baseCp.files["index.css"] || cssCode;
-      }
-    }
 
-    let appliedPatches = 0;
-    for (const patch of input.patches) {
-      const targetFile = patch.file || "component.tsx";
-      if (targetFile === "component.tsx") {
-        if (!compCode.includes(patch.search)) {
-          throw new Error(`Patch search block not found in component.tsx: "${patch.search.slice(0, 80)}"`);
-        }
-        compCode = compCode.replace(patch.search, patch.replace);
-        appliedPatches++;
-      } else if (targetFile === "default.tsx") {
-        if (!defCode.includes(patch.search)) {
-          throw new Error(`Patch search block not found in default.tsx: "${patch.search.slice(0, 80)}"`);
-        }
-        defCode = defCode.replace(patch.search, patch.replace);
-        appliedPatches++;
-      } else if (targetFile === "index.css") {
-        if (!cssCode.includes(patch.search)) {
-          throw new Error(`Patch search block not found in index.css: "${patch.search.slice(0, 80)}"`);
-        }
-        cssCode = cssCode.replace(patch.search, patch.replace);
-        appliedPatches++;
-      }
-    }
-
-    const updateRes = await this.updateComponent({
-      slug,
-      componentCode: compCode,
-      defaultCode: defCode,
-      css: cssCode,
-      changeMessage: input.changeMessage || `Applied ${appliedPatches} code patch${appliedPatches === 1 ? "" : "es"}`,
-      createCheckpoint: true,
+      return {
+        success: true,
+        slug,
+        version: updateRes.version || "v2",
+        totalVersions: updateRes.totalVersions || 2,
+        appliedPatches,
+        updatedAt: updateRes.updatedAt,
+        studioUrl: `/studio/${slug}`,
+        registryUrl: `/api/registry/${slug}`,
+        shadcnCommand: `npx shadcn@latest add /api/registry/${slug}`,
+        validation: updateRes.validation,
+        message: `Applied ${appliedPatches} patch${appliedPatches === 1 ? "" : "es"} to "${slug}" -> version ${updateRes.version}.`,
+      };
     });
-
-    return {
-      success: true,
-      slug,
-      version: updateRes.version || "v2",
-      totalVersions: updateRes.totalVersions || 2,
-      appliedPatches,
-      updatedAt: updateRes.updatedAt,
-      studioUrl: `/studio/${slug}`,
-      registryUrl: `/api/registry/${slug}`,
-      shadcnCommand: `npx shadcn@latest add /api/registry/${slug}`,
-      message: `Applied ${appliedPatches} patch${appliedPatches === 1 ? "" : "es"} to "${slug}" -> version ${updateRes.version}.`,
-    };
   }
 
   async diffVersions(rawInput: DiffVersionsInput): Promise<{
@@ -1230,7 +1452,7 @@ export class ComponentRegistryService {
   }> {
     const input = diffVersionsSchema.parse(rawInput);
     const slug = this.validateSafeSlug(input.slug);
-    const current = await this.getComponent({ slug });
+    const current = await this.getComponent({ slug }, { includeCheckpoints: true });
     const variants = current.manifest.variants || [];
     const activeVariant =
       variants.find((v) => v.id === current.manifest.activeVariantId) || variants[0];
@@ -1272,14 +1494,16 @@ export class ComponentRegistryService {
     let totalRemoved = 0;
 
     for (const f of targetFiles) {
+      const oldFiles = fromCp.files;
+      const newFiles = toCp.files;
       const oldText =
         f === "default.tsx"
-          ? fromCp.files["default.tsx"] || fromCp.files["demo.tsx"] || ""
-          : fromCp.files[f] || "";
+          ? oldFiles?.["default.tsx"] || oldFiles?.["demo.tsx"] || ""
+          : oldFiles?.[f] || "";
       const newText =
         f === "default.tsx"
-          ? toCp.files["default.tsx"] || toCp.files["demo.tsx"] || ""
-          : toCp.files[f] || "";
+          ? newFiles?.["default.tsx"] || newFiles?.["demo.tsx"] || ""
+          : newFiles?.[f] || "";
       const res = computeLineDiff(oldText, newText, `${slug}/${f}`);
       if (res.hasChanges) {
         changedFiles.push(f);
@@ -1478,7 +1702,7 @@ export class ComponentRegistryService {
           },
         });
 
-        recordMcpSyncEvent({
+        await emitMcpEvent({
           slug,
           action: "restore",
           version: nextVersionId,
@@ -1559,7 +1783,7 @@ export class ComponentRegistryService {
           },
         });
 
-        recordMcpSyncEvent({
+        await emitMcpEvent({
           slug,
           action: "update",
           version: manifest.version,
@@ -1614,7 +1838,7 @@ export class ComponentRegistryService {
       ephemeralComponentCache.delete(slug);
       await deleteRedisComponent(slug).catch(() => false);
 
-      recordMcpSyncEvent({
+      await emitMcpEvent({
         slug,
         action: "delete",
         updatedAt: Date.now(),

@@ -197,5 +197,66 @@ describe("MCP AI Version Control & Checkpoint Engine", () => {
     expect(diff.addedLines).toBe(3);
     expect(diff.removedLines).toBe(0);
   });
+
+  it("should strip checkpoint files by default in getComponent and include them only when includeCheckpoints is true", async () => {
+    const lean = await componentRegistryService.getComponent({ slug: testSlug });
+    const leanCp = lean.manifest.variants?.[0]?.checkpoints?.[0];
+    expect(leanCp).toBeDefined();
+    expect("files" in leanCp! ? leanCp.files : undefined).toBeUndefined();
+    expect(leanCp?.fileCount).toBeGreaterThan(0);
+    expect(Array.isArray(leanCp?.fileNames)).toBe(true);
+
+    const full = await componentRegistryService.getComponent({
+      slug: testSlug,
+      includeCheckpoints: true,
+    });
+    const fullCp = full.manifest.variants?.[0]?.checkpoints?.[0];
+    expect(fullCp?.files).toBeDefined();
+    expect(fullCp?.files?.["component.tsx"]).toBeDefined();
+  });
+
+  it("should return closed-loop validation feedback on updateComponent and patchComponent and reject duplicate patch matches", async () => {
+    const updateRes = await componentRegistryService.updateComponent({
+      slug: testSlug,
+      componentCode: `export function VersionCard() { return <div><span>dup</span><span>dup</span></div>; }`,
+      changeMessage: "Add duplicate spans for patch test",
+    });
+    expect(updateRes.validation).toBeDefined();
+    expect(updateRes.validation?.compilesCleanly).toBe(true);
+    expect(typeof updateRes.validation?.guidelineScore).toBe("number");
+    expect(Array.isArray(updateRes.validation?.errors)).toBe(true);
+    expect(Array.isArray(updateRes.validation?.warnings)).toBe(true);
+    expect(Array.isArray(updateRes.validation?.fixSuggestions)).toBe(true);
+
+    // Duplicate search match should be rejected with match count
+    await expect(
+      componentRegistryService.patchComponent({
+        slug: testSlug,
+        patches: [
+          {
+            file: "component.tsx",
+            search: "<span>dup</span>",
+            replace: "<span>unique</span>",
+          },
+        ],
+      })
+    ).rejects.toThrow("found 2 matches");
+
+    // Unique search match should succeed and return validation feedback
+    const patchRes = await componentRegistryService.patchComponent({
+      slug: testSlug,
+      patches: [
+        {
+          file: "component.tsx",
+          search: "<span>dup</span><span>dup</span>",
+          replace: "<span>one</span><span>two</span>",
+        },
+      ],
+    });
+    expect(patchRes.success).toBe(true);
+    expect(patchRes.validation).toBeDefined();
+    expect(patchRes.validation?.compilesCleanly).toBe(true);
+    expect(typeof patchRes.validation?.guidelineScore).toBe("number");
+  });
 });
 
