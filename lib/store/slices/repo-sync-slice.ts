@@ -214,7 +214,7 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
   },
 
   seedRepoSummaries: (summaries) => {
-    if (!Array.isArray(summaries) || summaries.length === 0) return;
+    if (!Array.isArray(summaries)) return;
     set((state) => {
       const nextUserComponents = { ...(state.userComponents || {}) };
       const summaryIdSet = new Set(summaries.map((s) => s.id));
@@ -648,7 +648,7 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
 
       if (!data.success) return;
 
-      if (Array.isArray(data.summaries) && data.summaries.length > 0) {
+      if (Array.isArray(data.summaries)) {
         get().seedRepoSummaries(data.summaries);
       }
 

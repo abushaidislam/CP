@@ -336,6 +336,150 @@ describe("Component Registry & Work History Store Slice", () => {
     expect(useStudioStore.getState().isEditComponentDialogOpen).toBe(false);
     expect(useStudioStore.getState().editingComponentId).toBeNull();
   });
+
+  it("should delete local-only built-in templates without requiring server repo-sync and keep them deleted across studioPersistMerge", async () => {
+    const initial = createInitialUserComponents();
+    useStudioStore.setState({
+      userComponents: {
+        "bento-metric-grid": initial["bento-metric-grid"],
+      },
+      deletedBuiltInIds: [],
+    });
+
+    const originalFetch = globalThis.fetch;
+    let fetchCalled = false;
+    globalThis.fetch = (async () => {
+      fetchCalled = true;
+      return new Response(JSON.stringify({ success: false, requiresOwnerAuth: true }), {
+        status: 401,
+      });
+    }) as unknown as typeof fetch;
+
+    try {
+      const result = await useStudioStore
+        .getState()
+        .deleteUserComponent("bento-metric-grid", { awaitServer: true });
+      expect(result.success).toBe(true);
+      expect(fetchCalled).toBe(false);
+
+      const stateAfter = useStudioStore.getState();
+      expect(stateAfter.userComponents["bento-metric-grid"]).toBeUndefined();
+      expect(stateAfter.deletedBuiltInIds).toContain("bento-metric-grid");
+
+      const rehydrated = studioPersistMerge(
+        {
+          userComponents: stateAfter.userComponents,
+          deletedBuiltInIds: stateAfter.deletedBuiltInIds,
+        },
+        stateAfter
+      );
+      expect(rehydrated.userComponents["bento-metric-grid"]).toBeUndefined();
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("should sync server delete for savedInRepo components and preserve component on 401 auth failure", async () => {
+    useStudioStore.setState({
+      userComponents: {
+        "repo-card": {
+          id: "repo-card",
+          name: "Repo Card",
+          description: "Synced",
+          category: "Cards",
+          isBuiltIn: false,
+          savedInRepo: true,
+          repoSlug: "repo-card",
+          createdAt: 1000,
+          updatedAt: 1000,
+          files: { "component.tsx": "", "demo.tsx": "", "index.css": "" },
+          dependencies: [],
+        },
+      },
+    });
+
+    const originalFetch = globalThis.fetch;
+    const originalWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = globalThis;
+
+    try {
+      globalThis.fetch = (async () =>
+        new Response(
+          JSON.stringify({
+            success: false,
+            requiresOwnerAuth: true,
+            error: "Owner authentication required to delete components from the repository.",
+          }),
+          { status: 401 }
+        )) as unknown as typeof fetch;
+
+      const failRes = await useStudioStore
+        .getState()
+        .deleteUserComponent("repo-card", { awaitServer: true });
+      expect(failRes.success).toBe(false);
+      expect(failRes.requiresOwnerAuth).toBe(true);
+      expect(useStudioStore.getState().userComponents["repo-card"]).toBeDefined();
+
+      let deletedUrl = "";
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        deletedUrl = String(input);
+        return new Response(
+          JSON.stringify({ success: true, removed: true, totalRepoComponents: 0 }),
+          { status: 200 }
+        );
+      }) as unknown as typeof fetch;
+
+      const okRes = await useStudioStore
+        .getState()
+        .deleteUserComponent("repo-card", { awaitServer: true });
+      expect(okRes.success).toBe(true);
+      expect(deletedUrl).toContain("/api/repo-sync?id=repo-card&slug=repo-card");
+      expect(useStudioStore.getState().userComponents["repo-card"]).toBeUndefined();
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (originalWindow === undefined) {
+        delete (globalThis as { window?: unknown }).window;
+      } else {
+        (globalThis as { window?: unknown }).window = originalWindow;
+      }
+    }
+  });
+
+  it("should reconcile empty server summaries in seedRepoSummaries without leaving stale repo/built-in components", () => {
+    useStudioStore.setState({
+      userComponents: {
+        "ink-orbit-hero": {
+          id: "ink-orbit-hero",
+          name: "Ink Orbit",
+          description: "Built-in",
+          category: "Heroes",
+          isBuiltIn: true,
+          savedInRepo: true,
+          createdAt: 1000,
+          updatedAt: 1000,
+          files: { "component.tsx": "", "demo.tsx": "", "index.css": "" },
+          dependencies: [],
+        },
+        "local-draft": {
+          id: "local-draft",
+          name: "Local Draft",
+          description: "Unsaved",
+          category: "Custom",
+          isBuiltIn: false,
+          savedInRepo: false,
+          createdAt: 1000,
+          updatedAt: 1000,
+          files: { "component.tsx": "", "demo.tsx": "", "index.css": "" },
+          dependencies: [],
+        },
+      },
+    });
+
+    useStudioStore.getState().seedRepoSummaries([]);
+    const state = useStudioStore.getState();
+    expect(state.userComponents["ink-orbit-hero"]).toBeUndefined();
+    expect(state.userComponents["local-draft"]).toBeDefined();
+  });
 });
 
 

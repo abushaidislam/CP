@@ -247,9 +247,7 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
       typeof window !== "undefined" &&
       typeof fetch === "function" &&
       Boolean(compToDelete) &&
-      (compToDelete.savedInRepo !== false ||
-        Boolean(compToDelete.repoSlug) ||
-        isBuiltInTemplate);
+      (compToDelete.savedInRepo === true || Boolean(compToDelete.repoSlug));
 
     const executeServerDelete = async (): Promise<{
       success: boolean;
@@ -260,8 +258,7 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
       if (!shouldSyncServerDelete) {
         return { success: true };
       }
-      const slug =
-        compToDelete?.repoSlug || (isBuiltInTemplate ? id : "");
+      const slug = compToDelete?.repoSlug || "";
       const token = get().ownerSessionToken;
       try {
         const res = await fetch(

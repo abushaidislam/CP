@@ -591,5 +591,12 @@ describe("ComponentCard & ComponentHub", () => {
       studioBtn?.();
       expect(useStudioStore.getState().currentTemplateId).toBe("sample-hero");
     });
+
+    it("should render empty state when initialSummaries is an empty array instead of resurrecting hardcoded templates", () => {
+      const html = renderToString(<ComponentHub initialSummaries={[]} />);
+      expect(html).toContain("No components found");
+      expect(html).not.toContain("Ink Orbit 3D Hero");
+      expect(html).not.toContain("Spotlight Card");
+    });
   });
 });
