@@ -1,9 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T13:44:07.473Z",
-  "totalComponents": 113,
-  "updatedAt": "2026-12-02T11:10:44.367Z",
-  "totalComponents": 118,
+  "updatedAt": "2026-12-02T14:03:47.797Z",
+  "totalComponents": 117,
   "components": [
     {
       "id": "collaborative-agency-hero",
@@ -34,14 +32,15 @@
       "description": "Scroll-scrubbed editorial card cluster that radially scatters seven tilted media and telemetry cards to reveal centered hero typography with critically damped Framer Motion springs.",
       "category": "Hero",
       "isBuiltIn": false,
-      "updatedAt": 1796209349620,
-      "lastRepoSyncAt": 1796209349620,
+      "updatedAt": 1796209820107,
+      "lastRepoSyncAt": 1796209831352,
       "path": "registry/components/scatter-cluster",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -175,27 +174,6 @@
         "framer-motion",
         "clsx",
         "tailwind-merge"
-      ]
-    },
-    {
-      "id": "postcard-globe-composer",
-      "slug": "postcard-globe-composer",
-      "name": "PostcardGlobeComposer",
-      "description": "Interactive postcard composer paired with a 3D WebGL Earth globe, origami paper-plane fold animation, depth-occluded orbital contrail flight, and live destination landing pin.",
-      "category": "Widgets",
-      "isBuiltIn": false,
-      "updatedAt": 1796195474354,
-      "lastRepoSyncAt": 1796195474354,
-      "path": "registry/components/postcard-globe-composer",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
