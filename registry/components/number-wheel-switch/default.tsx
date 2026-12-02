@@ -4,13 +4,13 @@ import * as React from "react";
 import NumberWheelSwitch from "@/components/ui/component";
 
 const settings = {
-  defaultValue: 393,
+  defaultValue: 360,
   min: 0,
   max: 999,
   step: 1,
-  visibleItems: 3,
+  visibleItems: 5,
   loop: false,
-  showArrows: true,
+  showArrows: false,
   size: "md",
   theme: "auto",
 };
@@ -29,7 +29,7 @@ export interface NumberWheelSwitchDemoProps {
 
 export function Demo(props: NumberWheelSwitchDemoProps) {
   const merged = { ...settings, ...props };
-  const resolvedVisible: 3 | 5 = merged.visibleItems === 5 ? 5 : 3;
+  const resolvedVisible: 3 | 5 = merged.visibleItems === 3 ? 3 : 5;
   const resolvedSize: "sm" | "md" | "lg" =
     merged.size === "sm" || merged.size === "lg" ? merged.size : "md";
   const resolvedTheme: "auto" | "light" | "dark" =
@@ -42,7 +42,7 @@ export function Demo(props: NumberWheelSwitchDemoProps) {
   }, [merged.defaultValue]);
 
   return (
-    <div className="flex min-h-[260px] w-full items-center justify-center p-8">
+    <div className="flex min-h-[280px] w-full items-center justify-center p-8">
       <NumberWheelSwitch
         value={value}
         onChange={setValue}

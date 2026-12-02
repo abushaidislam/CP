@@ -1,17 +1,17 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T09:46:46.918Z",
+  "updatedAt": "2026-12-02T09:50:51.300Z",
   "totalComponents": 113,
   "components": [
     {
       "id": "number-wheel-switch",
       "slug": "number-wheel-switch",
       "name": "Number Wheel Switch",
-      "description": "Tactile 3D vertical wheel number switch inside a machined double-bezel capsule with drag-to-spin momentum, mouse-wheel scrolling, press-and-hold dual triangle steppers, keyboard spinbutton support, and isolated light/dark theme tokens.",
+      "description": "Minimal shadcn/ui-inspired 3D vertical wheel number picker with recessed center selection pill, crisp 1px zinc borders, smooth drag-to-spin momentum, mouse-wheel scrolling, and isolated light/dark theme tokens.",
       "category": "Inputs",
       "isBuiltIn": false,
-      "updatedAt": 1796204796282,
-      "lastRepoSyncAt": 1796204806469,
+      "updatedAt": 1796205040433,
+      "lastRepoSyncAt": 1796205050902,
       "path": "registry/components/number-wheel-switch",
       "files": [
         "component.tsx",

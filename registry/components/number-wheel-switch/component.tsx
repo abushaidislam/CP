@@ -28,12 +28,12 @@ export interface NumberWheelSwitchProps
   loop?: boolean;
   /** Number of visible rows in the 3D wheel drum (3 or 5) */
   visibleItems?: 3 | 5;
-  /** Show the right-side up/down triangle stepper controls */
+  /** Optional subtle top/bottom ghost chevrons (hidden by default for pure wheel look) */
   showArrows?: boolean;
+  /** Optional unit or suffix rendered subtly beside the active number */
+  suffix?: string;
   /** Optional prefix rendered before each number */
   prefix?: string;
-  /** Optional suffix rendered after each number */
-  suffix?: string;
   /** Minimum integer digits for zero-padding (0 = no padding) */
   padDigits?: number;
   /** Visual size preset */
@@ -49,53 +49,41 @@ export interface NumberWheelSwitchProps
 const SIZE_CONFIG: Record<
   NumberWheelSwitchSize,
   {
-    capsulePadding: string;
-    outerRadius: string;
-    rimRadius: string;
+    containerRadius: string;
+    pillRadius: string;
     itemHeight: number;
     wheelWidth: string;
     fontSize: string;
-    stepperWidth: string;
-    stepperHeight: string;
-    triangleSize: number;
-    gap: string;
+    pillInset: string;
+    paddingY: string;
   }
 > = {
   sm: {
-    capsulePadding: "px-4 py-1.5",
-    outerRadius: "rounded-[22px]",
-    rimRadius: "rounded-[19px]",
+    containerRadius: "rounded-xl",
+    pillRadius: "rounded-md",
     itemHeight: 32,
-    wheelWidth: "min-w-[82px]",
-    fontSize: "text-[26px]",
-    stepperWidth: "w-[40px]",
-    stepperHeight: "h-[58px]",
-    triangleSize: 18,
-    gap: "gap-2.5",
+    wheelWidth: "min-w-[112px]",
+    fontSize: "text-[20px]",
+    pillInset: "inset-x-1.5",
+    paddingY: "py-1",
   },
   md: {
-    capsulePadding: "px-5 py-2",
-    outerRadius: "rounded-[28px]",
-    rimRadius: "rounded-[25px]",
-    itemHeight: 40,
-    wheelWidth: "min-w-[108px]",
-    fontSize: "text-[34px]",
-    stepperWidth: "w-[50px]",
-    stepperHeight: "h-[72px]",
-    triangleSize: 22,
-    gap: "gap-3.5",
+    containerRadius: "rounded-2xl",
+    pillRadius: "rounded-lg",
+    itemHeight: 38,
+    wheelWidth: "min-w-[144px]",
+    fontSize: "text-[24px]",
+    pillInset: "inset-x-2",
+    paddingY: "py-1.5",
   },
   lg: {
-    capsulePadding: "px-6 py-2.5",
-    outerRadius: "rounded-[34px]",
-    rimRadius: "rounded-[31px]",
-    itemHeight: 48,
-    wheelWidth: "min-w-[132px]",
-    fontSize: "text-[42px]",
-    stepperWidth: "w-[58px]",
-    stepperHeight: "h-[84px]",
-    triangleSize: 26,
-    gap: "gap-4",
+    containerRadius: "rounded-2xl",
+    pillRadius: "rounded-xl",
+    itemHeight: 46,
+    wheelWidth: "min-w-[172px]",
+    fontSize: "text-[30px]",
+    pillInset: "inset-x-2.5",
+    paddingY: "py-2",
   },
 };
 
@@ -109,29 +97,21 @@ function wrapIndex(index: number, minIndex: number, maxIndex: number): number {
   return ((((index - minIndex) % span) + span) % span) + minIndex;
 }
 
-function RoundedTriangle({
-  direction,
-  size,
-}: {
-  direction: "up" | "down";
-  size: number;
-}) {
+function ChevronIcon({ direction }: { direction: "up" | "down" }) {
   return (
     <svg
-      width={size}
-      height={Math.round(size * 0.72)}
-      viewBox="0 0 24 18"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
       fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
-      className={cn(
-        "block transition-transform duration-100",
-        direction === "down" && "rotate-180"
-      )}
+      className={cn(direction === "down" && "rotate-180")}
     >
-      <path
-        d="M9.69 2.38C10.72 0.79 13.28 0.79 14.31 2.38L22.14 14.43C23.22 16.09 22.03 18 19.83 18H4.17C1.97 18 0.78 16.09 1.86 14.43L9.69 2.38Z"
-        fill="currentColor"
-      />
+      <path d="m18 15-6-6-6 6" />
     </svg>
   );
 }
@@ -140,21 +120,21 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
   (
     {
       value: controlledValue,
-      defaultValue = 393,
+      defaultValue = 360,
       onChange,
       min = 0,
       max = 999,
       step = 1,
       loop = false,
-      visibleItems = 3,
-      showArrows = true,
+      visibleItems = 5,
+      showArrows = false,
       prefix = "",
       suffix = "",
       padDigits = 0,
       size = "md",
       theme = "auto",
       disabled = false,
-      ariaLabel = "Number wheel switch",
+      ariaLabel = "Number wheel picker",
       className,
       style,
       ...rest
@@ -224,7 +204,7 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
 
     const config = SIZE_CONFIG[size] ?? SIZE_CONFIG.md;
     const itemHeight = config.itemHeight;
-    const rows: 3 | 5 = visibleItems === 5 ? 5 : 3;
+    const rows: 3 | 5 = visibleItems === 3 ? 3 : 5;
     const halfRows = Math.floor(rows / 2);
     const viewportHeight = itemHeight * rows;
 
@@ -246,8 +226,8 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
       if (rafRef.current !== null) return;
 
       let lastTime = performance.now();
-      const stiffness = 320;
-      const damping = 30;
+      const stiffness = 340;
+      const damping = 32;
 
       const tick = (now: number) => {
         const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
@@ -355,7 +335,7 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
           holdIntervalRef.current = setInterval(() => {
             stepBy(delta);
           }, 85);
-        }, 340);
+        }, 320);
       },
       [disabled, stopHold, stepBy]
     );
@@ -367,7 +347,7 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
       const handleWheel = (e: WheelEvent) => {
         e.preventDefault();
         wheelAccumRef.current += e.deltaY;
-        const threshold = 28;
+        const threshold = 26;
         if (Math.abs(wheelAccumRef.current) >= threshold) {
           const steps = Math.trunc(wheelAccumRef.current / threshold);
           wheelAccumRef.current -= steps * threshold;
@@ -417,9 +397,9 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
 
       if (!loop) {
         if (nextPos < minIndex) {
-          nextPos = minIndex - (minIndex - nextPos) * 0.25;
+          nextPos = minIndex - (minIndex - nextPos) * 0.22;
         } else if (nextPos > maxIndex) {
-          nextPos = maxIndex + (nextPos - maxIndex) * 0.25;
+          nextPos = maxIndex + (nextPos - maxIndex) * 0.22;
         }
       }
 
@@ -442,12 +422,12 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
 
       const throwItems = prefersReducedMotion
         ? 0
-        : clampNumber(dragVelocityRef.current * 0.12, -4, 4);
+        : clampNumber(dragVelocityRef.current * 0.14, -6, 6);
       const projected = Math.round(positionRef.current + throwItems);
       const resolved = loop ? projected : clampNumber(projected, minIndex, maxIndex);
 
       targetRef.current = resolved;
-      velocityRef.current = clampNumber(dragVelocityRef.current * 0.35, -18, 18);
+      velocityRef.current = clampNumber(dragVelocityRef.current * 0.38, -20, 20);
       commitIndex(resolved);
       startSpringLoop();
     };
@@ -456,16 +436,16 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
       if (disabled) return;
       if (e.key === "ArrowUp") {
         e.preventDefault();
-        stepBy(1);
+        stepBy(-1);
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
-        stepBy(-1);
+        stepBy(1);
       } else if (e.key === "PageUp") {
         e.preventDefault();
-        stepBy(10);
+        stepBy(-10);
       } else if (e.key === "PageDown") {
         e.preventDefault();
-        stepBy(-10);
+        stepBy(10);
       } else if (e.key === "Home") {
         e.preventDefault();
         commitIndex(minIndex);
@@ -495,12 +475,13 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
     const canDecrement = loop || currentIndex > minIndex;
     const canIncrement = loop || currentIndex < maxIndex;
 
+    // Isolated shadcn/ui zinc tokens (no unguarded dark: classes in forced light/dark modes)
     const themeVarsClass =
       theme === "light"
-        ? "[--nws-shell-bg:#e4e4e7] [--nws-shell-border:#d4d4d8] [--nws-rim-border:#71717a] [--nws-cavity-bg:#ffffff] [--nws-text:#09090b] [--nws-text-muted:#71717a] [--nws-pad-bg:#f4f4f5] [--nws-pad-hover:#e4e4e7] [--nws-arrow:#71717a] [--nws-arrow-hover:#09090b] [--nws-guide:rgba(9,9,11,0.08)]"
+        ? "[--nws-bg:#ffffff] [--nws-border:#e4e4e7] [--nws-pill-bg:#f4f4f5] [--nws-pill-border:#e4e4e7] [--nws-text:#09090b] [--nws-text-muted:#71717a] [--nws-ghost-hover:#f4f4f5] [--nws-ring:#18181b] [--nws-shadow:0_1px_2px_rgba(0,0,0,0.04),0_10px_28px_-14px_rgba(0,0,0,0.12)]"
         : theme === "dark"
-          ? "[--nws-shell-bg:#1c1c1e] [--nws-shell-border:#2e2e32] [--nws-rim-border:#7a7a80] [--nws-cavity-bg:#09090b] [--nws-text:#fafafa] [--nws-text-muted:#a1a1aa] [--nws-pad-bg:#2a2a2d] [--nws-pad-hover:#38383d] [--nws-arrow:#a1a1aa] [--nws-arrow-hover:#ffffff] [--nws-guide:rgba(255,255,255,0.08)]"
-          : "[--nws-shell-bg:#e4e4e7] [--nws-shell-border:#d4d4d8] [--nws-rim-border:#71717a] [--nws-cavity-bg:#ffffff] [--nws-text:#09090b] [--nws-text-muted:#71717a] [--nws-pad-bg:#f4f4f5] [--nws-pad-hover:#e4e4e7] [--nws-arrow:#71717a] [--nws-arrow-hover:#09090b] [--nws-guide:rgba(9,9,11,0.08)] dark:[--nws-shell-bg:#1c1c1e] dark:[--nws-shell-border:#2e2e32] dark:[--nws-rim-border:#7a7a80] dark:[--nws-cavity-bg:#09090b] dark:[--nws-text:#fafafa] dark:[--nws-text-muted:#a1a1aa] dark:[--nws-pad-bg:#2a2a2d] dark:[--nws-pad-hover:#38383d] dark:[--nws-arrow:#a1a1aa] dark:[--nws-arrow-hover:#ffffff] dark:[--nws-guide:rgba(255,255,255,0.08)]";
+          ? "[--nws-bg:#09090b] [--nws-border:#27272a] [--nws-pill-bg:#18181b] [--nws-pill-border:#27272a] [--nws-text:#fafafa] [--nws-text-muted:#a1a1aa] [--nws-ghost-hover:#18181b] [--nws-ring:#d4d4d8] [--nws-shadow:0_16px_36px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]"
+          : "[--nws-bg:#ffffff] [--nws-border:#e4e4e7] [--nws-pill-bg:#f4f4f5] [--nws-pill-border:#e4e4e7] [--nws-text:#09090b] [--nws-text-muted:#71717a] [--nws-ghost-hover:#f4f4f5] [--nws-ring:#18181b] [--nws-shadow:0_1px_2px_rgba(0,0,0,0.04),0_10px_28px_-14px_rgba(0,0,0,0.12)] dark:[--nws-bg:#09090b] dark:[--nws-border:#27272a] dark:[--nws-pill-bg:#18181b] dark:[--nws-pill-border:#27272a] dark:[--nws-text:#fafafa] dark:[--nws-text-muted:#a1a1aa] dark:[--nws-ghost-hover:#18181b] dark:[--nws-ring:#d4d4d8] dark:[--nws-shadow:0_16px_36px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]";
 
     return (
       <div
@@ -514,168 +495,152 @@ const NumberWheelSwitch = React.forwardRef<HTMLDivElement, NumberWheelSwitchProp
         aria-valuenow={currentValue}
         aria-disabled={disabled}
         onKeyDown={handleKeyDown}
-        style={style}
+        style={{
+          boxShadow: "var(--nws-shadow)",
+          ...style,
+        }}
         className={cn(
-          "inline-flex select-none items-center p-[3px] font-sans outline-none",
-          "border border-[var(--nws-shell-border)] bg-[var(--nws-shell-bg)]",
-          "shadow-[0_12px_28px_-12px_rgba(0,0,0,0.45)]",
-          "focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
-          config.outerRadius,
+          "relative inline-flex flex-col items-stretch select-none font-sans outline-none",
+          "border border-[var(--nws-border)] bg-[var(--nws-bg)]",
+          "focus-visible:ring-2 focus-visible:ring-[var(--nws-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
+          config.containerRadius,
+          config.paddingY,
           themeVarsClass,
           disabled && "pointer-events-none opacity-50",
           className
         )}
         {...rest}
       >
-        {/* Inner metallic rim bezel */}
+        {showArrows && (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Previous value"
+            disabled={disabled || !canDecrement}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startHold(-1);
+            }}
+            onPointerUp={stopHold}
+            onPointerLeave={stopHold}
+            onPointerCancel={stopHold}
+            className="mx-2 mb-0.5 flex h-6 items-center justify-center rounded-md text-[var(--nws-text-muted)] hover:bg-[var(--nws-ghost-hover)] hover:text-[var(--nws-text)] disabled:opacity-25 disabled:hover:bg-transparent"
+          >
+            <ChevronIcon direction="up" />
+          </button>
+        )}
+
+        {/* 3D Cylindrical Wheel Drum */}
         <div
+          ref={wheelContainerRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          style={{
+            height: viewportHeight,
+            perspective: "520px",
+          }}
           className={cn(
-            "flex items-center border-[2px] border-[var(--nws-rim-border)] bg-[var(--nws-cavity-bg)]",
-            config.rimRadius,
-            config.capsulePadding,
-            config.gap
+            "relative overflow-hidden cursor-ns-resize touch-none",
+            config.wheelWidth
           )}
         >
-          {/* 3D Vertical Wheel Drum */}
+          {/* Shadcn-style Center Selection Pill */}
           <div
-            ref={wheelContainerRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishDrag}
-            onPointerCancel={finishDrag}
+            aria-hidden="true"
             style={{
-              height: viewportHeight,
-              perspective: "420px",
-              maskImage:
-                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 18%, black 38%, black 62%, rgba(0,0,0,0.6) 82%, transparent 100%)",
-              WebkitMaskImage:
-                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 18%, black 38%, black 62%, rgba(0,0,0,0.6) 82%, transparent 100%)",
+              top: `calc(50% - ${itemHeight / 2}px)`,
+              height: itemHeight,
             }}
             className={cn(
-              "relative overflow-hidden cursor-ns-resize touch-none",
-              config.wheelWidth
+              "pointer-events-none absolute border border-[var(--nws-pill-border)] bg-[var(--nws-pill-bg)]",
+              config.pillInset,
+              config.pillRadius
             )}
+          />
+
+          {/* Masked 3D Wheel Track */}
+          <div
+            className="relative h-full w-full"
+            style={{
+              transformStyle: "preserve-3d",
+              maskImage:
+                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 16%, black 36%, black 64%, rgba(0,0,0,0.45) 84%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 16%, black 36%, black 64%, rgba(0,0,0,0.45) 84%, transparent 100%)",
+            }}
           >
-            {/* Subtle center detent hairline guides */}
-            <div
-              aria-hidden="true"
-              style={{
-                top: `calc(50% - ${itemHeight / 2}px)`,
-                height: itemHeight,
-              }}
-              className="pointer-events-none absolute inset-x-0 border-y border-[var(--nws-guide)]"
-            />
+            {slots.map((slotIdx) => {
+              const isOutOfBounds = !loop && (slotIdx < minIndex || slotIdx > maxIndex);
+              if (isOutOfBounds) return null;
 
-            {/* Wheel items */}
-            <div
-              className="relative h-full w-full"
-              style={{ transformStyle: "preserve-3d" }}
-            >
-              {slots.map((slotIdx) => {
-                const isOutOfBounds = !loop && (slotIdx < minIndex || slotIdx > maxIndex);
-                if (isOutOfBounds) return null;
+              const offset = slotIdx - displayPosition;
+              const absOffset = Math.abs(offset);
+              if (absOffset > halfRows + 1.15) return null;
 
-                const offset = slotIdx - displayPosition;
-                const absOffset = Math.abs(offset);
-                if (absOffset > halfRows + 1.15) return null;
+              const angleDeg = prefersReducedMotion
+                ? 0
+                : clampNumber(-offset * (rows === 5 ? 21 : 34), -72, 72);
+              const translateY = prefersReducedMotion
+                ? offset * itemHeight
+                : Math.sin((offset * Math.PI) / (rows + 1.4)) * (itemHeight * (rows * 0.46));
+              const scale = prefersReducedMotion
+                ? 1
+                : Math.max(0.76, 1 - absOffset * 0.11);
+              const opacity = Math.max(0, 1 - absOffset * (rows === 5 ? 0.32 : 0.52));
+              const isActive = absOffset < 0.35;
+              const slotValue = indexToValue(slotIdx);
 
-                const angleDeg = prefersReducedMotion
-                  ? 0
-                  : clampNumber(-offset * (rows === 5 ? 24 : 36), -78, 78);
-                const translateY = prefersReducedMotion
-                  ? offset * itemHeight
-                  : Math.sin((offset * Math.PI) / (rows + 1.2)) * (itemHeight * (rows * 0.44));
-                const scale = prefersReducedMotion
-                  ? 1
-                  : Math.max(0.72, 1 - absOffset * 0.14);
-                const opacity = Math.max(0, 1 - absOffset * (rows === 5 ? 0.34 : 0.56));
-                const isActive = absOffset < 0.35;
-                const slotValue = indexToValue(slotIdx);
-
-                return (
-                  <button
-                    key={slotIdx}
-                    type="button"
-                    tabIndex={-1}
-                    onClick={() => {
-                      if (!disabled && !didDragRef.current && slotIdx !== currentIndex) {
-                        commitIndex(slotIdx);
-                      }
-                    }}
-                    style={{
-                      height: itemHeight,
-                      top: `calc(50% - ${itemHeight / 2}px)`,
-                      transform: `translate3d(0, ${translateY.toFixed(2)}px, 0) rotateX(${angleDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
-                      opacity: Number(opacity.toFixed(3)),
-                    }}
-                    className={cn(
-                      "absolute inset-x-0 flex items-center justify-center tabular-nums leading-none tracking-[-0.025em] outline-none",
-                      config.fontSize,
-                      isActive
-                        ? "font-medium text-[var(--nws-text)]"
-                        : "font-normal text-[var(--nws-text-muted)]"
-                    )}
-                  >
-                    {formatNumber(slotValue)}
-                  </button>
-                );
-              })}
-            </div>
+              return (
+                <button
+                  key={slotIdx}
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => {
+                    if (!disabled && !didDragRef.current && slotIdx !== currentIndex) {
+                      commitIndex(slotIdx);
+                    }
+                  }}
+                  style={{
+                    height: itemHeight,
+                    top: `calc(50% - ${itemHeight / 2}px)`,
+                    transform: `translate3d(0, ${translateY.toFixed(2)}px, 0) rotateX(${angleDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
+                    opacity: Number(opacity.toFixed(3)),
+                  }}
+                  className={cn(
+                    "absolute inset-x-0 flex items-center justify-center px-5 tabular-nums leading-none tracking-[-0.025em] outline-none",
+                    config.fontSize,
+                    isActive
+                      ? "font-semibold text-[var(--nws-text)]"
+                      : "font-normal text-[var(--nws-text-muted)]"
+                  )}
+                >
+                  {formatNumber(slotValue)}
+                </button>
+              );
+            })}
           </div>
-
-          {/* Right-side Dual Triangle Stepper */}
-          {showArrows && (
-            <div
-              className={cn(
-                "flex flex-col overflow-hidden rounded-[8px] bg-[var(--nws-pad-bg)]",
-                config.stepperWidth,
-                config.stepperHeight
-              )}
-            >
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-label="Increment value"
-                disabled={disabled || !canIncrement}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  startHold(1);
-                }}
-                onPointerUp={stopHold}
-                onPointerLeave={stopHold}
-                onPointerCancel={stopHold}
-                className={cn(
-                  "flex flex-1 items-center justify-center text-[var(--nws-arrow)]",
-                  "hover:bg-[var(--nws-pad-hover)] hover:text-[var(--nws-arrow-hover)]",
-                  "active:[&>svg]:scale-90 disabled:opacity-30 disabled:hover:bg-transparent"
-                )}
-              >
-                <RoundedTriangle direction="up" size={config.triangleSize} />
-              </button>
-
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-label="Decrement value"
-                disabled={disabled || !canDecrement}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  startHold(-1);
-                }}
-                onPointerUp={stopHold}
-                onPointerLeave={stopHold}
-                onPointerCancel={stopHold}
-                className={cn(
-                  "flex flex-1 items-center justify-center text-[var(--nws-arrow)]",
-                  "hover:bg-[var(--nws-pad-hover)] hover:text-[var(--nws-arrow-hover)]",
-                  "active:[&>svg]:scale-90 disabled:opacity-30 disabled:hover:bg-transparent"
-                )}
-              >
-                <RoundedTriangle direction="down" size={config.triangleSize} />
-              </button>
-            </div>
-          )}
         </div>
+
+        {showArrows && (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Next value"
+            disabled={disabled || !canIncrement}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startHold(1);
+            }}
+            onPointerUp={stopHold}
+            onPointerLeave={stopHold}
+            onPointerCancel={stopHold}
+            className="mx-2 mt-0.5 flex h-6 items-center justify-center rounded-md text-[var(--nws-text-muted)] hover:bg-[var(--nws-ghost-hover)] hover:text-[var(--nws-text)] disabled:opacity-25 disabled:hover:bg-transparent"
+          >
+            <ChevronIcon direction="down" />
+          </button>
+        )}
       </div>
     );
   }
