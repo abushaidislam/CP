@@ -1,17 +1,17 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T09:50:51.300Z",
+  "updatedAt": "2026-12-02T09:54:15.888Z",
   "totalComponents": 113,
   "components": [
     {
       "id": "number-wheel-switch",
       "slug": "number-wheel-switch",
       "name": "Number Wheel Switch",
-      "description": "Minimal shadcn/ui-inspired 3D vertical wheel number picker with recessed center selection pill, crisp 1px zinc borders, smooth drag-to-spin momentum, mouse-wheel scrolling, and isolated light/dark theme tokens.",
+      "description": "Compact shadcn/ui Controls-slot numeric wheel input (h-9) with inline 3D cylindrical scroll animation, zero-layout-shift floating WheelPicker drum on click or vertical drag, dual-layer sharp center highlight window, and direct keyboard typing.",
       "category": "Inputs",
       "isBuiltIn": false,
-      "updatedAt": 1796205040433,
-      "lastRepoSyncAt": 1796205050902,
+      "updatedAt": 1796205245176,
+      "lastRepoSyncAt": 1796205255493,
       "path": "registry/components/number-wheel-switch",
       "files": [
         "component.tsx",

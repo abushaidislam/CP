@@ -4,13 +4,13 @@ import * as React from "react";
 import NumberWheelSwitch from "@/components/ui/component";
 
 const settings = {
-  defaultValue: 360,
+  defaultValue: 2500,
   min: 0,
-  max: 999,
+  max: 2500,
   step: 1,
   visibleItems: 5,
-  loop: false,
-  showArrows: false,
+  infinite: false,
+  mode: "compact",
   size: "md",
   theme: "auto",
 };
@@ -21,8 +21,8 @@ export interface NumberWheelSwitchDemoProps {
   max?: number;
   step?: number;
   visibleItems?: number;
-  loop?: boolean;
-  showArrows?: boolean;
+  infinite?: boolean;
+  mode?: string;
   size?: string;
   theme?: string;
 }
@@ -30,6 +30,8 @@ export interface NumberWheelSwitchDemoProps {
 export function Demo(props: NumberWheelSwitchDemoProps) {
   const merged = { ...settings, ...props };
   const resolvedVisible: 3 | 5 = merged.visibleItems === 3 ? 3 : 5;
+  const resolvedMode: "compact" | "expanded" =
+    merged.mode === "expanded" ? "expanded" : "compact";
   const resolvedSize: "sm" | "md" | "lg" =
     merged.size === "sm" || merged.size === "lg" ? merged.size : "md";
   const resolvedTheme: "auto" | "light" | "dark" =
@@ -42,7 +44,7 @@ export function Demo(props: NumberWheelSwitchDemoProps) {
   }, [merged.defaultValue]);
 
   return (
-    <div className="flex min-h-[280px] w-full items-center justify-center p-8">
+    <div className="flex min-h-[260px] w-full items-center justify-center p-8">
       <NumberWheelSwitch
         value={value}
         onChange={setValue}
@@ -50,8 +52,8 @@ export function Demo(props: NumberWheelSwitchDemoProps) {
         max={merged.max}
         step={merged.step}
         visibleItems={resolvedVisible}
-        loop={merged.loop}
-        showArrows={merged.showArrows}
+        infinite={merged.infinite}
+        mode={resolvedMode}
         size={resolvedSize}
         theme={resolvedTheme}
       />
