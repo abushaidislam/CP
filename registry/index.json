@@ -1,8 +1,30 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T11:02:29.964Z",
+  "updatedAt": "2026-12-02T11:10:44.367Z",
   "totalComponents": 118,
   "components": [
+    {
+      "id": "collaborative-agency-hero",
+      "slug": "collaborative-agency-hero",
+      "name": "CollaborativeAgencyHero",
+      "description": "Editorial agency hero featuring a 4-stage live collaborative headline where multiplayer cursors style, format, annotate, and unite around design, development, branding, and collaboration.",
+      "category": "Hero",
+      "isBuiltIn": false,
+      "updatedAt": 1796209832609,
+      "lastRepoSyncAt": 1796209844229,
+      "path": "registry/components/collaborative-agency-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "scatter-cluster",
       "slug": "scatter-cluster",
@@ -16,30 +38,11 @@
       "files": [
         "component.tsx",
         "default.tsx",
+        "index.css",
         "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "collaborative-agency-hero",
-      "slug": "collaborative-agency-hero",
-      "name": "CollaborativeAgencyHero",
-      "description": "Editorial agency hero featuring a 4-stage live collaborative headline where multiplayer cursors style, format, annotate, and unite around design, development, branding, and collaboration.",
-      "category": "Hero",
-      "isBuiltIn": false,
-      "updatedAt": 1796208489270,
-      "lastRepoSyncAt": 1796208489270,
-      "path": "registry/components/collaborative-agency-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
@@ -55,7 +58,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": []
     },
@@ -72,7 +77,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
@@ -92,7 +99,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
