@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T11:10:26.914Z",
+  "updatedAt": "2026-12-02T11:10:31.507Z",
   "totalComponents": 118,
   "components": [
     {
@@ -10,8 +10,8 @@
       "description": "Scroll-scrubbed editorial card cluster that radially scatters seven tilted media and telemetry cards to reveal centered hero typography with critically damped Framer Motion springs.",
       "category": "Hero",
       "isBuiltIn": false,
-      "updatedAt": 1796209815299,
-      "lastRepoSyncAt": 1796209826475,
+      "updatedAt": 1796209820107,
+      "lastRepoSyncAt": 1796209831352,
       "path": "registry/components/scatter-cluster",
       "files": [
         "component.tsx",

@@ -6,8 +6,8 @@
   "category": "Hero",
   "isBuiltIn": false,
   "createdAt": 1796209349620,
-  "updatedAt": 1796209815299,
-  "lastRepoSyncAt": 1796209826475,
+  "updatedAt": 1796209820107,
+  "lastRepoSyncAt": 1796209831352,
   "dependencies": [
     "framer-motion"
   ],
