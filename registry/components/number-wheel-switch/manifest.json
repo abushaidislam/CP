@@ -6,8 +6,8 @@
   "category": "Inputs",
   "isBuiltIn": false,
   "createdAt": 1796204570646,
-  "updatedAt": 1796236762855,
-  "lastRepoSyncAt": 1796236773796,
+  "updatedAt": 1796237495370,
+  "lastRepoSyncAt": 1796237506067,
   "dependencies": [
     "framer-motion"
   ],
