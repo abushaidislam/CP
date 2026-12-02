@@ -12,6 +12,7 @@ import {
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
+  useSpring,
 } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -358,8 +359,12 @@ export interface CardSpotlightProps extends React.HTMLAttributes<HTMLDivElement>
   animationSpeed?: number;
   dotSize?: number;
   colors?: number[][];
+  entranceDelay?: number;
   children: React.ReactNode;
 }
+
+const SPOTLIGHT_SPRING = { stiffness: 420, damping: 38, mass: 0.4 };
+const CARD_EASE = [0.22, 1, 0.36, 1] as const;
 
 export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps>(
   (
@@ -373,6 +378,7 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
         [59, 130, 246],
         [139, 92, 246],
       ],
+      entranceDelay = 0,
       className,
       onMouseMove,
       onMouseEnter,
@@ -382,18 +388,27 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
     ref
   ) => {
     const prefersReducedMotion = useReducedMotion();
-    const mouseX = useMotionValue(0);
-    const mouseY = useMotionValue(0);
+    const rawMouseX = useMotionValue(0);
+    const rawMouseY = useMotionValue(0);
+    const smoothMouseX = useSpring(rawMouseX, SPOTLIGHT_SPRING);
+    const smoothMouseY = useSpring(rawMouseY, SPOTLIGHT_SPRING);
+
+    const activeX = prefersReducedMotion ? rawMouseX : smoothMouseX;
+    const activeY = prefersReducedMotion ? rawMouseY : smoothMouseY;
+
     const [isHovering, setIsHovering] = useState(false);
 
     function handleMouseMove(e: ReactMouseEvent<HTMLDivElement>) {
       const { left, top } = e.currentTarget.getBoundingClientRect();
-      mouseX.set(e.clientX - left);
-      mouseY.set(e.clientY - top);
+      rawMouseX.set(e.clientX - left);
+      rawMouseY.set(e.clientY - top);
       onMouseMove?.(e);
     }
 
     const handleMouseEnter = (e: ReactMouseEvent<HTMLDivElement>) => {
+      const { left, top } = e.currentTarget.getBoundingClientRect();
+      rawMouseX.jump(e.clientX - left);
+      rawMouseY.jump(e.clientY - top);
       setIsHovering(true);
       onMouseEnter?.(e);
     };
@@ -405,15 +420,43 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
 
     const maskImage = useMotionTemplate`
       radial-gradient(
-        ${radius}px circle at ${mouseX}px ${mouseY}px,
+        ${radius}px circle at ${activeX}px ${activeY}px,
         white,
         transparent 80%
       )
     `;
 
+    const borderRimBackground = useMotionTemplate`
+      radial-gradient(
+        ${Math.round(radius * 0.72)}px circle at ${activeX}px ${activeY}px,
+        rgba(147, 197, 253, 0.55),
+        rgba(139, 92, 246, 0.25) 42%,
+        transparent 75%
+      )
+    `;
+
     return (
-      <div
+      <motion.div
         ref={ref}
+        initial={
+          prefersReducedMotion
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: 16, filter: "blur(4px)" }
+        }
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={
+          prefersReducedMotion
+            ? { duration: 0 }
+            : { duration: 0.55, delay: entranceDelay, ease: CARD_EASE }
+        }
+        whileHover={
+          prefersReducedMotion
+            ? undefined
+            : {
+                y: -2,
+                transition: { type: "spring", stiffness: 380, damping: 30 },
+              }
+        }
         className={cn(
           "group/spotlight p-10 rounded-md relative border border-neutral-800 bg-black dark:border-neutral-800",
           className
@@ -421,13 +464,38 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        {...props}
+        {...(props as any)}
       >
+        {/* Crisp 1px cursor-tracking specular border rim */}
         <motion.div
-          className={cn(
-            "pointer-events-none absolute z-0 -inset-px rounded-md opacity-0 group-hover/spotlight:opacity-100",
-            !prefersReducedMotion && "transition duration-300"
-          )}
+          aria-hidden="true"
+          animate={{ opacity: isHovering ? 1 : 0 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.28, ease: "easeOut" }
+          }
+          className="pointer-events-none absolute -inset-px z-10 rounded-md"
+          style={{
+            padding: "1px",
+            background: borderRimBackground,
+            WebkitMask:
+              "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+            WebkitMaskComposite: "xor",
+            mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+            maskComposite: "exclude",
+          }}
+        />
+
+        {/* Spring-smoothed radial spotlight + WebGL2 dot-matrix shader */}
+        <motion.div
+          animate={{ opacity: isHovering ? 1 : 0 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : { duration: 0.32, ease: "easeOut" }
+          }
+          className="pointer-events-none absolute z-0 -inset-px rounded-md"
           style={{
             backgroundColor: color,
             maskImage,
@@ -443,8 +511,9 @@ export const CardSpotlight = React.forwardRef<HTMLDivElement, CardSpotlightProps
             />
           )}
         </motion.div>
+
         {children}
-      </div>
+      </motion.div>
     );
   }
 );
@@ -458,7 +527,7 @@ const CheckIcon = () => (
     height="24"
     viewBox="0 0 24 24"
     fill="currentColor"
-    className="h-4 w-4 text-blue-500 mt-1 shrink-0"
+    className="h-4 w-4 text-blue-500 mt-1 shrink-0 transition-transform duration-200 group-hover/step:scale-110"
     aria-hidden="true"
   >
     <path stroke="none" d="M0 0h24v24H0z" fill="none" />
@@ -470,12 +539,22 @@ const CheckIcon = () => (
   </svg>
 );
 
-const Step = ({ title }: { title: string }) => (
-  <li className="flex gap-2 items-start">
-    <CheckIcon />
-    <p className="text-white">{title}</p>
-  </li>
-);
+const Step = ({ title }: { title: string }) => {
+  const prefersReducedMotion = useReducedMotion();
+  return (
+    <motion.li
+      whileHover={
+        prefersReducedMotion
+          ? undefined
+          : { x: 3, transition: { type: "spring", stiffness: 450, damping: 28 } }
+      }
+      className="group/step flex gap-2 items-start cursor-default"
+    >
+      <CheckIcon />
+      <p className="text-white">{title}</p>
+    </motion.li>
+  );
+};
 
 export interface SpotlightBentoGridProps {
   radius?: number;
@@ -512,6 +591,7 @@ export const SpotlightBentoGrid = React.forwardRef<
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
+            entranceDelay={0}
             className="md:col-span-4 flex flex-col justify-between"
           >
             <div>
@@ -540,6 +620,7 @@ export const SpotlightBentoGrid = React.forwardRef<
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
+            entranceDelay={0.07}
             className="md:col-span-2 flex flex-col justify-between"
           >
             <div>
@@ -565,6 +646,7 @@ export const SpotlightBentoGrid = React.forwardRef<
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
+            entranceDelay={0.14}
             className="md:col-span-2 flex flex-col justify-between"
           >
             <div>
@@ -590,6 +672,7 @@ export const SpotlightBentoGrid = React.forwardRef<
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
+            entranceDelay={0.21}
             className="md:col-span-4 flex flex-col justify-between"
           >
             <div>
@@ -618,6 +701,7 @@ export const SpotlightBentoGrid = React.forwardRef<
             color={color}
             animationSpeed={animationSpeed}
             dotSize={dotSize}
+            entranceDelay={0.28}
             className="md:col-span-6"
           >
             <div className="relative z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-8">

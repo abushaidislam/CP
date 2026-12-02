@@ -1,17 +1,17 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T07:33:26.386Z",
+  "updatedAt": "2026-12-02T07:50:10.832Z",
   "totalComponents": 112,
   "components": [
     {
       "id": "spotlight-bento-grid",
       "slug": "spotlight-bento-grid",
       "name": "Spotlight Bento Grid",
-      "description": "Asymmetric 5-card Bento grid matching the exact Aceternity-style CardSpotlight aesthetic—pure black surfaces, rounded-md corners, p-10 padding, neutral-800 borders, #262626 radial spotlight, and cobalt-violet WebGL2 GLSL3 dot-matrix shader.",
+      "description": "Asymmetric 5-card Bento grid matching the exact CardSpotlight aesthetic with spring-smoothed cursor tracking, 1px specular border rim illumination, staggered blur-to-crisp entrance animations, micro-lift hover springs, and cobalt-violet WebGL2 dot-matrix reveal shaders.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796196795134,
-      "lastRepoSyncAt": 1796196806043,
+      "updatedAt": 1796197424714,
+      "lastRepoSyncAt": 1796197810453,
       "path": "registry/components/spotlight-bento-grid",
       "files": [
         "component.tsx",
