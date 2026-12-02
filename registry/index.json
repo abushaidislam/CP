@@ -1,8 +1,29 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T18:51:46.530Z",
+  "updatedAt": "2026-12-02T18:52:30.181Z",
   "totalComponents": 122,
   "components": [
+    {
+      "id": "matrix-chevron-button",
+      "slug": "matrix-chevron-button",
+      "name": "MatrixChevronButton",
+      "description": "Tactile CTA button in shadcn/ui monochrome zinc light/dark colors with a glossy expanding dot-matrix chevron pill and cascading left-to-right LED wave, plus optional lime, amber, cyan, and coral presets.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1796237539765,
+      "lastRepoSyncAt": 1796237550020,
+      "path": "registry/components/matrix-chevron-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "number-wheel-switch",
       "slug": "number-wheel-switch",
@@ -10,8 +31,8 @@
       "description": "Compact shadcn/ui Controls-slot numeric wheel input (h-9) with inline 3D cylindrical scroll animation, zero-layout-shift floating WheelPicker drum on click or vertical drag, dual-layer sharp center highlight window, and direct keyboard typing.",
       "category": "Inputs",
       "isBuiltIn": false,
-      "updatedAt": 1796237495370,
-      "lastRepoSyncAt": 1796237506067,
+      "updatedAt": 1796236762855,
+      "lastRepoSyncAt": 1796236773796,
       "path": "registry/components/number-wheel-switch",
       "files": [
         "component.tsx",
@@ -307,27 +328,6 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
-      ]
-    },
-    {
-      "id": "matrix-chevron-button",
-      "slug": "matrix-chevron-button",
-      "name": "MatrixChevronButton",
-      "description": "Tactile CTA button in shadcn/ui monochrome zinc light/dark colors with a glossy expanding dot-matrix chevron pill and cascading left-to-right LED wave, plus optional lime, amber, cyan, and coral presets.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1796184310729,
-      "lastRepoSyncAt": 1796184320424,
-      "path": "registry/components/matrix-chevron-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
       ]
     },
     {
