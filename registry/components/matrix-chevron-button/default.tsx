@@ -3,20 +3,27 @@
 import React from "react";
 import {
   MatrixChevronButton,
+  type MatrixChevronAccent,
   type MatrixChevronSize,
   type MatrixChevronTrigger,
 } from "@/components/ui/component";
 
 const settings = {
   label: "Book a demo",
-  accentColor: "#d2fe00",
-  chassisColor: "#1d2129",
+  accent: "default",
   size: "md",
   trigger: "click",
   waveSpeed: 1.6,
   disabled: false,
 };
 
+const VALID_ACCENTS: MatrixChevronAccent[] = [
+  "default",
+  "lime",
+  "amber",
+  "cyan",
+  "coral",
+];
 const VALID_SIZES: MatrixChevronSize[] = ["sm", "md", "lg"];
 const VALID_TRIGGERS: MatrixChevronTrigger[] = ["click", "hover"];
 
@@ -24,6 +31,12 @@ export default function MatrixChevronButtonDemo(
   props: Partial<typeof settings>
 ) {
   const config = { ...settings, ...props };
+
+  const accent: MatrixChevronAccent = VALID_ACCENTS.includes(
+    config.accent as MatrixChevronAccent
+  )
+    ? (config.accent as MatrixChevronAccent)
+    : "default";
 
   const size: MatrixChevronSize = VALID_SIZES.includes(
     config.size as MatrixChevronSize
@@ -50,16 +63,7 @@ export default function MatrixChevronButtonDemo(
             ? config.label
             : "Book a demo"
         }
-        accentColor={
-          typeof config.accentColor === "string"
-            ? config.accentColor
-            : "#d2fe00"
-        }
-        chassisColor={
-          typeof config.chassisColor === "string"
-            ? config.chassisColor
-            : "#1d2129"
-        }
+        accent={accent}
         size={size}
         trigger={trigger}
         waveSpeed={waveSpeed}

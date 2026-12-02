@@ -1,8 +1,239 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T09:58:04.163Z",
-  "totalComponents": 109,
+  "updatedAt": "2026-12-02T10:48:09.518Z",
+  "totalComponents": 117,
   "components": [
+    {
+      "id": "collaborative-agency-hero",
+      "slug": "collaborative-agency-hero",
+      "name": "CollaborativeAgencyHero",
+      "description": "Editorial agency hero featuring a 4-stage live collaborative headline where multiplayer cursors style, format, annotate, and unite around design, development, branding, and collaboration.",
+      "category": "Hero",
+      "isBuiltIn": false,
+      "updatedAt": 1796208489270,
+      "lastRepoSyncAt": 1796208489270,
+      "path": "registry/components/collaborative-agency-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "ink-wave-field",
+      "slug": "ink-wave-field",
+      "name": "InkWaveField",
+      "description": "Generative charcoal ink-filament ribbon wave rendered on a high-DPR HTML5 canvas with curl-noise tendrils, subtle breathing undulation, pointer deflection, and automatic light/dark ink adaptation.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1796208393164,
+      "lastRepoSyncAt": 1796208404221,
+      "path": "registry/components/ink-wave-field",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "editorial-blog-bento",
+      "slug": "editorial-blog-bento",
+      "name": "EditorialBlogBento",
+      "description": "Asymmetric Swiss-editorial blog showcase featuring a 1.4:1 featured bento layout, stepped bracket header divider, pointer-responsive procedural halftone dot-matrix cover art, and an accessible article reader modal.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796206980034,
+      "lastRepoSyncAt": 1796206992235,
+      "path": "registry/components/editorial-blog-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "voice-agent-hero-card",
+      "slug": "voice-agent-hero-card",
+      "name": "VoiceAgentHeroCard",
+      "description": "Editorial split-layout voice AI feature card with a soft-focus meadow backdrop, subtle binary matrix overlay, and an interactive glassmorphic incoming-call audio player with real Web Audio playback and WAV download.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796206634351,
+      "lastRepoSyncAt": 1796206646016,
+      "path": "registry/components/voice-agent-hero-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "number-wheel-switch",
+      "slug": "number-wheel-switch",
+      "name": "Number Wheel Switch",
+      "description": "Compact shadcn/ui Controls-slot numeric wheel input (h-9) with inline 3D cylindrical scroll animation, zero-layout-shift floating WheelPicker drum on click or vertical drag, dual-layer sharp center highlight window, and direct keyboard typing.",
+      "category": "Inputs",
+      "isBuiltIn": false,
+      "updatedAt": 1796205245176,
+      "lastRepoSyncAt": 1796205255493,
+      "path": "registry/components/number-wheel-switch",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "card-spotlight",
+      "slug": "card-spotlight",
+      "name": "Card Spotlight",
+      "description": "Interactive spotlight card with a pointer-tracking radial mask and a GLSL 300 es WebGL2 dot-matrix reveal shader, featuring reduced-motion support and dark surface styling.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796197962911,
+      "lastRepoSyncAt": 1796197973355,
+      "path": "registry/components/card-spotlight",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "spotlight-bento-grid",
+      "slug": "spotlight-bento-grid",
+      "name": "Spotlight Bento Grid",
+      "description": "Responsive asymmetric 5-card Bento grid matching the exact CardSpotlight aesthetic—2-column Bento on mobile and 6-column asymmetric Bento on tablet/desktop—with spring-smoothed cursor tracking, 1px specular border rim illumination, staggered entrance animations, and WebGL2 dot-matrix reveal shaders.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796197944284,
+      "lastRepoSyncAt": 1796197954485,
+      "path": "registry/components/spotlight-bento-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "postcard-globe-composer",
+      "slug": "postcard-globe-composer",
+      "name": "PostcardGlobeComposer",
+      "description": "Interactive postcard composer paired with a 3D WebGL Earth globe, origami paper-plane fold animation, depth-occluded orbital contrail flight, and live destination landing pin.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796195474354,
+      "lastRepoSyncAt": 1796195474354,
+      "path": "registry/components/postcard-globe-composer",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1794668174105-ojojo",
+      "slug": "schedulecalendar",
+      "name": "Schedulecalendar",
+      "description": "",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796187111512,
+      "lastRepoSyncAt": 1796187121388,
+      "path": "registry/components/schedulecalendar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "matrix-chevron-button",
+      "slug": "matrix-chevron-button",
+      "name": "MatrixChevronButton",
+      "description": "Tactile CTA button in shadcn/ui monochrome zinc light/dark colors with a glossy expanding dot-matrix chevron pill and cascading left-to-right LED wave, plus optional lime, amber, cyan, and coral presets.",
+      "category": "Buttons",
+      "isBuiltIn": false,
+      "updatedAt": 1796184310729,
+      "lastRepoSyncAt": 1796184320424,
+      "path": "registry/components/matrix-chevron-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "liquid-morph-text",
+      "slug": "liquid-morph-text",
+      "name": "LiquidMorphText",
+      "description": "Interactive liquid-ink typography that organically inflates and fuses letterforms with real-time metaball physics on cursor hover. Supports custom text, theme-aware styling, spring-damped trail inertia, and reduced-motion accessibility.",
+      "category": "Effects",
+      "isBuiltIn": false,
+      "updatedAt": 1796149594054,
+      "lastRepoSyncAt": 1796149604109,
+      "path": "registry/components/liquid-morph-text",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "fluid-aura-stats",
       "slug": "fluid-aura-stats",
@@ -25,20 +256,43 @@
       ]
     },
     {
+      "id": "editorial-article-grid",
+      "slug": "editorial-article-grid",
+      "name": "EditorialArticleGrid",
+      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796148490386,
+      "lastRepoSyncAt": 1796148500966,
+      "path": "registry/components/editorial-article-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
       "id": "logo-bento-grid",
       "slug": "logo-bento-grid",
       "name": "LogoBentoGrid",
-      "description": "Architectural 4x4 bento logo wall featuring 12 hairline-framed partner cells surrounding a recessed 2x2 diagonal-hatched statement panel with full light/dark theme support and spring hover micro-interactions.",
+      "description": "Official shadcn-style 4x4 bento logo wall with automatic organic blur-flip shuffling and hover-triggered instant 3D blur-flip pair swapping across 12 hairline-framed cells surrounding a recessed diagonal-hatched statement panel.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796147287049,
-      "lastRepoSyncAt": 1796147287049,
+      "updatedAt": 1796148465146,
+      "lastRepoSyncAt": 1796148477023,
       "path": "registry/components/logo-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -60,27 +314,6 @@
         "index.css",
         "manifest.json",
         "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "editorial-article-grid",
-      "slug": "editorial-article-grid",
-      "name": "EditorialArticleGrid",
-      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1796146600704,
-      "lastRepoSyncAt": 1796146600704,
-      "path": "registry/components/editorial-article-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -528,27 +761,6 @@
       ]
     },
     {
-      "id": "matrix-chevron-button",
-      "slug": "matrix-chevron-button",
-      "name": "MatrixChevronButton",
-      "description": "Tactile dark-chassis CTA button with a glossy neon-lime dot-matrix chevron pill that expands smoothly across the full button on hover or keyboard focus, uncovering a cascading left-to-right LED chevron wave.",
-      "category": "Buttons",
-      "isBuiltIn": false,
-      "updatedAt": 1795878622831,
-      "lastRepoSyncAt": 1795878629471,
-      "path": "registry/components/matrix-chevron-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
       "id": "account-switcher-menu",
       "slug": "account-switcher-menu",
       "name": "AccountSwitcherMenu",
@@ -700,27 +912,6 @@
         "preview.png"
       ],
       "dependencies": []
-    },
-    {
-      "id": "liquid-morph-text",
-      "slug": "liquid-morph-text",
-      "name": "LiquidMorphText",
-      "description": "Interactive liquid-ink typography that organically inflates and fuses letterforms with real-time metaball physics on cursor hover. Supports custom text, theme-aware styling, spring-damped trail inertia, and reduced-motion accessibility.",
-      "category": "Effects",
-      "isBuiltIn": false,
-      "updatedAt": 1795590308461,
-      "lastRepoSyncAt": 1795590313192,
-      "path": "registry/components/liquid-morph-text",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
     },
     {
       "id": "daily-ritual-checklist",
@@ -1752,29 +1943,6 @@
         "preview.png"
       ],
       "dependencies": []
-    },
-    {
-      "id": "comp-1794668174105-ojojo",
-      "slug": "schedulecalendar",
-      "name": "Schedulecalendar",
-      "description": "",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1794668572435,
-      "lastRepoSyncAt": 1794678932190,
-      "path": "registry/components/schedulecalendar",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
     },
     {
       "id": "comp-1794667946115-uzl1i",
