@@ -9,6 +9,7 @@ import {
   DEFAULT_TEMPLATE_PREVIEWS,
   normalizeStudioFiles,
 } from "../default-previews";
+import { readDeletedIdsStorage } from "../storage";
 
 function isUsablePreview(preview?: string | null): preview is string {
   return Boolean(
@@ -217,7 +218,10 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
     if (!Array.isArray(summaries)) return;
     set((state) => {
       const nextUserComponents = { ...(state.userComponents || {}) };
-      const deletedSet = new Set(state.deletedBuiltInIds || []);
+      const deletedSet = new Set([
+        ...(state.deletedBuiltInIds || []),
+        ...readDeletedIdsStorage(),
+      ]);
       const summaryIdSet = new Set(summaries.map((s) => s.id));
       let changed = false;
 
