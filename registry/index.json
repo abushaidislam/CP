@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T07:16:16.508Z",
+  "updatedAt": "2026-12-02T07:16:25.626Z",
   "totalComponents": 110,
   "components": [
     {
@@ -10,8 +10,8 @@
       "description": "",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796195766165,
-      "lastRepoSyncAt": 1796195776161,
+      "updatedAt": 1796195775898,
+      "lastRepoSyncAt": 1796195785450,
       "path": "registry/components/card-spotlight",
       "files": [
         "component.tsx",
