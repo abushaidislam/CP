@@ -42,7 +42,7 @@ export default function ScatterClusterDemo(
       : 1;
 
   return (
-    <div className="flex min-h-[540px] w-full items-center justify-center p-4 sm:p-6">
+    <div className="h-[100dvh] min-h-[480px] w-full overflow-hidden">
       <ScatterCluster
         mode={mode}
         headline={
@@ -57,6 +57,7 @@ export default function ScatterClusterDemo(
         }
         spread={spread}
         theme={theme}
+        className="h-full w-full"
       />
     </div>
   );

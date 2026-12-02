@@ -43,21 +43,21 @@ export interface ScatterCardItem {
   sublabel?: string;
   /** Optional sparkline polyline values (0-100 normalized) */
   sparkline?: number[];
-  /** Card base width in px at reference 720px stage width */
+  /** Card base width in px at reference 720px constellation width */
   width: number;
-  /** Card base height in px at reference 720px stage width */
+  /** Card base height in px at reference 720px constellation width */
   height: number;
-  /** Clustered X offset as fraction of stage width (-0.5 to 0.5) */
+  /** Clustered X offset as fraction of constellation width (-0.5 to 0.5) */
   clusterX: number;
-  /** Clustered Y offset as fraction of stage height (-0.5 to 0.5) */
+  /** Clustered Y offset as fraction of constellation height (-0.5 to 0.5) */
   clusterY: number;
   /** Clustered rotation in degrees */
   clusterRotate: number;
   /** Clustered scale multiplier */
   clusterScale: number;
-  /** Scattered X offset as fraction of stage width (-0.5 to 0.5) */
+  /** Scattered X offset as fraction of constellation width (-0.5 to 0.5) */
   scatterX: number;
-  /** Scattered Y offset as fraction of stage height (-0.5 to 0.5) */
+  /** Scattered Y offset as fraction of constellation height (-0.5 to 0.5) */
   scatterY: number;
   /** Scattered rotation in degrees */
   scatterRotate: number;
@@ -104,7 +104,7 @@ export const DEFAULT_SCATTER_CARDS: ScatterCardItem[] = [
     clusterRotate: -9,
     clusterScale: 1.12,
     scatterX: -0.105,
-    scatterY: -0.315,
+    scatterY: -0.32,
     scatterRotate: 0,
     scatterScale: 1,
     zIndex: 18,
@@ -121,7 +121,7 @@ export const DEFAULT_SCATTER_CARDS: ScatterCardItem[] = [
     clusterRotate: 9,
     clusterScale: 1.04,
     scatterX: 0.115,
-    scatterY: -0.33,
+    scatterY: -0.335,
     scatterRotate: 0,
     scatterScale: 1,
     zIndex: 13,
@@ -137,7 +137,7 @@ export const DEFAULT_SCATTER_CARDS: ScatterCardItem[] = [
     clusterY: -0.11,
     clusterRotate: -15,
     clusterScale: 1.0,
-    scatterX: -0.325,
+    scatterX: -0.335,
     scatterY: -0.02,
     scatterRotate: -1,
     scatterScale: 1,
@@ -154,7 +154,7 @@ export const DEFAULT_SCATTER_CARDS: ScatterCardItem[] = [
     clusterY: -0.035,
     clusterRotate: 14,
     clusterScale: 1.06,
-    scatterX: 0.315,
+    scatterX: 0.325,
     scatterY: 0.02,
     scatterRotate: 0,
     scatterScale: 1,
@@ -171,8 +171,8 @@ export const DEFAULT_SCATTER_CARDS: ScatterCardItem[] = [
     clusterY: 0.085,
     clusterRotate: -11,
     clusterScale: 1.02,
-    scatterX: -0.295,
-    scatterY: 0.33,
+    scatterX: -0.305,
+    scatterY: 0.335,
     scatterRotate: 0,
     scatterScale: 1,
     zIndex: 14,
@@ -189,7 +189,7 @@ export const DEFAULT_SCATTER_CARDS: ScatterCardItem[] = [
     clusterRotate: 7,
     clusterScale: 1.1,
     scatterX: 0.0,
-    scatterY: 0.33,
+    scatterY: 0.335,
     scatterRotate: 0,
     scatterScale: 1,
     zIndex: 16,
@@ -207,8 +207,8 @@ export const DEFAULT_SCATTER_CARDS: ScatterCardItem[] = [
     clusterY: 0.09,
     clusterRotate: 11,
     clusterScale: 1.12,
-    scatterX: 0.27,
-    scatterY: 0.32,
+    scatterX: 0.275,
+    scatterY: 0.325,
     scatterRotate: 0,
     scatterScale: 1,
     zIndex: 20,
@@ -219,9 +219,11 @@ export const DEFAULT_SCATTER_CARDS: ScatterCardItem[] = [
 function CardArtworkRenderer({
   card,
   uid,
+  cardW,
 }: {
   card: ScatterCardItem;
   uid: string;
+  cardW: number;
 }) {
   if (card.imageUrl) {
     return (
@@ -235,7 +237,10 @@ function CardArtworkRenderer({
   }
 
   switch (card.artwork) {
-    case "metric":
+    case "metric": {
+      const labelSize = Math.max(8, Math.min(14, Math.round(cardW * 0.088)));
+      const valueSize = Math.max(20, Math.min(54, Math.round(cardW * 0.31)));
+      const subSize = Math.max(7, Math.min(12, Math.round(cardW * 0.075)));
       return (
         <div
           className="relative flex h-full w-full flex-col justify-between overflow-hidden p-[11%]"
@@ -244,17 +249,27 @@ function CardArtworkRenderer({
               "radial-gradient(120% 100% at 15% 0%, #242429 0%, #121215 62%, #0c0c0e 100%)",
           }}
         >
-          <span className="text-[9px] font-normal tracking-tight text-zinc-400 sm:text-[10px]">
+          <span
+            className="font-normal tracking-tight text-zinc-400"
+            style={{ fontSize: labelSize, lineHeight: 1.2 }}
+          >
             {card.label ?? "Race days"}
           </span>
-          <div className="my-auto text-[28px] leading-none font-light tracking-[-0.04em] text-zinc-50 tabular-nums sm:text-[36px]">
+          <div
+            className="my-auto leading-none font-light tracking-[-0.04em] text-zinc-50 tabular-nums"
+            style={{ fontSize: valueSize }}
+          >
             {card.metric ?? "128"}
           </div>
-          <span className="truncate text-[8px] font-normal tracking-tight text-zinc-500 sm:text-[9px]">
+          <span
+            className="truncate font-normal tracking-tight text-zinc-500"
+            style={{ fontSize: subSize, lineHeight: 1.2 }}
+          >
             {card.sublabel ?? "across four disciplines"}
           </span>
         </div>
       );
+    }
 
     case "racquets": {
       const bgId = `${uid}-racq-bg`;
@@ -507,6 +522,7 @@ function CardArtworkRenderer({
         .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
         .join(" ");
       const last = coords[coords.length - 1];
+      const labelSize = Math.max(8, Math.min(14, Math.round(cardW * 0.082)));
       return (
         <div
           className="relative flex h-full w-full flex-col justify-between overflow-hidden p-[10%]"
@@ -515,7 +531,10 @@ function CardArtworkRenderer({
               "radial-gradient(120% 100% at 85% 0%, #222228 0%, #121216 65%, #0c0c0f 100%)",
           }}
         >
-          <span className="text-[9px] font-normal tracking-tight text-zinc-400 sm:text-[10px]">
+          <span
+            className="font-normal tracking-tight text-zinc-400"
+            style={{ fontSize: labelSize, lineHeight: 1.2 }}
+          >
             {card.label ?? "Season load"}
           </span>
           <svg
@@ -545,8 +564,9 @@ function CardArtworkRenderer({
 interface ScatterCardNodeProps {
   card: ScatterCardItem;
   progress: MotionValue<number>;
-  stageWidth: number;
-  stageHeight: number;
+  constellationWidth: number;
+  constellationHeight: number;
+  cardScale: number;
   spread: number;
   uid: string;
   reducedMotion: boolean;
@@ -555,22 +575,23 @@ interface ScatterCardNodeProps {
 function ScatterCardNode({
   card,
   progress,
-  stageWidth,
-  stageHeight,
+  constellationWidth,
+  constellationHeight,
+  cardScale,
   spread,
   uid,
   reducedMotion,
 }: ScatterCardNodeProps) {
-  const scaleFactor = Math.max(0.46, Math.min(1.12, stageWidth / 720));
-  const cardW = Math.round(card.width * scaleFactor);
-  const cardH = Math.round(card.height * scaleFactor);
+  const cardW = Math.round(card.width * cardScale);
+  const cardH = Math.round(card.height * cardScale);
+  const radius = Math.max(8, Math.min(18, Math.round(12 * cardScale)));
 
   const [winStart, winEnd] = card.motionWindow;
 
-  const fromX = card.clusterX * stageWidth;
-  const toX = card.scatterX * stageWidth * spread;
-  const fromY = card.clusterY * stageHeight;
-  const toY = card.scatterY * stageHeight * spread;
+  const fromX = card.clusterX * constellationWidth;
+  const toX = card.scatterX * constellationWidth * spread;
+  const fromY = card.clusterY * constellationHeight;
+  const toY = card.scatterY * constellationHeight * spread;
 
   const x = useTransform(progress, [winStart, winEnd], [fromX, toX]);
   const y = useTransform(progress, [winStart, winEnd], [fromY, toY]);
@@ -594,13 +615,14 @@ function ScatterCardNode({
         style={{
           width: cardW,
           height: cardH,
+          borderRadius: radius,
           x: reducedMotion ? toX : x,
           y: reducedMotion ? toY : y,
           rotate: reducedMotion ? card.scatterRotate : rotate,
           scale: reducedMotion ? card.scatterScale : scale,
           borderColor: "var(--sc-card-ring)",
         }}
-        className="pointer-events-auto relative overflow-hidden rounded-[12px] border shadow-[0_12px_30px_-8px_rgba(0,0,0,0.22)] will-change-transform select-none"
+        className="pointer-events-auto relative overflow-hidden border shadow-[0_14px_36px_-8px_rgba(0,0,0,0.26)] will-change-transform select-none"
         role="img"
         aria-label={card.title}
       >
@@ -609,7 +631,7 @@ function ScatterCardNode({
           whileHover={reducedMotion ? undefined : { scale: 1.045 }}
           transition={{ type: "spring", stiffness: 320, damping: 28 }}
         >
-          <CardArtworkRenderer card={card} uid={`${uid}-${card.id}`} />
+          <CardArtworkRenderer card={card} uid={`${uid}-${card.id}`} cardW={cardW} />
         </motion.div>
       </motion.div>
     </div>
@@ -640,7 +662,7 @@ export const ScatterCluster = React.forwardRef<HTMLDivElement, ScatterClusterPro
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const stageRef = useRef<HTMLDivElement>(null);
 
-    const [stageSize, setStageSize] = useState({ width: 740, height: 470 });
+    const [stageSize, setStageSize] = useState({ width: 1200, height: 720 });
     const [isHovered, setIsHovered] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
 
@@ -664,6 +686,28 @@ export const ScatterCluster = React.forwardRef<HTMLDivElement, ScatterClusterPro
       observer.observe(node);
       return () => observer.disconnect();
     }, []);
+
+    // Aspect-locked constellation envelope that scales cleanly from 360px mobile to 4K full-screen
+    const layout = useMemo(() => {
+      const isPortrait = stageSize.height > stageSize.width * 1.05;
+      const maxConstellationW = isPortrait
+        ? stageSize.width * 0.94
+        : Math.min(stageSize.width * 0.92, stageSize.height * 1.62);
+      const maxConstellationH = isPortrait
+        ? Math.min(stageSize.height * 0.78, stageSize.width * 1.25)
+        : Math.min(stageSize.height * 0.88, maxConstellationW / 1.48);
+
+      const cardScale = Math.max(
+        0.46,
+        Math.min(1.52, Math.min(maxConstellationW / 720, maxConstellationH / 460))
+      );
+
+      return {
+        constellationWidth: maxConstellationW,
+        constellationHeight: maxConstellationH,
+        cardScale,
+      };
+    }, [stageSize.width, stageSize.height]);
 
     const targetProgress = useMotionValue(prefersReducedMotion ? 1 : 0);
     const smoothProgress = useSpring(targetProgress, {
@@ -790,12 +834,25 @@ export const ScatterCluster = React.forwardRef<HTMLDivElement, ScatterClusterPro
 
     const themeClassName =
       theme === "dark"
-        ? "[--sc-canvas:#0C0C0E] [--sc-ink:#F4F4F5] [--sc-muted:#A1A1AA] [--sc-border:rgba(255,255,255,0.08)] [--sc-card-ring:rgba(255,255,255,0.10)]"
+        ? "[--sc-canvas:#0C0C0E] [--sc-ink:#F4F4F5] [--sc-muted:#A1A1AA] [--sc-card-ring:rgba(255,255,255,0.10)]"
         : theme === "light"
-          ? "[--sc-canvas:#E8E8E8] [--sc-ink:#141416] [--sc-muted:#5C5C62] [--sc-border:rgba(0,0,0,0.06)] [--sc-card-ring:rgba(0,0,0,0.08)]"
-          : "[--sc-canvas:#E8E8E8] [--sc-ink:#141416] [--sc-muted:#5C5C62] [--sc-border:rgba(0,0,0,0.06)] [--sc-card-ring:rgba(0,0,0,0.08)] dark:[--sc-canvas:#0C0C0E] dark:[--sc-ink:#F4F4F5] dark:[--sc-muted:#A1A1AA] dark:[--sc-border:rgba(255,255,255,0.08)] dark:[--sc-card-ring:rgba(255,255,255,0.10)]";
+          ? "[--sc-canvas:#E8E8E8] [--sc-ink:#141416] [--sc-muted:#5C5C62] [--sc-card-ring:rgba(0,0,0,0.08)]"
+          : "[--sc-canvas:#E8E8E8] [--sc-ink:#141416] [--sc-muted:#5C5C62] [--sc-card-ring:rgba(0,0,0,0.08)] dark:[--sc-canvas:#0C0C0E] dark:[--sc-ink:#F4F4F5] dark:[--sc-muted:#A1A1AA] dark:[--sc-card-ring:rgba(255,255,255,0.10)]";
 
     const isScrollMode = mode === "scroll";
+
+    const headlineFontSize = Math.max(
+      24,
+      Math.min(68, Math.round(42 * layout.cardScale))
+    );
+    const descriptionFontSize = Math.max(
+      10,
+      Math.min(16, Math.round(11.5 * layout.cardScale))
+    );
+    const textMaxWidth = Math.max(
+      220,
+      Math.min(540, Math.round(350 * layout.cardScale))
+    );
 
     return (
       <div
@@ -805,14 +862,12 @@ export const ScatterCluster = React.forwardRef<HTMLDivElement, ScatterClusterPro
         aria-label={`Scatter cluster showcase: ${headline.replace(/\n/g, " ")}`}
         onKeyDown={handleKeyDown}
         className={cn(
-          "relative w-full max-w-[820px] overflow-hidden rounded-[20px] border font-sans outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/60",
+          "relative h-[100dvh] min-h-[480px] w-full overflow-hidden font-sans outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/60",
           themeClassName,
           className
         )}
         style={{
           backgroundColor: "var(--sc-canvas)",
-          borderColor: "var(--sc-border)",
-          height: "clamp(420px, 60vw, 520px)",
           ...style,
         }}
         {...rest}
@@ -846,12 +901,16 @@ export const ScatterCluster = React.forwardRef<HTMLDivElement, ScatterClusterPro
                   style={{
                     opacity: prefersReducedMotion ? 1 : textOpacity,
                     scale: prefersReducedMotion ? 1 : textScale,
+                    maxWidth: textMaxWidth,
                   }}
-                  className="pointer-events-none relative z-[1] mx-auto flex max-w-[300px] flex-col items-center px-4 text-center sm:max-w-[340px]"
+                  className="pointer-events-none relative z-[1] mx-auto flex flex-col items-center px-4 text-center"
                 >
                   <h2
-                    className="text-[28px] leading-[1.08] font-light tracking-[-0.035em] sm:text-[38px] md:text-[42px]"
-                    style={{ color: "var(--sc-ink)" }}
+                    className="leading-[1.06] font-light tracking-[-0.035em]"
+                    style={{
+                      color: "var(--sc-ink)",
+                      fontSize: headlineFontSize,
+                    }}
                   >
                     {headlineLines.map((line, index) => (
                       <span key={`${uid}-hl-${index}`} className="block">
@@ -861,8 +920,12 @@ export const ScatterCluster = React.forwardRef<HTMLDivElement, ScatterClusterPro
                   </h2>
                   {description ? (
                     <p
-                      className="mt-3 max-w-[260px] text-[10px] leading-[1.45] font-normal tracking-[-0.01em] sm:mt-4 sm:max-w-[290px] sm:text-[11px]"
-                      style={{ color: "var(--sc-muted)" }}
+                      className="mt-3 leading-[1.45] font-normal tracking-[-0.01em] sm:mt-4"
+                      style={{
+                        color: "var(--sc-muted)",
+                        fontSize: descriptionFontSize,
+                        maxWidth: Math.round(textMaxWidth * 0.88),
+                      }}
                     >
                       {description}
                     </p>
@@ -874,8 +937,9 @@ export const ScatterCluster = React.forwardRef<HTMLDivElement, ScatterClusterPro
                     key={card.id}
                     card={card}
                     progress={smoothProgress}
-                    stageWidth={stageSize.width}
-                    stageHeight={stageSize.height}
+                    constellationWidth={layout.constellationWidth}
+                    constellationHeight={layout.constellationHeight}
+                    cardScale={layout.cardScale}
                     spread={clampedSpread}
                     uid={uid}
                     reducedMotion={prefersReducedMotion}

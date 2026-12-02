@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T11:02:29.964Z",
+  "updatedAt": "2026-12-02T11:10:26.914Z",
   "totalComponents": 118,
   "components": [
     {
@@ -10,13 +10,15 @@
       "description": "Scroll-scrubbed editorial card cluster that radially scatters seven tilted media and telemetry cards to reveal centered hero typography with critically damped Framer Motion springs.",
       "category": "Hero",
       "isBuiltIn": false,
-      "updatedAt": 1796209349620,
-      "lastRepoSyncAt": 1796209349620,
+      "updatedAt": 1796209815299,
+      "lastRepoSyncAt": 1796209826475,
       "path": "registry/components/scatter-cluster",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
@@ -35,6 +37,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
+        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -55,7 +58,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": []
     },
@@ -72,7 +77,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
@@ -92,7 +99,9 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
