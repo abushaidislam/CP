@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T10:14:54.289Z",
+  "updatedAt": "2026-12-02T10:17:26.450Z",
   "totalComponents": 114,
   "components": [
     {
@@ -10,13 +10,15 @@
       "description": "Editorial split-layout voice AI feature card with a soft-focus meadow backdrop, subtle binary matrix overlay, and an interactive glassmorphic incoming-call audio player with real Web Audio playback and WAV download.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796206494012,
-      "lastRepoSyncAt": 1796206494012,
+      "updatedAt": 1796206634351,
+      "lastRepoSyncAt": 1796206646016,
       "path": "registry/components/voice-agent-hero-card",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
