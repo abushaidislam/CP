@@ -22,6 +22,23 @@ export const MIN_CROP_SIZE = 12;
 export const MAX_THUMBNAIL_WIDTH = 800;
 export const MAX_THUMBNAIL_HEIGHT = 600;
 
+export const MIN_ZOOM = 0.5;
+export const MAX_ZOOM = 4;
+export const DEFAULT_ZOOM = 1;
+export const ZOOM_STEP = 0.25;
+
+export type ImageTransform = {
+  zoom: number;
+  panX: number;
+  panY: number;
+};
+
+export const DEFAULT_IMAGE_TRANSFORM: ImageTransform = {
+  zoom: DEFAULT_ZOOM,
+  panX: 0,
+  panY: 0,
+};
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
@@ -204,4 +221,223 @@ export function computeOutputDimensions(
     width: Math.max(1, Math.round(sourceWidth * scale)),
     height: Math.max(1, Math.round(sourceHeight * scale)),
   };
+}
+
+/**
+ * Clamps a zoom factor to `[MIN_ZOOM, MAX_ZOOM]`, falling back to `DEFAULT_ZOOM`
+ * if the input is not finite.
+ */
+export function clampZoom(zoom: number): number {
+  if (!Number.isFinite(zoom)) {
+    return DEFAULT_ZOOM;
+  }
+  return clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+}
+
+/**
+ * Computes the maximum symmetric pan offsets (`[-maxPanX, maxPanX]` and
+ * `[-maxPanY, maxPanY]`) for a given stage size and zoom level so the image
+ * stays within or covers the crop stage.
+ */
+export function computePanBounds(
+  stageWidth: number,
+  stageHeight: number,
+  zoom: number
+): { maxPanX: number; maxPanY: number } {
+  if (stageWidth <= 0 || stageHeight <= 0) {
+    return { maxPanX: 0, maxPanY: 0 };
+  }
+  const clampedZoom = clampZoom(zoom);
+  return {
+    maxPanX: Math.abs(stageWidth * clampedZoom - stageWidth) / 2,
+    maxPanY: Math.abs(stageHeight * clampedZoom - stageHeight) / 2,
+  };
+}
+
+/**
+ * Clamps an `ImageTransform` (`zoom`, `panX`, `panY`) to valid bounds for the
+ * given stage dimensions.
+ */
+export function clampImageTransform(
+  transform: ImageTransform,
+  stageWidth: number,
+  stageHeight: number
+): ImageTransform {
+  const zoom = clampZoom(transform.zoom);
+  const { maxPanX, maxPanY } = computePanBounds(stageWidth, stageHeight, zoom);
+  const safePanX = Number.isFinite(transform.panX) ? transform.panX : 0;
+  const safePanY = Number.isFinite(transform.panY) ? transform.panY : 0;
+
+  return {
+    zoom,
+    panX: clamp(safePanX, -maxPanX, maxPanX) || 0,
+    panY: clamp(safePanY, -maxPanY, maxPanY) || 0,
+  };
+}
+
+/**
+ * Computes the rendered image rectangle inside the stage (in display pixels)
+ * for a given `ImageTransform` centered at `(stageWidth / 2, stageHeight / 2)`
+ * and offset by `(panX, panY)`.
+ */
+export function computeTransformedImageRect(
+  stageWidth: number,
+  stageHeight: number,
+  transform: ImageTransform
+): CropRect {
+  if (stageWidth <= 0 || stageHeight <= 0) {
+    return { left: 0, top: 0, width: 0, height: 0 };
+  }
+
+  const clamped = clampImageTransform(transform, stageWidth, stageHeight);
+  const width = stageWidth * clamped.zoom;
+  const height = stageHeight * clamped.zoom;
+
+  return {
+    left: (stageWidth - width) / 2 + clamped.panX,
+    top: (stageHeight - height) / 2 + clamped.panY,
+    width,
+    height,
+  };
+}
+
+/**
+ * Applies a display-pixel pan delta to an `ImageTransform` and clamps the result
+ * to the stage bounds.
+ */
+export function panImageTransform(
+  transform: ImageTransform,
+  deltaX: number,
+  deltaY: number,
+  stageWidth: number,
+  stageHeight: number
+): ImageTransform {
+  const safeDx = Number.isFinite(deltaX) ? deltaX : 0;
+  const safeDy = Number.isFinite(deltaY) ? deltaY : 0;
+
+  return clampImageTransform(
+    {
+      zoom: transform.zoom,
+      panX: transform.panX + safeDx,
+      panY: transform.panY + safeDy,
+    },
+    stageWidth,
+    stageHeight
+  );
+}
+
+/**
+ * Updates `zoom` while keeping `focalPoint` (defaults to the stage center)
+ * anchored over the same relative image coordinate, then clamps pan bounds.
+ */
+export function zoomTransformAtPoint(
+  transform: ImageTransform,
+  nextZoom: number,
+  stageWidth: number,
+  stageHeight: number,
+  focalPoint?: CropPoint
+): ImageTransform {
+  const targetZoom = clampZoom(nextZoom);
+  if (stageWidth <= 0 || stageHeight <= 0) {
+    return { zoom: targetZoom, panX: 0, panY: 0 };
+  }
+
+  const currentRect = computeTransformedImageRect(stageWidth, stageHeight, transform);
+  if (currentRect.width <= 0 || currentRect.height <= 0) {
+    return { zoom: targetZoom, panX: 0, panY: 0 };
+  }
+
+  const fx = focalPoint ? focalPoint.x : stageWidth / 2;
+  const fy = focalPoint ? focalPoint.y : stageHeight / 2;
+
+  const relX = (fx - currentRect.left) / currentRect.width;
+  const relY = (fy - currentRect.top) / currentRect.height;
+
+  const nextWidth = stageWidth * targetZoom;
+  const nextHeight = stageHeight * targetZoom;
+
+  const nextLeft = fx - relX * nextWidth;
+  const nextTop = fy - relY * nextHeight;
+
+  const nextPanX = nextLeft - (stageWidth - nextWidth) / 2;
+  const nextPanY = nextTop - (stageHeight - nextHeight) / 2;
+
+  return clampImageTransform(
+    {
+      zoom: targetZoom,
+      panX: nextPanX,
+      panY: nextPanY,
+    },
+    stageWidth,
+    stageHeight
+  );
+}
+
+/**
+ * Maps a stage-space crop rectangle and `ImageTransform` to clamped
+ * natural-pixel source coordinates. Intersects the crop with the transformed
+ * image bounds so zoomed-out or panned selections never exceed source pixels.
+ */
+export function mapTransformedCropToNatural(
+  crop: CropRect,
+  stageWidth: number,
+  stageHeight: number,
+  naturalWidth: number,
+  naturalHeight: number,
+  transform: ImageTransform = DEFAULT_IMAGE_TRANSFORM
+): CropRect | null {
+  if (
+    stageWidth <= 0 ||
+    stageHeight <= 0 ||
+    naturalWidth <= 0 ||
+    naturalHeight <= 0 ||
+    crop.width <= 0 ||
+    crop.height <= 0
+  ) {
+    return null;
+  }
+
+  const imageRect = computeTransformedImageRect(stageWidth, stageHeight, transform);
+  if (imageRect.width <= 0 || imageRect.height <= 0) {
+    return null;
+  }
+
+  const interLeft = Math.max(crop.left, imageRect.left);
+  const interTop = Math.max(crop.top, imageRect.top);
+  const interRight = Math.min(crop.left + crop.width, imageRect.left + imageRect.width);
+  const interBottom = Math.min(crop.top + crop.height, imageRect.top + imageRect.height);
+
+  if (interRight <= interLeft || interBottom <= interTop) {
+    return null;
+  }
+
+  const scaleX = naturalWidth / imageRect.width;
+  const scaleY = naturalHeight / imageRect.height;
+
+  const left = clamp(
+    Math.round((interLeft - imageRect.left) * scaleX),
+    0,
+    naturalWidth - 1
+  );
+  const top = clamp(
+    Math.round((interTop - imageRect.top) * scaleY),
+    0,
+    naturalHeight - 1
+  );
+  const right = clamp(
+    Math.round((interRight - imageRect.left) * scaleX),
+    left + 1,
+    naturalWidth
+  );
+  const bottom = clamp(
+    Math.round((interBottom - imageRect.top) * scaleY),
+    top + 1,
+    naturalHeight
+  );
+
+  const width = right - left;
+  const height = bottom - top;
+  if (width <= 0 || height <= 0) return null;
+
+  return { left, top, width, height };
 }
