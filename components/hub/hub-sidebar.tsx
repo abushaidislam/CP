@@ -57,7 +57,10 @@ export interface HubSidebarProps {
   onOpenShortcuts: () => void;
 }
 
-const CATEGORY_ICONS: Record<CategoryType, React.ComponentType<{ className?: string }>> = {
+const CATEGORY_ICONS: Record<
+  CategoryType,
+  React.ComponentType<{ className?: string; strokeWidth?: number }>
+> = {
   All: LayoutGrid,
   Newest: Sparkles,
   "Recent Work": Clock,
@@ -111,14 +114,14 @@ export function HubSidebar({
                   onClick={() => onSelectCategory("All")}
                   className="font-sans"
                 >
-                  <Layers className="size-4" aria-hidden="true" />
+                  <Layers className="size-4" strokeWidth={1.65} aria-hidden="true" />
                   <span>Component Library</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Design System" className="font-sans">
                   <Link href="/design-system">
-                    <Palette className="size-4" aria-hidden="true" />
+                    <Palette className="size-4" strokeWidth={1.65} aria-hidden="true" />
                     <span>Design System</span>
                   </Link>
                 </SidebarMenuButton>
@@ -145,7 +148,7 @@ export function HubSidebar({
                       aria-pressed={isActive}
                       className="font-sans"
                     >
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <Icon className="size-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
                       <span className="truncate">{category}</span>
                       <Badge
                         variant={isActive ? "default" : "secondary"}
@@ -163,92 +166,96 @@ export function HubSidebar({
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border p-2">
-        <div className="flex items-center justify-between gap-1 group-data-[collapsible=icon]:flex-col">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={onOpenRepoSync}
-                aria-label="Sync components to project repository & GitHub"
-                className="size-8 rounded-md text-muted-foreground hover:text-foreground"
-              >
-                <FolderGit2 className="size-4 text-primary" aria-hidden="true" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="font-sans text-xs">
-              Repo Sync (registry/components/)
-            </TooltipContent>
-          </Tooltip>
+      <SidebarFooter className="border-t border-sidebar-border p-2.5">
+        <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col">
+          <div className="flex items-center gap-0.5 rounded-md border border-sidebar-border bg-sidebar-accent/40 p-0.5 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={onOpenRepoSync}
+                  aria-label="Sync components to project repository & GitHub"
+                  className="size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
+                >
+                  <FolderGit2 className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="font-sans text-xs">
+                Repo Sync (registry/components/)
+              </TooltipContent>
+            </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={onOpenMcpConnect}
-                aria-label="Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)"
-                className="size-8 rounded-md text-muted-foreground hover:text-foreground"
-              >
-                <Cpu className="size-4 text-sky-400" aria-hidden="true" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="font-sans text-xs">
-              MCP Connect (Gemini, Antigravity, Claude, Cursor)
-            </TooltipContent>
-          </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={onOpenMcpConnect}
+                  aria-label="Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)"
+                  className="size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
+                >
+                  <Cpu className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="font-sans text-xs">
+                MCP Connect (Gemini, Antigravity, Claude, Cursor)
+              </TooltipContent>
+            </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={onOpenSecurity}
-                className={cn(
-                  "size-8 rounded-md",
-                  isOwnerAuthenticated
-                    ? "text-emerald-500 hover:bg-emerald-500/10"
-                    : "text-amber-500 hover:text-amber-400"
-                )}
-                aria-label={
-                  isOwnerAuthenticated
-                    ? "Security Shield (Owner Session Active)"
-                    : "Security Shield (Read-Only · Unlock Owner Session)"
-                }
-              >
-                {isOwnerAuthenticated ? (
-                  <ShieldCheck className="size-4 text-emerald-500" aria-hidden="true" />
-                ) : (
-                  <Lock className="size-4 text-amber-500" aria-hidden="true" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="font-sans text-xs">
-              {isOwnerAuthenticated
-                ? "Security Shield: Owner Verified"
-                : "Security Shield: Read-Only Mode"}
-            </TooltipContent>
-          </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={onOpenSecurity}
+                  className="relative size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
+                  aria-label={
+                    isOwnerAuthenticated
+                      ? "Security Shield (Owner Session Active)"
+                      : "Security Shield (Read-Only · Unlock Owner Session)"
+                  }
+                >
+                  {isOwnerAuthenticated ? (
+                    <ShieldCheck className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                  ) : (
+                    <Lock className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute top-1 right-1 size-1.5 rounded-full",
+                      isOwnerAuthenticated ? "bg-emerald-500" : "bg-amber-500"
+                    )}
+                  />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="font-sans text-xs">
+                {isOwnerAuthenticated
+                  ? "Security Shield: Owner Verified"
+                  : "Security Shield: Read-Only Mode"}
+              </TooltipContent>
+            </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={onOpenShortcuts}
-                aria-label="Keyboard shortcuts"
-                className="size-8 rounded-md text-muted-foreground hover:text-foreground"
-              >
-                <Keyboard className="size-4" aria-hidden="true" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="font-sans text-xs">
-              Keyboard shortcuts (?)
-            </TooltipContent>
-          </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={onOpenShortcuts}
+                  aria-label="Keyboard shortcuts"
+                  className="size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
+                >
+                  <Keyboard className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="font-sans text-xs">
+                Keyboard shortcuts (?)
+              </TooltipContent>
+            </Tooltip>
+          </div>
 
-          <ThemeToggle className="border-0 bg-transparent shadow-none" />
+          <ThemeToggle className="size-8 rounded-md border border-sidebar-border bg-sidebar-accent/40 hover:bg-background shadow-none" />
         </div>
       </SidebarFooter>
 

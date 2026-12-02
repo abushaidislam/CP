@@ -28,15 +28,21 @@ import {
 } from "@/components/ui/dialog";
 import {
   Eye,
-  ExternalLink,
+  ArrowUpRight,
   MoreVertical,
   Copy,
   Trash2,
-  Sparkles,
-  LayoutTemplate,
+  Component,
+  PanelTop,
   CreditCard,
   MousePointerClick,
-  ShieldCheck,
+  Tag,
+  Blocks,
+  Wand2,
+  Compass,
+  TextCursorInput,
+  AppWindow,
+  Table2,
   AlertTriangle,
   FolderGit2,
   Check,
@@ -70,18 +76,48 @@ export interface ComponentCardProps {
 }
 
 function renderCategoryIcon(category?: string, customClassName?: string) {
-  const className = customClassName || "size-4 text-muted-foreground/60 shrink-0";
-  switch ((category || "").toLowerCase()) {
+  const className = customClassName || "size-4 text-muted-foreground/80 shrink-0";
+  const strokeWidth = 1.65;
+  switch ((category || "").toLowerCase().trim()) {
+    case "hero":
     case "heroes":
-      return <LayoutTemplate className={className} />;
+      return <PanelTop className={className} strokeWidth={strokeWidth} />;
+    case "card":
     case "cards":
-      return <CreditCard className={className} />;
+      return <CreditCard className={className} strokeWidth={strokeWidth} />;
+    case "button":
     case "buttons":
-      return <MousePointerClick className={className} />;
+      return <MousePointerClick className={className} strokeWidth={strokeWidth} />;
+    case "badge":
     case "badges":
-      return <ShieldCheck className={className} />;
+      return <Tag className={className} strokeWidth={strokeWidth} />;
+    case "widget":
+    case "widgets":
+      return <Blocks className={className} strokeWidth={strokeWidth} />;
+    case "effect":
+    case "effects":
+      return <Wand2 className={className} strokeWidth={strokeWidth} />;
+    case "navigation":
+    case "nav":
+      return <Compass className={className} strokeWidth={strokeWidth} />;
+    case "form":
+    case "forms":
+    case "input":
+    case "inputs":
+      return <TextCursorInput className={className} strokeWidth={strokeWidth} />;
+    case "modal":
+    case "modals":
+    case "dialog":
+    case "dialogs":
+    case "overlay":
+    case "overlays":
+      return <AppWindow className={className} strokeWidth={strokeWidth} />;
+    case "table":
+    case "tables":
+    case "data":
+      return <Table2 className={className} strokeWidth={strokeWidth} />;
     default:
-      return <Sparkles className={className} />;
+      return <Component className={className} strokeWidth={strokeWidth} />;
   }
 }
 
@@ -445,8 +481,8 @@ function ComponentCardInner({
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border/80 bg-muted/30 text-muted-foreground">
-              {renderCategoryIcon(component.category, "size-3.5 text-muted-foreground")}
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-foreground/80 shadow-2xs">
+              {renderCategoryIcon(component.category, "size-3.5 text-foreground/80")}
             </div>
             <div className="min-w-0 flex-1">
               <h3 className="truncate font-sans font-medium text-xs sm:text-sm text-foreground leading-tight">
@@ -467,7 +503,7 @@ function ComponentCardInner({
               aria-label={`Quick Preview ${component.name}`}
               className="studio-icon-btn size-7 rounded-md border-border/80 bg-background hover:bg-muted/60 text-muted-foreground hover:text-foreground"
             >
-              <Eye className="size-3.5" />
+              <Eye className="size-3.5" strokeWidth={1.65} />
               <span className="sr-only">Preview</span>
             </Button>
 
@@ -479,7 +515,7 @@ function ComponentCardInner({
               aria-label={`Open ${component.name} in Studio`}
               className="size-7 rounded-md shadow-none"
             >
-              <ExternalLink className="size-3.5" />
+              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
               <span className="sr-only">Studio</span>
             </Button>
           </div>
