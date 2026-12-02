@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Slider } from "@/components/ui/slider";
+import { ElasticSlider } from "@/components/elastic-slider";
 import {
   Tooltip,
   TooltipContent,
@@ -309,7 +309,7 @@ export function DemoControlsPanel({
                     </div>
                   )}
 
-                  {/* NUMBER -> Slider + Tabular Numeric Input + Optional Range Tuner */}
+                  {/* NUMBER -> ElasticSlider + Tabular Numeric Input + Optional Range Tuner */}
                   {ctrl.type === "number" && (() => {
                     const numVal =
                       typeof currentValue === "number"
@@ -317,23 +317,26 @@ export function DemoControlsPanel({
                         : Number(ctrl.defaultValue) || 0;
                     const range = getRangeForControl(ctrl);
                     const sliderMin = Math.min(range.min, numVal);
-                    const sliderMax = Math.max(range.max, numVal);
+                    const rawMax = Math.max(range.max, numVal);
+                    const sliderMax = rawMax > sliderMin ? rawMax : sliderMin + (range.step || 1);
 
                     return (
                       <div className="space-y-2">
                         <div className="flex items-center gap-2.5">
-                          <Slider
-                            value={[numVal]}
+                          <ElasticSlider
+                            label={ctrl.label}
+                            value={numVal}
                             min={sliderMin}
                             max={sliderMax}
                             step={range.step}
-                            onValueChange={([next]) => {
+                            formatValue={(v) => formatNumberDisplay(v, range.step)}
+                            onValueChange={(next) => {
                               if (typeof next === "number" && Number.isFinite(next)) {
                                 onChangeValue(ctrl.key, next);
                               }
                             }}
                             aria-label={ctrl.label}
-                            className="flex-1"
+                            className="flex-1 min-w-0"
                           />
                           <Input
                             type="number"
@@ -346,7 +349,7 @@ export function DemoControlsPanel({
                               }
                             }}
                             aria-label={`${ctrl.label} numeric value`}
-                            className="h-7 w-20 px-2 text-right font-sans text-[11px] tabular-nums rounded-none"
+                            className="h-7 w-20 px-2 text-right font-sans text-[11px] tabular-nums rounded-md"
                           />
                         </div>
 
@@ -364,7 +367,7 @@ export function DemoControlsPanel({
                                     min: Number(e.target.value),
                                   })
                                 }
-                                className="h-6 px-1.5 font-sans text-[10px] tabular-nums rounded-none"
+                                className="h-6 px-1.5 font-sans text-[10px] tabular-nums rounded-md"
                               />
                             </div>
                             <div className="space-y-1">
