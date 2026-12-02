@@ -1,8 +1,28 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T15:51:00.112Z",
-  "totalComponents": 118,
+  "updatedAt": "2026-12-02T15:52:44.458Z",
+  "totalComponents": 119,
   "components": [
+    {
+      "id": "signal-hub-diagram",
+      "slug": "signal-hub-diagram",
+      "name": "SignalHubDiagram",
+      "description": "Symmetrical hub-and-spoke data integration diagram with vertical spotlight falloff, curved dashed SVG Bézier connectors, directional signal pulses, and interactive row focus.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796226764205,
+      "lastRepoSyncAt": 1796226764205,
+      "path": "registry/components/signal-hub-diagram",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "metallic-metric-showcase",
       "slug": "metallic-metric-showcase",
