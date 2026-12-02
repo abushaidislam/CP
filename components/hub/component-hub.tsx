@@ -259,36 +259,6 @@ export function ComponentHub({
     return counts;
   }, [allComponents, recentCount]);
 
-  // Components grouped per category for sidebar submenus
-  const categoryComponents = useMemo(() => {
-    const toEntry = (c: UserComponent) => ({ id: c.id, name: c.name });
-    const grouped: Record<CategoryType, Array<{ id: string; name: string }>> = {
-      All: newestComponents.map(toEntry),
-      Newest: newestComponents.map(toEntry),
-      "Recent Work": effectiveRecentComponentIds
-        .map((id) => effectiveUserComponents[id])
-        .filter((c): c is UserComponent => Boolean(c))
-        .map(toEntry),
-      Heroes: [],
-      Cards: [],
-      Buttons: [],
-      Badges: [],
-      Custom: [],
-    };
-
-    newestComponents.forEach((c) => {
-      const cat = c.category?.toLowerCase();
-      const entry = toEntry(c);
-      if (cat === "heroes") grouped.Heroes.push(entry);
-      else if (cat === "cards") grouped.Cards.push(entry);
-      else if (cat === "buttons") grouped.Buttons.push(entry);
-      else if (cat === "badges") grouped.Badges.push(entry);
-      else grouped.Custom.push(entry);
-    });
-
-    return grouped;
-  }, [newestComponents, effectiveRecentComponentIds, effectiveUserComponents]);
-
   // Filtered and sorted components list
   const filteredComponents = useMemo(() => {
     let list: UserComponent[] = [];
@@ -436,9 +406,7 @@ export function ComponentHub({
         categories={CATEGORIES}
         selectedCategory={selectedCategory}
         categoryCounts={categoryCounts}
-        categoryComponents={categoryComponents}
         onSelectCategory={setSelectedCategory}
-        onSelectComponent={handleOpenStudio}
         isOwnerAuthenticated={isOwnerAuthenticated}
         onOpenRepoSync={() => setRepoSyncModalOpen?.(true)}
         onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
