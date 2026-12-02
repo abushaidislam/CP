@@ -5,10 +5,11 @@ import { TrainWindowHero, type TrainAtmosphere } from "@/components/ui/component
 
 const settings = {
   brandName: "Wayline",
-  badgeText: "12K+ already on board",
   atmosphere: "daylight",
   speed: 1,
+  showCabinFrame: true,
   cabinSway: true,
+  videoSrc: "https://assets.mixkit.co/videos/preview/mixkit-matterhorn-mountain-landscape-4281-large.mp4",
 };
 
 const VALID_ATMOSPHERES: TrainAtmosphere[] = [
@@ -37,10 +38,11 @@ export default function TrainWindowHeroDemo(
     <div className="w-full">
       <TrainWindowHero
         brandName={String(config.brandName ?? settings.brandName)}
-        badgeText={String(config.badgeText ?? settings.badgeText)}
         atmosphere={atmosphere}
         speed={speed}
+        showCabinFrame={Boolean(config.showCabinFrame)}
         cabinSway={Boolean(config.cabinSway)}
+        videoSrc={String(config.videoSrc ?? "")}
       />
     </div>
   );

@@ -1,8 +1,30 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T16:52:35.532Z",
-  "totalComponents": 118,
+  "updatedAt": "2026-12-02T17:50:26.766Z",
+  "totalComponents": 122,
   "components": [
+    {
+      "id": "train-window-hero",
+      "slug": "train-window-hero",
+      "name": "TrainWindowHero",
+      "description": "Atmospheric SaaS hero section framed inside a vintage panoramic train carriage with a looping alpine video backdrop (plus automatic WebGL fallback), frosted glass navigation pill, and interactive waitlist capture form.",
+      "category": "Hero",
+      "isBuiltIn": false,
+      "updatedAt": 1796233813686,
+      "lastRepoSyncAt": 1796233826236,
+      "path": "registry/components/train-window-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "kinetic-payments-hero",
       "slug": "kinetic-payments-hero",
@@ -23,6 +45,71 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "bill-workflow-showcase",
+      "slug": "bill-workflow-showcase",
+      "name": "BillWorkflowShowcase",
+      "description": "Interactive 3-card business bill management showcase featuring live invoice status, approval workflow controls, payment method switching, carousel navigation, and a 4-column KPI impact bar.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796229617619,
+      "lastRepoSyncAt": 1796229628548,
+      "path": "registry/components/bill-workflow-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "signal-hub-diagram",
+      "slug": "signal-hub-diagram",
+      "name": "SignalHubDiagram",
+      "description": "Symmetrical hub-and-spoke data integration diagram with vertical spotlight falloff, curved dashed SVG Bézier connectors, directional signal pulses, and interactive row focus.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796227538659,
+      "lastRepoSyncAt": 1796227548809,
+      "path": "registry/components/signal-hub-diagram",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metallic-metric-showcase",
+      "slug": "metallic-metric-showcase",
+      "name": "MetallicMetricShowcase",
+      "description": "Sculpted brushed-chrome financial milestone showcase card with 3D extruded metallic typography, radial-masked 60px architectural grid, smooth count-up transitions, and zero-rerender pointer-reactive studio lighting.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796227522059,
+      "lastRepoSyncAt": 1796227532656,
+      "path": "registry/components/metallic-metric-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {

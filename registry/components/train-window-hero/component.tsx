@@ -40,13 +40,15 @@ export interface TrainWindowHeroProps
   emailPlaceholder?: string;
   /** Waitlist submit button label */
   submitLabel?: string;
-  /** Scenic time-of-day atmosphere for the procedural alpine landscape */
+  /** Scenic time-of-day atmosphere (tints video or drives the fallback WebGL alpine shader) */
   atmosphere?: TrainAtmosphere;
-  /** Train parallax travel speed multiplier (0 = paused, 1 = scenic cruise, 2.5 = express) */
+  /** Train parallax / video playback speed multiplier (0 = paused, 1 = normal, 2 = express) */
   speed?: number;
   /** Subtle organic rail-rhythm sway on the cabin frame */
   cabinSway?: boolean;
-  /** Optional custom looping video URL to replace the procedural alpine canvas */
+  /** Show the responsive SVG vintage train cabin overlay (set false if videoSrc already includes a train window) */
+  showCabinFrame?: boolean;
+  /** Direct MP4/WebM video URL for the scenic backdrop (falls back to WebGL alpine shader if empty or failed) */
   videoSrc?: string;
   /** Optional poster image URL for videoSrc */
   videoPoster?: string;
@@ -58,6 +60,9 @@ export interface TrainWindowHeroProps
   onNavClick?: (item: NavItem) => void;
 }
 
+export const DEFAULT_SCENIC_VIDEO_URL =
+  "https://assets.mixkit.co/videos/preview/mixkit-matterhorn-mountain-landscape-4281-large.mp4";
+
 const DEFAULT_NAV_ITEMS: NavItem[] = [
   { label: "How it works?", href: "#how-it-works" },
   { label: "Pricing", href: "#pricing" },
@@ -65,282 +70,174 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
   { label: "Blog", href: "#blog" },
 ];
 
-interface AtmospherePalette {
-  skyStops: [string, string, string, string];
-  cloudTop: string;
-  cloudBottom: string;
-  mountainFar: string;
-  mountainSnow: string;
-  mountainShadow: string;
-  mountainMist: string;
-  foothill: string;
-  meadowTop: string;
-  meadowMid: string;
-  meadowDeep: string;
-  meadowStreak: string;
-  pineNear: string;
-  pineMid: string;
-  dropletAlpha: number;
-  headlineInk: "dark" | "light";
+const VERTEX_SHADER = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}
+`;
+
+const FRAGMENT_SHADER = `
+precision highp float;
+varying vec2 v_uv;
+uniform vec2 u_res;
+uniform float u_time;
+uniform float u_mode;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
 }
 
-const PALETTES: Record<TrainAtmosphere, AtmospherePalette> = {
-  daylight: {
-    skyStops: ["#4a86c2", "#79a8ce", "#b9d2df", "#dfeaee"],
-    cloudTop: "rgba(255, 255, 255, 0.92)",
-    cloudBottom: "rgba(205, 222, 236, 0.55)",
-    mountainFar: "#7896b0",
-    mountainSnow: "#eef4f7",
-    mountainShadow: "#4c6c88",
-    mountainMist: "rgba(218, 231, 238, 0.62)",
-    foothill: "#284336",
-    meadowTop: "#8b9d5f",
-    meadowMid: "#6f864f",
-    meadowDeep: "#445d42",
-    meadowStreak: "rgba(166, 184, 112, 0.28)",
-    pineMid: "#1e372a",
-    pineNear: "#12241b",
-    dropletAlpha: 0.28,
-    headlineInk: "dark",
-  },
-  "golden-hour": {
-    skyStops: ["#3c527a", "#9c6d78", "#e29e74", "#f6d7a8"],
-    cloudTop: "rgba(255, 241, 219, 0.9)",
-    cloudBottom: "rgba(214, 142, 114, 0.45)",
-    mountainFar: "#7b6c82",
-    mountainSnow: "#fbe7cf",
-    mountainShadow: "#524c66",
-    mountainMist: "rgba(242, 198, 152, 0.52)",
-    foothill: "#33392e",
-    meadowTop: "#9a8a4b",
-    meadowMid: "#6e6c3a",
-    meadowDeep: "#3d462e",
-    meadowStreak: "rgba(232, 194, 112, 0.25)",
-    pineMid: "#242c22",
-    pineNear: "#151c16",
-    dropletAlpha: 0.24,
-    headlineInk: "dark",
-  },
-  dusk: {
-    skyStops: ["#0f1b33", "#1e3254", "#3c5478", "#7488a3"],
-    cloudTop: "rgba(176, 198, 224, 0.42)",
-    cloudBottom: "rgba(42, 61, 92, 0.35)",
-    mountainFar: "#334864",
-    mountainSnow: "#9bb3cb",
-    mountainShadow: "#1d2d44",
-    mountainMist: "rgba(96, 120, 152, 0.42)",
-    foothill: "#16242b",
-    meadowTop: "#2c403c",
-    meadowMid: "#1e302d",
-    meadowDeep: "#12201e",
-    meadowStreak: "rgba(116, 148, 142, 0.16)",
-    pineMid: "#0f1c1b",
-    pineNear: "#081212",
-    dropletAlpha: 0.2,
-    headlineInk: "light",
-  },
-};
-
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
 }
 
-interface CloudSpec {
-  x: number;
-  y: number;
-  scale: number;
-  puffs: Array<{ dx: number; dy: number; r: number }>;
+const mat2 ROT = mat2(0.80, 0.60, -0.60, 0.80);
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 5; i++) {
+    v += a * noise(p);
+    p = ROT * p * 2.02 + vec2(17.1, 31.7);
+    a *= 0.5;
+  }
+  return v;
 }
 
-interface PeakSpec {
-  x: number;
-  height: number;
-  width: number;
-  ridgeOffset: number;
-  snowLine: number;
+float ridged(vec2 p) {
+  float v = 0.0;
+  float a = 0.52;
+  float w = 1.0;
+  for (int i = 0; i < 5; i++) {
+    float n = 1.0 - abs(noise(p) * 2.0 - 1.0);
+    n = n * n * w;
+    w = clamp(n * 1.85, 0.0, 1.0);
+    v += n * a;
+    p = ROT * p * 2.06 + vec2(5.2, 1.3);
+    a *= 0.48;
+  }
+  return v;
 }
 
-interface TreeSpec {
-  x: number;
-  height: number;
-  width: number;
-  tiers: number;
-  depth: number;
+vec3 aces(vec3 x) {
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
 }
 
-interface DropletSpec {
-  xPct: number;
-  yPct: number;
-  r: number;
-  alpha: number;
+void main() {
+  vec2 uv = v_uv;
+  float aspect = u_res.x / max(1.0, u_res.y);
+  float horizon = 0.375;
+
+  float isGold = smoothstep(0.5, 1.0, u_mode) * (1.0 - smoothstep(1.2, 1.8, u_mode));
+  float isDusk = smoothstep(1.3, 1.9, u_mode);
+
+  vec3 skyH = mix(mix(vec3(0.84, 0.91, 0.94), vec3(0.95, 0.82, 0.66), isGold), vec3(0.36, 0.45, 0.58), isDusk);
+  vec3 skyM = mix(mix(vec3(0.42, 0.66, 0.86), vec3(0.78, 0.55, 0.54), isGold), vec3(0.15, 0.25, 0.42), isDusk);
+  vec3 skyZ = mix(mix(vec3(0.16, 0.44, 0.77), vec3(0.24, 0.33, 0.52), isGold), vec3(0.06, 0.11, 0.23), isDusk);
+
+  float skyT = clamp((uv.y - horizon) / (1.0 - horizon), 0.0, 1.0);
+  vec3 col = mix(skyH, skyM, pow(skyT, 0.52));
+  col = mix(col, skyZ, smoothstep(0.28, 1.0, skyT));
+
+  if (uv.y > horizon - 0.02) {
+    float cz = 1.0 / max(0.14, uv.y - horizon + 0.14);
+    vec2 cuv = vec2((uv.x - 0.5) * aspect * cz * 0.95 + u_time * 0.055, cz * 1.15);
+    float warp = fbm(cuv * 0.55 + vec2(3.1, 1.7));
+    float d = fbm(cuv + (warp - 0.5) * vec2(1.4, 0.9));
+    float cMask = smoothstep(0.45, 0.63, d);
+    float dSun = fbm(cuv + vec2(-0.14, 0.16) + (warp - 0.5) * vec2(1.4, 0.9));
+    float light = clamp((d - dSun) * 5.0 + 0.65, 0.0, 1.0);
+
+    vec3 cShadow = mix(mix(vec3(0.75, 0.83, 0.91), vec3(0.84, 0.60, 0.54), isGold), vec3(0.18, 0.26, 0.38), isDusk);
+    vec3 cLit    = mix(mix(vec3(1.0, 1.0, 0.995), vec3(1.0, 0.92, 0.80), isGold), vec3(0.58, 0.68, 0.80), isDusk);
+    vec3 cloudCol = mix(cShadow, cLit, light);
+
+    float hFade = smoothstep(0.0, 0.16, skyT);
+    col = mix(col, cloudCol, cMask * hFade * (0.94 - isDusk * 0.25));
+  }
+
+  float mx = (uv.x - 0.5) * aspect * 1.35 + u_time * 0.024;
+  float mBase = ridged(vec2(mx * 1.15, 2.3));
+  float mDetail = noise(vec2(mx * 6.5, 0.9)) * 0.12;
+  float env = 0.38 + 0.62 * (0.5 + 0.5 * cos(mx * 1.55 - 0.35));
+  float mH = horizon + 0.018 + (mBase + mDetail) * (0.088 + 0.085 * env);
+
+  if (uv.y < mH && uv.y >= horizon - 0.01) {
+    float relH = clamp((uv.y - horizon) / max(0.01, mH - horizon), 0.0, 1.0);
+    vec2 flankUV = vec2(mx * 5.5 + (uv.y - horizon) * 14.0, (uv.y - horizon) * 26.0 - mx * 3.0);
+    float ridge2D = fbm(flankUV);
+    float ridge2DSun = fbm(flankUV + vec2(-0.22, 0.18));
+    float facetLight = clamp((ridge2D - ridge2DSun) * 4.6 + 0.52 + (relH - 0.3) * 0.24, 0.0, 1.0);
+
+    float snowMask = smoothstep(0.30, 0.64, relH + (ridge2D - 0.48) * 0.52);
+
+    vec3 rSh = mix(mix(vec3(0.24, 0.38, 0.54), vec3(0.35, 0.32, 0.44), isGold), vec3(0.11, 0.17, 0.28), isDusk);
+    vec3 rLt = mix(mix(vec3(0.46, 0.60, 0.73), vec3(0.62, 0.52, 0.56), isGold), vec3(0.24, 0.34, 0.48), isDusk);
+    vec3 sSh = mix(mix(vec3(0.66, 0.78, 0.89), vec3(0.84, 0.74, 0.72), isGold), vec3(0.36, 0.46, 0.60), isDusk);
+    vec3 sLt = mix(mix(vec3(0.97, 0.99, 1.00), vec3(1.00, 0.91, 0.80), isGold), vec3(0.68, 0.78, 0.90), isDusk);
+
+    vec3 rockCol = mix(rSh, rLt, facetLight);
+    vec3 snowCol = mix(sSh, sLt, clamp(facetLight + 0.14, 0.0, 1.0));
+    vec3 mCol = mix(rockCol, snowCol, snowMask);
+
+    float haze = smoothstep(0.52, 0.0, relH) * 0.42;
+    mCol = mix(mCol, skyH * 0.92, haze);
+    col = mix(col, mCol, smoothstep(mH, mH - 0.003, uv.y));
+  }
+
+  float tx = (uv.x - 0.5) * aspect * 4.5 + u_time * 0.11;
+  float tClust = smoothstep(0.30, 0.66, noise(vec2(tx * 0.55, 4.1)));
+  float tJag = noise(vec2(tx * 28.0, 1.0)) * 0.5 + noise(vec2(tx * 62.0, 3.0)) * 0.5;
+  float tH = horizon + tClust * (0.012 + tJag * 0.022);
+  if (uv.y < tH && uv.y >= horizon - 0.004) {
+    vec3 tDark = mix(mix(vec3(0.11, 0.22, 0.16), vec3(0.16, 0.19, 0.14), isGold), vec3(0.05, 0.10, 0.11), isDusk);
+    vec3 tLit  = mix(mix(vec3(0.20, 0.32, 0.23), vec3(0.28, 0.29, 0.19), isGold), vec3(0.10, 0.17, 0.18), isDusk);
+    col = mix(col, mix(tDark, tLit, tJag), smoothstep(tH, tH - 0.002, uv.y));
+  }
+
+  if (uv.y < horizon) {
+    float dy = max(0.008, horizon - uv.y);
+    float gz = 0.20 / dy;
+    vec2 guv = vec2((uv.x - 0.5) * aspect * gz + u_time * 0.58, gz * 0.85);
+
+    float macro = fbm(guv * 0.42);
+    float detail = fbm(vec2(guv.x * 2.8, guv.y * 5.2));
+    float blades = noise(vec2(guv.x * 16.0, guv.y * 28.0));
+
+    vec3 gDeep = mix(mix(vec3(0.26, 0.37, 0.24), vec3(0.26, 0.28, 0.18), isGold), vec3(0.08, 0.14, 0.13), isDusk);
+    vec3 gMid  = mix(mix(vec3(0.46, 0.55, 0.32), vec3(0.49, 0.46, 0.25), isGold), vec3(0.14, 0.22, 0.20), isDusk);
+    vec3 gSun  = mix(mix(vec3(0.64, 0.70, 0.40), vec3(0.74, 0.62, 0.32), isGold), vec3(0.21, 0.31, 0.28), isDusk);
+
+    vec3 gCol = mix(gDeep, gMid, smoothstep(0.25, 0.72, macro));
+    gCol = mix(gCol, gSun, smoothstep(0.45, 0.85, detail * 0.7 + macro * 0.4));
+    gCol *= 0.88 + 0.24 * blades;
+
+    float distHaze = exp(-dy * 18.0) * 0.46;
+    vec3 gHaze = mix(mix(vec3(0.66, 0.74, 0.58), vec3(0.78, 0.68, 0.50), isGold), vec3(0.22, 0.30, 0.34), isDusk);
+    gCol = mix(gCol, gHaze, distHaze);
+    gCol *= mix(0.74, 1.0, smoothstep(0.12, 0.32, uv.y));
+    col = gCol;
+  }
+
+  col = aces(col * 1.04);
+  col = pow(col, vec3(0.95));
+
+  gl_FragColor = vec4(col, 1.0);
 }
-
-interface SceneData {
-  clouds: CloudSpec[];
-  farPeaks: PeakSpec[];
-  midPeaks: PeakSpec[];
-  horizonTrees: TreeSpec[];
-  nearTrees: TreeSpec[];
-  droplets: DropletSpec[];
-  streaks: Array<{ x: number; yPct: number; w: number; h: number }>;
-}
-
-function buildSceneData(): SceneData {
-  const rand = mulberry32(42197);
-
-  const clouds: CloudSpec[] = [];
-  for (let i = 0; i < 16; i++) {
-    const puffCount = 4 + Math.floor(rand() * 4);
-    const puffs: Array<{ dx: number; dy: number; r: number }> = [];
-    for (let p = 0; p < puffCount; p++) {
-      const t = p / Math.max(1, puffCount - 1) - 0.5;
-      puffs.push({
-        dx: t * 115 + (rand() - 0.5) * 24,
-        dy: -Math.cos(t * Math.PI) * 18 + (rand() - 0.5) * 10,
-        r: 22 + (1 - Math.abs(t)) * 28 + rand() * 14,
-      });
-    }
-    clouds.push({
-      x: i * 165 + rand() * 90,
-      y: 0.1 + rand() * 0.34,
-      scale: 0.65 + rand() * 0.85,
-      puffs,
-    });
-  }
-
-  const farPeaks: PeakSpec[] = [];
-  let px = 0;
-  while (px < 2400) {
-    const w = 220 + rand() * 240;
-    farPeaks.push({
-      x: px,
-      height: 0.17 + rand() * 0.15,
-      width: w,
-      ridgeOffset: (rand() - 0.5) * 0.18,
-      snowLine: 0.42 + rand() * 0.16,
-    });
-    px += w * 0.56;
-  }
-
-  const midPeaks: PeakSpec[] = [];
-  let mx = 40;
-  while (mx < 2400) {
-    const w = 180 + rand() * 200;
-    midPeaks.push({
-      x: mx,
-      height: 0.1 + rand() * 0.1,
-      width: w,
-      ridgeOffset: (rand() - 0.5) * 0.2,
-      snowLine: 0.3,
-    });
-    mx += w * 0.62;
-  }
-
-  const horizonTrees: TreeSpec[] = [];
-  for (let i = 0; i < 190; i++) {
-    horizonTrees.push({
-      x: (i / 190) * 2400 + (rand() - 0.5) * 14,
-      height: 12 + rand() * 24,
-      width: 5 + rand() * 7,
-      tiers: 3,
-      depth: 0.5 + rand() * 0.5,
-    });
-  }
-
-  const nearTrees: TreeSpec[] = [];
-  let tx = 80;
-  while (tx < 3200) {
-    const cluster = 1 + Math.floor(rand() * 3);
-    for (let c = 0; c < cluster; c++) {
-      nearTrees.push({
-        x: tx + c * (38 + rand() * 32),
-        height: 95 + rand() * 140,
-        width: 34 + rand() * 38,
-        tiers: 4 + Math.floor(rand() * 2),
-        depth: 0.75 + rand() * 0.25,
-      });
-    }
-    tx += 260 + rand() * 440;
-  }
-
-  const droplets: DropletSpec[] = [];
-  for (let i = 0; i < 72; i++) {
-    const angle = rand() * Math.PI * 2;
-    const dist = Math.sqrt(rand());
-    droplets.push({
-      xPct: 0.5 + Math.cos(angle) * dist * 0.2,
-      yPct: 0.08 + Math.abs(Math.sin(angle)) * dist * 0.14,
-      r: 0.8 + rand() * 2.1,
-      alpha: 0.35 + rand() * 0.65,
-    });
-  }
-
-  const streaks: Array<{ x: number; yPct: number; w: number; h: number }> = [];
-  for (let i = 0; i < 42; i++) {
-    streaks.push({
-      x: rand() * 2400,
-      yPct: 0.65 + rand() * 0.22,
-      w: 70 + rand() * 160,
-      h: 2 + rand() * 5,
-    });
-  }
-
-  return {
-    clouds,
-    farPeaks,
-    midPeaks,
-    horizonTrees,
-    nearTrees,
-    droplets,
-    streaks,
-  };
-}
-
-function drawPineTree(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  baseY: number,
-  width: number,
-  height: number,
-  tiers: number,
-  color: string
-) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(x, baseY - height);
-  for (let i = 0; i < tiers; i++) {
-    const t1 = (i + 1) / tiers;
-    const tierW = width * (0.28 + t1 * 0.72);
-    const notchW = tierW * 0.45;
-    const yBottom = baseY - height * (1 - t1) - (i < tiers - 1 ? height * 0.06 : 0);
-    ctx.lineTo(x + tierW * 0.5, yBottom);
-    if (i < tiers - 1) {
-      ctx.lineTo(x + notchW * 0.5, yBottom - height * 0.04);
-    } else {
-      ctx.lineTo(x + width * 0.1, baseY);
-      ctx.lineTo(x - width * 0.1, baseY);
-    }
-  }
-  for (let i = tiers - 1; i >= 0; i--) {
-    const t1 = (i + 1) / tiers;
-    const tierW = width * (0.28 + t1 * 0.72);
-    const notchW = tierW * 0.45;
-    const yBottom = baseY - height * (1 - t1) - (i < tiers - 1 ? height * 0.06 : 0);
-    if (i < tiers - 1) {
-      ctx.lineTo(x - notchW * 0.5, yBottom - height * 0.04);
-    }
-    ctx.lineTo(x - tierW * 0.5, yBottom);
-  }
-  ctx.closePath();
-  ctx.fill();
-}
+`;
 
 export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProps>(
   function TrainWindowHero(
@@ -349,14 +246,15 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
       navItems = DEFAULT_NAV_ITEMS,
       ctaLabel = "Get Started",
       badgeText = "12K+ already on board",
-      headline = "Find Calm in a Constantly\nConnected World",
+      headline = "Find Calm in a Restless\nDigital World",
       subheadline = "Step away from endless feeds, alerts, and daily interruptions.\nReclaim your attention and build work that truly matters.",
       emailPlaceholder = "Enter your email",
       submitLabel = "Join Waitlist",
       atmosphere = "daylight",
       speed = 1,
       cabinSway = true,
-      videoSrc,
+      showCabinFrame = true,
+      videoSrc = DEFAULT_SCENIC_VIDEO_URL,
       videoPoster,
       onSubscribe,
       onCtaClick,
@@ -372,17 +270,44 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
 
     const containerRef = useRef<HTMLElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const videoRef = useRef<HTMLVideoElement | null>(null);
 
-    const [bounds, setBounds] = useState({ width: 1200, height: 740 });
+    const [bounds, setBounds] = useState({ width: 1200, height: 760 });
+    const [videoFailed, setVideoFailed] = useState(false);
     const [email, setEmail] = useState("");
     const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
     const [errorMessage, setErrorMessage] = useState("");
     const [activeNav, setActiveNav] = useState<string>("");
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    const sceneData = useMemo(() => buildSceneData(), []);
-    const palette = PALETTES[atmosphere] ?? PALETTES.daylight;
+    const trimmedVideoSrc = (videoSrc ?? "").trim();
+    const useVideo = Boolean(trimmedVideoSrc) && !videoFailed;
     const safeSpeed = Number.isFinite(speed) ? Math.max(0, Math.min(3, speed)) : 1;
+    const modeValue =
+      atmosphere === "dusk" ? 2.0 : atmosphere === "golden-hour" ? 1.0 : 0.0;
+    const isLightInk = atmosphere === "dusk";
+
+    // Reset videoFailed when videoSrc changes
+    useEffect(() => {
+      setVideoFailed(false);
+    }, [trimmedVideoSrc]);
+
+    // Sync video playbackRate and pause/play state with speed & reduced motion
+    useEffect(() => {
+      const vid = videoRef.current;
+      if (!vid || !useVideo) return;
+      if (shouldReduceMotion || safeSpeed === 0) {
+        vid.pause();
+      } else {
+        vid.playbackRate = Math.max(0.25, Math.min(3, safeSpeed));
+        const p = vid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            // Autoplay might be deferred until user interaction
+          });
+        }
+      }
+    }, [safeSpeed, shouldReduceMotion, useVideo, trimmedVideoSrc]);
 
     const setMergedRef = useCallback(
       (node: HTMLElement | null) => {
@@ -416,247 +341,98 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
       return () => observer.disconnect();
     }, []);
 
+    // Fallback WebGL GLSL alpine shader when no videoSrc is set or video fails to load
     useEffect(() => {
-      if (videoSrc) return;
+      if (useVideo) return;
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const W = bounds.width;
-      const H = bounds.height;
-      canvas.width = Math.max(1, Math.floor(W * dpr));
-      canvas.height = Math.max(1, Math.floor(H * dpr));
+      const gl = canvas.getContext("webgl", {
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+      });
+      if (!gl) return;
+
+      const compileShader = (type: number, source: string) => {
+        const shader = gl.createShader(type);
+        if (!shader) return null;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      };
+
+      const vShader = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER);
+      const fShader = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+      if (!vShader || !fShader) return;
+
+      const program = gl.createProgram();
+      if (!program) return;
+      gl.attachShader(program, vShader);
+      gl.attachShader(program, fShader);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+
+      gl.useProgram(program);
+
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+        gl.STATIC_DRAW
+      );
+
+      const posLoc = gl.getAttribLocation(program, "a_pos");
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const resLoc = gl.getUniformLocation(program, "u_res");
+      const timeLoc = gl.getUniformLocation(program, "u_time");
+      const modeLoc = gl.getUniformLocation(program, "u_mode");
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const cw = Math.max(1, Math.floor(bounds.width * dpr));
+      const ch = Math.max(1, Math.floor(bounds.height * dpr));
+      canvas.width = cw;
+      canvas.height = ch;
+      gl.viewport(0, 0, cw, ch);
 
       let rafId = 0;
       let lastTime = performance.now();
-      let elapsed = 0;
+      let elapsed = 2.4;
 
-      const renderFrame = (now: number) => {
+      const draw = (now: number) => {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
 
         const effectiveSpeed = shouldReduceMotion ? 0 : safeSpeed;
         elapsed += dt * effectiveSpeed;
 
-        ctx.save();
-        ctx.scale(dpr, dpr);
-
-        const horizonY = H * 0.625;
-
-        // 1. Sky gradient
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-        skyGrad.addColorStop(0, palette.skyStops[0]);
-        skyGrad.addColorStop(0.35, palette.skyStops[1]);
-        skyGrad.addColorStop(0.75, palette.skyStops[2]);
-        skyGrad.addColorStop(1, palette.skyStops[3]);
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, horizonY + 4);
-
-        // 2. Drifting cumulus clouds
-        const cloudTile = 2640;
-        const cloudOffset = (((elapsed * 9) % cloudTile) + cloudTile) % cloudTile;
-        for (let rep = -1; rep <= 1; rep++) {
-          for (let i = 0; i < sceneData.clouds.length; i++) {
-            const c = sceneData.clouds[i];
-            const cx = c.x - cloudOffset + rep * cloudTile;
-            if (cx < -260 || cx > W + 260) continue;
-            const cy = c.y * H;
-
-            for (let p = 0; p < c.puffs.length; p++) {
-              const puff = c.puffs[p];
-              const px = cx + puff.dx * c.scale;
-              const py = cy + puff.dy * c.scale;
-              const pr = puff.r * c.scale;
-              const grad = ctx.createRadialGradient(
-                px - pr * 0.2,
-                py - pr * 0.25,
-                pr * 0.1,
-                px,
-                py,
-                pr
-              );
-              grad.addColorStop(0, palette.cloudTop);
-              grad.addColorStop(0.75, palette.cloudBottom);
-              grad.addColorStop(1, "rgba(255,255,255,0)");
-              ctx.fillStyle = grad;
-              ctx.beginPath();
-              ctx.arc(px, py, pr, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
-
-        // 3. Far snow-capped alpine mountain range
-        const peakTile = 2400;
-        const farOffset = (((elapsed * 18) % peakTile) + peakTile) % peakTile;
-        for (let rep = -1; rep <= 1; rep++) {
-          for (let i = 0; i < sceneData.farPeaks.length; i++) {
-            const pk = sceneData.farPeaks[i];
-            const baseX = pk.x - farOffset + rep * peakTile;
-            if (baseX + pk.width < -100 || baseX - pk.width > W + 100) continue;
-            const peakH = pk.height * H;
-            const peakX = baseX + pk.width * (0.5 + pk.ridgeOffset);
-            const peakY = horizonY - peakH;
-
-            ctx.fillStyle = palette.mountainShadow;
-            ctx.beginPath();
-            ctx.moveTo(baseX, horizonY + 2);
-            ctx.lineTo(peakX, peakY);
-            ctx.lineTo(baseX + pk.width, horizonY + 2);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = palette.mountainFar;
-            ctx.beginPath();
-            ctx.moveTo(baseX, horizonY + 2);
-            ctx.lineTo(peakX, peakY);
-            ctx.lineTo(baseX + pk.width * 0.52, horizonY + 2);
-            ctx.closePath();
-            ctx.fill();
-
-            const snowY = peakY + peakH * pk.snowLine;
-            const snowLeftX = peakX - (peakX - baseX) * pk.snowLine;
-            const snowRightX = peakX + (baseX + pk.width - peakX) * pk.snowLine;
-            ctx.fillStyle = palette.mountainSnow;
-            ctx.beginPath();
-            ctx.moveTo(peakX, peakY);
-            ctx.lineTo(snowRightX, snowY);
-            ctx.lineTo(peakX + (snowRightX - peakX) * 0.35, snowY - peakH * 0.08);
-            ctx.lineTo(peakX + (snowLeftX - peakX) * 0.12, snowY + peakH * 0.05);
-            ctx.lineTo(snowLeftX, snowY);
-            ctx.closePath();
-            ctx.fill();
-          }
-        }
-
-        const mistGrad = ctx.createLinearGradient(0, horizonY - H * 0.12, 0, horizonY + 8);
-        mistGrad.addColorStop(0, "rgba(255,255,255,0)");
-        mistGrad.addColorStop(1, palette.mountainMist);
-        ctx.fillStyle = mistGrad;
-        ctx.fillRect(0, horizonY - H * 0.12, W, H * 0.13 + 8);
-
-        // 4. Mid foothills
-        const midOffset = (((elapsed * 34) % peakTile) + peakTile) % peakTile;
-        ctx.fillStyle = palette.foothill;
-        ctx.beginPath();
-        ctx.moveTo(0, horizonY + 12);
-        for (let rep = -1; rep <= 1; rep++) {
-          for (let i = 0; i < sceneData.midPeaks.length; i++) {
-            const mp = sceneData.midPeaks[i];
-            const bx = mp.x - midOffset + rep * peakTile;
-            if (bx + mp.width < -80 || bx > W + 80) continue;
-            ctx.lineTo(bx, horizonY + 4);
-            ctx.lineTo(bx + mp.width * 0.5, horizonY - mp.height * H * 0.45);
-            ctx.lineTo(bx + mp.width, horizonY + 4);
-          }
-        }
-        ctx.lineTo(W, horizonY + 12);
-        ctx.closePath();
-        ctx.fill();
-
-        // 5. Distant treeline silhouette
-        const hTreeOffset = (((elapsed * 58) % peakTile) + peakTile) % peakTile;
-        for (let rep = -1; rep <= 1; rep++) {
-          for (let i = 0; i < sceneData.horizonTrees.length; i++) {
-            const tr = sceneData.horizonTrees[i];
-            const tx = tr.x - hTreeOffset + rep * peakTile;
-            if (tx < -24 || tx > W + 24) continue;
-            drawPineTree(
-              ctx,
-              tx,
-              horizonY + 8,
-              tr.width,
-              tr.height,
-              tr.tiers,
-              palette.pineMid
-            );
-          }
-        }
-
-        // 6. Sunlit rolling alpine meadow
-        const meadowGrad = ctx.createLinearGradient(0, horizonY, 0, H);
-        meadowGrad.addColorStop(0, palette.meadowTop);
-        meadowGrad.addColorStop(0.35, palette.meadowMid);
-        meadowGrad.addColorStop(0.8, palette.meadowDeep);
-        meadowGrad.addColorStop(1, palette.pineNear);
-        ctx.fillStyle = meadowGrad;
-        ctx.fillRect(0, horizonY + 2, W, H - horizonY);
-
-        const streakOffset = (((elapsed * 185) % peakTile) + peakTile) % peakTile;
-        ctx.fillStyle = palette.meadowStreak;
-        for (let rep = -1; rep <= 1; rep++) {
-          for (let i = 0; i < sceneData.streaks.length; i++) {
-            const st = sceneData.streaks[i];
-            const sx = st.x - streakOffset + rep * peakTile;
-            if (sx + st.w < -20 || sx > W + 20) continue;
-            ctx.beginPath();
-            ctx.ellipse(sx, st.yPct * H, st.w * 0.5, st.h, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // 7. Foreground passing evergreen trees with horizontal motion-blur trail
-        const nearTile = 3200;
-        const nearOffset = (((elapsed * 470) % nearTile) + nearTile) % nearTile;
-        const blurStretch = Math.min(26, effectiveSpeed * 12);
-        for (let rep = -1; rep <= 1; rep++) {
-          for (let i = 0; i < sceneData.nearTrees.length; i++) {
-            const tr = sceneData.nearTrees[i];
-            const tx = tr.x - nearOffset + rep * nearTile;
-            if (tx < -120 || tx > W + 120) continue;
-            const baseY = H * 0.86;
-            const treeH = tr.height * (H / 740);
-            const treeW = tr.width * (H / 740);
-
-            if (blurStretch > 2) {
-              ctx.globalAlpha = 0.16;
-              drawPineTree(
-                ctx,
-                tx + blurStretch * 1.35,
-                baseY,
-                treeW * 1.15,
-                treeH,
-                tr.tiers,
-                palette.pineNear
-              );
-              ctx.globalAlpha = 0.28;
-              drawPineTree(
-                ctx,
-                tx + blurStretch * 0.65,
-                baseY,
-                treeW * 1.08,
-                treeH,
-                tr.tiers,
-                palette.pineNear
-              );
-              ctx.globalAlpha = 0.88;
-            }
-            drawPineTree(ctx, tx, baseY, treeW, treeH, tr.tiers, palette.pineNear);
-            ctx.globalAlpha = 1;
-          }
-        }
-
-        // 8. Subtle glass condensation droplets near upper-center window
-        for (let i = 0; i < sceneData.droplets.length; i++) {
-          const drop = sceneData.droplets[i];
-          ctx.fillStyle = `rgba(255, 255, 255, ${(drop.alpha * palette.dropletAlpha).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(drop.xPct * W, drop.yPct * H, drop.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.restore();
+        gl.uniform2f(resLoc, cw, ch);
+        gl.uniform1f(timeLoc, elapsed);
+        gl.uniform1f(modeLoc, modeValue);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
         if (!shouldReduceMotion && safeSpeed > 0) {
-          rafId = requestAnimationFrame(renderFrame);
+          rafId = requestAnimationFrame(draw);
         }
       };
 
-      rafId = requestAnimationFrame(renderFrame);
-      return () => cancelAnimationFrame(rafId);
-    }, [bounds.width, bounds.height, palette, safeSpeed, sceneData, shouldReduceMotion, videoSrc]);
+      rafId = requestAnimationFrame(draw);
+
+      return () => {
+        cancelAnimationFrame(rafId);
+        gl.deleteBuffer(buffer);
+        gl.deleteProgram(program);
+        gl.deleteShader(vShader);
+        gl.deleteShader(fShader);
+      };
+    }, [bounds.width, bounds.height, modeValue, safeSpeed, shouldReduceMotion, useVideo]);
 
     const geom = useMemo(() => {
       const W = bounds.width;
@@ -684,19 +460,19 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
 
       const cw = W * 0.635;
       const cx = (W - cw) / 2;
-      const cy = H * 0.03;
-      const ch = H * 0.76;
-      const cr = Math.min(cw, ch) * 0.11;
-      const pillarW = Math.max(36, W * 0.052);
-      const sideY = H * 0.072;
-      const sideH = H * 0.715;
-      const sideR = cr * 0.82;
+      const cy = H * 0.025;
+      const ch = H * 0.765;
+      const cr = Math.min(cw, ch) * 0.115;
+      const pillarW = Math.max(40, W * 0.054);
+      const sideY = H * 0.07;
+      const sideH = H * 0.72;
+      const sideR = cr * 0.84;
 
       const lx = -W * 0.08;
       const lw = Math.max(40, cx - pillarW - lx);
       const rx = cx + cw + pillarW;
       const rw = Math.max(40, W * 1.08 - rx);
-      const railY = cy + ch + Math.max(14, H * 0.024);
+      const railY = cy + ch + Math.max(14, H * 0.022);
 
       return {
         isWide,
@@ -735,258 +511,314 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
 
     const headlineLines = headline.split("\n");
     const subheadlineLines = subheadline.split("\n");
-    const isLightInk = palette.headlineInk === "light";
-    const swayActive = cabinSway && !shouldReduceMotion && safeSpeed > 0;
+    const swayActive = showCabinFrame && cabinSway && !shouldReduceMotion && safeSpeed > 0;
+
+    const videoFilterStyle =
+      atmosphere === "golden-hour"
+        ? "sepia(0.28) saturate(1.22) brightness(1.02) contrast(1.04)"
+        : atmosphere === "dusk"
+        ? "brightness(0.58) contrast(1.12) saturate(0.85) hue-rotate(12deg)"
+        : "brightness(1.05) contrast(1.02)";
 
     return (
       <section
         ref={setMergedRef}
         aria-label={`${brandName} hero section`}
         className={cn(
-          "relative w-full min-h-[600px] sm:min-h-[680px] lg:min-h-[740px] overflow-hidden select-none bg-[#0b2328] dark:bg-[#07171b] text-zinc-900 dark:text-zinc-100 font-sans",
+          "relative w-full min-h-[620px] sm:min-h-[700px] lg:min-h-[760px] overflow-hidden select-none bg-[#071b20] dark:bg-[#051418] text-zinc-900 dark:text-zinc-100 font-sans",
           className
         )}
         {...rest}
       >
-        {/* Background Scenic Landscape (Procedural 60fps Canvas or Custom Video) */}
-        <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-          {videoSrc ? (
+        {/* Background Scenic Video (with Seamless WebGL Alpine Fallback) */}
+        <div
+          className="absolute inset-0 overflow-hidden"
+          style={{
+            background:
+              atmosphere === "dusk"
+                ? "linear-gradient(180deg, #0f1c38 0%, #3d5274 62%, #182825 100%)"
+                : atmosphere === "golden-hour"
+                ? "linear-gradient(180deg, #3e5380 0%, #e7aa7d 62%, #6d6938 100%)"
+                : "linear-gradient(180deg, #3477bf 0%, #c6dce6 62%, #6f864f 100%)",
+          }}
+          aria-hidden="true"
+        >
+          {useVideo ? (
             <video
-              src={videoSrc}
+              ref={videoRef}
+              key={trimmedVideoSrc}
+              src={trimmedVideoSrc}
               poster={videoPoster}
-              autoPlay={!shouldReduceMotion}
+              autoPlay={!shouldReduceMotion && safeSpeed > 0}
               loop
               muted
               playsInline
+              onError={() => setVideoFailed(true)}
+              style={{ filter: videoFilterStyle }}
               className="h-full w-full object-cover"
             />
           ) : (
             <canvas ref={canvasRef} className="block h-full w-full" />
           )}
 
+          {/* Soft atmospheric sky-lift scrim so dark typography stays crisp over any video */}
+          {useVideo && !isLightInk && (
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse 68% 48% at 50% 34%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.12) 55%, rgba(255,255,255,0) 100%)",
+              }}
+            />
+          )}
+
+          {/* Subtle glass specular reflection sheen */}
           <div
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "linear-gradient(122deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 28%, rgba(255,255,255,0) 48%, rgba(255,255,255,0.07) 66%, rgba(255,255,255,0) 85%)",
+                "linear-gradient(122deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 28%, rgba(255,255,255,0) 48%, rgba(255,255,255,0.06) 66%, rgba(255,255,255,0) 85%)",
             }}
           />
         </div>
 
-        {/* Vintage Train Cabin Interior Frame (Responsive SVG with Transparent Window Cutouts) */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          animate={
-            swayActive
-              ? {
-                  y: [0, -1.2, 0.7, -0.6, 0],
-                  rotate: [0, 0.06, -0.05, 0.03, 0],
-                }
-              : { y: 0, rotate: 0 }
-          }
-          transition={
-            swayActive
-              ? {
-                  duration: Math.max(1.8, 3.4 / Math.max(0.4, safeSpeed)),
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }
-              : { duration: 0.25 }
-          }
-        >
-          <svg
-            width={geom.W}
-            height={geom.H}
-            viewBox={`0 0 ${geom.W} ${geom.H}`}
-            className="block h-full w-full"
+        {/* Optional Vintage Train Cabin Interior Frame */}
+        {showCabinFrame && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            animate={
+              swayActive
+                ? {
+                    y: [0, -1.1, 0.6, -0.5, 0],
+                    rotate: [0, 0.05, -0.04, 0.02, 0],
+                  }
+                : { y: 0, rotate: 0 }
+            }
+            transition={
+              swayActive
+                ? {
+                    duration: Math.max(1.8, 3.4 / Math.max(0.4, safeSpeed)),
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }
+                : { duration: 0.25 }
+            }
           >
-            <defs>
-              <mask id={`cabin-mask-${uid}`}>
-                <rect x="0" y="0" width={geom.W} height={geom.H} fill="white" />
-                <rect
-                  x={geom.center.x}
-                  y={geom.center.y}
-                  width={geom.center.w}
-                  height={geom.center.h}
-                  rx={geom.center.r}
-                  ry={geom.center.r}
-                  fill="black"
-                />
-                {geom.left && (
-                  <rect
-                    x={geom.left.x}
-                    y={geom.left.y}
-                    width={geom.left.w}
-                    height={geom.left.h}
-                    rx={geom.left.r}
-                    ry={geom.left.r}
-                    fill="black"
-                  />
-                )}
-                {geom.right && (
-                  <rect
-                    x={geom.right.x}
-                    y={geom.right.y}
-                    width={geom.right.w}
-                    height={geom.right.h}
-                    rx={geom.right.r}
-                    ry={geom.right.r}
-                    fill="black"
-                  />
-                )}
-              </mask>
-
-              <linearGradient id={`wall-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#0a1f24" />
-                <stop offset="35%" stopColor="#163034" />
-                <stop offset="78%" stopColor="#0c262c" />
-                <stop offset="100%" stopColor="#06161b" />
-              </linearGradient>
-
-              <linearGradient id={`chrome-grad-${uid}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#4f5a64" />
-                <stop offset="22%" stopColor="#c9d1d9" />
-                <stop offset="48%" stopColor="#697580" />
-                <stop offset="75%" stopColor="#dce2e8" />
-                <stop offset="100%" stopColor="#3c4650" />
-              </linearGradient>
-
-              <linearGradient id={`rail-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#403737" />
-                <stop offset="24%" stopColor="#d2cbd0" />
-                <stop offset="52%" stopColor="#867f84" />
-                <stop offset="82%" stopColor="#49454b" />
-                <stop offset="100%" stopColor="#1a1f24" />
-              </linearGradient>
-
-              <linearGradient id={`seat-left-${uid}`} x1="0" y1="0" x2="1" y2="0.4">
-                <stop offset="0%" stopColor="#4b1a16" />
-                <stop offset="55%" stopColor="#943c26" />
-                <stop offset="86%" stopColor="#c76442" />
-                <stop offset="100%" stopColor="#7c2e1f" />
-              </linearGradient>
-
-              <linearGradient id={`seat-right-${uid}`} x1="1" y1="0" x2="0" y2="0.4">
-                <stop offset="0%" stopColor="#5c201a" />
-                <stop offset="55%" stopColor="#a7462d" />
-                <stop offset="86%" stopColor="#d16c49" />
-                <stop offset="100%" stopColor="#772c1e" />
-              </linearGradient>
-            </defs>
-
-            <rect
-              x="0"
-              y="0"
+            <svg
               width={geom.W}
               height={geom.H}
-              fill={`url(#wall-grad-${uid})`}
-              mask={`url(#cabin-mask-${uid})`}
-            />
+              viewBox={`0 0 ${geom.W} ${geom.H}`}
+              className="block h-full w-full"
+            >
+              <defs>
+                <mask id={`cabin-mask-${uid}`}>
+                  <rect x="0" y="0" width={geom.W} height={geom.H} fill="white" />
+                  <rect
+                    x={geom.center.x}
+                    y={geom.center.y}
+                    width={geom.center.w}
+                    height={geom.center.h}
+                    rx={geom.center.r}
+                    ry={geom.center.r}
+                    fill="black"
+                  />
+                  {geom.left && (
+                    <rect
+                      x={geom.left.x}
+                      y={geom.left.y}
+                      width={geom.left.w}
+                      height={geom.left.h}
+                      rx={geom.left.r}
+                      ry={geom.left.r}
+                      fill="black"
+                    />
+                  )}
+                  {geom.right && (
+                    <rect
+                      x={geom.right.x}
+                      y={geom.right.y}
+                      width={geom.right.w}
+                      height={geom.right.h}
+                      rx={geom.right.r}
+                      ry={geom.right.r}
+                      fill="black"
+                    />
+                  )}
+                </mask>
 
-            {[geom.center, geom.left, geom.right].map((win, idx) =>
-              win ? (
+                <linearGradient id={`wall-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#07191e" />
+                  <stop offset="28%" stopColor="#142d31" />
+                  <stop offset="68%" stopColor="#183235" />
+                  <stop offset="82%" stopColor="#0a2429" />
+                  <stop offset="100%" stopColor="#04151a" />
+                </linearGradient>
+
+                <radialGradient id={`wall-glow-${uid}`} cx="0.5" cy="0.88" r="0.6">
+                  <stop offset="0%" stopColor="#1f4c52" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#04151a" stopOpacity="0" />
+                </radialGradient>
+
+                <linearGradient id={`chrome-grad-${uid}`} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#3c464f" />
+                  <stop offset="20%" stopColor="#d5dce3" />
+                  <stop offset="44%" stopColor="#6b7682" />
+                  <stop offset="68%" stopColor="#e4e8ec" />
+                  <stop offset="86%" stopColor="#535d68" />
+                  <stop offset="100%" stopColor="#2c353e" />
+                </linearGradient>
+
+                <linearGradient id={`rail-grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#3b2f2c" />
+                  <stop offset="22%" stopColor="#d8cfd0" />
+                  <stop offset="48%" stopColor="#9b8a85" />
+                  <stop offset="78%" stopColor="#524645" />
+                  <stop offset="100%" stopColor="#171e22" />
+                </linearGradient>
+
+                <linearGradient id={`seat-left-${uid}`} x1="0" y1="0" x2="1" y2="0.3">
+                  <stop offset="0%" stopColor="#3e1514" />
+                  <stop offset="55%" stopColor="#8b3722" />
+                  <stop offset="88%" stopColor="#cc6742" />
+                  <stop offset="100%" stopColor="#6b2619" />
+                </linearGradient>
+
+                <linearGradient id={`seat-right-${uid}`} x1="1" y1="0" x2="0" y2="0.3">
+                  <stop offset="0%" stopColor="#4e1b18" />
+                  <stop offset="55%" stopColor="#a2432a" />
+                  <stop offset="88%" stopColor="#d9714b" />
+                  <stop offset="100%" stopColor="#70281b" />
+                </linearGradient>
+              </defs>
+
+              <rect
+                x="0"
+                y="0"
+                width={geom.W}
+                height={geom.H}
+                fill={`url(#wall-grad-${uid})`}
+                mask={`url(#cabin-mask-${uid})`}
+              />
+              <rect
+                x="0"
+                y="0"
+                width={geom.W}
+                height={geom.H}
+                fill={`url(#wall-glow-${uid})`}
+                mask={`url(#cabin-mask-${uid})`}
+              />
+
+              {[geom.center, geom.left, geom.right].map((win, idx) =>
+                win ? (
+                  <g key={idx}>
+                    <rect
+                      x={win.x - 11}
+                      y={win.y - 11}
+                      width={win.w + 22}
+                      height={win.h + 22}
+                      rx={win.r + 10}
+                      ry={win.r + 10}
+                      fill="none"
+                      stroke="#081317"
+                      strokeWidth="7"
+                    />
+                    <rect
+                      x={win.x - 5.5}
+                      y={win.y - 5.5}
+                      width={win.w + 11}
+                      height={win.h + 11}
+                      rx={win.r + 5}
+                      ry={win.r + 5}
+                      fill="none"
+                      stroke={`url(#chrome-grad-${uid})`}
+                      strokeWidth="10"
+                    />
+                    <rect
+                      x={win.x}
+                      y={win.y}
+                      width={win.w}
+                      height={win.h}
+                      rx={win.r}
+                      ry={win.r}
+                      fill="none"
+                      stroke="#11191e"
+                      strokeWidth="5.5"
+                    />
+                    <rect
+                      x={win.x + 2.5}
+                      y={win.y + 2.5}
+                      width={Math.max(0, win.w - 5)}
+                      height={Math.max(0, win.h - 5)}
+                      rx={Math.max(0, win.r - 2)}
+                      ry={Math.max(0, win.r - 2)}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.28)"
+                      strokeWidth="1.2"
+                    />
+                  </g>
+                ) : null
+              )}
+
+              <rect
+                x="0"
+                y={geom.railY}
+                width={geom.W}
+                height={geom.railH}
+                fill={`url(#rail-grad-${uid})`}
+              />
+              <line
+                x1="0"
+                y1={geom.railY + 1}
+                x2={geom.W}
+                y2={geom.railY + 1}
+                stroke="rgba(255,255,255,0.45)"
+                strokeWidth="1"
+              />
+              <rect
+                x="0"
+                y={geom.railY + geom.railH}
+                width={geom.W}
+                height="9"
+                fill="rgba(0,0,0,0.36)"
+              />
+              {rivetPositions.map((rx, idx) => (
                 <g key={idx}>
-                  <rect
-                    x={win.x - 10}
-                    y={win.y - 10}
-                    width={win.w + 20}
-                    height={win.h + 20}
-                    rx={win.r + 9}
-                    ry={win.r + 9}
-                    fill="none"
-                    stroke="#091317"
-                    strokeWidth="6"
+                  <circle
+                    cx={rx}
+                    cy={geom.railY + geom.railH * 0.52}
+                    r="2.4"
+                    fill="#262428"
                   />
-                  <rect
-                    x={win.x - 5}
-                    y={win.y - 5}
-                    width={win.w + 10}
-                    height={win.h + 10}
-                    rx={win.r + 4}
-                    ry={win.r + 4}
-                    fill="none"
-                    stroke={`url(#chrome-grad-${uid})`}
-                    strokeWidth="9"
-                  />
-                  <rect
-                    x={win.x}
-                    y={win.y}
-                    width={win.w}
-                    height={win.h}
-                    rx={win.r}
-                    ry={win.r}
-                    fill="none"
-                    stroke="#111920"
-                    strokeWidth="4.5"
-                  />
-                  <rect
-                    x={win.x + 2.5}
-                    y={win.y + 2.5}
-                    width={Math.max(0, win.w - 5)}
-                    height={Math.max(0, win.h - 5)}
-                    rx={Math.max(0, win.r - 2)}
-                    ry={Math.max(0, win.r - 2)}
-                    fill="none"
-                    stroke="rgba(255,255,255,0.28)"
-                    strokeWidth="1.2"
+                  <circle
+                    cx={rx - 0.6}
+                    cy={geom.railY + geom.railH * 0.48}
+                    r="0.9"
+                    fill="rgba(255,255,255,0.45)"
                   />
                 </g>
-              ) : null
-            )}
+              ))}
 
-            <rect
-              x="0"
-              y={geom.railY}
-              width={geom.W}
-              height={geom.railH}
-              fill={`url(#rail-grad-${uid})`}
-            />
-            <line
-              x1="0"
-              y1={geom.railY + 1}
-              x2={geom.W}
-              y2={geom.railY + 1}
-              stroke="rgba(255,255,255,0.45)"
-              strokeWidth="1"
-            />
-            {rivetPositions.map((rx, idx) => (
-              <g key={idx}>
-                <circle
-                  cx={rx}
-                  cy={geom.railY + geom.railH * 0.52}
-                  r="2.4"
-                  fill="#2a2d33"
-                />
-                <circle
-                  cx={rx - 0.6}
-                  cy={geom.railY + geom.railH * 0.48}
-                  r="1"
-                  fill="rgba(255,255,255,0.45)"
-                />
-              </g>
-            ))}
-
-            {geom.isWide && (
-              <>
-                <path
-                  d={`M -10 ${geom.H + 10} L -10 ${geom.H * 0.6} Q ${geom.W * 0.015} ${geom.H * 0.59} ${geom.W * 0.032} ${geom.H * 0.66} L ${geom.W * 0.072} ${geom.H + 10} Z`}
-                  fill={`url(#seat-left-${uid})`}
-                />
-                <path
-                  d={`M ${geom.W + 10} ${geom.H + 10} L ${geom.W + 10} ${geom.H * 0.55} Q ${geom.W * 0.985} ${geom.H * 0.545} ${geom.W * 0.962} ${geom.H * 0.62} L ${geom.W * 0.918} ${geom.H + 10} Z`}
-                  fill={`url(#seat-right-${uid})`}
-                />
-              </>
-            )}
-          </svg>
-        </motion.div>
+              {geom.isWide && (
+                <>
+                  <path
+                    d={`M -10 ${geom.H + 10} L -10 ${geom.H * 0.61} Q ${geom.W * 0.01} ${geom.H * 0.6} ${geom.W * 0.025} ${geom.H * 0.67} L ${geom.W * 0.056} ${geom.H + 10} Z`}
+                    fill={`url(#seat-left-${uid})`}
+                  />
+                  <path
+                    d={`M ${geom.W + 10} ${geom.H + 10} L ${geom.W + 10} ${geom.H * 0.56} Q ${geom.W * 0.99} ${geom.H * 0.555} ${geom.W * 0.972} ${geom.H * 0.63} L ${geom.W * 0.935} ${geom.H + 10} Z`}
+                    fill={`url(#seat-right-${uid})`}
+                  />
+                </>
+              )}
+            </svg>
+          </motion.div>
+        )}
 
         {/* Foreground Interactive UI Layer */}
-        <div className="relative z-10 flex h-full min-h-[600px] sm:min-h-[680px] lg:min-h-[740px] flex-col">
+        <div className="relative z-10 flex h-full min-h-[620px] sm:min-h-[700px] lg:min-h-[760px] flex-col">
           {/* Top Navigation Bar */}
-          <header className="flex w-full items-center justify-between px-5 pt-6 sm:px-9 sm:pt-7 lg:px-14">
-            {/* Brand Logo */}
+          <header className="flex w-full items-center justify-between px-6 pt-6 sm:px-10 sm:pt-8 lg:px-14">
             <a
               href="#top"
               onClick={(e) => {
@@ -1008,15 +840,14 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
                   fill="currentColor"
                 />
               </svg>
-              <span className="text-[15px] font-medium tracking-[-0.02em] drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+              <span className="text-[15.5px] font-medium tracking-[-0.02em] drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                 {brandName}
               </span>
             </a>
 
-            {/* Center Glassmorphic Navigation Pill (Desktop) */}
             <nav
               aria-label="Primary navigation"
-              className="hidden md:flex items-center gap-1 rounded-full border border-white/40 bg-white/15 px-3 py-1.5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.45)]"
+              className="hidden md:flex items-center gap-2 rounded-full border border-white/40 bg-white/15 px-4 py-1.5 backdrop-blur-md shadow-[0_6px_24px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.48)]"
             >
               {navItems.map((item) => {
                 const isActive = activeNav === item.label;
@@ -1032,8 +863,8 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
                     className={cn(
                       "rounded-full px-3.5 py-1 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80",
                       isActive
-                        ? "bg-white/20 text-white"
-                        : "text-white/92 hover:bg-white/12 hover:text-white"
+                        ? "bg-white/22 text-white"
+                        : "text-white/95 hover:bg-white/12 hover:text-white"
                     )}
                   >
                     {item.label}
@@ -1042,14 +873,13 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
               })}
             </nav>
 
-            {/* Right CTA Button + Mobile Menu Trigger */}
             <div className="flex items-center gap-2">
               <motion.button
                 type="button"
                 whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                 onClick={onCtaClick}
-                className="rounded-full border border-white/85 bg-gradient-to-b from-white to-zinc-100 dark:from-zinc-50 dark:to-zinc-200 px-4 py-1.5 text-[12.5px] font-medium text-zinc-900 shadow-[0_3px_14px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,1)] transition-shadow duration-150 hover:shadow-[0_5px_18px_rgba(0,0,0,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="rounded-full border border-white/90 bg-gradient-to-b from-white to-zinc-100 dark:from-zinc-50 dark:to-zinc-200 px-4 py-1.5 text-[12.5px] font-medium text-zinc-900 shadow-[0_3px_14px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,1)] transition-shadow duration-150 hover:shadow-[0_5px_18px_rgba(0,0,0,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 {ctaLabel}
               </motion.button>
@@ -1097,29 +927,27 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
           </AnimatePresence>
 
           {/* Center Window Hero Content */}
-          <div className="mx-auto flex w-full max-w-[660px] flex-1 flex-col items-center justify-center px-8 pb-24 pt-6 text-center sm:px-12 sm:pb-28">
-            {/* Social Proof Pill Badge */}
+          <div className="mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center justify-start px-8 pt-16 text-center sm:px-12 sm:pt-24 lg:pt-[104px]">
             {badgeText && (
               <motion.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="mb-4 inline-flex items-center rounded-full border border-white/30 bg-zinc-900/35 px-3.5 py-1 text-[11.5px] font-medium tracking-[0.01em] tabular-nums text-white/95 backdrop-blur-md shadow-[0_2px_10px_rgba(15,23,42,0.14)]"
+                className="mb-3.5 inline-flex items-center rounded-full border border-white/32 bg-zinc-900/38 px-3.5 py-1 text-[11.5px] font-medium tracking-[0.01em] tabular-nums text-white/95 backdrop-blur-md shadow-[0_2px_10px_rgba(15,23,42,0.14)]"
               >
                 {badgeText}
               </motion.div>
             )}
 
-            {/* Display Headline */}
             <motion.h1
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
-                "text-[34px] font-medium leading-[1.08] tracking-[-0.035em] sm:text-[46px] lg:text-[56px]",
+                "text-[30px] font-medium leading-[1.08] tracking-[-0.035em] sm:text-[42px] lg:text-[52px]",
                 isLightInk
-                  ? "bg-gradient-to-b from-white via-zinc-100 to-zinc-300 bg-clip-text text-transparent drop-shadow-[0_2px_16px_rgba(0,0,0,0.35)]"
-                  : "bg-gradient-to-r from-zinc-950 via-zinc-800 to-zinc-600 bg-clip-text text-transparent"
+                  ? "bg-gradient-to-b from-white via-zinc-100 to-zinc-300 bg-clip-text text-transparent drop-shadow-[0_2px_16px_rgba(0,0,0,0.42)]"
+                  : "bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-700 bg-clip-text text-transparent"
               )}
             >
               {headlineLines.map((line, i) => (
@@ -1130,16 +958,15 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
               ))}
             </motion.h1>
 
-            {/* Subheadline */}
             <motion.p
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
-                "mt-4 max-w-[530px] text-[13.5px] leading-[1.55] sm:text-[15px]",
+                "mt-3.5 max-w-[540px] text-[13.5px] leading-[1.5] sm:text-[15px]",
                 isLightInk
-                  ? "text-zinc-200/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]"
-                  : "text-zinc-800/90"
+                  ? "text-zinc-200/92 drop-shadow-[0_1px_8px_rgba(0,0,0,0.48)]"
+                  : "text-zinc-900/85"
               )}
             >
               {subheadlineLines.map((line, i) => (
@@ -1156,7 +983,7 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
               initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-8 w-full max-w-[500px] sm:mt-10"
+              className="mt-10 w-full max-w-[500px] sm:mt-14"
             >
               <AnimatePresence mode="wait">
                 {status === "success" ? (
@@ -1168,7 +995,7 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
                     transition={{ duration: 0.22 }}
                     role="status"
                     aria-live="polite"
-                    className="flex items-center justify-between gap-3 rounded-full border border-white/50 bg-zinc-900/45 py-2 pl-5 pr-2.5 text-white backdrop-blur-md shadow-[0_8px_30px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.35)]"
+                    className="flex items-center justify-between gap-3 rounded-full border border-white/52 bg-zinc-900/48 py-2 pl-5 pr-2.5 text-white backdrop-blur-md shadow-[0_10px_32px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.4)]"
                   >
                     <div className="flex items-center gap-2.5 text-left text-[13.5px] font-medium">
                       <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/25 text-emerald-200 ring-1 ring-emerald-300/40">
@@ -1200,8 +1027,8 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
                     className={cn(
                       "flex items-center gap-2 rounded-full border p-1.5 pl-5 backdrop-blur-md transition-colors duration-200",
                       status === "error"
-                        ? "border-rose-300/80 bg-zinc-900/45 shadow-[0_8px_28px_rgba(15,23,42,0.22)]"
-                        : "border-white/50 bg-zinc-900/28 shadow-[0_8px_32px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.4)] focus-within:border-white/80 focus-within:bg-zinc-900/38"
+                        ? "border-rose-300/80 bg-zinc-900/48 shadow-[0_8px_28px_rgba(15,23,42,0.22)]"
+                        : "border-white/52 bg-zinc-900/32 shadow-[0_10px_32px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.45)] focus-within:border-white/80 focus-within:bg-zinc-900/42"
                     )}
                   >
                     <label htmlFor={`waitlist-email-${uid}`} className="sr-only">
@@ -1224,13 +1051,13 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
                       aria-describedby={
                         status === "error" ? `waitlist-error-${uid}` : undefined
                       }
-                      className="min-w-0 flex-1 bg-transparent text-[13.5px] text-white placeholder:text-white/85 focus:outline-none"
+                      className="min-w-0 flex-1 bg-transparent text-[13.5px] text-white placeholder:text-white/88 focus:outline-none"
                     />
                     <motion.button
                       type="submit"
                       whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
                       whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-                      className="shrink-0 rounded-full border border-white/90 bg-gradient-to-b from-white to-zinc-100 dark:from-zinc-50 dark:to-zinc-200 px-4 py-2 text-[12.5px] font-medium text-zinc-900 shadow-[0_2px_10px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,1)] transition-shadow duration-150 hover:shadow-[0_4px_14px_rgba(0,0,0,0.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      className="shrink-0 rounded-full border border-white/95 bg-gradient-to-b from-white to-zinc-100 dark:from-zinc-50 dark:to-zinc-200 px-4 py-2 text-[12.5px] font-medium text-zinc-900 shadow-[0_2px_10px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,1)] transition-shadow duration-150 hover:shadow-[0_4px_14px_rgba(0,0,0,0.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
                       {submitLabel}
                     </motion.button>
