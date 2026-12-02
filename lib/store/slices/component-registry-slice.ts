@@ -1,4 +1,5 @@
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
+import { writeDeletedIdsStorage } from "../storage";
 import {
   cacheComponentPreview,
   removeCachedComponentPreview,
@@ -337,6 +338,9 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
         const nextDeletedBuiltInIds = shouldTombstoneId
           ? Array.from(new Set([...(state.deletedBuiltInIds || []), id]))
           : state.deletedBuiltInIds || [];
+        if (shouldTombstoneId) {
+          writeDeletedIdsStorage(nextDeletedBuiltInIds);
+        }
 
         if (state.currentTemplateId === id) {
           const remainingIds = Object.keys(nextUserComponents);

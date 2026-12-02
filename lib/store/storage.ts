@@ -17,6 +17,31 @@ import type {
   UserComponent,
 } from "./types";
 
+const DELETED_IDS_STORAGE_KEY = "21st-deleted-component-ids";
+
+export const readDeletedIdsStorage = (): string[] => {
+  if (typeof window === "undefined" || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(DELETED_IDS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string")
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+export const writeDeletedIdsStorage = (ids: string[]): void => {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // Ignore storage errors
+  }
+};
+
 const memoryStorageFallback = new Map<string, string>();
 let pendingStorageTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingStorageWrite: { name: string; value: string } | null = null;
@@ -211,9 +236,10 @@ export function studioPersistMerge(
   const validResolution: "1080p" | "720p" =
     legacyRec.resolution === "720p" ? "720p" : "1080p";
 
-  const deletedBuiltInSet = new Set(
-    Array.isArray(persisted.deletedBuiltInIds) ? persisted.deletedBuiltInIds : []
-  );
+  const deletedBuiltInSet = new Set([
+    ...(Array.isArray(persisted.deletedBuiltInIds) ? persisted.deletedBuiltInIds : []),
+    ...readDeletedIdsStorage(),
+  ]);
   const filteredInitialComponents: Record<string, UserComponent> = {};
   for (const [id, comp] of Object.entries(initialComponents)) {
     if (!deletedBuiltInSet.has(id)) {
