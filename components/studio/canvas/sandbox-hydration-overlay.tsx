@@ -1,12 +1,18 @@
 "use client";
 
 import React from "react";
-import { motion } from "motion/react";
 import type { PreviewTheme } from "@/lib/store/studio-store";
 import type { SandboxHydrationStage } from "../canvas-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Check, Loader2, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -89,12 +95,6 @@ export function SandboxHydrationOverlay({
         previewTheme === "dark" && "dark"
       )}
     >
-      {/* Subtle Architectural Dot/Grid Underlay */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-25 bg-[size:24px_24px] bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)]"
-      />
-
       {/* Optional Component Preview Silhouette Underlay */}
       {previewImage && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -102,7 +102,7 @@ export function SandboxHydrationOverlay({
           src={previewImage}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full object-contain p-10 opacity-10 blur-[2px] select-none"
+          className="pointer-events-none absolute inset-0 w-full h-full object-contain p-10 opacity-10 select-none"
         />
       )}
 
@@ -147,53 +147,42 @@ export function SandboxHydrationOverlay({
         </div>
       </div>
 
-      {/* Centered Progressive Hydration Card */}
+      {/* Centered Official shadcn Card Hydration Status */}
       <div className="relative z-20 flex-1 flex items-center justify-center p-4">
-        <Card className="w-[calc(100%-2rem)] max-w-sm rounded-lg border-border/80 bg-card/95 text-card-foreground p-5 shadow-lg backdrop-blur-md gap-4">
-          {/* Header: Mono Eyebrow + Tabular Percentage Badge */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              SANDBOX HYDRATION
-            </span>
-            <Badge
-              variant="secondary"
-              className="font-sans text-[11px] font-medium tabular-nums rounded-md px-2 py-0.5"
-            >
-              {stage.progress}%
-            </Badge>
-          </div>
+        <Card className="w-[calc(100%-2rem)] max-w-sm rounded-lg border border-border bg-card text-card-foreground shadow-none gap-0 py-0">
+          <CardHeader className="px-5 pt-4 pb-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                SANDBOX HYDRATION
+              </span>
+              <Badge
+                variant="secondary"
+                className="font-sans text-[11px] font-medium tabular-nums rounded-md px-2 py-0.5"
+              >
+                {stage.progress}%
+              </Badge>
+            </div>
 
-          {/* Active Step Indicator */}
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-muted/50">
-              <Loader2
-                className="size-4 animate-spin text-primary"
-                strokeWidth={1.75}
-              />
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40">
+                <Loader2
+                  className="size-4 animate-spin text-foreground"
+                  strokeWidth={1.75}
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-sans text-sm font-semibold text-foreground leading-tight">
+                  {stage.title}
+                </p>
+                <p className="font-sans text-xs text-muted-foreground mt-1 leading-relaxed">
+                  {stage.subtitle}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="font-sans text-sm font-semibold text-foreground leading-tight">
-                {stage.title}
-              </p>
-              <p className="font-sans text-xs text-muted-foreground mt-1 leading-relaxed">
-                {stage.subtitle}
-              </p>
-            </div>
-          </div>
+          </CardHeader>
 
-          {/* Single Smooth Progress Bar + 3-Step Inline Status Row */}
-          <div className="flex flex-col gap-2.5">
-            <div
-              aria-hidden="true"
-              className="h-1.5 w-full rounded-full bg-muted overflow-hidden"
-            >
-              <motion.div
-                className="h-full rounded-full bg-primary"
-                initial={false}
-                animate={{ width: `${stage.progress}%` }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </div>
+          <CardContent className="px-5 pb-4 space-y-3">
+            <Progress value={stage.progress} className="h-1.5" />
 
             <div className="grid grid-cols-3 gap-1.5 text-[11px] font-sans">
               {HYDRATION_STEPS.map((step, index) => {
@@ -231,43 +220,44 @@ export function SandboxHydrationOverlay({
                 );
               })}
             </div>
-          </div>
 
-          {/* Compact Hydrating Modules Section */}
-          {activeHydrationPackages.length > 0 && (
-            <div className="flex flex-col gap-2 pt-3 border-t border-border/70">
-              <div className="flex items-center justify-between text-[11px] font-sans text-muted-foreground">
-                <span className="font-medium">Hydrating Modules</span>
-                <span className="tabular-nums">
-                  {activeHydrationPackages.length}{" "}
-                  {activeHydrationPackages.length === 1 ? "package" : "packages"}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {visiblePackages.map((pkg) => (
-                  <Badge
-                    key={pkg}
-                    variant="secondary"
-                    className="rounded-md px-1.5 py-0.5 text-[10px] font-mono font-normal"
-                  >
-                    {pkg}
-                  </Badge>
-                ))}
-                {remainingPackagesCount > 0 && (
-                  <Badge
-                    variant="outline"
-                    className="rounded-md px-1.5 py-0.5 text-[10px] font-sans font-normal text-muted-foreground tabular-nums"
-                  >
-                    +{remainingPackagesCount} more
-                  </Badge>
-                )}
-              </div>
-            </div>
-          )}
+            {activeHydrationPackages.length > 0 && (
+              <>
+                <Separator />
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between text-[11px] font-sans text-muted-foreground">
+                    <span className="font-medium">Hydrating Modules</span>
+                    <span className="tabular-nums">
+                      {activeHydrationPackages.length}{" "}
+                      {activeHydrationPackages.length === 1 ? "package" : "packages"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {visiblePackages.map((pkg) => (
+                      <Badge
+                        key={pkg}
+                        variant="secondary"
+                        className="rounded-md px-1.5 py-0.5 text-[10px] font-mono font-normal"
+                      >
+                        {pkg}
+                      </Badge>
+                    ))}
+                    {remainingPackagesCount > 0 && (
+                      <Badge
+                        variant="outline"
+                        className="rounded-md px-1.5 py-0.5 text-[10px] font-sans font-normal text-muted-foreground tabular-nums"
+                      >
+                        +{remainingPackagesCount} more
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+          </CardContent>
 
-          {/* Slow Hydration Retry Action */}
           {isHydrationSlow && (
-            <div className="flex items-center justify-between gap-2 pt-3 border-t border-border/70">
+            <CardFooter className="flex items-center justify-between gap-2 border-t border-border px-5 py-3">
               <span className="font-sans text-[11px] text-muted-foreground">
                 Fetching remote ESM modules...
               </span>
@@ -280,7 +270,7 @@ export function SandboxHydrationOverlay({
                 <RefreshCw className="size-3" strokeWidth={1.75} />
                 <span>Retry Hydration</span>
               </Button>
-            </div>
+            </CardFooter>
           )}
         </Card>
       </div>

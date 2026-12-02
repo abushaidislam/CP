@@ -50,6 +50,10 @@ if (typeof globalThis.window === "undefined") {
 
 if (typeof globalThis.document === "undefined") {
   globalThis.document = {
+    head: { appendChild: () => {} },
+    getElementsByTagName: () => [{ appendChild: () => {} }],
+    createElement: () => ({ style: {}, setAttribute: () => {}, appendChild: () => {} }),
+    createTextNode: () => ({}),
     documentElement: {
       classList: {
         contains: () => false,
