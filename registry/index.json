@@ -1,8 +1,28 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T16:05:48.992Z",
-  "totalComponents": 118,
+  "updatedAt": "2026-12-02T16:06:34.778Z",
+  "totalComponents": 120,
   "components": [
+    {
+      "id": "bill-workflow-showcase",
+      "slug": "bill-workflow-showcase",
+      "name": "BillWorkflowShowcase",
+      "description": "Interactive 3-card business bill management showcase featuring live invoice status, approval workflow controls, payment method switching, carousel navigation, and a 4-column KPI impact bar.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796227594522,
+      "lastRepoSyncAt": 1796227594522,
+      "path": "registry/components/bill-workflow-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "signal-hub-diagram",
       "slug": "signal-hub-diagram",
@@ -16,13 +36,30 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "metallic-metric-showcase",
+      "slug": "metallic-metric-showcase",
+      "name": "MetallicMetricShowcase",
+      "description": "Sculpted brushed-chrome financial milestone showcase card with 3D extruded metallic typography, radial-masked 60px architectural grid, smooth count-up transitions, and zero-rerender pointer-reactive studio lighting.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796227522059,
+      "lastRepoSyncAt": 1796227532656,
+      "path": "registry/components/metallic-metric-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
