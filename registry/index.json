@@ -1,8 +1,28 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T16:43:02.569Z",
-  "totalComponents": 121,
+  "updatedAt": "2026-12-02T16:46:59.739Z",
+  "totalComponents": 122,
   "components": [
+    {
+      "id": "train-window-hero",
+      "slug": "train-window-hero",
+      "name": "TrainWindowHero",
+      "description": "Atmospheric SaaS hero section framed inside a vintage panoramic train carriage with a 60fps multi-layer alpine parallax canvas, frosted glass navigation pill, and interactive waitlist capture form.",
+      "category": "Hero",
+      "isBuiltIn": false,
+      "updatedAt": 1796230019501,
+      "lastRepoSyncAt": 1796230019501,
+      "path": "registry/components/train-window-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "kinetic-payments-hero",
       "slug": "kinetic-payments-hero",
@@ -10,8 +30,8 @@
       "description": "Editorial fintech hero featuring monumental display typography, recessed 3D capsule payment portals, floating currency and network token tiles with pointer parallax, an interactive paper-plane micro-interaction, and a floating pill navbar with waitlist capture.",
       "category": "Hero",
       "isBuiltIn": false,
-      "updatedAt": 1796229782379,
-      "lastRepoSyncAt": 1796229782379,
+      "updatedAt": 1796229962558,
+      "lastRepoSyncAt": 1796229962558,
       "path": "registry/components/kinetic-payments-hero",
       "files": [
         "component.tsx",
