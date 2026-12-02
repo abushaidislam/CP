@@ -1,25 +1,48 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T07:16:25.626Z",
-  "totalComponents": 110,
+  "updatedAt": "2026-12-02T07:25:49.931Z",
+  "totalComponents": 111,
   "components": [
     {
-      "id": "comp-1796195766165-suwsh",
+      "id": "card-spotlight",
       "slug": "card-spotlight",
       "name": "Card Spotlight",
-      "description": "",
+      "description": "Interactive spotlight card with a pointer-tracking radial mask and a GLSL 300 es WebGL2 dot-matrix reveal shader, featuring reduced-motion support and dark surface styling.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796195775898,
-      "lastRepoSyncAt": 1796195785450,
+      "updatedAt": 1796196349822,
+      "lastRepoSyncAt": 1796196349822,
       "path": "registry/components/card-spotlight",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "postcard-globe-composer",
+      "slug": "postcard-globe-composer",
+      "name": "PostcardGlobeComposer",
+      "description": "Interactive postcard composer paired with a 3D WebGL Earth globe, origami paper-plane fold animation, depth-occluded orbital contrail flight, and live destination landing pin.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796195474354,
+      "lastRepoSyncAt": 1796195474354,
+      "path": "registry/components/postcard-globe-composer",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     },
     {
       "id": "fluid-aura-stats",
@@ -43,43 +66,20 @@
       ]
     },
     {
-      "id": "editorial-article-grid",
-      "slug": "editorial-article-grid",
-      "name": "EditorialArticleGrid",
-      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
-      "category": "Cards",
-      "isBuiltIn": false,
-      "updatedAt": 1796148490386,
-      "lastRepoSyncAt": 1796148500966,
-      "path": "registry/components/editorial-article-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
       "id": "logo-bento-grid",
       "slug": "logo-bento-grid",
       "name": "LogoBentoGrid",
-      "description": "Official shadcn-style 4x4 bento logo wall with automatic organic blur-flip shuffling and hover-triggered instant 3D blur-flip pair swapping across 12 hairline-framed cells surrounding a recessed diagonal-hatched statement panel.",
+      "description": "Architectural 4x4 bento logo wall featuring 12 hairline-framed partner cells surrounding a recessed 2x2 diagonal-hatched statement panel with full light/dark theme support and spring hover micro-interactions.",
       "category": "Cards",
       "isBuiltIn": false,
-      "updatedAt": 1796148465146,
-      "lastRepoSyncAt": 1796148477023,
+      "updatedAt": 1796147287049,
+      "lastRepoSyncAt": 1796147287049,
       "path": "registry/components/logo-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -101,6 +101,27 @@
         "index.css",
         "manifest.json",
         "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "editorial-article-grid",
+      "slug": "editorial-article-grid",
+      "name": "EditorialArticleGrid",
+      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796146600704,
+      "lastRepoSyncAt": 1796146600704,
+      "path": "registry/components/editorial-article-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
