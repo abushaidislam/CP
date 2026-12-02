@@ -61,7 +61,7 @@ export interface TrainWindowHeroProps
 }
 
 export const DEFAULT_SCENIC_VIDEO_URL =
-  "https://assets.mixkit.co/videos/preview/mixkit-matterhorn-mountain-landscape-4281-large.mp4";
+  "https://raw.githubusercontent.com/abushaidislam/CP/master/Pin%20on%20video.mp4";
 
 const DEFAULT_NAV_ITEMS: NavItem[] = [
   { label: "How it works?", href: "#how-it-works" },
@@ -253,7 +253,7 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
       atmosphere = "daylight",
       speed = 1,
       cabinSway = true,
-      showCabinFrame = true,
+      showCabinFrame = false,
       videoSrc = DEFAULT_SCENIC_VIDEO_URL,
       videoPoster,
       onSubscribe,
@@ -287,12 +287,10 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
       atmosphere === "dusk" ? 2.0 : atmosphere === "golden-hour" ? 1.0 : 0.0;
     const isLightInk = atmosphere === "dusk";
 
-    // Reset videoFailed when videoSrc changes
     useEffect(() => {
       setVideoFailed(false);
     }, [trimmedVideoSrc]);
 
-    // Sync video playbackRate and pause/play state with speed & reduced motion
     useEffect(() => {
       const vid = videoRef.current;
       if (!vid || !useVideo) return;
@@ -303,7 +301,7 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
         const p = vid.play();
         if (p && typeof p.catch === "function") {
           p.catch(() => {
-            // Autoplay might be deferred until user interaction
+            // Autoplay may be deferred by browser policy until user interaction
           });
         }
       }
@@ -341,7 +339,6 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
       return () => observer.disconnect();
     }, []);
 
-    // Fallback WebGL GLSL alpine shader when no videoSrc is set or video fails to load
     useEffect(() => {
       if (useVideo) return;
       const canvas = canvasRef.current;
@@ -515,10 +512,10 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
 
     const videoFilterStyle =
       atmosphere === "golden-hour"
-        ? "sepia(0.28) saturate(1.22) brightness(1.02) contrast(1.04)"
+        ? "sepia(0.24) saturate(1.18) brightness(1.02) contrast(1.04)"
         : atmosphere === "dusk"
         ? "brightness(0.58) contrast(1.12) saturate(0.85) hue-rotate(12deg)"
-        : "brightness(1.05) contrast(1.02)";
+        : "none";
 
     return (
       <section
@@ -561,25 +558,16 @@ export const TrainWindowHero = React.forwardRef<HTMLElement, TrainWindowHeroProp
             <canvas ref={canvasRef} className="block h-full w-full" />
           )}
 
-          {/* Soft atmospheric sky-lift scrim so dark typography stays crisp over any video */}
+          {/* Subtle center-sky readability lift without washing out the footage */}
           {useVideo && !isLightInk && (
             <div
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 68% 48% at 50% 34%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.12) 55%, rgba(255,255,255,0) 100%)",
+                  "radial-gradient(ellipse 56% 40% at 50% 34%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0) 100%)",
               }}
             />
           )}
-
-          {/* Subtle glass specular reflection sheen */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(122deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 28%, rgba(255,255,255,0) 48%, rgba(255,255,255,0.06) 66%, rgba(255,255,255,0) 85%)",
-            }}
-          />
         </div>
 
         {/* Optional Vintage Train Cabin Interior Frame */}

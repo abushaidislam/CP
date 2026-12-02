@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T17:50:26.766Z",
+  "updatedAt": "2026-12-02T18:37:44.449Z",
   "totalComponents": 122,
   "components": [
     {
@@ -10,8 +10,8 @@
       "description": "Atmospheric SaaS hero section framed inside a vintage panoramic train carriage with a looping alpine video backdrop (plus automatic WebGL fallback), frosted glass navigation pill, and interactive waitlist capture form.",
       "category": "Hero",
       "isBuiltIn": false,
-      "updatedAt": 1796233813686,
-      "lastRepoSyncAt": 1796233826236,
+      "updatedAt": 1796236651984,
+      "lastRepoSyncAt": 1796236664005,
       "path": "registry/components/train-window-hero",
       "files": [
         "component.tsx",

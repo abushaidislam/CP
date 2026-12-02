@@ -7,9 +7,9 @@ const settings = {
   brandName: "Wayline",
   atmosphere: "daylight",
   speed: 1,
-  showCabinFrame: true,
+  showCabinFrame: false,
   cabinSway: true,
-  videoSrc: "https://assets.mixkit.co/videos/preview/mixkit-matterhorn-mountain-landscape-4281-large.mp4",
+  videoSrc: "https://raw.githubusercontent.com/abushaidislam/CP/master/Pin%20on%20video.mp4",
 };
 
 const VALID_ATMOSPHERES: TrainAtmosphere[] = [
