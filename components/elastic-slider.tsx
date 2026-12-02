@@ -448,12 +448,12 @@ export function ElasticSlider({
       ref={wrapperRef}
       data-slot="elastic-slider"
       className={cn(
-        "[--elastic-slider-height:--spacing(9)] [--elastic-slider-radius:var(--radius-lg)]",
-        "[--elastic-slider-bg:var(--muted)]",
-        "[--elastic-slider-fill:var(--muted-foreground)]/10",
-        "[--elastic-slider-fill-active:var(--muted-foreground)]/20",
-        "[--elastic-slider-hash:var(--muted-foreground)]/30",
-        "[--elastic-slider-handle:var(--foreground)]",
+        "[--elastic-slider-height:2rem] [--elastic-slider-radius:var(--radius-md)]",
+        "[--elastic-slider-bg:var(--background)]",
+        "[--elastic-slider-fill:color-mix(in_oklch,var(--primary)_16%,transparent)]",
+        "[--elastic-slider-fill-active:color-mix(in_oklch,var(--primary)_26%,transparent)]",
+        "[--elastic-slider-hash:color-mix(in_oklch,var(--muted-foreground)_35%,transparent)]",
+        "[--elastic-slider-handle:var(--primary)]",
         "[--elastic-slider-label:var(--muted-foreground)]",
         "[--elastic-slider-focus:var(--foreground)]",
         "relative h-(--elastic-slider-height)",
@@ -474,7 +474,7 @@ export function ElasticSlider({
         aria-valuenow={value}
         aria-valuetext={displayValue}
         className={cn(
-          "group/elastic-slider absolute inset-0 cursor-pointer touch-none overflow-hidden rounded-(--elastic-slider-radius) bg-(--elastic-slider-bg) outline-none select-none",
+          "group/elastic-slider absolute inset-0 cursor-pointer touch-none overflow-hidden rounded-(--elastic-slider-radius) border border-input bg-(--elastic-slider-bg) outline-none select-none transition-colors hover:border-ring/50",
           "data-[focus-visible=true]:ring-2 data-[focus-visible=true]:ring-ring/50 data-[focus-visible=true]:ring-offset-1 data-[focus-visible=true]:ring-offset-background"
         )}
         style={{ width: rubberWidth, x: rubberX }}
@@ -543,7 +543,7 @@ export function ElasticSlider({
           ref={labelRef}
           data-slot="elastic-slider-label"
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 inline-flex -translate-y-1/2 items-center text-sm/none font-medium text-(--elastic-slider-label) transition-colors"
+          className="pointer-events-none absolute top-1/2 left-2.5 inline-flex -translate-y-1/2 items-center text-[11px]/none font-medium text-(--elastic-slider-label) transition-colors"
         >
           {label}
         </span>
@@ -553,7 +553,7 @@ export function ElasticSlider({
           data-slot="elastic-slider-value"
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 font-mono text-sm/none font-medium transition-colors",
+            "pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 font-sans text-xs/none font-medium tabular-nums transition-colors",
             "text-(--elastic-slider-label) group-data-[active=true]/elastic-slider:text-(--elastic-slider-focus)"
           )}
         >

@@ -184,7 +184,7 @@ export function DemoControlsPanel({
                   size="icon-sm"
                   onClick={onResetAll}
                   aria-label="Reset all controls to defaults"
-                  className="size-7 rounded-none text-muted-foreground hover:text-foreground"
+                  className="size-7 rounded-md text-muted-foreground hover:text-foreground"
                 >
                   <RotateCcw className="size-3.5" />
                 </Button>
@@ -202,7 +202,7 @@ export function DemoControlsPanel({
                   size="icon-sm"
                   onClick={onClose}
                   aria-label="Close controls panel"
-                  className="size-7 rounded-none text-muted-foreground hover:text-foreground"
+                  className="size-7 rounded-md text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-3.5" />
                 </Button>
@@ -262,7 +262,7 @@ export function DemoControlsPanel({
                                 setTuningKey(isTuning ? null : ctrl.key)
                               }
                               aria-label={`Configure min, max, step for ${ctrl.label}`}
-                              className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                              className="size-6 rounded-md text-muted-foreground hover:text-foreground"
                             >
                               <Settings2 className="size-3" />
                             </Button>
@@ -280,7 +280,7 @@ export function DemoControlsPanel({
                               size="icon-sm"
                               onClick={() => onResetKey(ctrl.key)}
                               aria-label={`Reset ${ctrl.label}`}
-                              className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                              className="size-6 rounded-md text-muted-foreground hover:text-foreground"
                             >
                               <RotateCcw className="size-3" />
                             </Button>
@@ -322,9 +322,9 @@ export function DemoControlsPanel({
 
                     return (
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2">
                           <ElasticSlider
-                            label={ctrl.label}
+                            label={`${formatNumberDisplay(sliderMin, range.step)}–${formatNumberDisplay(sliderMax, range.step)}`}
                             value={numVal}
                             min={sliderMin}
                             max={sliderMax}
@@ -349,7 +349,7 @@ export function DemoControlsPanel({
                               }
                             }}
                             aria-label={`${ctrl.label} numeric value`}
-                            className="h-7 w-20 px-2 text-right font-sans text-[11px] tabular-nums rounded-md"
+                            className="h-8 w-16 px-2 text-right font-sans text-xs tabular-nums rounded-md"
                           />
                         </div>
 
@@ -382,7 +382,7 @@ export function DemoControlsPanel({
                                     max: Number(e.target.value),
                                   })
                                 }
-                                className="h-6 px-1.5 font-sans text-[10px] tabular-nums rounded-none"
+                                className="h-6 px-1.5 font-sans text-[10px] tabular-nums rounded-md"
                               />
                             </div>
                             <div className="space-y-1">
@@ -399,7 +399,7 @@ export function DemoControlsPanel({
                                     step: Number(e.target.value),
                                   })
                                 }
-                                className="h-6 px-1.5 font-sans text-[10px] tabular-nums rounded-none"
+                                className="h-6 px-1.5 font-sans text-[10px] tabular-nums rounded-md"
                               />
                             </div>
                           </div>
@@ -417,7 +417,7 @@ export function DemoControlsPanel({
                     return (
                       <div className="flex items-center gap-2">
                         <label
-                          className="relative flex size-7 shrink-0 cursor-pointer items-center justify-center border border-border overflow-hidden"
+                          className="relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input overflow-hidden"
                           style={{ backgroundColor: colorStr }}
                           title={`Pick color for ${ctrl.label}`}
                         >
@@ -438,7 +438,7 @@ export function DemoControlsPanel({
                             onChangeValue(ctrl.key, e.target.value)
                           }
                           aria-label={`${ctrl.label} color value`}
-                          className="h-7 flex-1 px-2 font-mono text-[11px] rounded-none"
+                          className="h-8 flex-1 px-2.5 font-mono text-xs rounded-md"
                         />
                       </div>
                     );
@@ -488,7 +488,7 @@ export function DemoControlsPanel({
                                     onChangeValue(ctrl.key, next);
                                   }}
                                   aria-label={`Remove color ${idx + 1}`}
-                                  className="size-6 rounded-none text-muted-foreground hover:text-destructive"
+                                  className="size-6 rounded-md text-muted-foreground hover:text-destructive"
                                 >
                                   <X className="size-2.5" />
                                 </Button>
@@ -503,7 +503,7 @@ export function DemoControlsPanel({
                               onClick={() =>
                                 onChangeValue(ctrl.key, [...palette, "#38bdf8"])
                               }
-                              className="h-6 px-2 gap-1 rounded-none text-[11px] font-sans"
+                              className="h-6 px-2 gap-1 rounded-md text-[11px] font-sans"
                             >
                               <Plus className="size-3" />
                               <span>Add</span>
@@ -532,7 +532,7 @@ export function DemoControlsPanel({
                                 variant={active ? "default" : "outline"}
                                 size="sm"
                                 onClick={() => onChangeValue(ctrl.key, opt)}
-                                className="h-7 flex-1 min-w-[60px] px-2 rounded-none text-[11px] font-sans whitespace-nowrap"
+                                className="h-7 flex-1 min-w-[60px] px-2 rounded-md text-[11px] font-sans whitespace-nowrap"
                               >
                                 {opt}
                               </Button>
@@ -548,7 +548,7 @@ export function DemoControlsPanel({
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-7 w-full justify-between px-2.5 rounded-none text-xs font-sans font-normal"
+                            className="h-7 w-full justify-between px-2.5 rounded-md text-xs font-sans font-normal"
                           >
                             <span className="truncate">{selected}</span>
                             <ChevronDown className="size-3.5 text-muted-foreground shrink-0" />
@@ -556,13 +556,13 @@ export function DemoControlsPanel({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="start"
-                          className="w-56 rounded-none font-sans"
+                          className="w-56 rounded-md font-sans"
                         >
                           {ctrl.options.map((opt) => (
                             <DropdownMenuItem
                               key={opt}
                               onClick={() => onChangeValue(ctrl.key, opt)}
-                              className="flex items-center justify-between rounded-none text-xs cursor-pointer"
+                              className="flex items-center justify-between rounded-md text-xs cursor-pointer"
                             >
                               <span>{opt}</span>
                               {selected === opt && (
@@ -586,7 +586,7 @@ export function DemoControlsPanel({
                       }
                       onChange={(e) => onChangeValue(ctrl.key, e.target.value)}
                       aria-label={ctrl.label}
-                      className="h-7 px-2 text-xs rounded-none font-sans"
+                      className="h-7 px-2 text-xs rounded-md font-sans"
                     />
                   )}
 
@@ -601,7 +601,7 @@ export function DemoControlsPanel({
                       onChange={(e) => onChangeValue(ctrl.key, e.target.value)}
                       aria-label={ctrl.label}
                       rows={3}
-                      className="min-h-[64px] px-2 py-1.5 text-xs rounded-none font-sans resize-y"
+                      className="min-h-[64px] px-2 py-1.5 text-xs rounded-md font-sans resize-y"
                     />
                   )}
 
@@ -628,7 +628,7 @@ export function DemoControlsPanel({
                                 onChangeValue(ctrl.key, next);
                               }}
                               aria-label={`${ctrl.label} item ${idx + 1}`}
-                              className="h-7 flex-1 px-2 text-xs rounded-none font-sans"
+                              className="h-7 flex-1 px-2 text-xs rounded-md font-sans"
                             />
                             {list.length > 1 && (
                               <Button
@@ -639,7 +639,7 @@ export function DemoControlsPanel({
                                   onChangeValue(ctrl.key, next);
                                 }}
                                 aria-label={`Remove item ${idx + 1}`}
-                                className="size-7 shrink-0 rounded-none text-muted-foreground hover:text-destructive"
+                                className="size-7 shrink-0 rounded-md text-muted-foreground hover:text-destructive"
                               >
                                 <Trash2 className="size-3" />
                               </Button>
@@ -653,7 +653,7 @@ export function DemoControlsPanel({
                             onClick={() =>
                               onChangeValue(ctrl.key, [...list, "New Item"])
                             }
-                            className="h-6 w-full gap-1 rounded-none text-[11px] font-sans"
+                            className="h-6 w-full gap-1 rounded-md text-[11px] font-sans"
                           >
                             <Plus className="size-3" />
                             <span>Add Item</span>
@@ -698,7 +698,7 @@ export function DemoControlsPanel({
           /* Empty / Missing-Props Contract State with 1-Click Scaffolder */
           <div className="p-4 space-y-4">
             <div className="space-y-1.5">
-              <Badge variant="eyebrow" className="rounded-none">
+              <Badge variant="eyebrow" className="rounded-md">
                 21ST.DEV SETTINGS CONTRACT
               </Badge>
               <h3 className="text-xs font-semibold text-foreground">
