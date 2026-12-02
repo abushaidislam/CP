@@ -540,6 +540,184 @@ export async function pushFilesToGithubRestApi(params: {
   }
 }
 
+/**
+ * Deletes a component's `registry/components/<slug>/*` blobs and updates `registry/index.json`
+ * directly on GitHub via the Git Data API so deletions persist across Vercel redeploys.
+ */
+async function deleteComponentFromGithubRestApi(params: {
+  repo: string;
+  branch: string;
+  token: string;
+  slug: string;
+  indexContent: string;
+  commitMessage: string;
+}): Promise<{
+  pushed: boolean;
+  commitSha?: string;
+  commitUrl?: string;
+  error?: string;
+}> {
+  const cleanRepo = normalizeGithubRepoInput(params.repo);
+  const branch = params.branch.trim() || "main";
+  const token = params.token.trim();
+
+  if (!cleanRepo || !token) {
+    return { pushed: false, error: "GitHub repo or token not configured." };
+  }
+
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+
+  try {
+    const refRes = await fetch(
+      `https://api.github.com/repos/${cleanRepo}/git/ref/heads/${encodeURIComponent(branch)}`,
+      { headers }
+    );
+    if (!refRes.ok) {
+      return {
+        pushed: false,
+        error: `GitHub branch '${branch}' lookup failed (${refRes.status}).`,
+      };
+    }
+    const refData = (await refRes.json()) as { object?: { sha?: string } };
+    const latestCommitSha = refData.object?.sha;
+    if (!latestCommitSha) {
+      return { pushed: false, error: "Could not resolve latest GitHub commit SHA." };
+    }
+
+    const commitRes = await fetch(
+      `https://api.github.com/repos/${cleanRepo}/git/commits/${latestCommitSha}`,
+      { headers }
+    );
+    if (!commitRes.ok) {
+      return {
+        pushed: false,
+        error: `Failed to inspect latest GitHub commit (${commitRes.status}).`,
+      };
+    }
+    const commitData = (await commitRes.json()) as { tree?: { sha?: string } };
+    const baseTreeSha = commitData.tree?.sha;
+    if (!baseTreeSha) {
+      return { pushed: false, error: "Could not resolve base Git tree SHA." };
+    }
+
+    const treeRes = await fetch(
+      `https://api.github.com/repos/${cleanRepo}/git/trees/${baseTreeSha}?recursive=1`,
+      { headers }
+    );
+    if (!treeRes.ok) {
+      return {
+        pushed: false,
+        error: `Failed to inspect GitHub tree (${treeRes.status}).`,
+      };
+    }
+    const treeData = (await treeRes.json()) as {
+      tree?: Array<{ path?: string; type?: string }>;
+    };
+
+    const prefix = `registry/components/${params.slug}/`;
+    const deleteEntries = (treeData.tree || [])
+      .filter((item) => item.type === "blob" && item.path?.startsWith(prefix))
+      .map((item) => ({
+        path: item.path as string,
+        mode: "100644" as const,
+        type: "blob" as const,
+        sha: null,
+      }));
+
+    if (deleteEntries.length === 0) {
+      return { pushed: false };
+    }
+
+    const newTreeRes = await fetch(
+      `https://api.github.com/repos/${cleanRepo}/git/trees`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          base_tree: baseTreeSha,
+          tree: [
+            ...deleteEntries,
+            {
+              path: "registry/index.json",
+              mode: "100644",
+              type: "blob",
+              content: params.indexContent,
+            },
+          ],
+        }),
+      }
+    );
+    if (!newTreeRes.ok) {
+      return {
+        pushed: false,
+        error: `Failed to create GitHub delete tree (${newTreeRes.status}).`,
+      };
+    }
+    const newTreeData = (await newTreeRes.json()) as { sha?: string };
+    if (!newTreeData.sha) {
+      return { pushed: false, error: "GitHub tree creation did not return a SHA." };
+    }
+
+    const newCommitRes = await fetch(
+      `https://api.github.com/repos/${cleanRepo}/git/commits`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          message: params.commitMessage,
+          tree: newTreeData.sha,
+          parents: [latestCommitSha],
+        }),
+      }
+    );
+    if (!newCommitRes.ok) {
+      return {
+        pushed: false,
+        error: `Failed to create GitHub delete commit (${newCommitRes.status}).`,
+      };
+    }
+    const newCommitData = (await newCommitRes.json()) as {
+      sha?: string;
+      html_url?: string;
+    };
+    const createdSha = newCommitData.sha;
+    if (!createdSha) {
+      return { pushed: false, error: "GitHub commit creation did not return a SHA." };
+    }
+
+    const updateRefRes = await fetch(
+      `https://api.github.com/repos/${cleanRepo}/git/refs/heads/${encodeURIComponent(branch)}`,
+      {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ sha: createdSha, force: false }),
+      }
+    );
+    if (!updateRefRes.ok) {
+      return {
+        pushed: false,
+        error: `Failed to update branch ref on GitHub (${updateRefRes.status}).`,
+      };
+    }
+
+    return {
+      pushed: true,
+      commitSha: createdSha.slice(0, 7),
+      commitUrl:
+        newCommitData.html_url ||
+        `https://github.com/${cleanRepo}/commit/${createdSha}`,
+    };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { pushed: false, error: `GitHub API error: ${msg}` };
+  }
+}
+
 let cachedRepoComponents: {
   cwd: string;
   timestamp: number;
@@ -1492,13 +1670,47 @@ export async function DELETE(req: NextRequest) {
         }
       }
 
+      const deleteCommitMessage = `chore(registry): remove ${
+        target?.manifest.name || resolvedSlug || id
+      } from project repo`;
+
       if (hasDiskDir && !localFsReadOnly) {
-        await tryLocalGitCommit(
-          cwd,
-          `chore(registry): remove ${
-            target?.manifest.name || resolvedSlug || id
-          } from project repo`
-        );
+        await tryLocalGitCommit(cwd, deleteCommitMessage);
+      }
+
+      const targetGithubRepo = process.env.GITHUB_REPO?.trim() || "";
+      const targetGithubBranch = process.env.GITHUB_BRANCH?.trim() || "main";
+      const targetGithubToken = process.env.GITHUB_TOKEN?.trim() || "";
+      let githubDeleteResult:
+        | {
+            pushed: boolean;
+            commitSha?: string;
+            commitUrl?: string;
+            error?: string;
+          }
+        | undefined;
+
+      if (targetGithubRepo && targetGithubToken && resolvedSlug) {
+        const indexContent =
+          JSON.stringify(
+            {
+              schemaVersion: "1.0.0",
+              updatedAt: new Date().toISOString(),
+              totalComponents: filteredEntries.length,
+              components: filteredEntries,
+            },
+            null,
+            2
+          ) + "\n";
+
+        githubDeleteResult = await deleteComponentFromGithubRestApi({
+          repo: targetGithubRepo,
+          branch: targetGithubBranch,
+          token: targetGithubToken,
+          slug: resolvedSlug,
+          indexContent,
+          commitMessage: deleteCommitMessage,
+        });
       }
 
       return NextResponse.json({
@@ -1507,6 +1719,7 @@ export async function DELETE(req: NextRequest) {
         readOnlyFs: localFsReadOnly,
         slug: resolvedSlug,
         totalRepoComponents: filteredEntries.length,
+        githubPush: githubDeleteResult,
       });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);

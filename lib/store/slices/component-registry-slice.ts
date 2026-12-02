@@ -330,7 +330,11 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
         let nextFiles = state.files;
         let nextDeps = state.dependencies;
 
-        const nextDeletedBuiltInIds = isBuiltInTemplate
+        const shouldTombstoneId =
+          isBuiltInTemplate ||
+          compToDelete.savedInRepo === true ||
+          Boolean(compToDelete.repoSlug);
+        const nextDeletedBuiltInIds = shouldTombstoneId
           ? Array.from(new Set([...(state.deletedBuiltInIds || []), id]))
           : state.deletedBuiltInIds || [];
 

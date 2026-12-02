@@ -217,6 +217,7 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
     if (!Array.isArray(summaries)) return;
     set((state) => {
       const nextUserComponents = { ...(state.userComponents || {}) };
+      const deletedSet = new Set(state.deletedBuiltInIds || []);
       const summaryIdSet = new Set(summaries.map((s) => s.id));
       let changed = false;
 
@@ -224,9 +225,10 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
       for (const [id, existing] of Object.entries(nextUserComponents)) {
         if (
           existing &&
-          !summaryIdSet.has(id) &&
-          (existing.savedInRepo === true ||
-            (existing.isBuiltIn && existing.savedInRepo !== false))
+          (deletedSet.has(id) ||
+            (!summaryIdSet.has(id) &&
+              (existing.savedInRepo === true ||
+                (existing.isBuiltIn && existing.savedInRepo !== false))))
         ) {
           delete nextUserComponents[id];
           changed = true;
@@ -234,6 +236,9 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
       }
 
       for (const summary of summaries) {
+        if (deletedSet.has(summary.id)) {
+          continue;
+        }
         const existing = nextUserComponents[summary.id];
         const hasUsableSummaryPreview = isUsablePreview(summary.previewImage);
         const existingIsPlaceholder = !isUsablePreview(existing?.previewImage);
