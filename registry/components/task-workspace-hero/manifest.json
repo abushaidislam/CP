@@ -14,8 +14,8 @@
   ],
   "isBuiltIn": false,
   "createdAt": 1796277754660,
-  "updatedAt": 1796278529392,
-  "lastRepoSyncAt": 1796278542081,
+  "updatedAt": 1796284135771,
+  "lastRepoSyncAt": 1796284147911,
   "dependencies": [
     "framer-motion",
     "lucide-react"

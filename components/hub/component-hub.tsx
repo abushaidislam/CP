@@ -242,6 +242,7 @@ export function ComponentHub({
           category: s.category,
           componentType: s.componentType,
           tags: s.tags,
+          version: s.version,
           isBuiltIn: s.isBuiltIn,
           createdAt: s.createdAt,
           updatedAt: s.updatedAt,

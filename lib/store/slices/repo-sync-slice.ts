@@ -324,6 +324,7 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
             category: summary.category,
             componentType: resolvedType,
             tags: resolvedTags,
+            version: summary.version,
             isBuiltIn: summary.isBuiltIn,
             createdAt: summary.createdAt || summary.updatedAt || Date.now(),
             updatedAt: summary.updatedAt || Date.now(),
@@ -353,7 +354,9 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
               (existingIsPlaceholder || summaryVersion >= existingVersion)) ||
               (existingIsPlaceholder && isUsablePreview(resolvedPreview)));
           const needsTaxonomyBackfill =
-            !existing.componentType || !Array.isArray(existing.tags);
+            !existing.componentType ||
+            !Array.isArray(existing.tags) ||
+            (!existing.version && Boolean(summary.version));
 
           if (
             shouldUpdateMeta ||
@@ -421,6 +424,9 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
               category: nextCategory,
               componentType: nextComponentType,
               tags: nextTags,
+              version: shouldUpdateMeta
+                ? summary.version || existing.version
+                : existing.version || summary.version,
               previewImage: needsPreviewUpgrade
                 ? resolvedPreview
                 : existing.previewImage || resolvedPreview,

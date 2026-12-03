@@ -1,8 +1,37 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T11:01:30.756Z",
-  "totalComponents": 125,
+  "updatedAt": "2026-12-03T09:57:45.300Z",
+  "totalComponents": 126,
   "components": [
+    {
+      "id": "orbital-date-dial",
+      "slug": "orbital-date-dial",
+      "name": "OrbitalDateDial",
+      "description": "Recessed stadium-pill mechanical date dial featuring an orbital circular watch-wheel rotation with spring overshoot, overhead cast-shadow depth, click/drag/wheel/keyboard spinbutton controls, and adaptive light/dark themes.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "tactile",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796291854058,
+      "lastRepoSyncAt": 1796291864689,
+      "path": "registry/components/orbital-date-dial",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "weather-mode-pill",
       "slug": "weather-mode-pill",

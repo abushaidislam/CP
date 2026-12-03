@@ -858,6 +858,7 @@ export class ComponentRegistryService {
           category: input.category || "Custom",
           componentType: taxonomy.componentType,
           tags: taxonomy.tags,
+          version: manifest.version || "v1",
           isBuiltIn: false,
           updatedAt: now,
           lastRepoSyncAt: now,

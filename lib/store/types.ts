@@ -159,6 +159,7 @@ export interface UserComponent {
   category: string;
   componentType?: ComponentType;
   tags?: string[];
+  version?: string;
   isBuiltIn?: boolean;
   createdAt: number;
   updatedAt: number;
@@ -183,6 +184,7 @@ export interface RepoSummaryInput {
   category: string;
   componentType?: ComponentType;
   tags?: string[];
+  version?: string;
   isBuiltIn?: boolean;
   createdAt: number;
   updatedAt: number;

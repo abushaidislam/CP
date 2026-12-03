@@ -17,6 +17,7 @@ import {
   normalizeComponentType,
   normalizeTags,
 } from "@/lib/registry/taxonomy";
+import { resolveComponentVersion } from "@/lib/registry/version";
 
 export const REGISTRY_ROOT_REL = "registry";
 export const COMPONENTS_DIR_REL = "registry/components";
@@ -51,6 +52,7 @@ export interface RepoIndexEntry {
   category: string;
   componentType?: ComponentType;
   tags?: string[];
+  version?: string;
   isBuiltIn?: boolean;
   updatedAt: number;
   lastRepoSyncAt: number;
@@ -68,6 +70,7 @@ export interface RepoSummaryComponent {
   category: string;
   componentType?: ComponentType;
   tags?: string[];
+  version?: string;
   isBuiltIn?: boolean;
   createdAt: number;
   updatedAt: number;
@@ -208,6 +211,7 @@ export async function readRegistrySummaries(
       let fallbackManifestPreview: string | undefined;
       let fallbackManifestType: ComponentType | string | undefined;
       let fallbackManifestTags: string[] | undefined;
+      let fallbackManifestVersion: string | undefined;
 
       if (!hasPng) {
         try {
@@ -225,6 +229,10 @@ export async function readRegistrySummaries(
               ) as Partial<RepoComponentManifest>;
               fallbackManifestType = parsedManifest.componentType;
               fallbackManifestTags = parsedManifest.tags;
+              fallbackManifestVersion = resolveComponentVersion({
+                version: parsedManifest.version,
+                variants: parsedManifest.variants,
+              });
               const candidate = parsedManifest.previewImage;
               if (
                 typeof candidate === "string" &&
@@ -267,6 +275,9 @@ export async function readRegistrySummaries(
         category: entry.category || "Custom",
         componentType: taxonomy.componentType,
         tags: taxonomy.tags,
+        version: resolveComponentVersion({
+          version: entry.version ?? fallbackManifestVersion,
+        }),
         isBuiltIn: entry.isBuiltIn,
         createdAt: entry.updatedAt || Date.now(),
         updatedAt: entry.updatedAt || Date.now(),
@@ -330,6 +341,9 @@ export async function readRegistrySummaries(
         ...r,
         componentType: taxonomy.componentType,
         tags: taxonomy.tags,
+        version: resolveComponentVersion({
+          version: r.version ?? existing?.version,
+        }),
         previewImage: resolvedPreview,
       });
     }
@@ -345,6 +359,7 @@ export async function readRegistrySummaries(
     const resolvedSummary = summaryMap.get(entry.slug);
     indexEntryMap.set(entry.slug, {
       ...entry,
+      version: resolvedSummary?.version ?? entry.version,
       componentType:
         resolvedSummary?.componentType ??
         normalizeComponentType(entry.componentType ?? entry.category),
@@ -370,6 +385,7 @@ export async function readRegistrySummaries(
         category: s.category,
         componentType: s.componentType,
         tags: s.tags,
+        version: s.version,
         isBuiltIn: s.isBuiltIn,
         updatedAt: s.updatedAt,
         lastRepoSyncAt: s.lastRepoSyncAt,
@@ -515,6 +531,12 @@ export async function readSingleRepoComponent(
       "index.css": indexCss,
     };
 
+    const resolvedVersion = resolveComponentVersion({
+      version: manifest.version,
+      variants: manifest.variants,
+    });
+    manifest.version = resolvedVersion;
+
     const component: UserComponent = {
       id: manifest.id,
       name: manifest.name,
@@ -522,6 +544,7 @@ export async function readSingleRepoComponent(
       category: manifest.category || "Custom",
       componentType: taxonomy.componentType,
       tags: taxonomy.tags,
+      version: resolvedVersion,
       isBuiltIn: manifest.isBuiltIn,
       createdAt: manifest.createdAt || Date.now(),
       updatedAt: manifest.updatedAt || Date.now(),

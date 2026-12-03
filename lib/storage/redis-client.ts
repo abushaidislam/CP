@@ -15,6 +15,7 @@ import {
   normalizeComponentType,
   normalizeTags,
 } from "@/lib/registry/taxonomy";
+import { resolveComponentVersion } from "@/lib/registry/version";
 
 interface RedisLikeClient {
   get<T = unknown>(key: string): Promise<T | null>;
@@ -339,6 +340,11 @@ export async function saveRedisComponent(
     code: normalizedFiles["component.tsx"],
   });
 
+  const resolvedVersion = resolveComponentVersion({
+    version: manifest.version,
+    variants: manifest.variants,
+  });
+
   const record: RedisComponentRecord = {
     manifest: {
       ...manifest,
@@ -346,6 +352,7 @@ export async function saveRedisComponent(
       id: manifest.id || slug,
       componentType: taxonomy.componentType,
       tags: taxonomy.tags,
+      version: resolvedVersion,
       updatedAt: manifest.updatedAt || now,
       lastRepoSyncAt: manifest.lastRepoSyncAt || now,
     },
@@ -362,6 +369,7 @@ export async function saveRedisComponent(
     category: record.manifest.category || "Custom",
     componentType: taxonomy.componentType,
     tags: taxonomy.tags,
+    version: resolvedVersion,
     isBuiltIn: false,
     createdAt: record.manifest.createdAt || now,
     updatedAt: record.manifest.updatedAt || now,
@@ -432,10 +440,15 @@ export async function getRedisComponent(
       dependencies: record.manifest.dependencies,
       code: files["component.tsx"],
     });
+    const resolvedVersion = resolveComponentVersion({
+      version: record.manifest.version,
+      variants: record.manifest.variants,
+    });
     const manifest: RepoComponentManifest = {
       ...record.manifest,
       componentType: taxonomy.componentType,
       tags: taxonomy.tags,
+      version: resolvedVersion,
     };
 
     const component: UserComponent = {
@@ -445,6 +458,7 @@ export async function getRedisComponent(
       category: manifest.category || "Custom",
       componentType: taxonomy.componentType,
       tags: taxonomy.tags,
+      version: resolvedVersion,
       isBuiltIn: false,
       createdAt: manifest.createdAt || Date.now(),
       updatedAt: manifest.updatedAt || Date.now(),

@@ -396,10 +396,10 @@ describe("ComponentCard & ComponentHub", () => {
       dependencies: ["framer-motion"],
     };
 
-    it("should render pure canvas stage with hover-only title and action buttons without static metadata clutter", () => {
+    it("should render clean preview stage with only component name and version, hiding all badges and buttons", () => {
       const html = renderToString(
         <ComponentCard
-          component={mockComponent}
+          component={{ ...mockComponent, version: "v3", savedInRepo: true }}
           variantsCount={2}
           checkpointsCount={3}
           isRecent={true}
@@ -407,13 +407,24 @@ describe("ComponentCard & ComponentHub", () => {
       );
 
       expect(html).toContain("Interactive Hologram Card");
-      expect(html).toContain("Preview");
-      expect(html).toContain("Studio");
+      expect(html).toContain("v3");
       expect(html).not.toContain("2 Variants");
       expect(html).not.toContain("3 Checkpoints");
-      expect(html).toContain(
-        "relative flex flex-col justify-between overflow-hidden rounded-lg bg-card text-card-foreground transition-colors duration-200 hover:bg-muted/15 font-sans h-full group py-0 gap-0"
+      expect(html).not.toContain("In Repo");
+      expect(html).not.toContain("<button");
+      expect(html).not.toContain("Duplicate Component");
+      expect(html).not.toContain("Delete Component");
+      expect(html).not.toContain("A 3D holographic card with multi-layer depth.");
+    });
+
+    it("should derive component version from checkpointsCount and fallback to v1 when version is omitted", () => {
+      const htmlFromCheckpoints = renderToString(
+        <ComponentCard component={mockComponent} checkpointsCount={4} />
       );
+      expect(htmlFromCheckpoints).toContain(">v4<");
+
+      const htmlDefault = renderToString(<ComponentCard component={mockComponent} />);
+      expect(htmlDefault).toContain(">v1<");
     });
 
     it("should render preview img element when previewImage is provided with smooth hover zoom and visible opacity", () => {
@@ -444,146 +455,34 @@ describe("ComponentCard & ComponentHub", () => {
       expect(relativeHtml).toContain("Preview canvas");
     });
 
-    it("should render accessible preview canvas with role button and aria-label", () => {
+    it("should render accessible clickable card with role button and aria-label", () => {
       const html = renderToString(<ComponentCard component={mockComponent} />);
       expect(html).toContain('role="button"');
       expect(html).toContain('aria-label="Preview Interactive Hologram Card"');
       expect(html).toContain("aspect-[4/3]");
     });
 
-    it("should invoke onPreview callback when Preview button is clicked", () => {
-      let previewId = "";
-      renderToString(
-        <ComponentCard
-          component={mockComponent}
-          onPreview={(id) => {
-            previewId = id;
-          }}
-        />
-      );
-
-      const previewBtn = buttonClickMap.get("Preview");
-      expect(previewBtn).toBeDefined();
-      previewBtn?.();
-      expect(previewId).toBe("test-card-component");
-    });
-
-    it("should invoke onOpenStudio callback when Studio button is clicked", () => {
-      let studioId = "";
-      renderToString(
-        <ComponentCard
-          component={mockComponent}
-          onOpenStudio={(id) => {
-            studioId = id;
-          }}
-        />
-      );
-
-      const studioBtn = buttonClickMap.get("Studio");
-      expect(studioBtn).toBeDefined();
-      studioBtn?.();
-      expect(studioId).toBe("test-card-component");
-    });
-
-    it("should display Duplicate and Delete menu actions for custom components and gate deletion behind confirmation", () => {
-      let duplicateId = "";
-      let deleteId = "";
-      let dialogOpened = false;
-
-      const html = renderToString(
-        <ComponentCard
-          component={mockComponent}
-          onDuplicate={(id) => {
-            duplicateId = id;
-          }}
-          onDelete={(id) => {
-            deleteId = id;
-          }}
-          onDeleteDialogOpenChange={(open) => {
-            dialogOpened = open;
-          }}
-        />
-      );
-
-      expect(html).toContain("Duplicate Component");
-      expect(html).toContain("Delete Component");
-
-      const dupAction = buttonClickMap.get("menu:Duplicate Component");
-      dupAction?.();
-      expect(duplicateId).toBe("test-card-component");
-
-      const delAction = buttonClickMap.get("menu:Delete Component");
-      delAction?.();
-      // Deletion must be gated behind confirmation dialog - not deleted immediately
-      expect(dialogOpened).toBe(true);
-      expect(deleteId).toBe("");
-
-      // Render dialog open and confirm delete
-      renderToString(
-        <ComponentCard
-          component={mockComponent}
-          isDeleteDialogOpen={true}
-          onDelete={(id) => {
-            deleteId = id;
-          }}
-        />
-      );
-
-      const confirmDeleteBtn = buttonClickMap.get("Delete");
-      expect(confirmDeleteBtn).toBeDefined();
-      confirmDeleteBtn?.();
-      expect(deleteId).toBe("test-card-component");
-    });
-
-    it("should allow Delete Component option with confirmation dialog for built-in template components", () => {
-      const builtInComponent: UserComponent = {
-        ...mockComponent,
-        id: "ink-orbit-hero",
-        isBuiltIn: true,
-      };
-
-      const html = renderToString(
-        <ComponentCard
-          component={builtInComponent}
-          onDuplicate={() => {}}
-          onDelete={() => {}}
-        />
-      );
-
-      expect(html).toContain("Duplicate Component");
-      expect(html).toContain("Delete Component");
-    });
-
-    it("should display inferred componentType badge and up to 5 tag badges, and invoke onTagClick", () => {
+    it("should render version pill before component name at top and omit type and tag badges", () => {
       const compWithExtraTags: UserComponent = {
         ...mockComponent,
-        componentType: undefined,
-        tags: ["card", "3d", "hologram", "interactive", "framer-motion", "sixth-ignored"],
+        componentType: "UI",
+        tags: ["card", "3d", "hologram", "interactive", "framer-motion"],
       };
 
-      let clickedTag = "";
       const html = renderToString(
-        <ComponentCard
-          component={compWithExtraTags}
-          activeTag="hologram"
-          onTagClick={(tag) => {
-            clickedTag = tag;
-          }}
-        />
+        <ComponentCard component={compWithExtraTags} activeTag="hologram" />
       );
 
-      expect(html).toContain(">UI<");
-      expect(html).toContain("card");
-      expect(html).toContain("3d");
-      expect(html).toContain("hologram");
-      expect(html).toContain("interactive");
-      expect(html).toContain("framer-motion");
-      expect(html).not.toContain("sixth-ignored");
-
-      const tagBtn = buttonClickMap.get("Filter by tag hologram");
-      expect(tagBtn).toBeDefined();
-      tagBtn?.();
-      expect(clickedTag).toBe("hologram");
+      const versionIdx = html.indexOf(">v1<");
+      const nameIdx = html.indexOf(">Interactive Hologram Card<");
+      const stageIdx = html.indexOf("aspect-[4/3]");
+      expect(versionIdx).toBeGreaterThan(-1);
+      expect(nameIdx).toBeGreaterThan(versionIdx);
+      expect(stageIdx).toBeGreaterThan(nameIdx);
+      expect(html).not.toContain(">UI<");
+      expect(html).not.toContain("hologram");
+      expect(html).not.toContain("framer-motion");
+      expect(html).not.toContain("<button");
     });
   });
 
@@ -720,8 +619,9 @@ describe("ComponentCard & ComponentHub", () => {
       expect(htmlWithPreview).toContain("Open in Studio");
     });
 
-    it("should handle navigation to studio when onNavigateStudio is provided", () => {
+    it("should handle navigation to studio from QuickPreviewModal when onNavigateStudio is provided", () => {
       let navigatedId = "";
+      useStudioStore.setState({ quickPreviewComponentId: "sample-hero" });
       renderToString(
         <ComponentHub
           onNavigateStudio={(id) => {
@@ -730,10 +630,10 @@ describe("ComponentCard & ComponentHub", () => {
         />
       );
 
-      const studioBtn = buttonClickMap.get("Studio");
+      const studioBtn = buttonClickMap.get("Open in Studio") || buttonClickMap.get("Studio");
       studioBtn?.();
-      expect(navigatedId).toBeTruthy();
-      expect(useStudioStore.getState().currentTemplateId).toBe(navigatedId);
+      expect(navigatedId).toBe("sample-hero");
+      expect(useStudioStore.getState().currentTemplateId).toBe("sample-hero");
     });
 
     it("should filter components by search query including componentType and tags", () => {
@@ -798,17 +698,14 @@ describe("ComponentCard & ComponentHub", () => {
       expect(resetBtn).toBeDefined();
     });
 
-    it("should fallback to store actions in ComponentCard when callbacks are not provided", () => {
+    it("should render ComponentCard with clean accessible preview trigger when callbacks are omitted", () => {
       const cardComp = useStudioStore.getState().userComponents["sample-hero"];
-      renderToString(<ComponentCard component={cardComp} />);
+      const html = renderToString(<ComponentCard component={cardComp} />);
 
-      const previewBtn = buttonClickMap.get("Preview");
-      previewBtn?.();
-      expect(useStudioStore.getState().quickPreviewComponentId).toBe("sample-hero");
-
-      const studioBtn = buttonClickMap.get("Studio");
-      studioBtn?.();
-      expect(useStudioStore.getState().currentTemplateId).toBe("sample-hero");
+      expect(html).toContain('aria-label="Preview Sample Hero"');
+      expect(html).toContain("Sample Hero");
+      expect(html).toContain(">v1<");
+      expect(html).not.toContain("<button");
     });
 
     it("should render empty state when initialSummaries is an empty array instead of resurrecting hardcoded templates", () => {

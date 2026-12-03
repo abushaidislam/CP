@@ -1625,8 +1625,7 @@ export function QuickPreviewModal({
               aria-label="Similar components"
               className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 pt-6 pb-16 shrink-0"
             >
-              <div className="rounded-md border border-border overflow-hidden bg-border shadow-sm">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {similarComponents.map((sim, idx) => {
                     const variants = variantsByTemplate?.[sim.id] || [];
                     const variantsCount = variants.length || 1;
@@ -1650,7 +1649,6 @@ export function QuickPreviewModal({
                       />
                     );
                   })}
-                </div>
               </div>
             </section>
           )}
