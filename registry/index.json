@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T07:14:34.415Z",
+  "updatedAt": "2026-12-03T07:15:46.714Z",
   "totalComponents": 126,
   "components": [
     {
@@ -18,14 +18,15 @@
         "dot-matrix"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1796282062820,
-      "lastRepoSyncAt": 1796282073991,
+      "updatedAt": 1796282130731,
+      "lastRepoSyncAt": 1796282146513,
       "path": "registry/components/editorial-poster-grid",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": []
     },
