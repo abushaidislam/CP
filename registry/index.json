@@ -1,26 +1,26 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T07:34:50.217Z",
-  "totalComponents": 126,
+  "updatedAt": "2026-12-03T07:49:08.118Z",
+  "totalComponents": 125,
   "components": [
     {
-      "id": "split-flap-display",
-      "slug": "split-flap-display",
-      "name": "SplitFlapDisplay",
-      "description": "Mechanical split-flap display with 3D folding digit animation, stacked flap deck depth, cylindrical chrome side hinges, and an optional brushed-aluminum housing backdrop.",
-      "category": "Widgets",
-      "componentType": "UI",
+      "id": "task-workspace-hero",
+      "slug": "task-workspace-hero",
+      "name": "TaskWorkspaceHero",
+      "description": "Minimalist SaaS productivity workspace hero with unified macOS-style folder cards, layered frosted glass note & reminder accents, elevated 2x2 brand icon tile, two-tone editorial typography, and an orchestrated modern first-load entrance animation.",
+      "category": "Hero",
+      "componentType": "Block",
       "tags": [
-        "clock",
-        "3d",
+        "hero",
+        "block",
+        "framer-motion",
         "animation",
-        "retro",
-        "tactile"
+        "icons"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1796283278571,
-      "lastRepoSyncAt": 1796283289595,
-      "path": "registry/components/split-flap-display",
+      "updatedAt": 1796284135771,
+      "lastRepoSyncAt": 1796284147911,
+      "path": "registry/components/task-workspace-hero",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -28,7 +28,10 @@
         "manifest.json",
         "preview.png"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     },
     {
       "id": "weather-mode-pill",
@@ -57,36 +60,6 @@
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "task-workspace-hero",
-      "slug": "task-workspace-hero",
-      "name": "TaskWorkspaceHero",
-      "description": "Minimalist SaaS productivity workspace hero with unified macOS-style folder cards, layered frosted glass note & reminder accents, elevated 2x2 brand icon tile, two-tone editorial typography, and an orchestrated modern first-load entrance animation.",
-      "category": "Hero",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "icons"
-      ],
-      "isBuiltIn": false,
-      "updatedAt": 1796278529392,
-      "lastRepoSyncAt": 1796278542081,
-      "path": "registry/components/task-workspace-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
