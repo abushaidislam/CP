@@ -4,6 +4,14 @@
   "name": "DailyRoutineChecklist",
   "description": "Minimalist daily habit and routine checklist with dashed SVG checkboxes that morph into signature filled icons on completion, dotted row dividers, and an inline add-item pill.",
   "category": "Widgets",
+  "componentType": "UI",
+  "tags": [
+    "widget",
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795588191319,
   "updatedAt": 1795589311184,

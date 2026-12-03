@@ -4,6 +4,14 @@
   "name": "LegalBentoShowcase",
   "description": "Asymmetric 5-card editorial bento showcase for AI legal and compliance research platforms, featuring an interactive document-action stack, staggered category grid, and natural-language download comman",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "bento",
+    "interactive",
+    "card"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794928292961,
   "updatedAt": 1794928473522,

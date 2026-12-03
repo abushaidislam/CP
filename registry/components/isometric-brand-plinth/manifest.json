@@ -4,6 +4,14 @@
   "name": "IsometricBrandPlinth",
   "description": "Dual-theme 2:1 isometric floating brand plinth with real-time 4-tier vector ASCII fire burning on a machined obsidian cap, native light/dark ceramic-slate materials, and 60fps 360-degree rounded-square orbiting typography underneath.",
   "category": "Effects",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795590560303,
   "updatedAt": 1795965598524,

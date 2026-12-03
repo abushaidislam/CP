@@ -19,6 +19,13 @@ import {
   type DemoControlValue,
 } from "@/lib/sandbox/demo-controls";
 import { ComponentCard } from "@/components/hub/component-card";
+import {
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import {
   Dialog,
@@ -65,6 +72,7 @@ import {
 
 export interface QuickPreviewModalProps {
   onOpenStudio?: (componentId: string) => void;
+  onSelectTag?: (tag: string) => void;
   defaultTab?: "preview" | "code" | "history";
   defaultCodeFile?: StudioFileName;
 }
@@ -108,6 +116,7 @@ function formatOptionLabel(opt: string): string {
 
 export function QuickPreviewModal({
   onOpenStudio,
+  onSelectTag,
   defaultTab = "preview",
   defaultCodeFile = "component.tsx",
 }: QuickPreviewModalProps) {
@@ -195,6 +204,33 @@ export function QuickPreviewModal({
     }
   }, [quickPreviewComponentId, userComponents, ensureComponentFilesLoaded]);
 
+  const resolvedType = useMemo(() => {
+    if (!component) return "UI" as const;
+    return component.componentType
+      ? normalizeComponentType(component.componentType)
+      : inferComponentType({
+          name: component.name,
+          description: component.description,
+          category: component.category,
+          code: component.files?.["component.tsx"],
+          tags: component.tags,
+        });
+  }, [component]);
+
+  const resolvedTags = useMemo(() => {
+    if (!component) return [];
+    return component.tags && component.tags.length > 0
+      ? normalizeTags(component.tags, MAX_TAGS_PER_COMPONENT)
+      : generateComponentTags({
+          name: component.name,
+          description: component.description,
+          category: component.category,
+          componentType: resolvedType,
+          dependencies: component.dependencies,
+          code: component.files?.["component.tsx"],
+        });
+  }, [component, resolvedType]);
+
   const similarComponents = useMemo((): UserComponent[] => {
     if (!component) return [];
     const existingList = Object.values(userComponents || {});
@@ -214,16 +250,38 @@ export function QuickPreviewModal({
       ...fallbackTemplates,
     ].filter((item) => item.id !== component.id);
 
-    const sameCategory = allItems.filter(
-      (item) =>
-        (item.category || "").toLowerCase() === (component.category || "").toLowerCase()
-    );
-    const others = allItems.filter(
-      (item) =>
-        (item.category || "").toLowerCase() !== (component.category || "").toLowerCase()
-    );
-    return [...sameCategory, ...others].slice(0, 16);
-  }, [component, userComponents]);
+    const activeTagSet = new Set(resolvedTags);
+    const scored = allItems.map((item) => {
+      const itemType = item.componentType
+        ? normalizeComponentType(item.componentType)
+        : inferComponentType({
+            name: item.name,
+            description: item.description,
+            category: item.category,
+            code: item.files?.["component.tsx"],
+            tags: item.tags,
+          });
+      const itemTags =
+        item.tags && item.tags.length > 0
+          ? normalizeTags(item.tags, MAX_TAGS_PER_COMPONENT)
+          : [];
+      let score = 0;
+      if (itemType === resolvedType) score += 2;
+      for (const tag of itemTags) {
+        if (activeTagSet.has(tag)) score += 1;
+      }
+      if (
+        (item.category || "").toLowerCase() ===
+        (component.category || "").toLowerCase()
+      ) {
+        score += 1;
+      }
+      return { item, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored.map((entry) => entry.item).slice(0, 16);
+  }, [component, userComponents, resolvedType, resolvedTags]);
 
   const handleOpenStudio = () => {
     if (!component) return;
@@ -877,7 +935,7 @@ export function QuickPreviewModal({
           </div>
 
           <div className="flex items-center justify-between gap-3 w-full min-w-0">
-            {/* Top-Left Corner of Screen: Creator Avatar + Title + Category */}
+            {/* Top-Left Corner of Screen: Creator Avatar + Title + Type */}
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <div className="size-6 rounded-md border border-border bg-card flex items-center justify-center text-[11px] font-semibold text-foreground shrink-0">
                 {component.name.charAt(0).toUpperCase()}
@@ -886,7 +944,7 @@ export function QuickPreviewModal({
                 {component.name}
               </DialogTitle>
               <Badge variant="secondary" className="rounded-md font-sans text-[11px] shrink-0">
-                {component.category || "Custom"}
+                {resolvedType}
               </Badge>
               <Button
                 variant="ghost"
@@ -897,7 +955,7 @@ export function QuickPreviewModal({
                     .getState()
                     .setEditComponentDialogOpen(true, component.id);
                 }}
-                title="Edit component title, description & category"
+                title="Edit component details, type & tags"
                 aria-label="Edit component details"
               >
                 <Pencil className="size-3" />
@@ -996,6 +1054,39 @@ export function QuickPreviewModal({
               </Button>
             </div>
           </div>
+
+          {resolvedTags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 mt-2 pl-8">
+              {resolvedTags.slice(0, MAX_TAGS_PER_COMPONENT).map((tag) =>
+                onSelectTag ? (
+                  <Button
+                    key={tag}
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onSelectTag(tag)}
+                    aria-label={`Filter by tag ${tag}`}
+                    className="h-auto p-0 rounded-md hover:bg-transparent"
+                  >
+                    <Badge
+                      variant="outline"
+                      className="rounded-md font-sans text-[10px] px-1.5 py-0 h-5 text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                    >
+                      {tag}
+                    </Badge>
+                  </Button>
+                ) : (
+                  <Badge
+                    key={tag}
+                    variant="outline"
+                    className="rounded-md font-sans text-[10px] px-1.5 py-0 h-5 text-muted-foreground"
+                  >
+                    {tag}
+                  </Badge>
+                )
+              )}
+            </div>
+          )}
         </DialogHeader>
 
         {/* SCROLLABLE VIEWPORT BODY: First Screen (Preview Stage + Bottom Bar) + Below-the-Fold 4-Column Similar Components Grid */}
@@ -1553,6 +1644,7 @@ export function QuickPreviewModal({
                         checkpointsCount={checkpointsCount}
                         isRecent={isRecent}
                         priority={idx < 4}
+                        onTagClick={onSelectTag}
                         onPreview={handleSelectSimilarComponent}
                         onOpenStudio={handleOpenSimilarInStudio}
                       />

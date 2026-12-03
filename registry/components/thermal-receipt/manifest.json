@@ -4,6 +4,14 @@
   "name": "ThermalReceipt",
   "description": "An interactive thermal receipt printer card that feeds order line items one by one with live print progress, serrated tear edges, a scan-to-pay QR reveal, and a tactile tear-off reset.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "interactive",
+    "badge"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795089925039,
   "updatedAt": 1795090685233,

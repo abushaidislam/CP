@@ -4,6 +4,14 @@
   "name": "Value",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover",
+    "glow"
+  ],
   "isBuiltIn": false,
   "createdAt": 1792523276168,
   "updatedAt": 1794666731864,

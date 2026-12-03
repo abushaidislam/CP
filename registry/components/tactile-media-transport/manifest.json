@@ -4,6 +4,14 @@
   "name": "TactileMediaTransport",
   "description": "Braun-inspired tactile 5-key mechanical media transport deck with sculpted concave brushed-aluminum keycaps, depressed under-bezel bounce glow, latching/momentary switch physics, keyboard roving focus, and synthesized Web Audio clicks.",
   "category": "Widgets",
+  "componentType": "UI",
+  "tags": [
+    "widget",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "glow"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795965041475,
   "updatedAt": 1795965133426,

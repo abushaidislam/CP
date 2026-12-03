@@ -43,33 +43,64 @@ import { RepoSyncModal } from "@/components/studio/repo-sync-modal";
 import { McpConnectDialog } from "@/components/mcp/mcp-connect-dialog";
 import { CommandPaletteDialog } from "./command-palette-dialog";
 import { useMcpLiveSync } from "@/lib/hooks/use-mcp-live-sync";
+import {
+  COMPONENT_TYPES,
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTag,
+  normalizeTags,
+  type ComponentType,
+} from "@/lib/registry/taxonomy";
+
+export type QuickViewType = "All" | "Newest" | "Recent Work";
+export type CategoryType =
+  | QuickViewType
+  | "Heroes"
+  | "Cards"
+  | "Buttons"
+  | "Badges"
+  | "Custom";
 
 export interface ComponentHubProps {
   onNavigateStudio?: (componentId: string) => void;
   initialSearchQuery?: string;
-  initialCategory?: CategoryType;
+  initialCategory?: CategoryType | string;
+  initialTag?: string | null;
+  initialType?: ComponentType | "All";
   initialSummaries?: RepoSummaryInput[];
 }
 
-const CATEGORIES = [
-  "All",
-  "Newest",
-  "Recent Work",
-  "Heroes",
-  "Cards",
-  "Buttons",
-  "Badges",
-  "Custom",
-] as const;
+const QUICK_VIEWS: readonly QuickViewType[] = ["All", "Newest", "Recent Work"];
 
 const COMPONENTS_PER_BATCH = 24;
 
-export type CategoryType = (typeof CATEGORIES)[number];
+function resolveInitialQuickView(initialCategory?: string): QuickViewType {
+  if (initialCategory === "Newest" || initialCategory === "Recent Work") {
+    return initialCategory;
+  }
+  return "All";
+}
+
+function resolveInitialLegacyCategory(initialCategory?: string): string | null {
+  if (
+    !initialCategory ||
+    initialCategory === "All" ||
+    initialCategory === "Newest" ||
+    initialCategory === "Recent Work"
+  ) {
+    return null;
+  }
+  return initialCategory;
+}
 
 export function ComponentHub({
   onNavigateStudio,
   initialSearchQuery = "",
   initialCategory = "All",
+  initialTag = null,
+  initialType = "All",
   initialSummaries,
 }: ComponentHubProps) {
   const {
@@ -122,7 +153,21 @@ export function ComponentHub({
   useSyncSecuritySession();
 
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType>(initialCategory);
+  const [selectedQuickView, setSelectedQuickView] = useState<QuickViewType>(() =>
+    resolveInitialQuickView(initialCategory)
+  );
+  const [selectedTag, setSelectedTag] = useState<string | null>(() => {
+    const normalized = initialTag ? normalizeTag(initialTag) : "";
+    return normalized || null;
+  });
+  const [selectedType, setSelectedType] = useState<ComponentType | "All">(() =>
+    initialType && initialType !== "All"
+      ? normalizeComponentType(initialType)
+      : "All"
+  );
+  const [selectedLegacyCategory, setSelectedLegacyCategory] = useState<string | null>(() =>
+    resolveInitialLegacyCategory(initialCategory)
+  );
   const [visibleComponentCount, setVisibleComponentCount] = useState(COMPONENTS_PER_BATCH);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
@@ -193,6 +238,8 @@ export function ComponentHub({
           name: s.name,
           description: s.description,
           category: s.category,
+          componentType: s.componentType,
+          tags: s.tags,
           isBuiltIn: s.isBuiltIn,
           createdAt: s.createdAt,
           updatedAt: s.updatedAt,
@@ -234,85 +281,158 @@ export function ComponentHub({
     [allComponents]
   );
 
-  // Category counts
-  const categoryCounts = useMemo(() => {
-    const counts: Record<CategoryType, number> = {
+  const resolvedTaxonomyById = useMemo(() => {
+    const map = new Map<string, { type: ComponentType; tags: string[] }>();
+    for (const c of allComponents) {
+      const type = c.componentType
+        ? normalizeComponentType(c.componentType)
+        : inferComponentType({
+            name: c.name,
+            description: c.description,
+            category: c.category,
+            code: c.files?.["component.tsx"],
+            tags: c.tags,
+          });
+      const tags =
+        c.tags && c.tags.length > 0
+          ? normalizeTags(c.tags, MAX_TAGS_PER_COMPONENT)
+          : generateComponentTags({
+              name: c.name,
+              description: c.description,
+              category: c.category,
+              componentType: type,
+              dependencies: c.dependencies,
+              code: c.files?.["component.tsx"],
+            });
+      map.set(c.id, { type, tags });
+    }
+    return map;
+  }, [allComponents]);
+
+  const aggregatedTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of allComponents) {
+      const tags = resolvedTaxonomyById.get(c.id)?.tags || [];
+      for (const tag of tags) {
+        counts.set(tag, (counts.get(tag) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+  }, [allComponents, resolvedTaxonomyById]);
+
+  const quickViewCounts = useMemo<Record<QuickViewType, number>>(
+    () => ({
       All: allComponents.length,
       Newest: allComponents.length,
       "Recent Work": recentCount,
-      Heroes: 0,
-      Cards: 0,
-      Buttons: 0,
-      Badges: 0,
-      Custom: 0,
-    };
+    }),
+    [allComponents.length, recentCount]
+  );
 
-    allComponents.forEach((c) => {
-      const cat = c.category?.toLowerCase();
-      if (cat === "heroes") counts.Heroes++;
-      else if (cat === "cards") counts.Cards++;
-      else if (cat === "buttons") counts.Buttons++;
-      else if (cat === "badges") counts.Badges++;
-      else counts.Custom++;
-    });
-
-    return counts;
-  }, [allComponents, recentCount]);
-
-  // Filtered and sorted components list
-  const filteredComponents = useMemo(() => {
+  // Base filtered list before applying the structural Type filter bar
+  const componentsBeforeTypeFilter = useMemo(() => {
     let list: UserComponent[] = [];
 
-    if (selectedCategory === "Recent Work") {
+    if (selectedQuickView === "Recent Work") {
       const compMap = effectiveUserComponents;
       list = effectiveRecentComponentIds
         .map((id) => compMap[id])
         .filter((c): c is UserComponent => Boolean(c));
-    } else if (selectedCategory === "All" || selectedCategory === "Newest") {
+    } else {
       list = newestComponents;
-    } else if (selectedCategory === "Custom") {
-      list = allComponents
-        .filter(
+    }
+
+    if (selectedLegacyCategory) {
+      const legacyLower = selectedLegacyCategory.toLowerCase();
+      if (legacyLower === "custom") {
+        list = list.filter(
           (c) =>
             c.category?.toLowerCase() === "custom" ||
             !["heroes", "cards", "buttons", "badges"].includes(
               c.category?.toLowerCase()
             )
-        )
-        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-    } else {
-      list = allComponents
-        .filter(
-          (c) => c.category?.toLowerCase() === selectedCategory.toLowerCase()
-        )
-        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        );
+      } else {
+        list = list.filter(
+          (c) => c.category?.toLowerCase() === legacyLower
+        );
+      }
+    }
+
+    if (selectedTag) {
+      list = list.filter((c) =>
+        (resolvedTaxonomyById.get(c.id)?.tags || []).includes(selectedTag)
+      );
     }
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (c) =>
+      list = list.filter((c) => {
+        const taxonomy = resolvedTaxonomyById.get(c.id);
+        const typeLabel = taxonomy?.type || "UI";
+        const tags = taxonomy?.tags || [];
+        return (
           c.name.toLowerCase().includes(q) ||
           (c.description && c.description.toLowerCase().includes(q)) ||
           (c.category && c.category.toLowerCase().includes(q)) ||
+          typeLabel.toLowerCase().includes(q) ||
+          tags.some((t) => t.toLowerCase().includes(q)) ||
           (c.repoSlug && c.repoSlug.toLowerCase().includes(q)) ||
           c.id.toLowerCase().includes(q)
-      );
+        );
+      });
     }
 
     return list;
   }, [
     effectiveUserComponents,
-    allComponents,
     newestComponents,
     effectiveRecentComponentIds,
-    selectedCategory,
+    selectedQuickView,
+    selectedLegacyCategory,
+    selectedTag,
     searchQuery,
+    resolvedTaxonomyById,
   ]);
+
+  const typeCounts = useMemo<Record<ComponentType | "All", number>>(() => {
+    const counts: Record<ComponentType | "All", number> = {
+      All: componentsBeforeTypeFilter.length,
+      UI: 0,
+      Block: 0,
+      Button: 0,
+      Hook: 0,
+      Icon: 0,
+      Effect: 0,
+    };
+    for (const c of componentsBeforeTypeFilter) {
+      const type = resolvedTaxonomyById.get(c.id)?.type || "UI";
+      counts[type] = (counts[type] || 0) + 1;
+    }
+    return counts;
+  }, [componentsBeforeTypeFilter, resolvedTaxonomyById]);
+
+  // Final filtered components list after applying structural Type filter
+  const filteredComponents = useMemo(() => {
+    if (selectedType === "All") {
+      return componentsBeforeTypeFilter;
+    }
+    return componentsBeforeTypeFilter.filter(
+      (c) => (resolvedTaxonomyById.get(c.id)?.type || "UI") === selectedType
+    );
+  }, [componentsBeforeTypeFilter, selectedType, resolvedTaxonomyById]);
 
   useEffect(() => {
     setVisibleComponentCount(COMPONENTS_PER_BATCH);
-  }, [selectedCategory, searchQuery]);
+  }, [
+    selectedQuickView,
+    selectedTag,
+    selectedType,
+    selectedLegacyCategory,
+    searchQuery,
+  ]);
 
   useEffect(() => {
     const sentinel = loadMoreRef.current;
@@ -385,6 +505,52 @@ export function ComponentHub({
     [deleteUserComponent, userComponents]
   );
 
+  const handleSelectQuickView = useCallback((view: QuickViewType) => {
+    setSelectedQuickView(view);
+    setSelectedTag(null);
+    setSelectedLegacyCategory(null);
+  }, []);
+
+  const handleSelectTag = useCallback((tag: string | null) => {
+    if (!tag) {
+      setSelectedTag(null);
+      setSelectedLegacyCategory(null);
+      return;
+    }
+    const normalized = normalizeTag(tag);
+    if (!normalized) {
+      setSelectedTag(null);
+      return;
+    }
+    setSelectedTag((prev) => (prev === normalized ? null : normalized));
+    setSelectedLegacyCategory(null);
+  }, []);
+
+  const handleResetFilters = useCallback(() => {
+    setSearchQuery("");
+    setSelectedQuickView("All");
+    setSelectedTag(null);
+    setSelectedType("All");
+    setSelectedLegacyCategory(null);
+  }, []);
+
+  const hasActiveFilter =
+    selectedQuickView !== "All" ||
+    selectedTag !== null ||
+    selectedType !== "All" ||
+    selectedLegacyCategory !== null ||
+    searchQuery.trim().length > 0;
+
+  const headerTitle = searchQuery.trim()
+    ? "Search results"
+    : selectedTag
+      ? `#${selectedTag}`
+      : selectedLegacyCategory
+        ? selectedLegacyCategory
+        : selectedQuickView === "All"
+          ? "All Components"
+          : selectedQuickView;
+
   const renderCardGrid = (items: UserComponent[], prioritizeFirstRow = false) => (
     <div className="overflow-hidden bg-transparent">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -405,6 +571,8 @@ export function ComponentHub({
               checkpointsCount={checkpointsCount}
               isRecent={isRecent}
               priority={prioritizeFirstRow && idx < 4}
+              activeTag={selectedTag}
+              onTagClick={handleSelectTag}
               onPreview={handlePreview}
               onOpenStudio={handleOpenStudio}
               onDuplicate={handleDuplicate}
@@ -419,10 +587,13 @@ export function ComponentHub({
   return (
     <SidebarProvider className="bg-background text-foreground font-sans selection:bg-primary/20 selection:text-foreground">
       <HubSidebar
-        categories={CATEGORIES}
-        selectedCategory={selectedCategory}
-        categoryCounts={categoryCounts}
-        onSelectCategory={setSelectedCategory}
+        quickViews={QUICK_VIEWS}
+        selectedQuickView={selectedQuickView}
+        quickViewCounts={quickViewCounts}
+        onSelectQuickView={handleSelectQuickView}
+        tags={aggregatedTags}
+        selectedTag={selectedTag}
+        onSelectTag={handleSelectTag}
         isOwnerAuthenticated={isOwnerAuthenticated}
         onOpenRepoSync={() => setRepoSyncModalOpen?.(true)}
         onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
@@ -436,11 +607,7 @@ export function ComponentHub({
           <div className="flex min-w-0 items-center gap-2.5">
             <SidebarTrigger className="-ml-1 shrink-0" />
             <h1 className="truncate font-sans text-sm sm:text-base font-semibold tracking-tight text-foreground m-0">
-              {searchQuery.trim()
-                ? "Search results"
-                : selectedCategory === "All"
-                  ? "All Components"
-                  : selectedCategory}
+              {headerTitle}
             </h1>
             <Badge
               variant="secondary"
@@ -449,16 +616,13 @@ export function ComponentHub({
             >
               {filteredComponents.length}
             </Badge>
-            {(selectedCategory !== "All" || searchQuery.trim()) && (
+            {hasActiveFilter && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => {
-                      setSelectedCategory("All");
-                      setSearchQuery("");
-                    }}
+                    onClick={handleResetFilters}
                     aria-label="Back to all components"
                     className="h-7 shrink-0 rounded-md px-2 text-xs font-sans text-muted-foreground hover:text-foreground gap-1"
                   >
@@ -482,8 +646,8 @@ export function ComponentHub({
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Search components by name or description"
-                placeholder="Search components by name or description..."
+                aria-label="Search components by name, type, or tags"
+                placeholder="Search components by name, type, or tags..."
                 className="pl-8 pr-8 rounded-md font-sans text-xs h-8 bg-background border-border"
               />
               {searchQuery.trim().length > 0 && (
@@ -535,11 +699,83 @@ export function ComponentHub({
 
         {/* Main Component Cards Grid */}
         <div className="flex-1 p-4 sm:p-6">
+          {/* Type Filter Bar */}
+          <div
+            role="toolbar"
+            aria-label="Filter components by type"
+            className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-border/60"
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                type="button"
+                variant={selectedType === "All" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedType("All")}
+                aria-pressed={selectedType === "All"}
+                className="h-7 rounded-md px-2.5 font-sans text-xs gap-1.5"
+              >
+                <span>All Types</span>
+                <Badge
+                  variant={selectedType === "All" ? "secondary" : "outline"}
+                  suppressHydrationWarning
+                  className="rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums"
+                >
+                  {typeCounts.All}
+                </Badge>
+              </Button>
+
+              {COMPONENT_TYPES.map((type) => {
+                const isActive = selectedType === type;
+                return (
+                  <Button
+                    key={type}
+                    type="button"
+                    variant={isActive ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedType(isActive ? "All" : type)}
+                    aria-pressed={isActive}
+                    className="h-7 rounded-md px-2.5 font-sans text-xs gap-1.5"
+                  >
+                    <span>{type}</span>
+                    <Badge
+                      variant={isActive ? "secondary" : "outline"}
+                      suppressHydrationWarning
+                      className="rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums"
+                    >
+                      {typeCounts[type]}
+                    </Badge>
+                  </Button>
+                );
+              })}
+            </div>
+
+            {selectedTag && (
+              <div className="flex items-center gap-1.5">
+                <span className="font-sans text-xs text-muted-foreground">
+                  Tag:
+                </span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setSelectedTag(null)}
+                  aria-label={`Remove tag filter ${selectedTag}`}
+                  className="h-7 rounded-md px-2 font-sans text-xs gap-1"
+                >
+                  <span>{selectedTag}</span>
+                  <X className="size-3" aria-hidden="true" />
+                </Button>
+              </div>
+            )}
+          </div>
+
           {/* Screen-reader live region announcing filter/search result count */}
           <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
             {`Showing ${filteredComponents.length} ${
               filteredComponents.length === 1 ? "component" : "components"
-            } in ${selectedCategory}${searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ""}`}
+            } in ${headerTitle}${selectedType !== "All" ? ` (${selectedType})` : ""}${
+              searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ""
+            }`}
           </div>
 
           <section aria-label="Component cards grid">
@@ -561,16 +797,13 @@ export function ComponentHub({
                   No components found
                 </h2>
                 <p className="font-sans text-xs text-muted-foreground max-w-sm mt-1 mb-4">
-                  No components match your search query or category filter. Try resetting your search or create a new component.
+                  No components match your search query, type, or tag filter. Try resetting your filters or create a new component.
                 </p>
                 <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
-                      setSearchQuery("");
-                      setSelectedCategory("All");
-                    }}
+                    onClick={handleResetFilters}
                     aria-label="Reset filters"
                     className="h-8 rounded-md font-sans text-xs gap-1.5"
                   >
@@ -598,7 +831,15 @@ export function ComponentHub({
       {/* Modal Integration (Conditionally mounted when active to avoid idle hook/render overhead) */}
       {isCreateComponentDialogOpen && <CreateComponentDialog onCreated={handleCreated} />}
       {isEditComponentDialogOpen && <EditComponentDialog />}
-      {Boolean(quickPreviewComponentId) && <QuickPreviewModal onOpenStudio={handleOpenStudio} />}
+      {Boolean(quickPreviewComponentId) && (
+        <QuickPreviewModal
+          onOpenStudio={handleOpenStudio}
+          onSelectTag={(tag) => {
+            handleSelectTag(tag);
+            setQuickPreviewComponentId(null);
+          }}
+        />
+      )}
       <KeyboardShortcutsDialog open={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />
       {isSecurityModalOpen && <SecurityShieldModal />}
       {(isRepoSyncModalOpen || isPublishModalOpen) && <RepoSyncModal />}

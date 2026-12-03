@@ -4,6 +4,14 @@
   "name": "LiquidHomeButton",
   "description": "Spatial liquid-glass pill button featuring a concentric chromatic dispersion prism ring, orbiting white-hot caustic light arcs, and brushed-silver Home iconography with tactile spring feedback.",
   "category": "Buttons",
+  "componentType": "Button",
+  "tags": [
+    "button",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "glow"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795587867447,
   "updatedAt": 1795965171476,

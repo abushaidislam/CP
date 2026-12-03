@@ -4,6 +4,14 @@
   "name": "CloudDashboardShell",
   "description": "Pitch-black developer cloud dashboard shell with workspace and project switchers, F-shortcut navigation filtering, expandable route groups, and a contextual Agent drawer.",
   "category": "Navigation",
+  "componentType": "Block",
+  "tags": [
+    "navigation",
+    "block",
+    "radix",
+    "framer-motion",
+    "animation"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795865068342,
   "updatedAt": 1795875941115,

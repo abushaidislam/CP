@@ -4,6 +4,14 @@
   "name": "ServiceCategoryGrid",
   "description": "A pastel-accented 2x2 service category card grid with capability pill tags, crisp white action footers, and reduced-motion-aware hover transitions.",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover",
+    "glow"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795070872332,
   "updatedAt": 1795071225001,

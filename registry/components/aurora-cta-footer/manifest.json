@@ -4,6 +4,14 @@
   "name": "AuroraCtaFooter",
   "description": "A telehealth and SaaS closing CTA section paired with a floating frosted-glass footer over a soft pastel periwinkle-to-cyan aurora backdrop, featuring dual pill CTAs, an inline-validated newsletter form, a 12-spoke SVG starburst brand mark, and a 5-column responsive navigation grid.",
   "category": "Navigation",
+  "componentType": "Block",
+  "tags": [
+    "navigation",
+    "block",
+    "framer-motion",
+    "animation",
+    "icons"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795289091184,
   "updatedAt": 1795968324782,

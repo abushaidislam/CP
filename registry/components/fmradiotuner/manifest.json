@@ -4,6 +4,14 @@
   "name": "Fmradiotuner",
   "description": "",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "interactive",
+    "badge",
+    "accessible",
+    "svg"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794633759466,
   "updatedAt": 1794634754434,

@@ -4,6 +4,14 @@
   "name": "CodeSingularity",
   "description": "GPU-accelerated WebGL black hole shader that pulls curved 3D streams of monospace source code through spaghettification, a 360-degree radial warp tunnel, and a swirling plasma event horizon.",
   "category": "Custom",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "parallax",
+    "3d",
+    "interactive",
+    "analytics"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795152376378,
   "updatedAt": 1795152397919,

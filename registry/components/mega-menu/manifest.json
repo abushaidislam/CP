@@ -4,6 +4,14 @@
   "name": "Mega menu",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "hover",
+    "canvas",
+    "dropdown"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794059967767,
   "updatedAt": 1794064126760,

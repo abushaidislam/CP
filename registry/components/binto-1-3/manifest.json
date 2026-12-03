@@ -4,6 +4,14 @@
   "name": "Binto 1*3",
   "description": "",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "hover",
+    "gradient"
+  ],
   "isBuiltIn": false,
   "createdAt": 1792854346646,
   "updatedAt": 1792854754899,

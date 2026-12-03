@@ -4,6 +4,14 @@
   "name": "Aurora Ambient Mesh Hero",
   "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
   "category": "Heroes",
+  "componentType": "Block",
+  "tags": [
+    "hero",
+    "block",
+    "icons",
+    "animation",
+    "hover"
+  ],
   "isBuiltIn": true,
   "createdAt": 1700000000000,
   "updatedAt": 1700000000000,

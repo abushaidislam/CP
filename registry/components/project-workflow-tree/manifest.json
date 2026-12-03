@@ -4,6 +4,14 @@
   "name": "ProjectWorkflowTree",
   "description": "Interactive client project workflow tree connecting onboarding, tasks, notes, draggable stacked subtasks, and assigned role cards with animated SVG flow connectors.",
   "category": "Widgets",
+  "componentType": "UI",
+  "tags": [
+    "widget",
+    "framer-motion",
+    "animation",
+    "icons",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795328791728,
   "updatedAt": 1795335103144,

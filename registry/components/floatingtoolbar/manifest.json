@@ -4,6 +4,14 @@
   "name": "Floatingtoolbar",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "interactive",
+    "dropdown",
+    "form"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794673524638,
   "updatedAt": 1794674134550,

@@ -4,6 +4,14 @@
   "name": "LogoBentoGrid",
   "description": "Official shadcn-style 4x4 bento logo wall with automatic organic blur-flip shuffling and hover-triggered instant 3D blur-flip pair swapping across 12 hairline-framed cells surrounding a recessed diagonal-hatched statement panel.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796147287049,
   "updatedAt": 1796148465146,

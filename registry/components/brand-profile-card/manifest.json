@@ -4,6 +4,14 @@
   "name": "Brand Profile Card",
   "description": "A sleek social brand profile card with an atmospheric mesh-gradient banner, overlapping emblem avatar, social links, and an animated Follow button with live follower count updates.",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind",
+    "gradient"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795087680744,
   "updatedAt": 1795087951250,

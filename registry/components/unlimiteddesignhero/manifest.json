@@ -4,6 +4,14 @@
   "name": "Unlimiteddesignhero",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "canvas",
+    "badge",
+    "button",
+    "svg",
+    "unlimiteddesignhero"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794818189282,
   "updatedAt": 1794834850194,

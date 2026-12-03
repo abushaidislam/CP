@@ -4,6 +4,14 @@
   "name": "SupportAssistantHero",
   "description": "Editorial AI customer support hero section featuring staggered emerald-blur kinetic typography, a cursor-reactive floating 3D-styled robot mascot, live count-up metrics, a spring-animated floating pill navbar, and a continuous horizontal telemetry marquee.",
   "category": "Hero",
+  "componentType": "Block",
+  "tags": [
+    "hero",
+    "block",
+    "framer-motion",
+    "animation",
+    "icons"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796115504215,
   "updatedAt": 1796147099348,

@@ -5,6 +5,13 @@ import {
   setCachedPreviewSync,
 } from "@/lib/cache/preview-cache";
 import {
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
+import {
   createDefaultVariant,
   DEFAULT_TEMPLATE_PREVIEWS,
   normalizeStudioFiles,
@@ -290,11 +297,32 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
         }
 
         if (!existing) {
+          const resolvedType = summary.componentType
+            ? normalizeComponentType(summary.componentType)
+            : inferComponentType({
+                name: summary.name,
+                description: summary.description,
+                category: summary.category,
+                tags: summary.tags,
+              });
+          const resolvedTags =
+            Array.isArray(summary.tags) && summary.tags.length > 0
+              ? normalizeTags(summary.tags, MAX_TAGS_PER_COMPONENT)
+              : generateComponentTags({
+                  name: summary.name,
+                  description: summary.description,
+                  category: summary.category,
+                  componentType: resolvedType,
+                  dependencies: summary.dependencies || [],
+                });
+
           nextUserComponents[summary.id] = {
             id: summary.id,
             name: summary.name,
             description: summary.description,
             category: summary.category,
+            componentType: resolvedType,
+            tags: resolvedTags,
             isBuiltIn: summary.isBuiltIn,
             createdAt: summary.createdAt || summary.updatedAt || Date.now(),
             updatedAt: summary.updatedAt || Date.now(),
@@ -323,15 +351,75 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
               existing.previewImage !== summary.previewImage &&
               (existingIsPlaceholder || summaryVersion >= existingVersion)) ||
               (existingIsPlaceholder && isUsablePreview(resolvedPreview)));
+          const needsTaxonomyBackfill =
+            !existing.componentType || !Array.isArray(existing.tags);
 
-          if (shouldUpdateMeta || needsPreviewUpgrade || !existing.repoSlug) {
+          if (
+            shouldUpdateMeta ||
+            needsPreviewUpgrade ||
+            !existing.repoSlug ||
+            needsTaxonomyBackfill
+          ) {
+            const nextName = shouldUpdateMeta ? summary.name : existing.name;
+            const nextDescription = shouldUpdateMeta
+              ? summary.description
+              : existing.description;
+            const nextCategory = shouldUpdateMeta
+              ? summary.category
+              : existing.category;
+            const nextDeps = shouldUpdateMeta
+              ? summary.dependencies || existing.dependencies
+              : existing.dependencies;
+
+            const nextComponentType = shouldUpdateMeta
+              ? summary.componentType
+                ? normalizeComponentType(summary.componentType)
+                : existing.componentType
+                ? normalizeComponentType(existing.componentType)
+                : inferComponentType({
+                    name: nextName,
+                    description: nextDescription,
+                    category: nextCategory,
+                    tags: summary.tags || existing.tags,
+                  })
+              : existing.componentType
+              ? normalizeComponentType(existing.componentType)
+              : inferComponentType({
+                  name: nextName,
+                  description: nextDescription,
+                  category: nextCategory,
+                  tags: existing.tags,
+                });
+
+            const nextTags = shouldUpdateMeta
+              ? Array.isArray(summary.tags) && summary.tags.length > 0
+                ? normalizeTags(summary.tags, MAX_TAGS_PER_COMPONENT)
+                : Array.isArray(existing.tags) && existing.tags.length > 0
+                ? normalizeTags(existing.tags, MAX_TAGS_PER_COMPONENT)
+                : generateComponentTags({
+                    name: nextName,
+                    description: nextDescription,
+                    category: nextCategory,
+                    componentType: nextComponentType,
+                    dependencies: nextDeps,
+                  })
+              : Array.isArray(existing.tags)
+              ? normalizeTags(existing.tags, MAX_TAGS_PER_COMPONENT)
+              : generateComponentTags({
+                  name: nextName,
+                  description: nextDescription,
+                  category: nextCategory,
+                  componentType: nextComponentType,
+                  dependencies: nextDeps,
+                });
+
             nextUserComponents[summary.id] = {
               ...existing,
-              name: shouldUpdateMeta ? summary.name : existing.name,
-              description: shouldUpdateMeta
-                ? summary.description
-                : existing.description,
-              category: shouldUpdateMeta ? summary.category : existing.category,
+              name: nextName,
+              description: nextDescription,
+              category: nextCategory,
+              componentType: nextComponentType,
+              tags: nextTags,
               previewImage: needsPreviewUpgrade
                 ? resolvedPreview
                 : existing.previewImage || resolvedPreview,
@@ -364,9 +452,36 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
         Boolean(existing.files?.["component.tsx"]) &&
         (existing.updatedAt || 0) > (component.updatedAt || 0);
 
+      const serverType = component.componentType
+        ? normalizeComponentType(component.componentType)
+        : inferComponentType({
+            name: component.name,
+            description: component.description,
+            category: component.category,
+            code: normalizedFiles["component.tsx"],
+            tags: component.tags,
+          });
+      const serverTags =
+        Array.isArray(component.tags) && component.tags.length > 0
+          ? normalizeTags(component.tags, MAX_TAGS_PER_COMPONENT)
+          : generateComponentTags({
+              name: component.name,
+              description: component.description,
+              category: component.category,
+              componentType: serverType,
+              dependencies: component.dependencies,
+              code: normalizedFiles["component.tsx"],
+            });
+
       const resolvedComp: UserComponent = isDirtyLocal
         ? {
             ...existing,
+            componentType: existing.componentType
+              ? normalizeComponentType(existing.componentType)
+              : serverType,
+            tags: Array.isArray(existing.tags)
+              ? normalizeTags(existing.tags, MAX_TAGS_PER_COMPONENT)
+              : serverTags,
             repoSlug: component.repoSlug || existing.repoSlug,
             repoPath: component.repoPath || existing.repoPath,
             previewImage: existing.previewImage || component.previewImage,
@@ -374,6 +489,8 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
           }
         : {
             ...component,
+            componentType: serverType,
+            tags: serverTags,
             files: normalizedFiles,
             savedInRepo: true,
             filesLoaded: true,
@@ -1222,9 +1339,32 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
               comp.files["index.css"] ||
               "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n",
           };
+          const importedType = comp.componentType
+            ? normalizeComponentType(comp.componentType)
+            : inferComponentType({
+                name: comp.name,
+                description: comp.description,
+                category: comp.category,
+                code: normalizedFiles["component.tsx"],
+                tags: comp.tags,
+              });
+          const importedTags = Array.isArray(comp.tags)
+            ? normalizeTags(comp.tags, MAX_TAGS_PER_COMPONENT)
+            : generateComponentTags({
+                name: comp.name,
+                description: comp.description,
+                category: comp.category,
+                componentType: importedType,
+                dependencies: Array.isArray(comp.dependencies)
+                  ? comp.dependencies
+                  : [],
+                code: normalizedFiles["component.tsx"],
+              });
           nextUserComponents[id] = {
             ...comp,
             id: comp.id || id,
+            componentType: importedType,
+            tags: importedTags,
             files: normalizedFiles,
             dependencies: Array.isArray(comp.dependencies)
               ? comp.dependencies

@@ -4,6 +4,14 @@
   "name": "ChromaticSweepText",
   "description": "Editorial chromatic gradient-sweep text reveal that glides a cobalt-to-ink spectrum across staggered lines with two-tone headline hierarchy, click-to-replay, and reduced-motion support.",
   "category": "Effects",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "gradient"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796103217019,
   "updatedAt": 1796103217019,

@@ -4,6 +4,14 @@
   "name": "Lenticular Glyph",
   "description": "",
   "category": "Custom",
+  "componentType": "Icon",
+  "tags": [
+    "icon",
+    "tailwind",
+    "hover",
+    "canvas",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795198904500,
   "updatedAt": 1795198947899,

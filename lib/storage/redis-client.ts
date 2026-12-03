@@ -7,6 +7,14 @@ import type {
 } from "@/lib/registry/server-registry";
 import type { StudioFiles, UserComponent } from "@/lib/store/studio-store";
 import { COMPONENTS_DIR_REL } from "@/lib/registry/server-registry";
+import {
+  type ComponentType,
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
 
 interface RedisLikeClient {
   get<T = unknown>(key: string): Promise<T | null>;
@@ -265,6 +273,44 @@ export async function getRedisPreview(
   }
 }
 
+function resolveRedisTaxonomy(input: {
+  name?: string;
+  description?: string;
+  category?: string;
+  componentType?: string | null;
+  tags?: string[];
+  dependencies?: string[];
+  code?: string;
+}): { componentType: ComponentType; tags: string[] } {
+  const componentType = input.componentType
+    ? normalizeComponentType(input.componentType)
+    : inferComponentType({
+        name: input.name,
+        description: input.description,
+        category: input.category,
+        code: input.code,
+        tags: input.tags,
+      });
+
+  const explicitTags = Array.isArray(input.tags)
+    ? normalizeTags(input.tags, MAX_TAGS_PER_COMPONENT)
+    : [];
+
+  const tags =
+    explicitTags.length > 0
+      ? explicitTags
+      : generateComponentTags({
+          name: input.name,
+          description: input.description,
+          category: input.category,
+          componentType,
+          dependencies: input.dependencies || [],
+          code: input.code,
+        });
+
+  return { componentType, tags };
+}
+
 /**
  * Save component draft to Upstash Redis.
  */
@@ -277,20 +323,33 @@ export async function saveRedisComponent(
   if (!redis) return false;
 
   const now = Date.now();
+  const normalizedFiles: StudioFiles = {
+    "component.tsx": files["component.tsx"] || "",
+    "default.tsx": files["default.tsx"] || files["demo.tsx"] || "",
+    "demo.tsx": files["demo.tsx"] || files["default.tsx"] || "",
+    "index.css": files["index.css"] || "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n",
+  };
+  const taxonomy = resolveRedisTaxonomy({
+    name: manifest.name,
+    description: manifest.description,
+    category: manifest.category,
+    componentType: manifest.componentType,
+    tags: manifest.tags,
+    dependencies: manifest.dependencies,
+    code: normalizedFiles["component.tsx"],
+  });
+
   const record: RedisComponentRecord = {
     manifest: {
       ...manifest,
       slug,
       id: manifest.id || slug,
+      componentType: taxonomy.componentType,
+      tags: taxonomy.tags,
       updatedAt: manifest.updatedAt || now,
       lastRepoSyncAt: manifest.lastRepoSyncAt || now,
     },
-    files: {
-      "component.tsx": files["component.tsx"] || "",
-      "default.tsx": files["default.tsx"] || files["demo.tsx"] || "",
-      "demo.tsx": files["demo.tsx"] || files["default.tsx"] || "",
-      "index.css": files["index.css"] || "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n",
-    },
+    files: normalizedFiles,
     savedAt: now,
   };
 
@@ -301,6 +360,8 @@ export async function saveRedisComponent(
     name: record.manifest.name,
     description: record.manifest.description || "",
     category: record.manifest.category || "Custom",
+    componentType: taxonomy.componentType,
+    tags: taxonomy.tags,
     isBuiltIn: false,
     createdAt: record.manifest.createdAt || now,
     updatedAt: record.manifest.updatedAt || now,
@@ -361,14 +422,29 @@ export async function getRedisComponent(
     const record: RedisComponentRecord =
       typeof raw === "string" ? JSON.parse(raw) : raw;
 
-    const manifest = record.manifest;
     const files = record.files;
+    const taxonomy = resolveRedisTaxonomy({
+      name: record.manifest.name,
+      description: record.manifest.description,
+      category: record.manifest.category,
+      componentType: record.manifest.componentType,
+      tags: record.manifest.tags,
+      dependencies: record.manifest.dependencies,
+      code: files["component.tsx"],
+    });
+    const manifest: RepoComponentManifest = {
+      ...record.manifest,
+      componentType: taxonomy.componentType,
+      tags: taxonomy.tags,
+    };
 
     const component: UserComponent = {
       id: manifest.id,
       name: manifest.name,
       description: manifest.description || "",
       category: manifest.category || "Custom",
+      componentType: taxonomy.componentType,
+      tags: taxonomy.tags,
       isBuiltIn: false,
       createdAt: manifest.createdAt || Date.now(),
       updatedAt: manifest.updatedAt || Date.now(),
@@ -413,7 +489,19 @@ export async function listRedisSummaries(): Promise<RepoSummaryComponent[]> {
       if (val) {
         const item: RepoSummaryComponent =
           typeof val === "string" ? JSON.parse(val) : val;
-        summaries.push(item);
+        const taxonomy = resolveRedisTaxonomy({
+          name: item.name,
+          description: item.description,
+          category: item.category,
+          componentType: item.componentType,
+          tags: item.tags,
+          dependencies: item.dependencies,
+        });
+        summaries.push({
+          ...item,
+          componentType: taxonomy.componentType,
+          tags: taxonomy.tags,
+        });
       }
     }
 

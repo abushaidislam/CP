@@ -4,6 +4,14 @@
   "name": "VoiceAgentHeroCard",
   "description": "Editorial split-layout voice AI feature card with a soft-focus meadow backdrop, subtle binary matrix overlay, and an interactive glassmorphic incoming-call audio player with real Web Audio playback and WAV download.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796206494012,
   "updatedAt": 1796206634351,

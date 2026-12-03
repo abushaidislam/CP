@@ -4,6 +4,14 @@
   "name": "Liquid Morph Footer",
   "description": "Minimalist editorial footer block anchored by an interactive monumental LiquidMorphText brand wordmark with real-time Gaussian metaball hover physics, an inline-validated newsletter capsule, structured navigation columns, and theme-aware styling.",
   "category": "Navigation",
+  "componentType": "Block",
+  "tags": [
+    "navigation",
+    "block",
+    "framer-motion",
+    "animation",
+    "icons"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795591267186,
   "updatedAt": 1795965635100,

@@ -4,6 +4,14 @@
   "name": "BiometricVaultCard",
   "description": "An interactive security bento card featuring twin chamfered vault doors that part on hover or press to reveal a halftone dot-matrix bay, radial sonar pulse, and glowing biometric fingerprint medallion.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796013863008,
   "updatedAt": 1796100695817,

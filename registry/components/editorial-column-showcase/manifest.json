@@ -4,6 +4,14 @@
   "name": "Editorial Column Showcase",
   "description": "Editorial 4-column interactive hero carousel with vertical clip-path hover reveals, concentric click ripple glow, zero-rerender pointer specular spotlight, frosted glassmorphic surfaces, circular next-story preview bubble, and pointer-tracking asterisk cursor.",
   "category": "Hero",
+  "componentType": "Block",
+  "tags": [
+    "hero",
+    "block",
+    "framer-motion",
+    "animation",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796102683720,
   "updatedAt": 1796146048155,

@@ -4,6 +4,14 @@
   "name": "Verified Vadge",
   "description": "",
   "category": "Badges",
+  "componentType": "UI",
+  "tags": [
+    "badge",
+    "tailwind",
+    "accessible",
+    "svg",
+    "verified"
+  ],
   "isBuiltIn": false,
   "createdAt": 1792566184875,
   "updatedAt": 1792678771756,

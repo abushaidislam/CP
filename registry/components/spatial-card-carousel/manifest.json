@@ -4,6 +4,14 @@
   "name": "SpatialCardCarousel",
   "description": "A 3D orbital card showcase that keeps one editorial card centered in crisp focus while surrounding satellite cards drift across layered Z-depths, supporting light/dark themes, pointer tilt, and keyboa",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "glow",
+    "3d",
+    "card",
+    "hero"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794928690537,
   "updatedAt": 1794929302919,

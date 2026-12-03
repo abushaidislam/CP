@@ -4,6 +4,14 @@
   "name": "Open New page",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "animation",
+    "tailwind",
+    "interactive",
+    "open",
+    "page"
+  ],
   "isBuiltIn": false,
   "createdAt": 1793339550529,
   "updatedAt": 1793525937887,

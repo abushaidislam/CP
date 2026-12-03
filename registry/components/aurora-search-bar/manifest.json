@@ -4,6 +4,14 @@
   "name": "Aurora Search Bar",
   "description": "An expandable circular-to-pill search bar with critically-damped spring morphing and an iridescent bottom-edge aurora shimmer.",
   "category": "Custom",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "shimmer"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795005545986,
   "updatedAt": 1795076861413,

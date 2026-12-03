@@ -4,6 +4,14 @@
   "name": "Frequency Selector",
   "description": "A compact pill-shaped recurrence selector that morphs into an inline segmented picker with blur-dissolve transitions and an expandable weekday row when Weekly is chosen.",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover",
+    "badge"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795077612417,
   "updatedAt": 1795077776767,

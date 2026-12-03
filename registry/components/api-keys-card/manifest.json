@@ -4,6 +4,14 @@
   "name": "ApiKeysCard",
   "description": "Dual-card authentication bento showcase stacking an interactive Social Sign-On hub (glowing cyan cloud core, stepped OAuth provider conveyor tracks, dotted packet traces) above the 3D-hinged API Keys & 3U server rack card.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795874861643,
   "updatedAt": 1795875869664,

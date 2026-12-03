@@ -2,6 +2,15 @@ import { mock, describe, it, expect, beforeEach } from "bun:test";
 import React from "react";
 import { renderToString } from "react-dom/server";
 
+// Mock sonner in case node_modules/sonner is absent in test environment
+mock.module("sonner", () => ({
+  toast: {
+    success: () => {},
+    error: () => {},
+    info: () => {},
+  },
+}));
+
 // Registry to capture onClick handlers and props
 const buttonClickMap = new Map<string, (e?: any) => void>();
 let lastDialogOnOpenChange: ((open: boolean) => void) | null = null;
@@ -149,8 +158,11 @@ describe("QuickPreviewModal", () => {
     // Header & Eyebrow
     expect(html).toContain("21ST QUICK PREVIEW");
     expect(html).toContain("Test Interactive Card");
-    expect(html).toContain("Cards");
+    expect(html).toContain("UI");
     expect(html).toContain("Open in Studio");
+
+    // Auto-generated fallback tags (up to 5) when component.tags is not explicitly set
+    expect(html).toContain("card");
 
     // Tab buttons
     expect(html).toContain("Preview");
@@ -270,5 +282,42 @@ describe("QuickPreviewModal", () => {
     lastDialogOnOpenChange!(false);
 
     expect(useStudioStore.getState().quickPreviewComponentId).toBeNull();
+  });
+
+  it("should render componentType badge, up to 5 normalized tags, and invoke onSelectTag when a tag is clicked", () => {
+    useStudioStore.setState((s) => ({
+      ...s,
+      userComponents: {
+        ...s.userComponents,
+        "test-card": {
+          ...s.userComponents["test-card"],
+          componentType: "Effect",
+          tags: ["aurora", "glow", "shader", "interactive", "tailwind", "extra-ignored-tag"],
+        },
+      },
+      quickPreviewComponentId: "test-card",
+    }));
+
+    let selectedTag = "";
+    const html = renderToString(
+      <QuickPreviewModal
+        onSelectTag={(tag) => {
+          selectedTag = tag;
+        }}
+      />
+    );
+
+    expect(html).toContain("Effect");
+    expect(html).toContain("aurora");
+    expect(html).toContain("glow");
+    expect(html).toContain("shader");
+    expect(html).toContain("interactive");
+    expect(html).toContain("tailwind");
+    expect(html).not.toContain("extra-ignored-tag");
+
+    const tagBtn = buttonClickMap.get("Filter by tag aurora");
+    expect(tagBtn).toBeDefined();
+    tagBtn?.();
+    expect(selectedTag).toBe("aurora");
   });
 });

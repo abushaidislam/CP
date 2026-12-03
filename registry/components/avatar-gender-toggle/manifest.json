@@ -4,6 +4,14 @@
   "name": "AvatarGenderToggle",
   "description": "An expressive vertical avatar toggle where an illustrated face slides between female and male states with morphing bangs, hair color crossfades, synchronized vertical-wipe labels, and subtle idle micro-animations.",
   "category": "Forms",
+  "componentType": "UI",
+  "tags": [
+    "form",
+    "framer-motion",
+    "animation",
+    "interactive",
+    "badge"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795701831943,
   "updatedAt": 1795883974931,

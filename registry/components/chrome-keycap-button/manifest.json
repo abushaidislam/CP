@@ -4,6 +4,14 @@
   "name": "ChromeKeycapButton",
   "description": "Glassmorphic industrial chrome keycap button featuring an event-driven 360-degree bezel glow sweep on hover or click, translucent frosted glass depth, pointer-tracking refraction sheen, dynamic 5x7 SVG dot-matrix legend, live Spacebar actuation, and mechanical switch audio.",
   "category": "Buttons",
+  "componentType": "Button",
+  "tags": [
+    "button",
+    "framer-motion",
+    "animation",
+    "hover",
+    "glow"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795440293871,
   "updatedAt": 1795441670631,

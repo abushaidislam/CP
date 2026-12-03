@@ -4,6 +4,14 @@
   "name": "Probe Button",
   "description": "Test",
   "category": "Buttons",
+  "componentType": "Button",
+  "tags": [
+    "button",
+    "probe",
+    "interactive",
+    "cta",
+    "tailwind"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795261819433,
   "updatedAt": 1795271708877,

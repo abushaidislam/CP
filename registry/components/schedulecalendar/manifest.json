@@ -4,6 +4,14 @@
   "name": "Schedulecalendar",
   "description": "",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794668174105,
   "updatedAt": 1796187111512,

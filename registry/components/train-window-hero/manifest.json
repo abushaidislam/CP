@@ -4,6 +4,14 @@
   "name": "TrainWindowHero",
   "description": "Atmospheric SaaS hero section framed inside a vintage panoramic train carriage with a looping alpine video backdrop (plus automatic WebGL fallback), frosted glass navigation pill, and interactive waitlist capture form.",
   "category": "Hero",
+  "componentType": "Block",
+  "tags": [
+    "hero",
+    "block",
+    "framer-motion",
+    "animation",
+    "icons"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796230019501,
   "updatedAt": 1796236651984,

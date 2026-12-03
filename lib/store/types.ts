@@ -1,4 +1,5 @@
 import type { StateCreator } from "zustand";
+import type { ComponentType } from "@/lib/registry/taxonomy";
 import type {
   AiBlueprintPlan,
   AiDepthMode,
@@ -156,6 +157,8 @@ export interface UserComponent {
   name: string;
   description: string;
   category: string;
+  componentType?: ComponentType;
+  tags?: string[];
   isBuiltIn?: boolean;
   createdAt: number;
   updatedAt: number;
@@ -178,6 +181,8 @@ export interface RepoSummaryInput {
   name: string;
   description: string;
   category: string;
+  componentType?: ComponentType;
+  tags?: string[];
   isBuiltIn?: boolean;
   createdAt: number;
   updatedAt: number;
@@ -342,6 +347,8 @@ export interface StudioState {
     name: string;
     description?: string;
     category?: string;
+    componentType?: ComponentType;
+    tags?: string[];
     starterTemplateId?: string;
   }) => string;
   updateComponentMetadata: (
@@ -350,6 +357,8 @@ export interface StudioState {
       name?: string;
       description?: string;
       category?: string;
+      componentType?: ComponentType;
+      tags?: string[];
     }
   ) => void;
   deleteUserComponent: (

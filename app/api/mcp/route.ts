@@ -25,6 +25,7 @@ import {
   getMcpToolsMetadata,
   formatZodErrorForLlm,
 } from "@/lib/mcp/schemas";
+import { COMPONENT_TYPES } from "@/lib/registry/taxonomy";
 import {
   checkRateLimit,
   getClientIp,
@@ -926,6 +927,30 @@ export async function POST(req: NextRequest) {
   });
 }
 
+function normalizeOptionalComponentTypeArg(rawVal: unknown): unknown {
+  if (typeof rawVal !== "string") return rawVal;
+  const trimmed = rawVal.trim();
+  if (!trimmed) return undefined;
+  const matched = COMPONENT_TYPES.find(
+    (t) => t.toLowerCase() === trimmed.toLowerCase()
+  );
+  return matched ?? trimmed;
+}
+
+function normalizeOptionalTagsArg(rawVal: unknown): unknown {
+  if (rawVal === undefined || rawVal === null) return undefined;
+  if (Array.isArray(rawVal)) {
+    return rawVal.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof rawVal === "string") {
+    return rawVal
+      .split(/[,\n]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return rawVal;
+}
+
 function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<string, unknown> {
   if (toolName === "create_component") {
     const compCode =
@@ -953,6 +978,11 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
           ? String(rawName).trim()
           : undefined;
 
+    const componentType = normalizeOptionalComponentTypeArg(
+      raw.componentType ?? raw.component_type
+    );
+    const tags = normalizeOptionalTagsArg(raw.tags);
+
     return {
       ...raw,
       ...(normalizedName !== undefined ? { name: normalizedName } : {}),
@@ -960,6 +990,8 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
       defaultCode: String(defCode).trim(),
       slug: raw.slug || raw.id || undefined,
       category: raw.category || "Custom",
+      ...(componentType !== undefined ? { componentType } : {}),
+      ...(tags !== undefined ? { tags } : {}),
       description: raw.description || "",
       dependencies: raw.dependencies || [],
       css: raw.css || "",
@@ -984,10 +1016,17 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
   }
 
   if (toolName === "update_component") {
+    const componentType = normalizeOptionalComponentTypeArg(
+      raw.componentType ?? raw.component_type
+    );
+    const tags = normalizeOptionalTagsArg(raw.tags);
+
     return {
       ...raw,
       slug: raw.slug || raw.id || "",
       name: raw.name || raw.title || undefined,
+      ...(componentType !== undefined ? { componentType } : {}),
+      ...(tags !== undefined ? { tags } : {}),
       componentCode: raw.componentCode || raw.component_code || raw.code || undefined,
       defaultCode:
         raw.defaultCode || raw.default_code || raw.demoCode || raw.previewCode || undefined,
@@ -998,6 +1037,21 @@ function normalizeArgs(toolName: string, raw: Record<string, unknown>): Record<s
       ...(raw.createCheckpoint !== undefined || raw.create_checkpoint !== undefined
         ? { createCheckpoint: raw.createCheckpoint ?? raw.create_checkpoint }
         : {}),
+    };
+  }
+
+  if (toolName === "list_components") {
+    const componentType = normalizeOptionalComponentTypeArg(
+      raw.componentType ?? raw.component_type
+    );
+    const tags = normalizeOptionalTagsArg(raw.tags);
+    const tag = typeof raw.tag === "string" ? raw.tag.trim() || undefined : undefined;
+
+    return {
+      ...raw,
+      ...(componentType !== undefined ? { componentType } : {}),
+      ...(tag !== undefined ? { tag } : {}),
+      ...(tags !== undefined ? { tags } : {}),
     };
   }
 

@@ -4,6 +4,14 @@
   "name": "Split Accordion",
   "description": "A sleek, detaching accordion where the active item smoothly splits away from adjacent rows into an elevated rounded card while collapsed neighbors seamlessly re-merge.",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "tailwind",
+    "framer-motion",
+    "animation",
+    "icons",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795086871704,
   "updatedAt": 1795281762012,

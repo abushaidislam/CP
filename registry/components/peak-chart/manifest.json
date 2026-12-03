@@ -4,6 +4,14 @@
   "name": "PeakChart",
   "description": "",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "hover",
+    "glow",
+    "canvas",
+    "dropdown"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794724237735,
   "updatedAt": 1794724244304,

@@ -4,6 +4,14 @@
   "name": "PrecisionArcDial",
   "description": "A hardware-inspired obsidian rotary arc dial featuring a stationary indigo-to-gold spectrum tick ring, inertial drag scrubbing, spring-driven vertical odometer digits, and optional synthesized mechanical detent audio.",
   "category": "Widgets",
+  "componentType": "UI",
+  "tags": [
+    "widget",
+    "framer-motion",
+    "animation",
+    "gradient",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796100274912,
   "updatedAt": 1796100546879,

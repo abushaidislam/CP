@@ -4,6 +4,14 @@
   "name": "Spotlight QK Logo",
   "description": "An isometric 3D \"QK\" SVG logo with a cursor-tracking radial gradient spotlight, diagonal hatch top faces, springy press animation, and synthesized tactile click sound.",
   "category": "Effects",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "framer-motion",
+    "animation",
+    "hover",
+    "spotlight"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795474279131,
   "updatedAt": 1795474408478,

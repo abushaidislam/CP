@@ -4,6 +4,14 @@
   "name": "IsometricRankingStack",
   "description": "Interactive isometric 4-tier AI visibility cube stack with cumulative layer shading, floating prompt/answer cards, and spring-tracked step callouts.",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794935044468,
   "updatedAt": 1794936097649,

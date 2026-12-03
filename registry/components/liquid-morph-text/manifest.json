@@ -4,6 +4,14 @@
   "name": "LiquidMorphText",
   "description": "Interactive liquid-ink typography that organically inflates and fuses letterforms with real-time metaball physics on cursor hover. Supports custom text, theme-aware styling, spring-damped trail inertia, and reduced-motion accessibility.",
   "category": "Effects",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "framer-motion",
+    "animation",
+    "hover",
+    "gradient"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795590237883,
   "updatedAt": 1796149594054,

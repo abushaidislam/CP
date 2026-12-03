@@ -4,6 +4,14 @@
   "name": "InkWaveField",
   "description": "Generative charcoal ink-filament ribbon wave rendered on a high-DPR HTML5 canvas with curl-noise tendrils, subtle breathing undulation, pointer deflection, and automatic light/dark ink adaptation.",
   "category": "Effects",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "animation",
+    "gradient",
+    "canvas",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796208080135,
   "updatedAt": 1796208393164,

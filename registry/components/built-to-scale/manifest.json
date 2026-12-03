@@ -4,6 +4,14 @@
   "name": "BuiltToScale",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind",
+    "3d"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795158023910,
   "updatedAt": 1795271682919,

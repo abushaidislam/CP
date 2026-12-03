@@ -4,6 +4,14 @@
   "name": "Spotlight Bento Grid",
   "description": "Responsive asymmetric 5-card Bento grid matching the exact CardSpotlight aesthetic—2-column Bento on mobile and 6-column asymmetric Bento on tablet/desktop—with spring-smoothed cursor tracking, 1px specular border rim illumination, staggered entrance animations, and WebGL2 dot-matrix reveal shaders.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "spotlight"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796196614961,
   "updatedAt": 1796197944284,

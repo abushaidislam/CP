@@ -4,6 +4,14 @@
   "name": "Interactive Spotlight Card",
   "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind"
+  ],
   "isBuiltIn": true,
   "createdAt": 1700000000000,
   "updatedAt": 1700000000000,

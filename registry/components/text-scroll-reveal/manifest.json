@@ -4,6 +4,14 @@
   "name": "TextScrollReveal",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "accessible",
+    "text",
+    "scroll"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794990574287,
   "updatedAt": 1794991657697,

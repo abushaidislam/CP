@@ -1,3 +1,7 @@
+import {
+  type ComponentType,
+  normalizeComponentType,
+} from "@/lib/registry/taxonomy";
 import type {
   AiIntentType,
   IntentClassification,
@@ -18,7 +22,7 @@ interface ClassifyIntentInput {
 
 // High-signal keywords across English & Banglish for UI design / visual inspiration
 const VISUAL_DESIGN_PATTERNS =
-  /\b(design|redesign|restyle|visual|aesthetic|style|styling|theme|dark\s*mode|light\s*mode|glass|glassmorph|minimal|minimalist|modern|premium|luxury|craft|polish|elevate|beautiful|sleek|clean|layout|grid|bento|hero|card|button|navbar|sidebar|dock|menu|popover|modal|drawer|carousel|gallery|widget|clock|dial|tuner|wallet|receipt|badge|pill|toggle|switch|accordion|footer|typography|gradient|border|shadow|spotlight|aurora|liquid|morph|kinetic|retro|hardware|isometric|inspire|inspiration|reference|sundor|shundor|bhalo|banaw|banao|designe|notun|look|feel|ui)\b/gi;
+  /\b(design|redesign|restyle|visual|aesthetic|style|styling|theme|dark\s*mode|light\s*mode|glass|glassmorph|minimal|minimalist|modern|premium|luxury|craft|polish|elevate|beautiful|sleek|clean|layout|grid|bento|hero|card|button|navbar|sidebar|dock|menu|popover|modal|drawer|carousel|gallery|widget|clock|dial|tuner|wallet|receipt|badge|pill|toggle|switch|accordion|footer|typography|gradient|border|shadow|spotlight|aurora|liquid|morph|kinetic|retro|hardware|isometric|shimmer|glow|parallax|tooltip|dropdown|tabs|icon|svg|shader|canvas|3d|inspire|inspiration|reference|sundor|shundor|bhalo|banaw|banao|designe|notun|look|feel|ui)\b/gi;
 
 const NEW_COMPONENT_PATTERNS =
   /\b(create|build|make|generate|scratch|new\s+component|from\s+scratch|convert\s+into|turn\s+this\s+into|replace\s+with|banaw|banao|toiri|notun)\b/gi;
@@ -41,15 +45,66 @@ const DEMO_CONTROLS_PATTERNS =
 const QUESTION_PATTERNS =
   /^\s*(what|why|how|explain|describe|tell\s+me|can\s+you\s+explain|ki|keno|kivabe)\b/i;
 
-const CATEGORY_HINTS: Array<{ category: string; regex: RegExp }> = [
-  { category: "Buttons", regex: /\b(button|cta|keycap|action\s*bar|split\s*button|chevron|probe|shimmer)\b/i },
-  { category: "Cards", regex: /\b(card|bento|profile|trend|wallet|receipt|showcase|pricing|metric|spotlight)\b/i },
-  { category: "Heroes", regex: /\b(hero|landing|headline|banner|search\s*hero|career|agency)\b/i },
-  { category: "Navigation", regex: /\b(nav|navbar|menu|mega\s*menu|dock|sidebar|dashboard|shell|switcher|pagination|toolbar|footer)\b/i },
-  { category: "Widgets", regex: /\b(widget|clock|alarm|calendar|tuner|radio|dial|pool|checklist|routine|ritual|notification|workflow|tree|emotion|wheel)\b/i },
-  { category: "Effects", regex: /\b(effect|orb|aurora|liquid|morph|kinetic|ascii|spotlight|lenticular|gradient|scroll\s*reveal|typography|poster|numeral)\b/i },
-  { category: "Forms", regex: /\b(form|input|search\s*bar|toggle|switch|segmented|selector|frequency|avatar\s*toggle|slider)\b/i },
-  { category: "Data", regex: /\b(chart|peak|metric|ranking|stack|roadmap|carousel|gallery|accordion|carousel|grid|table)\b/i },
+const CATEGORY_HINTS: Array<{
+  category: string;
+  componentType: ComponentType;
+  regex: RegExp;
+}> = [
+  {
+    category: "Buttons",
+    componentType: "Button",
+    regex: /\b(button|buttons|btn|cta|keycap|action\s*bar|split\s*button|chevron|probe)\b/i,
+  },
+  {
+    category: "Cards",
+    componentType: "UI",
+    regex: /\b(card|cards|bento|profile|trend|wallet|receipt|showcase|pricing|metric|spotlight)\b/i,
+  },
+  {
+    category: "Heroes",
+    componentType: "Block",
+    regex: /\b(hero|heroes|landing|headline|banner|search\s*hero|career|agency)\b/i,
+  },
+  {
+    category: "Navigation",
+    componentType: "Block",
+    regex: /\b(nav|navbar|navigation|menu|mega\s*menu|dock|sidebar|dashboard|shell|switcher|pagination|toolbar|footer|block|blocks|section|layout|testimonial|faq)\b/i,
+  },
+  {
+    category: "Widgets",
+    componentType: "UI",
+    regex: /\b(widget|widgets|clock|alarm|calendar|tuner|radio|dial|pool|checklist|routine|ritual|notification|workflow|tree|emotion|wheel|badge|pill|modal|dialog|tooltip|dropdown|popover|tabs?|accordion|avatar)\b/i,
+  },
+  {
+    category: "Effects",
+    componentType: "Effect",
+    regex: /\b(effect|effects|orb|aurora|liquid|morph|kinetic|ascii|spotlight|lenticular|gradient|shimmer|glow|parallax|canvas|3d|webgl|shader|particles?|scroll\s*reveal|typography|poster|numeral|glassmorphism)\b/i,
+  },
+  {
+    category: "Forms",
+    componentType: "UI",
+    regex: /\b(form|forms|input|inputs|search\s*bar|toggle|switch|segmented|selector|frequency|avatar\s*toggle|slider)\b/i,
+  },
+  {
+    category: "Data",
+    componentType: "UI",
+    regex: /\b(chart|charts|analytics|peak|metric|ranking|stack|roadmap|carousel|gallery|grid|table)\b/i,
+  },
+  {
+    category: "Hook",
+    componentType: "Hook",
+    regex: /\b(?:hooks?|custom\s*hooks?)\b/i,
+  },
+  {
+    category: "Hook",
+    componentType: "Hook",
+    regex: /\buse[A-Z][A-Za-z0-9]*\b/,
+  },
+  {
+    category: "Icon",
+    componentType: "Icon",
+    regex: /\b(icon|icons|svg|glyph|glyphs|vector)\b/i,
+  },
 ];
 
 const STOP_WORDS = new Set([
@@ -97,15 +152,25 @@ export function classifyAiIntent(input: ClassifyIntentInput): IntentClassificati
     !prompt.toLowerCase().includes("change") &&
     !prompt.toLowerCase().includes("add");
 
-  // Detect target component categories mentioned in prompt
+  // Detect target component categories and canonical ComponentTypes mentioned in prompt
   const targetCategories: string[] = [];
+  const seenTargets = new Set<string>();
+  const pushTarget = (value?: string) => {
+    const trimmed = value?.trim();
+    if (!trimmed || seenTargets.has(trimmed)) return;
+    seenTargets.add(trimmed);
+    targetCategories.push(trimmed);
+  };
+
   for (const hint of CATEGORY_HINTS) {
     if (hint.regex.test(prompt)) {
-      targetCategories.push(hint.category);
+      pushTarget(hint.category);
+      pushTarget(hint.componentType);
     }
   }
   if (targetCategories.length === 0 && input.currentCategory) {
-    targetCategories.push(input.currentCategory);
+    pushTarget(input.currentCategory);
+    pushTarget(normalizeComponentType(input.currentCategory));
   }
 
   // Determine primary intent

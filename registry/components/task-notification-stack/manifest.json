@@ -4,6 +4,14 @@
   "name": "TaskNotificationStack",
   "description": "A tactile double-bezel stacked task notification widget with swipe-to-act gestures, hover stack fan-out, icon micro-animations, optional undo toast, and subtle Web Audio chimes.",
   "category": "Widgets",
+  "componentType": "UI",
+  "tags": [
+    "widget",
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795280872014,
   "updatedAt": 1795282818071,

@@ -5,6 +5,13 @@ import {
   setCachedPreviewSync,
 } from "@/lib/cache/preview-cache";
 import {
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
+import {
   createInitialUserComponents,
   DEFAULT_TEMPLATE_PREVIEWS,
   normalizeStudioFiles,
@@ -199,10 +206,32 @@ export function studioPersistMerge(
     if (resolvedPreview && resolvedPreview !== DEFAULT_TEMPLATE_PREVIEWS["blank"]) {
       setCachedPreviewSync(id, resolvedPreview);
     }
+    const normalizedFiles = normalizeStudioFiles(comp.files);
+    const resolvedType = comp.componentType
+      ? normalizeComponentType(comp.componentType)
+      : inferComponentType({
+          name: comp.name,
+          description: comp.description,
+          category: comp.category,
+          code: normalizedFiles["component.tsx"],
+          tags: comp.tags,
+        });
+    const resolvedTags = Array.isArray(comp.tags)
+      ? normalizeTags(comp.tags, MAX_TAGS_PER_COMPONENT)
+      : generateComponentTags({
+          name: comp.name,
+          description: comp.description,
+          category: comp.category,
+          componentType: resolvedType,
+          dependencies: comp.dependencies,
+          code: normalizedFiles["component.tsx"],
+        });
     normalizedPersistedComponents[id] = {
       ...comp,
+      componentType: resolvedType,
+      tags: resolvedTags,
       previewImage: resolvedPreview,
-      files: normalizeStudioFiles(comp.files),
+      files: normalizedFiles,
     };
   }
 

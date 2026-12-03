@@ -4,6 +4,14 @@
   "name": "Framer Motion Morph",
   "description": "",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind"
+  ],
   "isBuiltIn": false,
   "createdAt": 1793104962588,
   "updatedAt": 1793110115803,

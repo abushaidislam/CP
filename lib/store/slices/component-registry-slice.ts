@@ -1,4 +1,11 @@
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
+import {
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
 import { writeDeletedIdsStorage } from "../storage";
 import {
   cacheComponentPreview,
@@ -89,11 +96,45 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
     }
 
     const isBuiltIn = DEFAULT_TEMPLATES.some((t) => t.id === target.id);
+    const targetFiles = normalizeStudioFiles(target.files);
+    const targetComponentType =
+      "componentType" in target && target.componentType
+        ? normalizeComponentType(target.componentType)
+        : inferComponentType({
+            name: target.name,
+            description: target.description,
+            category: target.category,
+            code: targetFiles["component.tsx"],
+            tags: "tags" in target ? target.tags : undefined,
+          });
+    const targetTags =
+      "tags" in target && Array.isArray(target.tags)
+        ? normalizeTags(target.tags, MAX_TAGS_PER_COMPONENT)
+        : generateComponentTags({
+            name: target.name,
+            description: target.description,
+            category: target.category,
+            componentType: targetComponentType,
+            dependencies: target.dependencies,
+            code: targetFiles["component.tsx"],
+          });
+
     const nextUserComponents = state.userComponents?.[target.id]
       ? {
           ...state.userComponents,
           [target.id]: {
             ...state.userComponents[target.id],
+            componentType: state.userComponents[target.id].componentType
+              ? normalizeComponentType(
+                  state.userComponents[target.id].componentType
+                )
+              : targetComponentType,
+            tags: Array.isArray(state.userComponents[target.id].tags)
+              ? normalizeTags(
+                  state.userComponents[target.id].tags,
+                  MAX_TAGS_PER_COMPONENT
+                )
+              : targetTags,
             files: normalizeStudioFiles(state.userComponents[target.id].files),
           },
         }
@@ -104,10 +145,12 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
             name: target.name,
             description: target.description,
             category: target.category,
+            componentType: targetComponentType,
+            tags: targetTags,
             isBuiltIn,
             createdAt: 1700000000000,
             updatedAt: 1700000000000,
-            files: normalizeStudioFiles(target.files),
+            files: targetFiles,
             dependencies: [...target.dependencies],
             previewImage:
               target.previewImage ||
@@ -191,11 +234,44 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
       initialDeps = [];
     }
 
+    const componentType = data.componentType
+      ? normalizeComponentType(data.componentType)
+      : inferComponentType({
+          name,
+          description,
+          category,
+          code: initialFiles["component.tsx"],
+          tags: data.tags,
+        });
+
+    const normalizedExplicitTags =
+      Array.isArray(data.tags) && data.tags.length > 0
+        ? normalizeTags(data.tags, MAX_TAGS_PER_COMPONENT)
+        : [];
+    const starterTags =
+      starter && "tags" in starter && Array.isArray(starter.tags)
+        ? starter.tags
+        : undefined;
+    const tags =
+      normalizedExplicitTags.length > 0
+        ? normalizedExplicitTags
+        : generateComponentTags({
+            name,
+            description,
+            category,
+            componentType,
+            dependencies: initialDeps,
+            code: initialFiles["component.tsx"],
+            existingTags: starterTags,
+          });
+
     const newComponent: UserComponent = {
       id,
       name,
       description,
       category,
+      componentType,
+      tags,
       isBuiltIn: false,
       createdAt: Date.now(),
       updatedAt: Date.now(),
@@ -479,15 +555,40 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
 
     const dupId = `comp-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const name = newName?.trim() || `${source.name} Copy`;
+    const dupFiles = normalizeStudioFiles(source.files);
+    const sourceType =
+      "componentType" in source ? source.componentType : undefined;
+    const sourceTags = "tags" in source ? source.tags : undefined;
+    const componentType = sourceType
+      ? normalizeComponentType(sourceType)
+      : inferComponentType({
+          name,
+          description: source.description,
+          category: source.category,
+          code: dupFiles["component.tsx"],
+          tags: sourceTags,
+        });
+    const tags = Array.isArray(sourceTags)
+      ? normalizeTags(sourceTags, MAX_TAGS_PER_COMPONENT)
+      : generateComponentTags({
+          name,
+          description: source.description,
+          category: source.category,
+          componentType,
+          dependencies: source.dependencies,
+          code: dupFiles["component.tsx"],
+        });
     const dupComponent: UserComponent = {
       id: dupId,
       name,
       description: source.description || "",
       category: source.category || "Custom",
+      componentType,
+      tags,
       isBuiltIn: false,
       createdAt: Date.now(),
       updatedAt: Date.now(),
-      files: normalizeStudioFiles(source.files),
+      files: dupFiles,
       dependencies: [...source.dependencies],
       previewImage:
         source.previewImage ||
@@ -576,11 +677,56 @@ export const createComponentRegistrySlice: StudioSliceCreator<ComponentRegistryS
           DEFAULT_TEMPLATE_PREVIEWS["blank"],
       };
 
+      const existingType =
+        "componentType" in existing ? existing.componentType : undefined;
+      const existingTags =
+        "tags" in existing && Array.isArray(existing.tags)
+          ? existing.tags
+          : undefined;
+      const categoryChanged =
+        data.category !== undefined &&
+        data.category.trim().length > 0 &&
+        data.category.trim() !== existing.category;
+
+      const finalTags =
+        data.tags !== undefined
+          ? normalizeTags(data.tags, MAX_TAGS_PER_COMPONENT)
+          : existingTags !== undefined
+          ? normalizeTags(existingTags, MAX_TAGS_PER_COMPONENT)
+          : generateComponentTags({
+              name: finalName,
+              description: finalDescription,
+              category: finalCategory,
+              componentType:
+                data.componentType !== undefined
+                  ? normalizeComponentType(data.componentType)
+                  : existingType
+                  ? normalizeComponentType(existingType)
+                  : undefined,
+              dependencies: baseComp.dependencies,
+              code: baseComp.files["component.tsx"],
+            });
+
+      const finalComponentType =
+        data.componentType !== undefined
+          ? normalizeComponentType(data.componentType)
+          : existingType && !categoryChanged
+          ? normalizeComponentType(existingType)
+          : inferComponentType({
+              name: finalName,
+              description: finalDescription,
+              category: finalCategory,
+              code: baseComp.files["component.tsx"],
+              tags: finalTags,
+            });
+
       const updatedComp: UserComponent = {
         ...baseComp,
         name: finalName,
         description: finalDescription,
         category: finalCategory,
+        componentType: finalComponentType,
+        tags: finalTags,
         savedInRepo: false,
         updatedAt: Date.now(),
       };

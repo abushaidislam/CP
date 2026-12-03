@@ -4,6 +4,14 @@
   "name": "SegmentedProgressCard",
   "description": "A minimalist monochrome goal-tracking card featuring a 33-segment progress bar, period-over-period trend pill, interactive pointer/keyboard scrubbing, and staggered entrance motion.",
   "category": "Widgets",
+  "componentType": "UI",
+  "tags": [
+    "widget",
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796100363756,
   "updatedAt": 1796100363756,

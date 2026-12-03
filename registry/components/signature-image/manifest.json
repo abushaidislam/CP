@@ -4,6 +4,14 @@
   "name": "Signature image ..",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "interactive",
+    "button",
+    "accessible"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795458623385,
   "updatedAt": 1795459657674,

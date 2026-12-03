@@ -3,6 +3,7 @@ import path from "path";
 import {
   toComponentSlug,
   resolveSafeComponentDir,
+  resolveComponentTaxonomy,
   readRegistrySummaries,
   readSingleRepoComponent,
   INDEX_FILE_REL,
@@ -11,6 +12,15 @@ import {
   type RepoComponentManifest,
   type RepoIndexEntry,
 } from "@/lib/registry/server-registry";
+import {
+  type ComponentType,
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTag,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
 import {
   pushFilesToGithubRestApi,
   invalidateRepoReadCache,
@@ -192,13 +202,28 @@ function sanitizeManifestForResponse(
   manifest: RepoComponentManifest,
   includeCheckpoints: boolean
 ): LeanRepoComponentManifest {
-  if (includeCheckpoints || !Array.isArray(manifest.variants)) {
-    return manifest;
+  const taxonomy = resolveComponentTaxonomy({
+    name: manifest.name,
+    description: manifest.description,
+    category: manifest.category,
+    componentType: manifest.componentType,
+    tags: manifest.tags,
+    dependencies: manifest.dependencies,
+  });
+
+  const enrichedManifest: RepoComponentManifest = {
+    ...manifest,
+    componentType: taxonomy.componentType,
+    tags: taxonomy.tags,
+  };
+
+  if (includeCheckpoints || !Array.isArray(enrichedManifest.variants)) {
+    return enrichedManifest;
   }
 
   return {
-    ...manifest,
-    variants: manifest.variants.map((variant) => ({
+    ...enrichedManifest,
+    variants: enrichedManifest.variants.map((variant) => ({
       ...variant,
       checkpoints: Array.isArray(variant.checkpoints)
         ? variant.checkpoints.map((cp) => {
@@ -666,6 +691,8 @@ export class ComponentRegistryService {
   async createComponent(rawInput: CreateComponentInput): Promise<{
     success: boolean;
     slug: string;
+    componentType: ComponentType;
+    tags: string[];
     studioUrl: string;
     registryUrl: string;
     shadcnCommand: string;
@@ -707,12 +734,24 @@ export class ComponentRegistryService {
         new Set([...(input.dependencies || []), ...preflight.detectedDependencies])
       );
 
+      const taxonomy = resolveComponentTaxonomy({
+        name: input.name,
+        description: input.description || "",
+        category: input.category || "Custom",
+        componentType: input.componentType,
+        tags: input.tags,
+        dependencies: mergedDependencies,
+        code: componentTsxContent,
+      });
+
       const manifest: RepoComponentManifest = {
         id: slug,
         slug,
         name: input.name,
         description: input.description || "",
         category: input.category || "Custom",
+        componentType: taxonomy.componentType,
+        tags: taxonomy.tags,
         isBuiltIn: false,
         createdAt: now,
         updatedAt: now,
@@ -813,6 +852,8 @@ export class ComponentRegistryService {
           name: input.name,
           description: input.description || "",
           category: input.category || "Custom",
+          componentType: taxonomy.componentType,
+          tags: taxonomy.tags,
           isBuiltIn: false,
           updatedAt: now,
           lastRepoSyncAt: now,
@@ -855,6 +896,8 @@ export class ComponentRegistryService {
             name: input.name,
             description: input.description || "",
             category: input.category || "Custom",
+            componentType: taxonomy.componentType,
+            tags: taxonomy.tags,
             isBuiltIn: false,
             updatedAt: now,
             lastRepoSyncAt: now,
@@ -906,6 +949,8 @@ export class ComponentRegistryService {
         return {
           success: true,
           slug,
+          componentType: taxonomy.componentType,
+          tags: taxonomy.tags,
           studioUrl: `/studio/${slug}`,
           registryUrl,
           shadcnCommand,
@@ -921,6 +966,8 @@ export class ComponentRegistryService {
         return {
           success: true,
           slug,
+          componentType: taxonomy.componentType,
+          tags: taxonomy.tags,
           studioUrl: `/studio/${slug}`,
           registryUrl,
           shadcnCommand,
@@ -934,6 +981,8 @@ export class ComponentRegistryService {
         return {
           success: true,
           slug,
+          componentType: taxonomy.componentType,
+          tags: taxonomy.tags,
           studioUrl: `/studio/${slug}`,
           registryUrl,
           shadcnCommand,
@@ -947,6 +996,8 @@ export class ComponentRegistryService {
       return {
         success: true,
         slug,
+        componentType: taxonomy.componentType,
+        tags: taxonomy.tags,
         studioUrl: `/studio/${slug}`,
         registryUrl,
         shadcnCommand,
@@ -1022,6 +1073,8 @@ export class ComponentRegistryService {
       slug: string;
       name: string;
       category: string;
+      componentType: ComponentType;
+      tags: string[];
       description: string;
       dependencies: string[];
       previewImage?: string;
@@ -1034,6 +1087,15 @@ export class ComponentRegistryService {
     const combinedSummaries = [...summaries];
     for (const [slug, item] of ephemeralComponentCache.entries()) {
       if (!existingSlugs.has(slug)) {
+        const taxonomy = resolveComponentTaxonomy({
+          name: item.manifest.name,
+          description: item.manifest.description,
+          category: item.manifest.category,
+          componentType: item.manifest.componentType,
+          tags: item.manifest.tags,
+          dependencies: item.manifest.dependencies,
+          code: item.files["component.tsx"],
+        });
         combinedSummaries.unshift({
           id: item.manifest.id,
           repoSlug: slug,
@@ -1041,6 +1103,8 @@ export class ComponentRegistryService {
           name: item.manifest.name,
           description: item.manifest.description || "",
           category: item.manifest.category || "Custom",
+          componentType: taxonomy.componentType,
+          tags: taxonomy.tags,
           isBuiltIn: item.manifest.isBuiltIn,
           createdAt: item.manifest.createdAt || Date.now(),
           updatedAt: item.manifest.updatedAt || Date.now(),
@@ -1058,13 +1122,44 @@ export class ComponentRegistryService {
       filtered = filtered.filter((c) => c.category.toLowerCase() === catLower);
     }
 
+    if (input.componentType) {
+      const targetType = normalizeComponentType(input.componentType);
+      filtered = filtered.filter((c) => c.componentType === targetType);
+    }
+
+    if (input.tag) {
+      const targetTag = normalizeTag(input.tag);
+      if (targetTag) {
+        filtered = filtered.filter(
+          (c) =>
+            Array.isArray(c.tags) &&
+            c.tags.some((t) => normalizeTag(t) === targetTag)
+        );
+      }
+    }
+
+    if (Array.isArray(input.tags) && input.tags.length > 0) {
+      const targetTags = new Set(
+        normalizeTags(input.tags, MAX_TAGS_PER_COMPONENT)
+      );
+      if (targetTags.size > 0) {
+        filtered = filtered.filter(
+          (c) =>
+            Array.isArray(c.tags) &&
+            c.tags.some((t) => targetTags.has(normalizeTag(t)))
+        );
+      }
+    }
+
     if (input.search) {
       const qLower = input.search.toLowerCase();
       filtered = filtered.filter(
         (c) =>
           c.name.toLowerCase().includes(qLower) ||
           c.repoSlug.toLowerCase().includes(qLower) ||
-          c.description.toLowerCase().includes(qLower)
+          c.description.toLowerCase().includes(qLower) ||
+          (Array.isArray(c.tags) &&
+            c.tags.some((t) => t.toLowerCase().includes(qLower)))
       );
     }
 
@@ -1078,6 +1173,8 @@ export class ComponentRegistryService {
         slug: c.repoSlug,
         name: c.name,
         category: c.category,
+        componentType: c.componentType || "UI",
+        tags: Array.isArray(c.tags) ? c.tags : [],
         description: c.description,
         dependencies: c.dependencies,
         previewImage: c.previewImage,
@@ -1139,6 +1236,8 @@ export class ComponentRegistryService {
   ): Promise<{
     success: boolean;
     slug: string;
+    componentType: ComponentType;
+    tags: string[];
     version?: string;
     totalVersions?: number;
     updatedAt: number;
@@ -1215,6 +1314,9 @@ export class ComponentRegistryService {
       }
     }
 
+    const categoryChanged = Boolean(
+      input.category && input.category !== manifest.category
+    );
     if (input.name) manifest.name = input.name;
     if (input.description !== undefined) manifest.description = input.description;
     if (input.category) manifest.category = input.category;
@@ -1235,6 +1337,53 @@ export class ComponentRegistryService {
       new Set([...(manifest.dependencies || []), ...preflight.detectedDependencies])
     );
     manifest.dependencies = mergedDependencies;
+
+    const resolvedComponentType =
+      input.componentType !== undefined
+        ? normalizeComponentType(input.componentType)
+        : !manifest.componentType || categoryChanged
+        ? inferComponentType({
+            name: manifest.name,
+            description: manifest.description,
+            category: manifest.category,
+            code: finalComponentTsx,
+            tags: input.tags ?? manifest.tags,
+          })
+        : normalizeComponentType(manifest.componentType);
+
+    const normalizedExplicitTags =
+      input.tags !== undefined
+        ? normalizeTags(input.tags, MAX_TAGS_PER_COMPONENT)
+        : [];
+    const existingManifestTags = Array.isArray(manifest.tags)
+      ? normalizeTags(manifest.tags, MAX_TAGS_PER_COMPONENT)
+      : [];
+
+    const resolvedTags =
+      input.tags !== undefined
+        ? normalizedExplicitTags.length > 0
+          ? normalizedExplicitTags
+          : generateComponentTags({
+              name: manifest.name,
+              description: manifest.description,
+              category: manifest.category,
+              componentType: resolvedComponentType,
+              dependencies: mergedDependencies,
+              code: finalComponentTsx,
+            })
+        : existingManifestTags.length > 0
+        ? existingManifestTags
+        : generateComponentTags({
+            name: manifest.name,
+            description: manifest.description,
+            category: manifest.category,
+            componentType: resolvedComponentType,
+            dependencies: mergedDependencies,
+            code: finalComponentTsx,
+          });
+
+    manifest.componentType = resolvedComponentType;
+    manifest.tags = resolvedTags;
 
     const nextVersionNum = getNextVersionNumber(activeVariant.checkpoints);
     const nextVersionId = `v${nextVersionNum}`;
@@ -1308,6 +1457,8 @@ export class ComponentRegistryService {
         if (input.name) entries[existingIdx].name = input.name;
         if (input.description !== undefined) entries[existingIdx].description = input.description;
         if (input.category) entries[existingIdx].category = input.category;
+        entries[existingIdx].componentType = manifest.componentType;
+        entries[existingIdx].tags = manifest.tags;
         entries[existingIdx].dependencies = manifest.dependencies;
         await this.writeIndexFile(entries);
       }
@@ -1322,6 +1473,8 @@ export class ComponentRegistryService {
     return {
       success: true,
       slug,
+      componentType: resolvedComponentType,
+      tags: resolvedTags,
       version: manifest.version || nextVersionId,
       totalVersions: activeVariant.checkpoints.length,
       updatedAt: now,
@@ -1333,6 +1486,8 @@ export class ComponentRegistryService {
   async updateComponent(rawInput: UpdateComponentInput): Promise<{
     success: boolean;
     slug: string;
+    componentType: ComponentType;
+    tags: string[];
     version?: string;
     totalVersions?: number;
     updatedAt: number;

@@ -4,6 +4,14 @@
   "name": "bENTO",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "animation",
+    "hover",
+    "glow",
+    "gradient",
+    "bento"
+  ],
   "isBuiltIn": false,
   "createdAt": 1793992621538,
   "updatedAt": 1794568755188,

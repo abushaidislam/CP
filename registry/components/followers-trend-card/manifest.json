@@ -4,6 +4,14 @@
   "name": "FollowersTrendCard",
   "description": "Interactive pastel analytics card visualizing follower growth with 31 scrubbable vertical bars, a decaying hover wake trail, spring-tracked floating tooltip pill, and staggered rolling KPI digits.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795280793733,
   "updatedAt": 1795280903993,

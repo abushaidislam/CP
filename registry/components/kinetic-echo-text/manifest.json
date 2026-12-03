@@ -4,6 +4,14 @@
   "name": "KineticEchoText",
   "description": "Infinite telescopic kinetic typography effect that renders luminous Gaussian inner-glow glyph echoes expanding seamlessly from alternating corners at 60fps on HTML5 Canvas with zero external dependencies.",
   "category": "Effects",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "animation",
+    "glow",
+    "canvas",
+    "kinetic"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795966384576,
   "updatedAt": 1795966616610,

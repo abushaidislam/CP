@@ -4,6 +4,74 @@ import { renderToString } from "react-dom/server";
 import type { UserComponent } from "@/lib/store/studio-store";
 import { APP_VERSION_LABEL } from "@/lib/app-version";
 
+// Mock missing node_modules packages in Bun test environment
+mock.module("sonner", () => ({
+  toast: {
+    success: () => {},
+    error: () => {},
+    info: () => {},
+  },
+}));
+
+mock.module("radix-ui", () => ({
+  Slot: {
+    Root: ({ children, ...props }: any) =>
+      React.isValidElement(children)
+        ? React.cloneElement(children as React.ReactElement<any>, props)
+        : <span {...props}>{children}</span>,
+  },
+  Dialog: {
+    Root: ({ open, children }: any) => (open ? <div>{children}</div> : null),
+    Trigger: ({ children }: any) => <>{children}</>,
+    Close: ({ children }: any) => <>{children}</>,
+    Portal: ({ children }: any) => <>{children}</>,
+    Overlay: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+    Content: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+    Title: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+    Description: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+  },
+}));
+
+const CommandPrimitiveMock: any = ({ children, className }: any) => (
+  <div className={className} data-testid="command-root">
+    {children}
+  </div>
+);
+CommandPrimitiveMock.Input = ({ value, onValueChange, placeholder, className }: any) => (
+  <input
+    value={value}
+    onChange={(e) => onValueChange?.(e.target.value)}
+    placeholder={placeholder}
+    className={className}
+  />
+);
+CommandPrimitiveMock.List = ({ children, className }: any) => (
+  <div className={className}>{children}</div>
+);
+CommandPrimitiveMock.Empty = ({ children, className }: any) => (
+  <div className={className}>{children}</div>
+);
+CommandPrimitiveMock.Group = ({ children, heading, className }: any) => (
+  <div className={className} data-heading={heading}>
+    {heading && <div>{heading}</div>}
+    {children}
+  </div>
+);
+CommandPrimitiveMock.Separator = () => <hr />;
+CommandPrimitiveMock.Item = ({ children, value, keywords, className }: any) => (
+  <div
+    className={className}
+    data-command-value={value}
+    data-command-keywords={Array.isArray(keywords) ? keywords.join(",") : ""}
+  >
+    {children}
+  </div>
+);
+
+mock.module("cmdk", () => ({
+  Command: CommandPrimitiveMock,
+}));
+
 // Track button clicks and input changes
 const buttonClickMap = new Map<string, (e?: any) => void>();
 let lastInputOnChange: ((e: any) => void) | null = null;
@@ -161,8 +229,11 @@ mock.module(import.meta.resolve("@/lib/store/studio-store"), () => ({
 }));
 
 const { useStudioStore } = await import("@/lib/store/studio-store");
+const { SidebarProvider } = await import("@/components/ui/sidebar");
 const { ComponentCard } = await import("../component-card");
 const { ComponentHub } = await import("../component-hub");
+const { HubSidebar } = await import("../hub-sidebar");
+const { CommandPaletteDialog } = await import("../command-palette-dialog");
 
 describe("ComponentCard & ComponentHub", () => {
   beforeEach(() => {
@@ -182,6 +253,8 @@ describe("ComponentCard & ComponentHub", () => {
         name: "Sample Hero",
         description: "Sample hero component",
         category: "Heroes",
+        componentType: "Block",
+        tags: ["hero", "layout", "spotlight", "tailwind"],
         isBuiltIn: false,
         createdAt: 1700000000000,
         updatedAt: 1700000000000,
@@ -194,6 +267,8 @@ describe("ComponentCard & ComponentHub", () => {
         name: "Sample Card",
         description: "Sample card component",
         category: "Cards",
+        componentType: "UI",
+        tags: ["card", "spotlight", "tailwind"],
         isBuiltIn: false,
         createdAt: 1700000001000,
         updatedAt: 1700000001000,
@@ -206,6 +281,8 @@ describe("ComponentCard & ComponentHub", () => {
         name: "Sample Button",
         description: "Sample button component",
         category: "Buttons",
+        componentType: "Button",
+        tags: ["button", "cta", "framer-motion"],
         isBuiltIn: false,
         createdAt: 1700000002000,
         updatedAt: 1700000002000,
@@ -218,9 +295,25 @@ describe("ComponentCard & ComponentHub", () => {
         name: "Sample Badge",
         description: "Sample badge component",
         category: "Badges",
+        componentType: "UI",
+        tags: ["badge", "status"],
         isBuiltIn: false,
         createdAt: 1700000003000,
         updatedAt: 1700000003000,
+        files: sampleFiles,
+        dependencies: [],
+        previewImage: "data:image/svg+xml;utf8,<svg></svg>",
+      },
+      "sample-hook": {
+        id: "sample-hook",
+        name: "useScrollProgress",
+        description: "Custom scroll tracking hook",
+        category: "Custom",
+        componentType: "Hook",
+        tags: ["hook", "scroll", "react"],
+        isBuiltIn: false,
+        createdAt: 1700000004000,
+        updatedAt: 1700000004000,
         files: sampleFiles,
         dependencies: [],
         previewImage: "data:image/svg+xml;utf8,<svg></svg>",
@@ -460,6 +553,38 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).toContain("Duplicate Component");
       expect(html).toContain("Delete Component");
     });
+
+    it("should display inferred componentType badge and up to 5 tag badges, and invoke onTagClick", () => {
+      const compWithExtraTags: UserComponent = {
+        ...mockComponent,
+        componentType: undefined,
+        tags: ["card", "3d", "hologram", "interactive", "framer-motion", "sixth-ignored"],
+      };
+
+      let clickedTag = "";
+      const html = renderToString(
+        <ComponentCard
+          component={compWithExtraTags}
+          activeTag="hologram"
+          onTagClick={(tag) => {
+            clickedTag = tag;
+          }}
+        />
+      );
+
+      expect(html).toContain(">UI<");
+      expect(html).toContain("card");
+      expect(html).toContain("3d");
+      expect(html).toContain("hologram");
+      expect(html).toContain("interactive");
+      expect(html).toContain("framer-motion");
+      expect(html).not.toContain("sixth-ignored");
+
+      const tagBtn = buttonClickMap.get("Filter by tag hologram");
+      expect(tagBtn).toBeDefined();
+      tagBtn?.();
+      expect(clickedTag).toBe("hologram");
+    });
   });
 
   describe("ComponentHub", () => {
@@ -496,18 +621,76 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).not.toContain("Saved Checkpoints");
     });
 
-    it("should render Search & Category Filter toolbar with counts", () => {
+    it("should render Search, Dynamic Tag-wise Sidebar, and Type Filter Bar with counts", () => {
       const html = renderToString(<ComponentHub />);
 
-      expect(html).toContain("Search components by name or description...");
+      expect(html).toContain("Search components by name, type, or tags...");
+      // Quick views at top of sidebar
+      expect(html).toContain("Views");
       expect(html).toContain("All");
       expect(html).toContain("Newest");
       expect(html).toContain("Recent Work");
-      expect(html).toContain("Heroes");
-      expect(html).toContain("Cards");
-      expect(html).toContain("Buttons");
-      expect(html).toContain("Badges");
-      expect(html).toContain("Custom");
+
+      // Dynamic Tags section in sidebar
+      expect(html).toContain("Tags");
+      expect(html).toContain("Filter tags...");
+      expect(html).toContain("tailwind");
+      expect(html).toContain("spotlight");
+      expect(html).toContain("framer-motion");
+
+      // Type filter pills above grid
+      expect(html).toContain("All Types");
+      expect(html).toContain("UI");
+      expect(html).toContain("Block");
+      expect(html).toContain("Button");
+      expect(html).toContain("Hook");
+      expect(html).toContain("Icon");
+      expect(html).toContain("Effect");
+    });
+
+    it("should sort sidebar tags by count descending then alphabetically and render Show all toggle for >12 tags", () => {
+      const manyTags = Array.from({ length: 15 }, (_, idx) => ({
+        tag: `tag-${String(idx + 1).padStart(2, "0")}`,
+        count: idx === 0 ? 10 : idx === 1 ? 10 : 1,
+      }));
+      const html = renderToString(
+        <SidebarProvider>
+          <HubSidebar
+            quickViews={["All", "Newest", "Recent Work"]}
+            selectedQuickView="All"
+            quickViewCounts={{ All: 10, Newest: 10, "Recent Work": 2 }}
+            onSelectQuickView={() => {}}
+            tags={manyTags}
+            selectedTag={null}
+            onSelectTag={() => {}}
+            isOwnerAuthenticated={false}
+            onOpenRepoSync={() => {}}
+            onOpenMcpConnect={() => {}}
+            onOpenSecurity={() => {}}
+            onOpenShortcuts={() => {}}
+          />
+        </SidebarProvider>
+      );
+
+      expect(html).toContain("tag-01");
+      expect(html).toContain("tag-12");
+      expect(html).not.toContain("tag-13");
+      expect(html).toContain("Show all (15)");
+
+      // Also verify ComponentHub aggregates and sorts tags by count descending, then alphabetically
+      const hubHtml = renderToString(<ComponentHub />);
+      const tailwindIdx = hubHtml.indexOf(">tailwind<");
+      const spotlightIdx = hubHtml.indexOf(">spotlight<");
+      const badgeIdx = hubHtml.indexOf(">badge<");
+      const buttonIdx = hubHtml.indexOf(">button<");
+      expect(tailwindIdx).toBeGreaterThan(-1);
+      expect(spotlightIdx).toBeGreaterThan(-1);
+      expect(badgeIdx).toBeGreaterThan(-1);
+      expect(buttonIdx).toBeGreaterThan(-1);
+      // tailwind (2) and spotlight (2) come in alphabetical order before count=1 tags (badge before button)
+      expect(spotlightIdx).toBeLessThan(tailwindIdx);
+      expect(tailwindIdx).toBeLessThan(badgeIdx);
+      expect(badgeIdx).toBeLessThan(buttonIdx);
     });
 
     it("should render 4-column grid with seeded components", () => {
@@ -520,6 +703,7 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).toContain("Sample Card");
       expect(html).toContain("Sample Button");
       expect(html).toContain("Sample Badge");
+      expect(html).toContain("useScrollProgress");
     });
 
     it("should render CreateComponentDialog and QuickPreviewModal modals", () => {
@@ -552,13 +736,48 @@ describe("ComponentCard & ComponentHub", () => {
       expect(useStudioStore.getState().currentTemplateId).toBe(navigatedId);
     });
 
-    it("should filter components by search query", () => {
+    it("should filter components by search query including componentType and tags", () => {
       const htmlFiltered = renderToString(<ComponentHub initialSearchQuery="card" />);
       expect(htmlFiltered).toContain("Sample Card");
       expect(htmlFiltered).not.toContain("Sample Hero");
+
+      // Search by tag
+      const htmlTagSearch = renderToString(<ComponentHub initialSearchQuery="framer-motion" />);
+      expect(htmlTagSearch).toContain("Sample Button");
+      expect(htmlTagSearch).not.toContain("Sample Card");
+
+      // Search by componentType
+      const htmlTypeSearch = renderToString(<ComponentHub initialSearchQuery="Hook" />);
+      expect(htmlTypeSearch).toContain("useScrollProgress");
+      expect(htmlTypeSearch).not.toContain("Sample Hero");
     });
 
-    it("should filter components by category", () => {
+    it("should filter components by initialTag and combine with initialType", () => {
+      const htmlSpotlight = renderToString(<ComponentHub initialTag="spotlight" />);
+      expect(htmlSpotlight).toContain("#spotlight");
+      expect(htmlSpotlight).toContain("Sample Hero");
+      expect(htmlSpotlight).toContain("Sample Card");
+      expect(htmlSpotlight).not.toContain("Sample Button");
+
+      const htmlSpotlightBlock = renderToString(
+        <ComponentHub initialTag="spotlight" initialType="Block" />
+      );
+      expect(htmlSpotlightBlock).toContain("Sample Hero");
+      expect(htmlSpotlightBlock).not.toContain("Sample Card");
+    });
+
+    it("should filter components by initialType", () => {
+      const htmlButton = renderToString(<ComponentHub initialType="Button" />);
+      expect(htmlButton).toContain("Sample Button");
+      expect(htmlButton).not.toContain("Sample Hero");
+      expect(htmlButton).not.toContain("Sample Card");
+
+      const htmlHook = renderToString(<ComponentHub initialType="Hook" />);
+      expect(htmlHook).toContain("useScrollProgress");
+      expect(htmlHook).not.toContain("Sample Button");
+    });
+
+    it("should keep backward compatibility with initialCategory", () => {
       const htmlHeroes = renderToString(<ComponentHub initialCategory="Heroes" />);
       expect(htmlHeroes).toContain("Sample Hero");
       expect(htmlHeroes).not.toContain("Sample Card");
@@ -597,6 +816,22 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).toContain("No components found");
       expect(html).not.toContain("Ink Orbit 3D Hero");
       expect(html).not.toContain("Spotlight Card");
+    });
+  });
+
+  describe("CommandPaletteDialog", () => {
+    it("should display componentType badge, up to 5 tags, and include type and tags in search keywords", () => {
+      const html = renderToString(
+        <CommandPaletteDialog open={true} onOpenChange={() => {}} />
+      );
+
+      expect(html).toContain("Search components by name, slug, type, or tags...");
+      expect(html).toContain("Sample Hero");
+      expect(html).toContain("Block");
+      expect(html).toContain("spotlight");
+      expect(html).toContain("useScrollProgress");
+      expect(html).toContain("Hook");
+      expect(html).toContain("framer-motion");
     });
   });
 });

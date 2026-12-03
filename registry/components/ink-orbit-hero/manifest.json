@@ -4,6 +4,14 @@
   "name": "Ink Orbit 3D Hero",
   "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
   "category": "Heroes",
+  "componentType": "Block",
+  "tags": [
+    "hero",
+    "block",
+    "framer-motion",
+    "animation",
+    "hover"
+  ],
   "isBuiltIn": true,
   "createdAt": 1700000000000,
   "updatedAt": 1700000000000,

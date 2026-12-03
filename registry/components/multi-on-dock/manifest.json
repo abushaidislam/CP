@@ -4,6 +4,14 @@
   "name": "MultiOnDock",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "interactive",
+    "badge"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794303148718,
   "updatedAt": 1794307285226,

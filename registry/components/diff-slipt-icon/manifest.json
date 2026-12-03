@@ -4,6 +4,14 @@
   "name": "Diff slipt icon",
   "description": "",
   "category": "Custom",
+  "componentType": "Icon",
+  "tags": [
+    "icon",
+    "framer-motion",
+    "animation",
+    "interactive",
+    "button"
+  ],
   "isBuiltIn": false,
   "createdAt": 1793543805012,
   "updatedAt": 1793545398910,

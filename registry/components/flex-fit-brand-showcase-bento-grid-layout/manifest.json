@@ -4,6 +4,14 @@
   "name": "FlexFit Brand Showcase Bento Grid layout",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "bento",
+    "button",
+    "responsive",
+    "accessible",
+    "svg"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794548767132,
   "updatedAt": 1794564626210,

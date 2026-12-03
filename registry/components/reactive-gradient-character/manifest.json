@@ -4,6 +4,14 @@
   "name": "Reactive Gradient Character",
   "description": "An expressive metallic-gradient character stage with 9-second kinetic typography, depth-of-field camera pans, blinking eye choreography, and zero-rerender cursor tracking.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "glow",
+    "gradient",
+    "parallax"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795151952242,
   "updatedAt": 1795152489754,

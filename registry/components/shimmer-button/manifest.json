@@ -4,6 +4,14 @@
   "name": "Aurora Shimmer Button",
   "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
   "category": "Buttons",
+  "componentType": "Button",
+  "tags": [
+    "button",
+    "framer-motion",
+    "animation",
+    "icons",
+    "hover"
+  ],
   "isBuiltIn": true,
   "createdAt": 1700000000000,
   "updatedAt": 1700000000000,

@@ -4,6 +4,14 @@
   "name": "CollaborativeAgencyHero",
   "description": "Editorial agency hero featuring a 4-stage live collaborative headline where multiplayer cursors style, format, annotate, and unite around design, development, branding, and collaboration.",
   "category": "Hero",
+  "componentType": "Block",
+  "tags": [
+    "hero",
+    "block",
+    "framer-motion",
+    "animation",
+    "icons"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796208489270,
   "updatedAt": 1796209832609,

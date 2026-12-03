@@ -4,6 +4,14 @@
   "name": "Div Switch",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1792853279780,
   "updatedAt": 1793101738221,

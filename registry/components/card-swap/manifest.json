@@ -4,6 +4,14 @@
   "name": "Card Swap",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "animation",
+    "3d",
+    "interactive",
+    "carousel",
+    "badge"
+  ],
   "isBuiltIn": false,
   "createdAt": 1792733253358,
   "updatedAt": 1795971958807,

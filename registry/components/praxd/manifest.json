@@ -4,6 +4,14 @@
   "name": "praxd",
   "description": "Llogo",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "animation",
+    "tailwind",
+    "hover",
+    "glow",
+    "gradient"
+  ],
   "isBuiltIn": false,
   "createdAt": 1793435462316,
   "updatedAt": 1793456829841,

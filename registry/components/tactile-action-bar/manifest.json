@@ -4,6 +4,14 @@
   "name": "TactileActionBar",
   "description": "Tactile session action bar pairing an emerald glossy toggle switch with a crisp elevated white Invite button and a sculptural violet Join now CTA, featuring critically-damped Framer Motion spring physics and event-driven sheen feedback.",
   "category": "Buttons",
+  "componentType": "Button",
+  "tags": [
+    "button",
+    "framer-motion",
+    "animation",
+    "icons",
+    "tailwind"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795701192079,
   "updatedAt": 1795968905776,

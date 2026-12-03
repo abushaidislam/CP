@@ -5,6 +5,16 @@ import { useShallow } from "zustand/react/shallow";
 import { useStudioStore } from "@/lib/store/studio-store";
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
 import {
+  COMPONENT_TYPES,
+  ComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  generateComponentTags,
+  inferComponentType,
+  normalizeComponentType,
+  normalizeTag,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -16,24 +26,63 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Pencil, Check, X, Tag } from "lucide-react";
+import { Pencil, Check, X, Tag, Plus, Sparkles, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export const PRESET_CATEGORIES = [
-  "Heroes",
-  "Cards",
-  "Buttons",
-  "Badges",
-  "Navigation",
-  "Footers",
-  "Custom",
-] as const;
 
 export interface EditComponentDialogProps {
   componentId?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onUpdated?: (id: string, name: string) => void;
+}
+
+function resolveInitialComponentType(
+  comp: {
+    name?: string;
+    description?: string;
+    category?: string;
+    componentType?: ComponentType;
+    tags?: string[];
+    files?: { "component.tsx"?: string };
+  } | undefined
+): ComponentType {
+  if (!comp) return "UI";
+  if (comp.componentType) {
+    return normalizeComponentType(comp.componentType);
+  }
+  return inferComponentType({
+    name: comp.name,
+    description: comp.description,
+    category: comp.category,
+    code: comp.files?.["component.tsx"],
+    tags: comp.tags,
+  });
+}
+
+function resolveInitialTags(
+  comp: {
+    name?: string;
+    description?: string;
+    category?: string;
+    componentType?: ComponentType;
+    tags?: string[];
+    dependencies?: string[];
+    files?: { "component.tsx"?: string };
+  } | undefined,
+  resolvedType: ComponentType
+): string[] {
+  if (!comp) return [];
+  if (Array.isArray(comp.tags) && comp.tags.length > 0) {
+    return normalizeTags(comp.tags, MAX_TAGS_PER_COMPONENT);
+  }
+  return generateComponentTags({
+    name: comp.name,
+    description: comp.description,
+    category: comp.category,
+    componentType: resolvedType,
+    dependencies: comp.dependencies,
+    code: comp.files?.["component.tsx"],
+  });
 }
 
 export function EditComponentDialog({
@@ -69,25 +118,41 @@ export function EditComponentDialog({
     userComponents?.[effectiveComponentId] ||
     DEFAULT_TEMPLATES.find((t) => t.id === effectiveComponentId);
 
-  const initialCat = currentComp?.category || "Custom";
+  const initialType = resolveInitialComponentType(currentComp);
+  const initialTags = resolveInitialTags(currentComp, initialType);
+
   const [name, setName] = useState(currentComp?.name || "");
   const [description, setDescription] = useState(currentComp?.description || "");
-  const [category, setCategory] = useState(initialCat);
-  const [isCustomCategory, setIsCustomCategory] = useState(
-    !PRESET_CATEGORIES.includes(initialCat as (typeof PRESET_CATEGORIES)[number])
-  );
+  const [componentType, setComponentType] = useState<ComponentType>(initialType);
+  const [tags, setTags] = useState<string[]>(initialTags);
+  const [tagInput, setTagInput] = useState("");
   const [error, setError] = useState("");
+
   const inputRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef(currentComp?.name || "");
+  const descriptionRef = useRef(currentComp?.description || "");
+  const componentTypeRef = useRef<ComponentType>(initialType);
+  const tagsRef = useRef<string[]>(initialTags);
+  const tagInputRef = useRef("");
 
   useEffect(() => {
     if (isOpen && currentComp) {
-      setName(currentComp.name || "");
-      setDescription(currentComp.description || "");
-      const cat = currentComp.category || "Custom";
-      setCategory(cat);
-      setIsCustomCategory(
-        !PRESET_CATEGORIES.includes(cat as (typeof PRESET_CATEGORIES)[number])
-      );
+      const nextName = currentComp.name || "";
+      const nextDesc = currentComp.description || "";
+      const nextType = resolveInitialComponentType(currentComp);
+      const nextTags = resolveInitialTags(currentComp, nextType);
+
+      nameRef.current = nextName;
+      descriptionRef.current = nextDesc;
+      componentTypeRef.current = nextType;
+      tagsRef.current = nextTags;
+      tagInputRef.current = "";
+
+      setName(nextName);
+      setDescription(nextDesc);
+      setComponentType(nextType);
+      setTags(nextTags);
+      setTagInput("");
       setError("");
 
       const t = setTimeout(() => {
@@ -106,39 +171,110 @@ export function EditComponentDialog({
     }
   };
 
-  const handleCategorySelect = (cat: string) => {
-    setCategory(cat);
-    setIsCustomCategory(false);
+  const handleSelectType = (type: ComponentType) => {
+    componentTypeRef.current = type;
+    setComponentType(type);
+  };
+
+  const handleAddTag = (rawTag?: string) => {
+    const source = rawTag !== undefined ? rawTag : tagInputRef.current;
+    const clean = normalizeTag(source);
+    if (!clean) {
+      if (rawTag === undefined) {
+        tagInputRef.current = "";
+        setTagInput("");
+      }
+      return;
+    }
+
+    const current = tagsRef.current;
+    if (current.length >= MAX_TAGS_PER_COMPONENT || current.includes(clean)) {
+      if (rawTag === undefined) {
+        tagInputRef.current = "";
+        setTagInput("");
+      }
+      return;
+    }
+
+    const nextTags = normalizeTags([...current, clean], MAX_TAGS_PER_COMPONENT);
+    tagsRef.current = nextTags;
+    setTags(nextTags);
+
+    if (rawTag === undefined) {
+      tagInputRef.current = "";
+      setTagInput("");
+    }
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    const nextTags = tagsRef.current.filter((t) => t !== tagToRemove);
+    tagsRef.current = nextTags;
+    setTags(nextTags);
+  };
+
+  const handleAutoSuggestTags = () => {
+    const generated = generateComponentTags({
+      name: nameRef.current,
+      description: descriptionRef.current,
+      category: currentComp?.category,
+      componentType: componentTypeRef.current,
+      dependencies: currentComp?.dependencies,
+      code: currentComp?.files?.["component.tsx"],
+    });
+    tagsRef.current = generated;
+    setTags(generated);
+  };
+
+  const handleTagInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      handleAddTag();
+    }
   };
 
   const handleSubmit = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const trimmedName = name.trim();
+    e?.preventDefault?.();
+    const trimmedName = (nameRef.current ?? name).trim();
     if (!trimmedName) {
       setError("Component title/name is required.");
       return;
     }
 
-    const trimmedCategory = category.trim() || "Custom";
-    const trimmedDescription = description.trim();
+    const trimmedDescription = (descriptionRef.current ?? description).trim();
+    const selectedType = componentTypeRef.current ?? componentType;
+    const normalizedTags = normalizeTags(
+      tagsRef.current ?? tags,
+      MAX_TAGS_PER_COMPONENT
+    );
 
     updateComponentMetadata(effectiveComponentId, {
       name: trimmedName,
       description: trimmedDescription,
-      category: trimmedCategory,
+      category: selectedType,
+      componentType: selectedType,
+      tags: normalizedTags,
     });
 
     onUpdated?.(effectiveComponentId, trimmedName);
     handleClose();
   };
 
+  const suggestedTags = generateComponentTags({
+    name,
+    description,
+    category: currentComp?.category,
+    componentType,
+    dependencies: currentComp?.dependencies,
+    code: currentComp?.files?.["component.tsx"],
+  }).filter((t) => !tags.includes(t));
+
   return (
     <Dialog open={isOpen} onOpenChange={(val) => !val && handleClose()}>
-      <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:max-w-md max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-lg border border-border bg-card shadow-lg">
+      <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-lg border border-border bg-card shadow-lg">
         {/* Header Bar */}
         <DialogHeader className="studio-toolbar-surface border-b border-border px-5 py-4 pr-12 shrink-0">
           <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-sm font-sans">
+            <Badge variant="eyebrow" className="rounded-sm font-mono">
               COMPONENT DETAILS
             </Badge>
           </div>
@@ -151,7 +287,7 @@ export function EditComponentDialog({
                 Edit Component Details
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans leading-normal">
-                Update the title, description, and category for this component.
+                Update the title, component type, tags, and description for this component.
               </DialogDescription>
             </div>
           </div>
@@ -180,7 +316,9 @@ export function EditComponentDialog({
                 maxLength={60}
                 placeholder="e.g. Bento Brand Footer"
                 onChange={(e) => {
-                  setName(e.target.value);
+                  const nextName = e.target.value;
+                  nameRef.current = nextName;
+                  setName(nextName);
                   if (error) setError("");
                 }}
                 className={cn(
@@ -195,55 +333,144 @@ export function EditComponentDialog({
               )}
             </div>
 
-            {/* Category Selector */}
+            {/* Component Type Selector */}
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-foreground font-sans flex items-center gap-1.5">
+              <label
+                id="edit-component-type-label"
+                className="text-xs font-medium text-foreground font-sans flex items-center gap-1.5"
+              >
+                <Layers className="size-3 text-muted-foreground" />
+                <span>Component Type</span>
+              </label>
+
+              <div
+                role="group"
+                aria-labelledby="edit-component-type-label"
+                className="grid grid-cols-3 sm:grid-cols-6 gap-px bg-border border border-border rounded-md overflow-hidden"
+              >
+                {COMPONENT_TYPES.map((type) => {
+                  const isSelected = componentType === type;
+                  return (
+                    <Button
+                      key={type}
+                      type="button"
+                      variant={isSelected ? "default" : "ghost"}
+                      size="sm"
+                      aria-pressed={isSelected}
+                      onClick={() => handleSelectType(type)}
+                      className={cn(
+                        "rounded-none h-8 px-2 text-xs font-sans transition-colors duration-150",
+                        isSelected
+                          ? "bg-primary text-primary-foreground font-medium"
+                          : "bg-background text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                      )}
+                    >
+                      {type}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Tags (max 5) Editor */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="edit-component-tag-input"
+                  className="text-xs font-medium text-foreground font-sans flex items-center gap-1.5"
+                >
                   <Tag className="size-3 text-muted-foreground" />
-                  <span>Category</span>
+                  <span>{`Tags (max ${MAX_TAGS_PER_COMPONENT})`}</span>
+                  <span className="text-[11px] text-muted-foreground font-sans tabular-nums">
+                    {`${tags.length}/${MAX_TAGS_PER_COMPONENT}`}
+                  </span>
                 </label>
                 <Button
                   type="button"
-                  variant="link"
+                  variant="ghost"
                   size="sm"
-                  onClick={() => setIsCustomCategory(!isCustomCategory)}
-                  className="h-auto p-0 text-[11px] font-sans"
+                  onClick={handleAutoSuggestTags}
+                  className="h-6 px-2 text-[11px] font-sans text-muted-foreground hover:text-foreground gap-1"
                 >
-                  {isCustomCategory ? "Choose from presets" : "Custom category"}
+                  <Sparkles className="size-3" />
+                  <span>Auto-suggest 5 tags</span>
                 </Button>
               </div>
 
-              {!isCustomCategory ? (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {PRESET_CATEGORIES.map((cat) => {
-                    const isSelected = category.toLowerCase() === cat.toLowerCase();
-                    return (
+              {tags.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {tags.map((tag) => (
+                    <Badge
+                      key={tag}
+                      variant="secondary"
+                      className="pl-2 pr-1 py-0.5 gap-1 font-sans text-xs rounded-md"
+                    >
+                      <span className="font-mono text-[11px]">{`#${tag}`}</span>
                       <Button
-                        key={cat}
                         type="button"
-                        variant={isSelected ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => handleCategorySelect(cat)}
-                        className={cn(
-                          "h-7 px-2.5 text-xs font-sans",
-                          isSelected
-                            ? "font-medium"
-                            : "bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
-                        )}
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Remove tag ${tag}`}
+                        onClick={() => handleRemoveTag(tag)}
+                        className="size-4 p-0 rounded-sm text-muted-foreground hover:text-foreground hover:bg-background/60"
                       >
-                        {cat}
+                        <X className="size-2.5" />
                       </Button>
-                    );
-                  })}
+                    </Badge>
+                  ))}
                 </div>
-              ) : (
+              )}
+
+              <div className="flex items-center gap-2">
                 <Input
-                  id="edit-component-category-input"
-                  value={category}
-                  placeholder="e.g. Marketing, Footers, AI Tools"
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="h-8 font-sans text-xs rounded-md bg-background mt-1"
+                  id="edit-component-tag-input"
+                  value={tagInput}
+                  disabled={tags.length >= MAX_TAGS_PER_COMPONENT}
+                  onChange={(e) => {
+                    tagInputRef.current = e.target.value;
+                    setTagInput(e.target.value);
+                  }}
+                  onKeyDown={handleTagInputKeyDown}
+                  placeholder={
+                    tags.length >= MAX_TAGS_PER_COMPONENT
+                      ? "Maximum 5 tags selected"
+                      : "Add custom tag (press Enter)"
+                  }
+                  className="h-8 font-sans text-xs rounded-md bg-background flex-1"
+                  maxLength={32}
                 />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={tags.length >= MAX_TAGS_PER_COMPONENT}
+                  onClick={() => handleAddTag()}
+                  className="h-8 px-2.5 font-sans text-xs gap-1 shrink-0"
+                >
+                  <Plus className="size-3" />
+                  <span>Add Tag</span>
+                </Button>
+              </div>
+
+              {suggestedTags.length > 0 && tags.length < MAX_TAGS_PER_COMPONENT && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="text-[11px] text-muted-foreground font-sans mr-0.5">
+                    Suggested:
+                  </span>
+                  {suggestedTags.map((suggested) => (
+                    <Button
+                      key={suggested}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleAddTag(suggested)}
+                      className="h-6 px-2 text-[11px] font-sans rounded-md gap-1 text-muted-foreground hover:text-foreground"
+                    >
+                      <Plus className="size-2.5" />
+                      <span>{suggested}</span>
+                    </Button>
+                  ))}
+                </div>
               )}
             </div>
 
@@ -264,7 +491,11 @@ export function EditComponentDialog({
                 maxLength={240}
                 rows={3}
                 placeholder="A high-performance modern card with interactive dynamic lighting..."
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => {
+                  const nextDesc = e.target.value;
+                  descriptionRef.current = nextDesc;
+                  setDescription(nextDesc);
+                }}
                 className="font-sans text-xs rounded-md resize-none bg-background"
               />
               <p className="text-[11px] text-muted-foreground font-sans">
@@ -289,6 +520,7 @@ export function EditComponentDialog({
               type="submit"
               variant="default"
               size="sm"
+              onClick={handleSubmit}
               className="h-8 font-sans text-xs rounded-md gap-1.5"
             >
               <Check className="size-3.5" />

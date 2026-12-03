@@ -4,6 +4,14 @@
   "name": "PillPagination",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover",
+    "badge"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794923856828,
   "updatedAt": 1794927178528,

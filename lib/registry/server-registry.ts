@@ -9,6 +9,14 @@ import {
   getRedisComponent,
   listRedisSummaries,
 } from "@/lib/storage/redis-client";
+import {
+  type ComponentType,
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
 
 export const REGISTRY_ROOT_REL = "registry";
 export const COMPONENTS_DIR_REL = "registry/components";
@@ -20,6 +28,8 @@ export interface RepoComponentManifest {
   name: string;
   description: string;
   category: string;
+  componentType?: ComponentType;
+  tags?: string[];
   isBuiltIn?: boolean;
   version?: string;
   createdAt: number;
@@ -39,6 +49,8 @@ export interface RepoIndexEntry {
   name: string;
   description: string;
   category: string;
+  componentType?: ComponentType;
+  tags?: string[];
   isBuiltIn?: boolean;
   updatedAt: number;
   lastRepoSyncAt: number;
@@ -54,6 +66,8 @@ export interface RepoSummaryComponent {
   name: string;
   description: string;
   category: string;
+  componentType?: ComponentType;
+  tags?: string[];
   isBuiltIn?: boolean;
   createdAt: number;
   updatedAt: number;
@@ -61,6 +75,48 @@ export interface RepoSummaryComponent {
   dependencies: string[];
   previewImage?: string;
   filesLoaded: boolean;
+}
+
+/**
+ * Resolves canonical componentType and normalized tags (max 5) from component metadata/code,
+ * inferring missing values from legacy category, name, description, dependencies, and source.
+ */
+export function resolveComponentTaxonomy(input: {
+  name?: string;
+  description?: string;
+  category?: string;
+  componentType?: string | null;
+  tags?: string[];
+  dependencies?: string[];
+  code?: string;
+}): { componentType: ComponentType; tags: string[] } {
+  const componentType = input.componentType
+    ? normalizeComponentType(input.componentType)
+    : inferComponentType({
+        name: input.name,
+        description: input.description,
+        category: input.category,
+        code: input.code,
+        tags: input.tags,
+      });
+
+  const normalizedExplicit = Array.isArray(input.tags)
+    ? normalizeTags(input.tags, MAX_TAGS_PER_COMPONENT)
+    : [];
+
+  const tags =
+    normalizedExplicit.length > 0
+      ? normalizedExplicit
+      : generateComponentTags({
+          name: input.name,
+          description: input.description,
+          category: input.category,
+          componentType,
+          dependencies: input.dependencies || [],
+          code: input.code,
+        });
+
+  return { componentType, tags };
 }
 
 export function toComponentSlug(nameOrId: string, fallbackId?: string): string {
@@ -150,6 +206,8 @@ export async function readRegistrySummaries(
       let hasPng =
         Array.isArray(entry.files) && entry.files.includes("preview.png");
       let fallbackManifestPreview: string | undefined;
+      let fallbackManifestType: ComponentType | string | undefined;
+      let fallbackManifestTags: string[] | undefined;
 
       if (!hasPng) {
         try {
@@ -165,6 +223,8 @@ export async function readRegistrySummaries(
               const parsedManifest = JSON.parse(
                 manifestRaw
               ) as Partial<RepoComponentManifest>;
+              fallbackManifestType = parsedManifest.componentType;
+              fallbackManifestTags = parsedManifest.tags;
               const candidate = parsedManifest.previewImage;
               if (
                 typeof candidate === "string" &&
@@ -183,6 +243,21 @@ export async function readRegistrySummaries(
         }
       }
 
+      const dependencies = Array.isArray(entry.dependencies)
+        ? entry.dependencies
+        : [];
+      const taxonomy = resolveComponentTaxonomy({
+        name: entry.name,
+        description: entry.description || "",
+        category: entry.category || "Custom",
+        componentType: entry.componentType ?? fallbackManifestType,
+        tags:
+          Array.isArray(entry.tags) && entry.tags.length > 0
+            ? entry.tags
+            : fallbackManifestTags,
+        dependencies,
+      });
+
       return {
         id: entry.id,
         repoSlug: entry.slug,
@@ -190,13 +265,13 @@ export async function readRegistrySummaries(
         name: entry.name,
         description: entry.description || "",
         category: entry.category || "Custom",
+        componentType: taxonomy.componentType,
+        tags: taxonomy.tags,
         isBuiltIn: entry.isBuiltIn,
         createdAt: entry.updatedAt || Date.now(),
         updatedAt: entry.updatedAt || Date.now(),
         lastRepoSyncAt: entry.lastRepoSyncAt || entry.updatedAt || Date.now(),
-        dependencies: Array.isArray(entry.dependencies)
-          ? entry.dependencies
-          : [],
+        dependencies,
         previewImage: hasPng
           ? buildPreviewImageUrl(entry.slug, versionStamp)
           : fallbackManifestPreview,
@@ -242,8 +317,19 @@ export async function readRegistrySummaries(
       } else if (isUsablePreviewRef(existing?.previewImage)) {
         resolvedPreview = existing.previewImage;
       }
+      const taxonomy = resolveComponentTaxonomy({
+        name: r.name,
+        description: r.description,
+        category: r.category,
+        componentType: r.componentType ?? existing?.componentType,
+        tags:
+          Array.isArray(r.tags) && r.tags.length > 0 ? r.tags : existing?.tags,
+        dependencies: r.dependencies || existing?.dependencies,
+      });
       summaryMap.set(r.repoSlug, {
         ...r,
+        componentType: taxonomy.componentType,
+        tags: taxonomy.tags,
         previewImage: resolvedPreview,
       });
     }
@@ -256,7 +342,23 @@ export async function readRegistrySummaries(
   // Build merged index entries
   const indexEntryMap = new Map<string, RepoIndexEntry>();
   for (const entry of sortedDiskEntries) {
-    indexEntryMap.set(entry.slug, entry);
+    const resolvedSummary = summaryMap.get(entry.slug);
+    indexEntryMap.set(entry.slug, {
+      ...entry,
+      componentType:
+        resolvedSummary?.componentType ??
+        normalizeComponentType(entry.componentType ?? entry.category),
+      tags:
+        resolvedSummary?.tags ??
+        resolveComponentTaxonomy({
+          name: entry.name,
+          description: entry.description,
+          category: entry.category,
+          componentType: entry.componentType,
+          tags: entry.tags,
+          dependencies: entry.dependencies,
+        }).tags,
+    });
   }
   for (const s of mergedSummaries) {
     if (!indexEntryMap.has(s.repoSlug)) {
@@ -266,6 +368,8 @@ export async function readRegistrySummaries(
         name: s.name,
         description: s.description,
         category: s.category,
+        componentType: s.componentType,
+        tags: s.tags,
         isBuiltIn: s.isBuiltIn,
         updatedAt: s.updatedAt,
         lastRepoSyncAt: s.lastRepoSyncAt,
@@ -319,6 +423,25 @@ export async function readSingleRepoComponent(
         redisComp.manifest.previewImage = resolvedPreview;
         redisComp.component.previewImage = resolvedPreview;
       }
+      const taxonomy = resolveComponentTaxonomy({
+        name: redisComp.manifest.name,
+        description: redisComp.manifest.description,
+        category: redisComp.manifest.category,
+        componentType:
+          redisComp.manifest.componentType ??
+          redisComp.component.componentType,
+        tags:
+          Array.isArray(redisComp.manifest.tags) &&
+          redisComp.manifest.tags.length > 0
+            ? redisComp.manifest.tags
+            : redisComp.component.tags,
+        dependencies: redisComp.manifest.dependencies,
+        code: redisComp.files["component.tsx"],
+      });
+      redisComp.manifest.componentType = taxonomy.componentType;
+      redisComp.manifest.tags = taxonomy.tags;
+      redisComp.component.componentType = taxonomy.componentType;
+      redisComp.component.tags = taxonomy.tags;
       return redisComp;
     }
   } catch {
@@ -373,6 +496,18 @@ export async function readSingleRepoComponent(
       manifest.previewImage = buildPreviewImageUrl(slug, versionStamp);
     }
 
+    const taxonomy = resolveComponentTaxonomy({
+      name: manifest.name,
+      description: manifest.description,
+      category: manifest.category,
+      componentType: manifest.componentType,
+      tags: manifest.tags,
+      dependencies: manifest.dependencies,
+      code: componentTsx,
+    });
+    manifest.componentType = taxonomy.componentType;
+    manifest.tags = taxonomy.tags;
+
     const files: StudioFiles = {
       "component.tsx": componentTsx,
       "default.tsx": defaultTsx,
@@ -385,6 +520,8 @@ export async function readSingleRepoComponent(
       name: manifest.name,
       description: manifest.description || "",
       category: manifest.category || "Custom",
+      componentType: taxonomy.componentType,
+      tags: taxonomy.tags,
       isBuiltIn: manifest.isBuiltIn,
       createdAt: manifest.createdAt || Date.now(),
       updatedAt: manifest.updatedAt || Date.now(),

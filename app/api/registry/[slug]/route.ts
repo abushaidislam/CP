@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { componentRegistryService } from "@/lib/mcp/component-service";
-import { toComponentSlug } from "@/lib/registry/server-registry";
+import {
+  resolveComponentTaxonomy,
+  toComponentSlug,
+} from "@/lib/registry/server-registry";
 
 function corsHeaders(): Record<string, string> {
   return {
@@ -54,6 +57,16 @@ export async function GET(
       });
     }
 
+    const taxonomy = resolveComponentTaxonomy({
+      name: resolved.manifest.name,
+      description: resolved.manifest.description,
+      category: resolved.manifest.category,
+      componentType: resolved.manifest.componentType,
+      tags: resolved.manifest.tags,
+      dependencies: resolved.manifest.dependencies,
+      code: resolved.files["component.tsx"],
+    });
+
     const payload = {
       $schema: "https://ui.shadcn.com/schema/registry-item.json",
       name: resolved.slug,
@@ -61,6 +74,8 @@ export async function GET(
       title: resolved.manifest.name,
       description: resolved.manifest.description || `${resolved.manifest.name} component from Component Studio`,
       categories: [resolved.manifest.category || "Custom"],
+      componentType: taxonomy.componentType,
+      tags: taxonomy.tags,
       dependencies: resolved.manifest.dependencies || [],
       registryDependencies: [],
       files,
@@ -68,6 +83,8 @@ export async function GET(
         studioUrl: resolved.studioUrl,
         version: resolved.manifest.version || "v1",
         updatedAt: resolved.manifest.updatedAt,
+        componentType: taxonomy.componentType,
+        tags: taxonomy.tags,
       },
     };
 

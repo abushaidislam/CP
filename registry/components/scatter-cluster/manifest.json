@@ -4,6 +4,14 @@
   "name": "ScatterCluster",
   "description": "Scroll-scrubbed editorial card cluster that radially scatters seven tilted media and telemetry cards to reveal centered hero typography with critically damped Framer Motion springs.",
   "category": "Hero",
+  "componentType": "Block",
+  "tags": [
+    "hero",
+    "block",
+    "framer-motion",
+    "animation",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796209349620,
   "updatedAt": 1796209820107,

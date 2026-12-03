@@ -4,6 +4,14 @@
   "name": "Bookacallbutton",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "hover",
+    "gradient",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794725302138,
   "updatedAt": 1794727448637,

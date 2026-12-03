@@ -4,6 +4,14 @@
   "name": "AlarmWighht",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "hover",
+    "badge",
+    "card"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794911670084,
   "updatedAt": 1794913072109,

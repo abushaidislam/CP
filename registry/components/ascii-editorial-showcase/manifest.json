@@ -4,6 +4,14 @@
   "name": "AsciiEditorialShowcase",
   "description": "CAD-inspired monochrome editorial app footer aligned to a 48rem bordered rail with diagonal striped divider, 2-to-4 column metadata grid, outlined architectural site title, light/dark semantic theming, and a live 2D cellular ASCII fire canvas along the bottom stage.",
   "category": "Navigation",
+  "componentType": "Block",
+  "tags": [
+    "navigation",
+    "block",
+    "tailwind",
+    "canvas",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795948927580,
   "updatedAt": 1795951543652,

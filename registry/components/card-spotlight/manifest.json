@@ -4,6 +4,14 @@
   "name": "Card Spotlight",
   "description": "Interactive spotlight card with a pointer-tracking radial mask and a GLSL 300 es WebGL2 dot-matrix reveal shader, featuring reduced-motion support and dark surface styling.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "spotlight"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796196349822,
   "updatedAt": 1796197962911,

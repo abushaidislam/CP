@@ -19,6 +19,7 @@ import {
   readRegistrySummaries,
   readSingleRepoComponent,
   REGISTRY_ROOT_REL,
+  resolveComponentTaxonomy,
   resolveSafeComponentDir,
   toComponentSlug,
   type RepoComponentManifest,
@@ -815,6 +816,18 @@ async function readAllRepoComponents(
             ]);
 
           const manifest = JSON.parse(manifestRaw) as RepoComponentManifest;
+          const taxonomy = resolveComponentTaxonomy({
+            name: manifest.name,
+            description: manifest.description,
+            category: manifest.category,
+            componentType: manifest.componentType,
+            tags: manifest.tags,
+            dependencies: manifest.dependencies,
+            code: componentTsx,
+          });
+          manifest.componentType = taxonomy.componentType;
+          manifest.tags = taxonomy.tags;
+
           const previewPngPath = path.join(compDir, "preview.png");
           let hasPreviewPng = false;
           try {
@@ -874,6 +887,8 @@ async function readAllRepoComponents(
               name: manifest.name,
               description: manifest.description,
               category: manifest.category,
+              componentType: manifest.componentType,
+              tags: manifest.tags,
               isBuiltIn: manifest.isBuiltIn,
               updatedAt: manifest.updatedAt,
               lastRepoSyncAt: manifest.lastRepoSyncAt,
@@ -1248,12 +1263,24 @@ export async function POST(req: NextRequest) {
         (item.variants.length > 1 ||
           item.variants.some((v) => (v.checkpoints?.length || 0) > 0));
 
+      const taxonomy = resolveComponentTaxonomy({
+        name: comp.name,
+        description: comp.description,
+        category: comp.category,
+        componentType: comp.componentType,
+        tags: comp.tags,
+        dependencies: comp.dependencies,
+        code: componentTsx,
+      });
+
       const manifest: RepoComponentManifest = {
         id: comp.id,
         slug,
         name: comp.name,
         description: comp.description || "",
         category: comp.category || "Custom",
+        componentType: taxonomy.componentType,
+        tags: taxonomy.tags,
         isBuiltIn: comp.isBuiltIn,
         createdAt: comp.createdAt || now,
         updatedAt: comp.updatedAt || now,
@@ -1373,6 +1400,8 @@ export async function POST(req: NextRequest) {
         name: manifest.name,
         description: manifest.description,
         category: manifest.category,
+        componentType: manifest.componentType,
+        tags: manifest.tags,
         isBuiltIn: manifest.isBuiltIn,
         updatedAt: manifest.updatedAt,
         lastRepoSyncAt: manifest.lastRepoSyncAt,

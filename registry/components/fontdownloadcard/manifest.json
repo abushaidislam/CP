@@ -4,6 +4,14 @@
   "name": "Fontdownloadcard",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "form",
+    "badge",
+    "card"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794745474911,
   "updatedAt": 1794752922464,

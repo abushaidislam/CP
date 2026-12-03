@@ -4,6 +4,14 @@
   "name": "Swimmingpoolwidget",
   "description": "",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "animation",
+    "hover",
+    "interactive",
+    "carousel"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794626474629,
   "updatedAt": 1794630292381,

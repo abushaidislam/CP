@@ -4,6 +4,14 @@
   "name": "KineticPosterTypography",
   "description": "A full-screen Swiss kinetic typography hero section and poster block featuring a staggered slit-masked vertical word swap, dramatic 3D perspective X-axis cylinder flip, and effortless zero-config customization.",
   "category": "Hero",
+  "componentType": "Block",
+  "tags": [
+    "hero",
+    "block",
+    "framer-motion",
+    "animation",
+    "3d"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795763243716,
   "updatedAt": 1795877482818,

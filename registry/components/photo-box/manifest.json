@@ -4,6 +4,14 @@
   "name": "PhotoBox",
   "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "icons",
+    "hover",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794925219975,
   "updatedAt": 1795968294314,

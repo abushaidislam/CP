@@ -1,11 +1,12 @@
 import { mock, describe, it, expect, beforeEach } from "bun:test";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { COMPONENT_TYPES, MAX_TAGS_PER_COMPONENT } from "@/lib/registry/taxonomy";
 
-// Registry to capture onClick handlers and props
+// Registry to capture onClick handlers and input handlers
 const buttonClickMap = new Map<string, (e?: any) => void>();
-let lastFormSubmitHandler: ((e?: any) => void) | null = null;
-let lastInputOnChange: ((e: any) => void) | null = null;
+const inputChangeMap = new Map<string, (e: any) => void>();
+const inputKeyDownMap = new Map<string, (e: any) => void>();
 let lastTextareaOnChange: ((e: any) => void) | null = null;
 let lastDialogOnOpenChange: ((open: boolean) => void) | null = null;
 
@@ -40,8 +41,10 @@ mock.module(import.meta.resolve("@/components/ui/button"), () => ({
     };
 
     const text = extractText(children).trim();
+    const ariaLabel = props["aria-label"];
     if (onClick) {
-      buttonClickMap.set(text, onClick);
+      if (text) buttonClickMap.set(text, onClick);
+      if (ariaLabel) buttonClickMap.set(ariaLabel, onClick);
       if (text.includes("Create Component")) {
         buttonClickMap.set("Create Component", onClick);
       }
@@ -51,17 +54,11 @@ mock.module(import.meta.resolve("@/components/ui/button"), () => ({
       if (text.includes("Blank Clean Slate")) {
         buttonClickMap.set("Blank Clean Slate", onClick);
       }
-      if (text.includes("Ink Orbit 3D Hero")) {
-        buttonClickMap.set("Ink Orbit 3D Hero", onClick);
+      if (text.includes("Add Tag")) {
+        buttonClickMap.set("Add Tag", onClick);
       }
-      if (text.includes("Interactive Spotlight Card")) {
-        buttonClickMap.set("Interactive Spotlight Card", onClick);
-      }
-      if (text.includes("Aurora Shimmer Button")) {
-        buttonClickMap.set("Aurora Shimmer Button", onClick);
-      }
-      if (text.includes("Live Status Radar Badge")) {
-        buttonClickMap.set("Live Status Radar Badge", onClick);
+      if (text.includes("Auto-generate 5 tags")) {
+        buttonClickMap.set("Reset / Auto-generate 5 tags", onClick);
       }
     }
 
@@ -74,11 +71,16 @@ mock.module(import.meta.resolve("@/components/ui/button"), () => ({
   buttonVariants: () => "",
 }));
 
-// Mock @/components/ui/input to capture input events
+// Mock @/components/ui/input to capture input events by id
 mock.module(import.meta.resolve("@/components/ui/input"), () => ({
-  Input: ({ onChange, ...props }: any) => {
-    lastInputOnChange = onChange;
-    return <input onChange={onChange} {...props} />;
+  Input: ({ onChange, onKeyDown, ...props }: any) => {
+    if (props.id && onChange) {
+      inputChangeMap.set(props.id, onChange);
+    }
+    if (props.id && onKeyDown) {
+      inputKeyDownMap.set(props.id, onKeyDown);
+    }
+    return <input onChange={onChange} onKeyDown={onKeyDown} {...props} />;
   },
 }));
 
@@ -109,8 +111,8 @@ const { CreateComponentDialog } = await import("../create-component-dialog");
 describe("CreateComponentDialog", () => {
   beforeEach(() => {
     buttonClickMap.clear();
-    lastFormSubmitHandler = null;
-    lastInputOnChange = null;
+    inputChangeMap.clear();
+    inputKeyDownMap.clear();
     lastTextareaOnChange = null;
     lastDialogOnOpenChange = null;
 
@@ -126,7 +128,7 @@ describe("CreateComponentDialog", () => {
     expect(html).toBe("");
   });
 
-  it("should render dialog elements with title, placeholders, categories, and starter templates when open", () => {
+  it("should render dialog elements with title, Component Type options, Tags section, and starter templates when open", () => {
     useStudioStore.setState({ isCreateComponentDialogOpen: true });
     const html = renderToString(<CreateComponentDialog />);
 
@@ -140,16 +142,24 @@ describe("CreateComponentDialog", () => {
     expect(html).toContain("e.g. Animated Pricing Card");
     expect(html).toContain("Description (Optional)");
 
-    // Category selectors
-    expect(html).toContain("Heroes");
-    expect(html).toContain("Cards");
-    expect(html).toContain("Buttons");
-    expect(html).toContain("Badges");
-    expect(html).toContain("Custom");
+    // Component Type selectors
+    expect(html).toContain("Component Type");
+    for (const type of COMPONENT_TYPES) {
+      expect(html).toContain(type);
+    }
+
+    // Tags section
+    expect(html).toContain(`Tags (max ${MAX_TAGS_PER_COMPONENT})`);
+    expect(html).toContain("Reset / Auto-generate 5 tags");
+    expect(html).toContain("Add Tag");
 
     // Starter Template cards
     expect(html).toContain("Starter Template");
     expect(html).toContain("Blank Clean Slate");
+
+    // Centered modal layout classes
+    expect(html).toContain("fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2");
+    expect(html).toContain("overflow-y-auto overflow-x-hidden flex flex-col");
 
     // Action buttons
     expect(html).toContain("Cancel");
@@ -163,86 +173,21 @@ describe("CreateComponentDialog", () => {
     const submitBtn = buttonClickMap.get("Create Component");
     expect(submitBtn).toBeDefined();
 
-    // Store state before submit
     const countBefore = Object.keys(useStudioStore.getState().userComponents).length;
 
-    // Trigger submit with empty name
-    let defaultPrevented = false;
     submitBtn!({
-      preventDefault: () => {
-        defaultPrevented = true;
-      },
+      preventDefault: () => {},
     });
 
-    // Verify no component was created
     const countAfter = Object.keys(useStudioStore.getState().userComponents).length;
     expect(countAfter).toBe(countBefore);
-
-    // Verify dialog remains open
     expect(useStudioStore.getState().isCreateComponentDialogOpen).toBe(true);
   });
 
-  it("should create a new component from blank slate and call onCreated callback", () => {
+  it("should auto-infer componentType and auto-generate up to 5 tags from name and description", () => {
     useStudioStore.setState({ isCreateComponentDialogOpen: true });
     let createdComponentId: string | null = null;
-    const onCreated = (id: string) => {
-      createdComponentId = id;
-    };
 
-    renderToString(<CreateComponentDialog onCreated={onCreated} />);
-
-    // Simulate entering component name
-    expect(lastInputOnChange).toBeDefined();
-    lastInputOnChange!({ target: { value: "Pricing Comparison Table" } });
-
-    // Click submit
-    const submitBtn = buttonClickMap.get("Create Component");
-    expect(submitBtn).toBeDefined();
-    submitBtn!({ preventDefault: () => {} });
-
-    // Verify component was created in store
-    const state = useStudioStore.getState();
-    expect(createdComponentId).toBeTruthy();
-    expect(state.userComponents[createdComponentId!]).toBeDefined();
-    expect(state.userComponents[createdComponentId!].name).toBe("Pricing Comparison Table");
-    expect(state.userComponents[createdComponentId!].category).toBe("Custom");
-
-    // Verify dialog was closed
-    expect(state.isCreateComponentDialogOpen).toBe(false);
-  });
-
-  it("should create a component with selected clean template", () => {
-    useStudioStore.setState({ isCreateComponentDialogOpen: true });
-    let createdComponentId: string | null = null;
-    const onCreated = (id: string) => {
-      createdComponentId = id;
-    };
-
-    renderToString(<CreateComponentDialog onCreated={onCreated} />);
-
-    // Select "Blank Clean Slate" starter template
-    const blankBtn = buttonClickMap.get("Blank Clean Slate");
-    expect(blankBtn).toBeDefined();
-    blankBtn!();
-
-    // Enter name
-    lastInputOnChange!({ target: { value: "Feature Showcase Card" } });
-
-    // Click submit
-    const submitBtn = buttonClickMap.get("Create Component");
-    submitBtn!({ preventDefault: () => {} });
-
-    const state = useStudioStore.getState();
-    expect(createdComponentId).toBeTruthy();
-    const createdComp = state.userComponents[createdComponentId!];
-    expect(createdComp).toBeDefined();
-    expect(createdComp.name).toBe("Feature Showcase Card");
-    expect(createdComp.files["component.tsx"]).toContain("Feature Showcase Card");
-  });
-
-  it("should allow selecting custom category and optional description", () => {
-    useStudioStore.setState({ isCreateComponentDialogOpen: true });
-    let createdComponentId: string | null = null;
     renderToString(
       <CreateComponentDialog
         onCreated={(id) => {
@@ -251,28 +196,139 @@ describe("CreateComponentDialog", () => {
       />
     );
 
-    // Enter name
-    lastInputOnChange!({ target: { value: "Top Navigation Bar" } });
+    const nameChange = inputChangeMap.get("component-name-input");
+    expect(nameChange).toBeDefined();
+    nameChange!({ target: { value: "Aurora Shimmer Button" } });
 
-    // Enter description
     expect(lastTextareaOnChange).toBeDefined();
-    lastTextareaOnChange!({ target: { value: "Sticky responsive header with blurred backdrop" } });
+    lastTextareaOnChange!({
+      target: { value: "Interactive glowing CTA button with Framer Motion spring physics" },
+    });
 
-    // Select category "Heroes"
-    const heroCategoryBtn = buttonClickMap.get("Heroes");
-    expect(heroCategoryBtn).toBeDefined();
-    heroCategoryBtn!();
-
-    // Submit
     const submitBtn = buttonClickMap.get("Create Component");
+    expect(submitBtn).toBeDefined();
     submitBtn!({ preventDefault: () => {} });
 
     const state = useStudioStore.getState();
     expect(createdComponentId).toBeTruthy();
     const comp = state.userComponents[createdComponentId!];
-    expect(comp.name).toBe("Top Navigation Bar");
-    expect(comp.description).toBe("Sticky responsive header with blurred backdrop");
-    expect(comp.category).toBe("Heroes");
+    expect(comp).toBeDefined();
+    expect(comp.name).toBe("Aurora Shimmer Button");
+    expect(comp.componentType).toBe("Button");
+    expect(comp.category).toBe("Button");
+    expect(Array.isArray(comp.tags)).toBe(true);
+    expect(comp.tags!.length).toBeGreaterThan(0);
+    expect(comp.tags!.length).toBeLessThanOrEqual(MAX_TAGS_PER_COMPONENT);
+    expect(comp.tags).toContain("button");
+    expect(comp.tags).toContain("shimmer");
+    expect(state.isCreateComponentDialogOpen).toBe(false);
+  });
+
+  it("should preserve manual Component Type selection when typing name afterwards", () => {
+    useStudioStore.setState({ isCreateComponentDialogOpen: true });
+    let createdComponentId: string | null = null;
+
+    renderToString(
+      <CreateComponentDialog
+        onCreated={(id) => {
+          createdComponentId = id;
+        }}
+      />
+    );
+
+    // Explicitly click "Block"
+    const blockBtn = buttonClickMap.get("Block");
+    expect(blockBtn).toBeDefined();
+    blockBtn!();
+
+    // Type a name that would otherwise infer "Button"
+    const nameChange = inputChangeMap.get("component-name-input");
+    nameChange!({ target: { value: "CTA Button Strip" } });
+
+    const submitBtn = buttonClickMap.get("Create Component");
+    submitBtn!({ preventDefault: () => {} });
+
+    const comp = useStudioStore.getState().userComponents[createdComponentId!];
+    expect(comp.componentType).toBe("Block");
+    expect(comp.category).toBe("Block");
+  });
+
+  it("should allow adding custom normalized tags up to 5 and resetting via auto-generate", () => {
+    useStudioStore.setState({ isCreateComponentDialogOpen: true });
+    let createdComponentId: string | null = null;
+
+    renderToString(
+      <CreateComponentDialog
+        onCreated={(id) => {
+          createdComponentId = id;
+        }}
+      />
+    );
+
+    const nameChange = inputChangeMap.get("component-name-input");
+    const tagChange = inputChangeMap.get("component-tag-input");
+    const tagKeyDown = inputKeyDownMap.get("component-tag-input");
+    const addTagBtn = buttonClickMap.get("Add Tag");
+    expect(nameChange).toBeDefined();
+    expect(tagChange).toBeDefined();
+    expect(tagKeyDown).toBeDefined();
+    expect(addTagBtn).toBeDefined();
+
+    // Reset auto-generated tags first, or start by adding custom tags directly
+    tagChange!({ target: { value: "#My Custom Tag" } });
+    addTagBtn!();
+
+    // Also test Enter key adding a tag
+    let prevented = false;
+    tagChange!({ target: { value: "Glassmorphism" } });
+    tagKeyDown!({
+      key: "Enter",
+      preventDefault: () => {
+        prevented = true;
+      },
+    });
+    expect(prevented).toBe(true);
+
+    // Enter component name (manual tags should NOT be overwritten)
+    nameChange!({ target: { value: "useAudioAnalyzer" } });
+
+    const submitBtn = buttonClickMap.get("Create Component");
+    submitBtn!({ preventDefault: () => {} });
+
+    const comp = useStudioStore.getState().userComponents[createdComponentId!];
+    expect(comp.componentType).toBe("Hook");
+    expect(comp.tags).toEqual(["my-custom-tag", "glassmorphism"]);
+  });
+
+  it("should create a component with selected clean template", () => {
+    useStudioStore.setState({ isCreateComponentDialogOpen: true });
+    let createdComponentId: string | null = null;
+
+    renderToString(
+      <CreateComponentDialog
+        onCreated={(id) => {
+          createdComponentId = id;
+        }}
+      />
+    );
+
+    const blankBtn = buttonClickMap.get("Blank Clean Slate");
+    expect(blankBtn).toBeDefined();
+    blankBtn!();
+
+    const nameChange = inputChangeMap.get("component-name-input");
+    nameChange!({ target: { value: "Feature Showcase Card" } });
+
+    const submitBtn = buttonClickMap.get("Create Component");
+    submitBtn!({ preventDefault: () => {} });
+
+    const state = useStudioStore.getState();
+    expect(createdComponentId).toBeTruthy();
+    const createdComp = state.userComponents[createdComponentId!];
+    expect(createdComp).toBeDefined();
+    expect(createdComp.name).toBe("Feature Showcase Card");
+    expect(createdComp.componentType).toBe("UI");
+    expect(createdComp.files["component.tsx"]).toContain("Feature Showcase Card");
   });
 
   it("should close dialog when Cancel button is clicked", () => {
@@ -292,16 +348,14 @@ describe("CreateComponentDialog", () => {
     useStudioStore.setState({ isCreateComponentDialogOpen: true });
     renderToString(<CreateComponentDialog />);
 
-    // Type name
-    lastInputOnChange!({ target: { value: "Temporary Work" } });
+    const nameChange = inputChangeMap.get("component-name-input");
+    nameChange!({ target: { value: "Temporary Work" } });
 
-    // Close dialog via handleOpenChange(false)
     expect(lastDialogOnOpenChange).toBeDefined();
     lastDialogOnOpenChange!(false);
 
     expect(useStudioStore.getState().isCreateComponentDialogOpen).toBe(false);
 
-    // Reopen dialog and verify it renders empty inputs
     useStudioStore.setState({ isCreateComponentDialogOpen: true });
     const html = renderToString(<CreateComponentDialog />);
     expect(html).not.toContain('value="Temporary Work"');

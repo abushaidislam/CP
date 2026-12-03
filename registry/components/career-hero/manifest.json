@@ -4,6 +4,14 @@
   "name": "Career Hero",
   "description": "",
   "category": "Custom",
+  "componentType": "Block",
+  "tags": [
+    "block",
+    "tailwind",
+    "animation",
+    "interactive",
+    "hero"
+  ],
   "isBuiltIn": false,
   "createdAt": 1792522646826,
   "updatedAt": 1792523167172,

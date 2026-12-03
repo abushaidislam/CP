@@ -4,6 +4,14 @@
   "name": "Agency Bento Showcase",
   "description": "A monochrome agency bento grid featuring a morphing brand logo, kinetic vertical typography marquee, layered social profile card, rotating procedural stardust orb, and an interactive Figma-style colla",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "gradient",
+    "bento"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795247514740,
   "updatedAt": 1795273460508,

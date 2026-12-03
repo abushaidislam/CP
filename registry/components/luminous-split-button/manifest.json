@@ -4,6 +4,14 @@
   "name": "LuminousSplitButton",
   "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
   "category": "Buttons",
+  "componentType": "Button",
+  "tags": [
+    "button",
+    "framer-motion",
+    "animation",
+    "icons",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795701035081,
   "updatedAt": 1795968268301,

@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  COMPONENT_TYPES,
+  MAX_TAGS_PER_COMPONENT,
+} from "@/lib/registry/taxonomy";
 
 function normalizeDependencies(val: unknown): string[] {
   if (Array.isArray(val)) {
@@ -35,6 +39,15 @@ export const createComponentSchema = z.object({
     .string()
     .default("Custom")
     .describe("Component category (e.g. 'Buttons', 'Cards', 'Navigation', 'Hero', 'Effects')"),
+  componentType: z
+    .enum(COMPONENT_TYPES)
+    .optional()
+    .describe("Canonical component type ('UI', 'Block', 'Button', 'Hook', 'Icon', 'Effect'). Auto-inferred from metadata and code if omitted."),
+  tags: z
+    .array(z.string())
+    .max(MAX_TAGS_PER_COMPONENT, `At most ${MAX_TAGS_PER_COMPONENT} tags are allowed`)
+    .optional()
+    .describe("Up to 5 descriptive tags (lowercase kebab-case). Auto-generated up to 5 tags if omitted."),
   description: z
     .string()
     .default("")
@@ -78,6 +91,15 @@ export const updateComponentSchema = z.object({
     .string()
     .optional()
     .describe("Updated category"),
+  componentType: z
+    .enum(COMPONENT_TYPES)
+    .optional()
+    .describe("Updated canonical component type ('UI', 'Block', 'Button', 'Hook', 'Icon', 'Effect')"),
+  tags: z
+    .array(z.string())
+    .max(MAX_TAGS_PER_COMPONENT, `At most ${MAX_TAGS_PER_COMPONENT} tags are allowed`)
+    .optional()
+    .describe("Updated list of up to 5 descriptive tags (replaces existing tags when provided)"),
   componentCode: z
     .string()
     .optional()
@@ -154,10 +176,24 @@ export const listComponentsSchema = z.object({
     .string()
     .optional()
     .describe("Filter components by category (case-insensitive)"),
+  componentType: z
+    .enum(COMPONENT_TYPES)
+    .optional()
+    .describe("Filter components by canonical componentType ('UI', 'Block', 'Button', 'Hook', 'Icon', 'Effect')"),
+  tag: z
+    .string()
+    .trim()
+    .optional()
+    .describe("Filter components that include this tag (case-insensitive)"),
+  tags: z
+    .array(z.string())
+    .max(MAX_TAGS_PER_COMPONENT, `At most ${MAX_TAGS_PER_COMPONENT} tags are allowed`)
+    .optional()
+    .describe("Filter components matching any of the specified tags"),
   search: z
     .string()
     .optional()
-    .describe("Search query matching name, slug, or description"),
+    .describe("Search query matching name, slug, description, or tags"),
   limit: z
     .number()
     .int("Limit must be an integer")
@@ -307,7 +343,7 @@ const MCP_TOOL_SPECS: McpToolSpec[] = [
   {
     name: "list_components",
     description:
-      "Lists components in the Component Studio registry with optional category and search filters.",
+      "Lists components in the Component Studio registry with optional category, componentType, tag, and search filters.",
     schema: listComponentsSchema,
   },
   {

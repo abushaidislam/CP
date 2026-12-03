@@ -4,6 +4,14 @@
   "name": "WorkflowIntegrationCard",
   "description": "Tailored operations bento card featuring an interactive dot-grid workflow integration diagram with animated dashed connector pulses, crisp SVG app clusters, and a diagonal-hatched footer.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795279928017,
   "updatedAt": 1795280019106,

@@ -4,6 +4,14 @@
   "name": "Live Status Radar Badge",
   "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
   "category": "Badges",
+  "componentType": "UI",
+  "tags": [
+    "badge",
+    "icons",
+    "animation",
+    "gradient",
+    "glassmorphism"
+  ],
   "isBuiltIn": true,
   "createdAt": 1700000000000,
   "updatedAt": 1700000000000,

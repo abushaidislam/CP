@@ -4,6 +4,14 @@
   "name": "BillWorkflowShowcase",
   "description": "Interactive 3-card business bill management showcase featuring live invoice status, approval workflow controls, payment method switching, carousel navigation, and a 4-column KPI impact bar.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796227594522,
   "updatedAt": 1796229617619,

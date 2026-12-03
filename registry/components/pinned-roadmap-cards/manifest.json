@@ -4,6 +4,14 @@
   "name": "PinnedRoadmapCards",
   "description": "An editorial vertical roadmap of zig-zag rotated polaroid-framed pastel cards with tactile paper grain, etched notebook ruled lines, 3D glossy pushpins with wobble physics, curved dashed SVG connectors, and an interactive checklist with live note pinning.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "glow"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795286818199,
   "updatedAt": 1795287631216,

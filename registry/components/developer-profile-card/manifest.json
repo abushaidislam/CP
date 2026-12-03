@@ -4,6 +4,14 @@
   "name": "DeveloperProfileCard",
   "description": "A layered dark developer availability profile card cradled in a neon-lime status tray, featuring live availability pulse, clipboard copy feedback, and tactile Framer Motion hover lift.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795283126829,
   "updatedAt": 1795283159737,

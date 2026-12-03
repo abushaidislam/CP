@@ -4,6 +4,14 @@
   "name": "FluidAuraStats",
   "description": "Editorial 3-column stats grid with pointer-reactive WebGL fluid cloud hover auras, superscript metric typography, and smooth color-inverted transitions.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "hover",
+    "gradient"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796103139901,
   "updatedAt": 1796148512140,

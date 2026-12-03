@@ -4,6 +4,14 @@
   "name": "LeatherWalletWidget",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "interactive",
+    "badge",
+    "card",
+    "accessible"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794914807480,
   "updatedAt": 1794915670444,

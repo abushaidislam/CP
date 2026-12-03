@@ -4,6 +4,14 @@
   "name": "InteractiveLogoGrid",
   "description": "",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "accessible",
+    "svg",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794052524543,
   "updatedAt": 1794053952246,

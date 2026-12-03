@@ -53,6 +53,8 @@ describe("Upstash Redis MCP & Registry Integration", () => {
       name: "Test Redis Integration Badge",
       description: "A fast cloud-persisted badge component",
       category: "Badge",
+      componentType: "Effect" as const,
+      tags: ["Badge", "Redis Live", "#Tailwind"],
       createdAt: Date.now(),
       updatedAt: Date.now(),
       lastRepoSyncAt: Date.now(),
@@ -75,8 +77,17 @@ describe("Upstash Redis MCP & Registry Integration", () => {
     expect(record).not.toBeNull();
     expect(record?.manifest.slug).toBe(testSlug);
     expect(record?.manifest.name).toBe("Test Redis Integration Badge");
+    expect(record?.manifest.componentType).toBe("Effect");
+    expect(record?.manifest.tags).toEqual(["badge", "redis-live", "tailwind"]);
+    expect(record?.component.componentType).toBe("Effect");
+    expect(record?.component.tags).toEqual(["badge", "redis-live", "tailwind"]);
     expect(record?.files["component.tsx"]).toContain("export function RedisBadge");
     expect(record?.component.repoSlug).toBe(testSlug);
+
+    const summaries = await listRedisSummaries();
+    const summary = summaries.find((s) => s.repoSlug === testSlug);
+    expect(summary?.componentType).toBe("Effect");
+    expect(summary?.tags).toEqual(["badge", "redis-live", "tailwind"]);
   });
 
   it("should include Redis component in readRegistrySummaries (Home Hub integration)", async () => {
@@ -85,12 +96,18 @@ describe("Upstash Redis MCP & Registry Integration", () => {
     expect(found).toBeDefined();
     expect(found?.name).toBe("Test Redis Integration Badge");
     expect(found?.category).toBe("Badge");
+    expect(found?.componentType).toBe("Effect");
+    expect(found?.tags).toEqual(["badge", "redis-live", "tailwind"]);
   });
 
   it("should seamlessly resolve Redis component through readSingleRepoComponent (/studio/[slug] deep-link)", async () => {
     const entry = await readSingleRepoComponent(testSlug);
     expect(entry).not.toBeNull();
     expect(entry?.manifest.slug).toBe(testSlug);
+    expect(entry?.manifest.componentType).toBe("Effect");
+    expect(entry?.manifest.tags).toEqual(["badge", "redis-live", "tailwind"]);
+    expect(entry?.component.componentType).toBe("Effect");
+    expect(entry?.component.tags).toEqual(["badge", "redis-live", "tailwind"]);
     expect(entry?.component.files["component.tsx"]).toContain("export function RedisBadge");
   });
 

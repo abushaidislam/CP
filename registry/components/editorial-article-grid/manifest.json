@@ -4,6 +4,14 @@
   "name": "EditorialArticleGrid",
   "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796146600704,
   "updatedAt": 1796148490386,

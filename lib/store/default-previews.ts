@@ -1,4 +1,8 @@
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
+import {
+  generateComponentTags,
+  inferComponentType,
+} from "@/lib/registry/taxonomy";
 import type {
   ComponentVariant,
   StudioFiles,
@@ -450,11 +454,27 @@ export const DEFAULT_TEMPLATE_PREVIEWS: Record<string, string> = {
 export function createInitialUserComponents(): Record<string, UserComponent> {
   const map: Record<string, UserComponent> = {};
   for (const tmpl of DEFAULT_TEMPLATES) {
+    const componentType = inferComponentType({
+      name: tmpl.name,
+      description: tmpl.description,
+      category: tmpl.category,
+      code: tmpl.files["component.tsx"],
+    });
+    const tags = generateComponentTags({
+      name: tmpl.name,
+      description: tmpl.description,
+      category: tmpl.category,
+      componentType,
+      dependencies: tmpl.dependencies,
+      code: tmpl.files["component.tsx"],
+    });
     map[tmpl.id] = {
       id: tmpl.id,
       name: tmpl.name,
       description: tmpl.description,
       category: tmpl.category,
+      componentType,
+      tags,
       isBuiltIn: true,
       createdAt: 1700000000000,
       updatedAt: 1700000000000,

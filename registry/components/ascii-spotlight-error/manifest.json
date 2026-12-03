@@ -4,6 +4,14 @@
   "name": "AsciiSpotlightError",
   "description": "Minimal monochrome error state featuring a 60fps cursor-tracking ASCII spotlight beam radiating from a central prism beacon with smooth angular damping and light/dark theme support.",
   "category": "Effects",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "tailwind",
+    "shimmer",
+    "spotlight",
+    "canvas"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795600578470,
   "updatedAt": 1795600729575,

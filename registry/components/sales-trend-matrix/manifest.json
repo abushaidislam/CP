@@ -4,6 +4,14 @@
   "name": "SalesTrendMatrix",
   "description": "Interactive pixel-matrix stacked bar chart for SaaS revenue analytics with Weekly/Monthly/Yearly timeframe switching, series isolation, keyboard scrubbing, and a smart-flipping crosshair tooltip.",
   "category": "Widgets",
+  "componentType": "UI",
+  "tags": [
+    "widget",
+    "framer-motion",
+    "animation",
+    "icons",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796100518596,
   "updatedAt": 1796100705290,

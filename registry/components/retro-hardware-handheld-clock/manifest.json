@@ -4,6 +4,14 @@
   "name": "Retro Hardware Handheld Clock",
   "description": "",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "retro",
+    "hardware",
+    "handheld",
+    "clock"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794635799526,
   "updatedAt": 1795100773965,

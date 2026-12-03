@@ -52,6 +52,13 @@ import {
   Lock,
 } from "lucide-react";
 import { downloadComponentTsxZip } from "@/lib/utils/zip-export";
+import {
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
 import { toast } from "sonner";
 
 export type DeleteComponentResult =
@@ -68,6 +75,8 @@ export interface ComponentCardProps {
   checkpointsCount?: number;
   isRecent?: boolean;
   priority?: boolean;
+  activeTag?: string | null;
+  onTagClick?: (tag: string) => void;
   onPreview?: (id: string) => void;
   onOpenStudio?: (id: string) => void;
   onDuplicate?: (id: string) => void;
@@ -82,6 +91,7 @@ function renderCategoryIcon(category?: string, customClassName?: string) {
   switch ((category || "").toLowerCase().trim()) {
     case "hero":
     case "heroes":
+    case "block":
       return <PanelTop className={className} strokeWidth={strokeWidth} />;
     case "card":
     case "cards":
@@ -94,10 +104,13 @@ function renderCategoryIcon(category?: string, customClassName?: string) {
       return <Tag className={className} strokeWidth={strokeWidth} />;
     case "widget":
     case "widgets":
+    case "hook":
       return <Blocks className={className} strokeWidth={strokeWidth} />;
     case "effect":
     case "effects":
       return <Wand2 className={className} strokeWidth={strokeWidth} />;
+    case "icon":
+      return <Component className={className} strokeWidth={strokeWidth} />;
     case "navigation":
     case "nav":
       return <Compass className={className} strokeWidth={strokeWidth} />;
@@ -125,6 +138,8 @@ function renderCategoryIcon(category?: string, customClassName?: string) {
 function ComponentCardInner({
   component,
   priority = false,
+  activeTag,
+  onTagClick,
   onPreview,
   onOpenStudio,
   onDuplicate,
@@ -323,6 +338,28 @@ function ComponentCardInner({
     }
   }, [effectivePreviewImage, priority, markPreviewFailed]);
 
+  const resolvedType = component.componentType
+    ? normalizeComponentType(component.componentType)
+    : inferComponentType({
+        name: component.name,
+        description: component.description,
+        category: component.category,
+        code: component.files?.["component.tsx"],
+        tags: component.tags,
+      });
+
+  const resolvedTags =
+    component.tags && component.tags.length > 0
+      ? normalizeTags(component.tags, MAX_TAGS_PER_COMPONENT)
+      : generateComponentTags({
+          name: component.name,
+          description: component.description,
+          category: component.category,
+          componentType: resolvedType,
+          dependencies: component.dependencies,
+          code: component.files?.["component.tsx"],
+        });
+
   return (
     <>
       <Card className="relative flex flex-col justify-between overflow-hidden rounded-lg bg-card text-card-foreground transition-colors duration-200 hover:bg-muted/15 font-sans h-full group py-0 gap-0">
@@ -390,13 +427,13 @@ function ComponentCardInner({
             </div>
           )}
 
-          {/* Top-Left Category Tag & Repo Sync Status on Stage */}
+          {/* Top-Left Type Badge & Repo Sync Status on Stage */}
           <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5">
             <Badge
               variant="secondary"
               className="rounded-md bg-background/90 text-foreground border border-border px-2 py-0.5 text-[10px] font-sans font-medium uppercase tracking-wider shadow-xs"
             >
-              {component.category || "Custom"}
+              {resolvedType}
             </Badge>
             {component.savedInRepo && (
               <Badge
@@ -487,50 +524,94 @@ function ComponentCardInner({
           </div>
         </div>
 
-        {/* Always-Visible Architectural Footer Bar with Icon-Only Action Buttons */}
+        {/* Always-Visible Architectural Footer Bar with Icon-Only Action Buttons & Tags */}
         <CardFooter
-          className="studio-toolbar-surface flex items-center justify-between gap-3 px-3.5 py-3 bg-card"
+          className="studio-toolbar-surface flex flex-col items-stretch gap-2.5 px-3.5 py-3 bg-card"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-foreground/80 shadow-2xs">
-              {renderCategoryIcon(component.category, "size-3.5 text-foreground/80")}
+          <div className="flex items-center justify-between gap-3 w-full min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-foreground/80 shadow-2xs">
+                {renderCategoryIcon(
+                  component.category || resolvedType,
+                  "size-3.5 text-foreground/80"
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate font-sans font-medium text-xs sm:text-sm text-foreground leading-tight">
+                  {component.name}
+                </h3>
+                <p className="truncate font-sans text-[11px] text-muted-foreground mt-0.5">
+                  {component.description || `${resolvedType} component`}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="truncate font-sans font-medium text-xs sm:text-sm text-foreground leading-tight">
-                {component.name}
-              </h3>
-              <p className="truncate font-sans text-[11px] text-muted-foreground mt-0.5">
-                {component.description || `${component.category || "Custom"} component`}
-              </p>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <Button
+                variant="outline"
+                size="icon-sm"
+                onClick={handlePreview}
+                title={`Quick Preview ${component.name}`}
+                aria-label={`Quick Preview ${component.name}`}
+                className="studio-icon-btn size-7 rounded-md border-border/80 bg-background hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+              >
+                <Eye className="size-3.5" strokeWidth={1.65} />
+                <span className="sr-only">Preview</span>
+              </Button>
+
+              <Button
+                variant="default"
+                size="icon-sm"
+                onClick={handleOpenStudio}
+                title={`Open ${component.name} in Studio`}
+                aria-label={`Open ${component.name} in Studio`}
+                className="size-7 rounded-md shadow-none"
+              >
+                <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
+                <span className="sr-only">Studio</span>
+              </Button>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={handlePreview}
-              title={`Quick Preview ${component.name}`}
-              aria-label={`Quick Preview ${component.name}`}
-              className="studio-icon-btn size-7 rounded-md border-border/80 bg-background hover:bg-muted/60 text-muted-foreground hover:text-foreground"
-            >
-              <Eye className="size-3.5" strokeWidth={1.65} />
-              <span className="sr-only">Preview</span>
-            </Button>
+          {resolvedTags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1">
+              {resolvedTags.slice(0, MAX_TAGS_PER_COMPONENT).map((tag) => {
+                const isActiveTag = activeTag === tag;
+                if (onTagClick) {
+                  return (
+                    <Button
+                      key={tag}
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onTagClick(tag)}
+                      aria-pressed={isActiveTag}
+                      aria-label={`Filter by tag ${tag}`}
+                      className="h-auto p-0 rounded-md hover:bg-transparent"
+                    >
+                      <Badge
+                        variant={isActiveTag ? "default" : "outline"}
+                        className="font-sans text-[10px] px-1.5 py-0 rounded-md cursor-pointer hover:bg-muted"
+                      >
+                        {tag}
+                      </Badge>
+                    </Button>
+                  );
+                }
 
-            <Button
-              variant="default"
-              size="icon-sm"
-              onClick={handleOpenStudio}
-              title={`Open ${component.name} in Studio`}
-              aria-label={`Open ${component.name} in Studio`}
-              className="size-7 rounded-md shadow-none"
-            >
-              <ArrowUpRight className="size-3.5" strokeWidth={1.75} />
-              <span className="sr-only">Studio</span>
-            </Button>
-          </div>
+                return (
+                  <Badge
+                    key={tag}
+                    variant={isActiveTag ? "default" : "outline"}
+                    className="font-sans text-[10px] px-1.5 py-0 rounded-md text-muted-foreground"
+                  >
+                    {tag}
+                  </Badge>
+                );
+              })}
+            </div>
+          )}
         </CardFooter>
       </Card>
 

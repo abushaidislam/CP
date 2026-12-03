@@ -4,6 +4,14 @@
   "name": "Emotionwheel",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "framer-motion",
+    "animation",
+    "hover",
+    "svg",
+    "emotionwheel"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794664896917,
   "updatedAt": 1794725172405,

@@ -4,6 +4,14 @@
   "name": "MatrixRevealGrid",
   "description": "Architectural 3-column integration showcase grid where hovering or focusing each card triggers a 60fps radial dot-matrix canvas wave, crossfading monochrome wireframe marks into full-color emblems with an optical lift and label reveal.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "shimmer",
+    "canvas"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795874567307,
   "updatedAt": 1795884959809,

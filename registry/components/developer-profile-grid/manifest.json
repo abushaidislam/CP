@@ -4,6 +4,14 @@
   "name": "DeveloperProfileGrid",
   "description": "A responsive multi-card grid of layered dark developer availability profile cards with neon cradle trays, dedicated Follow buttons with inline follower counts, animated availability filtering, and hover lift motion.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "hover"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795284679570,
   "updatedAt": 1795286049337,

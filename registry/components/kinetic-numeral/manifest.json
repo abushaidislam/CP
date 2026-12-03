@@ -4,6 +4,14 @@
   "name": "KineticNumeral",
   "description": "A Swiss-modernist modular 3x8 kinetic numeral specimen where solid rectangular bars elastically stretch and swim across the grid to morph seamlessly between digits 0-9.",
   "category": "Widgets",
+  "componentType": "UI",
+  "tags": [
+    "widget",
+    "framer-motion",
+    "animation",
+    "tailwind",
+    "interactive"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795763211861,
   "updatedAt": 1795874697762,

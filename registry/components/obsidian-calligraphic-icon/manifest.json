@@ -4,6 +4,14 @@
   "name": "ObsidianCalligraphicIcon",
   "description": "An animated anodized obsidian squircle app icon featuring sequential calligraphic brushstroke reveal, living ambient levitation, macOS dock bounce, and critically damped 3D pointer tilt.",
   "category": "Effects",
+  "componentType": "Effect",
+  "tags": [
+    "effect",
+    "framer-motion",
+    "animation",
+    "gradient",
+    "3d"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795597333143,
   "updatedAt": 1795968558442,

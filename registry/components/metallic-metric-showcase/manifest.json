@@ -4,6 +4,14 @@
   "name": "MetallicMetricShowcase",
   "description": "Sculpted brushed-chrome financial milestone showcase card with 3D extruded metallic typography, radial-masked 60px architectural grid, smooth count-up transitions, and zero-rerender pointer-reactive studio lighting.",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "gradient",
+    "3d"
+  ],
   "isBuiltIn": false,
   "createdAt": 1796226659934,
   "updatedAt": 1796227522059,

@@ -4,6 +4,14 @@
   "name": "NetworkingCard",
   "description": "",
   "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "tailwind",
+    "hover",
+    "spotlight",
+    "canvas"
+  ],
   "isBuiltIn": false,
   "createdAt": 1795198052646,
   "updatedAt": 1795200050427,

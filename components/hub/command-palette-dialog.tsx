@@ -15,6 +15,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useStudioStore } from "@/lib/store/studio-store";
 import {
+  generateComponentTags,
+  inferComponentType,
+  MAX_TAGS_PER_COMPONENT,
+  normalizeComponentType,
+  normalizeTags,
+} from "@/lib/registry/taxonomy";
+import {
   ArrowRight,
   Check,
   Cpu,
@@ -102,7 +109,7 @@ export function CommandPaletteDialog({
       <CommandInput
         value={query}
         onValueChange={setQuery}
-        placeholder="Search components by name, slug, or category..."
+        placeholder="Search components by name, slug, type, or tags..."
         className="text-xs font-sans"
       />
 
@@ -157,13 +164,36 @@ export function CommandPaletteDialog({
           {allComponents.map((comp) => {
             const slug = comp.repoSlug || toClientSlug(comp.name, comp.id);
             const isCopied = copiedSlug === slug;
+            const resolvedType = comp.componentType
+              ? normalizeComponentType(comp.componentType)
+              : inferComponentType({
+                  name: comp.name,
+                  description: comp.description,
+                  category: comp.category,
+                  code: comp.files?.["component.tsx"],
+                  tags: comp.tags,
+                });
+            const resolvedTags =
+              comp.tags && comp.tags.length > 0
+                ? normalizeTags(comp.tags, MAX_TAGS_PER_COMPONENT)
+                : generateComponentTags({
+                    name: comp.name,
+                    description: comp.description,
+                    category: comp.category,
+                    componentType: resolvedType,
+                    dependencies: comp.dependencies,
+                    code: comp.files?.["component.tsx"],
+                  });
+
             return (
               <CommandItem
                 key={comp.id}
-                value={`${comp.name} ${slug} ${comp.category || ""}`}
+                value={`${comp.name} ${slug} ${resolvedType} ${resolvedTags.join(" ")} ${comp.category || ""}`}
                 keywords={[
                   comp.name,
                   slug,
+                  resolvedType,
+                  ...resolvedTags,
                   comp.category || "",
                   comp.description || "",
                 ]}
@@ -179,13 +209,22 @@ export function CommandPaletteDialog({
                       variant="secondary"
                       className="font-sans text-[10px] rounded-md px-1.5 py-0 h-4 shrink-0"
                     >
-                      {comp.category || "Custom"}
+                      {resolvedType}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-2 mt-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
                     <span className="font-mono text-[11px] text-muted-foreground truncate">
                       {slug}
                     </span>
+                    {resolvedTags.slice(0, MAX_TAGS_PER_COMPONENT).map((tag) => (
+                      <Badge
+                        key={tag}
+                        variant="outline"
+                        className="font-sans text-[10px] rounded-md px-1.5 py-0 h-4 text-muted-foreground"
+                      >
+                        {tag}
+                      </Badge>
+                    ))}
                   </div>
                 </div>
 

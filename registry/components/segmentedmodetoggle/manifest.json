@@ -4,6 +4,14 @@
   "name": "Segmentedmodetoggle",
   "description": "",
   "category": "Buttons",
+  "componentType": "Button",
+  "tags": [
+    "button",
+    "animation",
+    "hover",
+    "interactive",
+    "badge"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794667946115,
   "updatedAt": 1794668114655,

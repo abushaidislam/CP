@@ -44,6 +44,23 @@ describe("ComponentRegistryService (MCP Core Service)", () => {
     expect(compExists).toBe(true);
     expect(defaultExists).toBe(true);
     expect(manifestExists).toBe(true);
+    expect(result.componentType).toBe("UI");
+    expect(Array.isArray(result.tags)).toBe(true);
+    expect(result.tags.length).toBeGreaterThan(0);
+    expect(result.tags.length).toBeLessThanOrEqual(5);
+
+    const manifestJson = JSON.parse(
+      await fs.readFile(path.join(compDir, "manifest.json"), "utf-8")
+    ) as { componentType?: string; tags?: string[] };
+    expect(manifestJson.componentType).toBe("UI");
+    expect(manifestJson.tags).toEqual(result.tags);
+
+    const indexJson = JSON.parse(
+      await fs.readFile(path.join(process.cwd(), "registry", "index.json"), "utf-8")
+    ) as { components: Array<{ slug: string; componentType?: string; tags?: string[] }> };
+    const indexEntry = indexJson.components.find((c) => c.slug === testSlug);
+    expect(indexEntry?.componentType).toBe("UI");
+    expect(indexEntry?.tags).toEqual(result.tags);
   });
 
   it("should fetch the newly created component via getComponent", async () => {
@@ -52,31 +69,69 @@ describe("ComponentRegistryService (MCP Core Service)", () => {
     expect(result).not.toBeNull();
     expect(result.slug).toBe(testSlug);
     expect(result.manifest.name).toBe("MCP Test Aurora Card");
+    expect(result.manifest.componentType).toBe("UI");
+    expect(Array.isArray(result.manifest.tags)).toBe(true);
+    expect((result.manifest.tags || []).length).toBeLessThanOrEqual(5);
     expect(result.files["component.tsx"]).toContain("export function McpAuroraCard");
     expect(result.files["default.tsx"]).toContain("export default function Demo");
     expect(result.manifest.dependencies).toContain("framer-motion");
   });
 
-  it("should list the component in listComponents with search and category filtering", async () => {
+  it("should list the component in listComponents with search, category, componentType, and tag filtering", async () => {
     const listByCategory = await service.listComponents({ category: "Cards" });
-    expect(listByCategory.components.some((c) => c.slug === testSlug)).toBe(true);
+    const foundInCategory = listByCategory.components.find((c) => c.slug === testSlug);
+    expect(foundInCategory).toBeDefined();
+    expect(foundInCategory?.componentType).toBe("UI");
+    expect(Array.isArray(foundInCategory?.tags)).toBe(true);
+
+    const listByType = await service.listComponents({ componentType: "UI" });
+    expect(listByType.components.some((c) => c.slug === testSlug)).toBe(true);
+
+    const listByOtherType = await service.listComponents({ componentType: "Hook" });
+    expect(listByOtherType.components.some((c) => c.slug === testSlug)).toBe(false);
+
+    const firstTag = foundInCategory?.tags?.[0];
+    if (firstTag) {
+      const listByTag = await service.listComponents({ tag: firstTag });
+      expect(listByTag.components.some((c) => c.slug === testSlug)).toBe(true);
+    }
 
     const listBySearch = await service.listComponents({ search: "Aurora Card" });
     expect(listBySearch.components.some((c) => c.slug === testSlug)).toBe(true);
   });
 
-  it("should safely update the component via updateComponent", async () => {
+  it("should safely update the component via updateComponent and persist updated taxonomy", async () => {
     const updateResult = await service.updateComponent({
       slug: testSlug,
       description: "Updated description via MCP",
+      componentType: "Effect",
+      tags: ["Aurora", "Framer Motion", "#Glow"],
       componentCode: `export function McpAuroraCard() { return <div className="p-6 bg-slate-900 text-white">Updated Aurora</div>; }`,
     });
 
     expect(updateResult.success).toBe(true);
+    expect(updateResult.componentType).toBe("Effect");
+    expect(updateResult.tags).toEqual(["aurora", "framer-motion", "glow"]);
 
     const fetched = await service.getComponent({ slug: testSlug });
     expect(fetched.manifest.description).toBe("Updated description via MCP");
+    expect(fetched.manifest.componentType).toBe("Effect");
+    expect(fetched.manifest.tags).toEqual(["aurora", "framer-motion", "glow"]);
     expect(fetched.files["component.tsx"]).toContain("Updated Aurora");
+
+    const listByUpdatedType = await service.listComponents({ componentType: "Effect", tag: "glow" });
+    expect(listByUpdatedType.components.some((c) => c.slug === testSlug)).toBe(true);
+  });
+
+  it("should reject more than 5 tags in schema validation", async () => {
+    await expect(
+      service.createComponent({
+        name: "Too Many Tags",
+        slug: "mcp-too-many-tags",
+        componentCode: "export function X() { return <div />; }",
+        tags: ["one", "two", "three", "four", "five", "six"],
+      })
+    ).rejects.toThrow();
   });
 
   it("should reject path traversal in slug", async () => {

@@ -4,6 +4,14 @@
   "name": "Bento Gird",
   "description": "",
   "category": "Custom",
+  "componentType": "UI",
+  "tags": [
+    "glow",
+    "gradient",
+    "bento",
+    "badge",
+    "card"
+  ],
   "isBuiltIn": false,
   "createdAt": 1794546412282,
   "updatedAt": 1794597450398,
