@@ -7,6 +7,7 @@ import {
   useStudioStore,
 } from "@/lib/store/studio-store";
 import { getCachedPreview } from "@/lib/cache/preview-cache";
+import { playStudioSound } from "@/lib/sound/studio-sounds";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -253,6 +254,7 @@ function ComponentCardInner({
           requiresOwnerAuth: result.requiresOwnerAuth,
         });
         if (!onDelete) {
+          playStudioSound("error");
           toast.error(errorMsg);
         }
         setIsDeleting(false);
@@ -260,6 +262,7 @@ function ComponentCardInner({
       }
 
       if (!onDelete) {
+        playStudioSound("delete");
         toast.success(`Deleted "${component.name}".`);
       }
       setIsDeleting(false);

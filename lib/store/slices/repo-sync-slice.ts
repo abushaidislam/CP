@@ -17,6 +17,7 @@ import {
   normalizeStudioFiles,
 } from "../default-previews";
 import { readDeletedIdsStorage } from "../storage";
+import { playStudioSound } from "@/lib/sound/studio-sounds";
 
 function isUsablePreview(preview?: string | null): preview is string {
   return Boolean(
@@ -916,6 +917,7 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
         const ghErr =
           data.githubPush.error || "Saved locally, but GitHub push failed.";
         set({ repoSyncStatus: "error", lastRepoSyncError: ghErr });
+        playStudioSound("error");
         return { success: false, error: ghErr };
       }
 
@@ -971,6 +973,8 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
         }${data.commitSha ? ` (commit ${data.commitSha})` : ""}.`,
       });
 
+      playStudioSound("update");
+
       return {
         success: true,
         repoPath: record?.repoPath,
@@ -980,6 +984,7 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       set({ repoSyncStatus: "error", lastRepoSyncError: msg });
+      playStudioSound("error");
       return { success: false, error: msg };
     }
   },
@@ -1263,6 +1268,7 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
 
       const reportedCount =
         latestPushedComponentsCount ?? (allSavedRecords.length || items.length);
+      playStudioSound("update");
 
       get().addTerminalLog({
         type: "system",

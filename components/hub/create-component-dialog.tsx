@@ -3,6 +3,7 @@
 import React, { useState, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useStudioStore } from "@/lib/store/studio-store";
+import { playStudioSound } from "@/lib/sound/studio-sounds";
 import {
   COMPONENT_TYPES,
   ComponentType,
@@ -267,6 +268,10 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
         tags: effectiveTags,
         starterTemplateId: effectiveTemplateId || undefined,
       });
+
+      if (newId) {
+        playStudioSound("create");
+      }
 
       if (onCreated && newId) {
         onCreated(newId);

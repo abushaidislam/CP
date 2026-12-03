@@ -43,6 +43,8 @@ import { RepoSyncModal } from "@/components/studio/repo-sync-modal";
 import { McpConnectDialog } from "@/components/mcp/mcp-connect-dialog";
 import { CommandPaletteDialog } from "./command-palette-dialog";
 import { useMcpLiveSync } from "@/lib/hooks/use-mcp-live-sync";
+import { SoundToggle } from "@/components/ui/sound-toggle";
+import { playStudioSound } from "@/lib/sound/studio-sounds";
 import {
   COMPONENT_TYPES,
   generateComponentTags,
@@ -488,8 +490,10 @@ export function ComponentHub({
       try {
         const result = await deleteUserComponent(id, { awaitServer: true });
         if (result && result.success === false) {
+          playStudioSound("error");
           toast.error(result.error || `Failed to delete "${compName}".`);
         } else {
+          playStudioSound("delete");
           toast.success(`Deleted "${compName}".`);
         }
         return result;
@@ -498,6 +502,7 @@ export function ComponentHub({
           err instanceof Error
             ? err.message
             : `Failed to delete "${compName}".`;
+        playStudioSound("error");
         toast.error(message);
         return { success: false, error: message };
       }
@@ -683,6 +688,8 @@ export function ComponentHub({
                 Command Palette &amp; shadcn CLI Search (⌘K / Ctrl+K)
               </TooltipContent>
             </Tooltip>
+
+            <SoundToggle className="hidden sm:inline-flex bg-card/70" iconClassName="size-3.5" />
 
             <Button
               variant="default"

@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { AppLogo } from "@/components/ui/app-logo";
 import { APP_VERSION_LABEL } from "@/lib/app-version";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { SoundToggle } from "@/components/ui/sound-toggle";
 import { useAppTheme } from "@/lib/hooks/use-app-theme";
 import {
   Tooltip,
@@ -1006,8 +1007,9 @@ export function StudioHeader() {
 
         <Separator orientation="vertical" className="hidden md:block h-4 mx-0.5" />
 
-        {/* Theme Switcher (Icon-Only) */}
-        <div className="hidden sm:flex items-center">
+        {/* Sound & Theme Switchers (Icon-Only) */}
+        <div className="hidden sm:flex items-center gap-1.5">
+          <SoundToggle className="bg-card/60" iconClassName="size-3.5" />
           <ThemeToggle className="bg-card/60" iconClassName="size-3.5" />
         </div>
 

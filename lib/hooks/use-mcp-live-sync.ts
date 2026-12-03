@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useStudioStore } from "@/lib/store/studio-store";
+import { getMcpActionSound, playStudioSound } from "@/lib/sound/studio-sounds";
 
 export interface McpSyncBannerInfo {
   slug: string;
@@ -76,6 +77,7 @@ export function useMcpLiveSync(activeSlug?: string) {
     const showSyncedBanner = (event: McpSyncBannerInfo) => {
       if (cancelled) return;
       setLastSyncedEvent(event);
+      playStudioSound(getMcpActionSound(event.action));
       toast.info(event.message, {
         id: `mcp-sync-${event.slug}-${event.updatedAt}`,
         duration: 4500,
@@ -101,6 +103,7 @@ export function useMcpLiveSync(activeSlug?: string) {
       }
       notifiedConflictKeyRef.current = conflictKey;
 
+      playStudioSound("mcp-conflict");
       toast.warning(`External MCP update available for "${newest.slug}"`, {
         id: `mcp-sync-conflict-${newest.slug}-${newest.updatedAt}`,
         description: `${newest.message} Unsaved local edits were preserved.`,
@@ -114,6 +117,7 @@ export function useMcpLiveSync(activeSlug?: string) {
                   force: true,
                 });
                 if (!reloaded) {
+                  playStudioSound("error");
                   toast.error(`Failed to reload "${newest.slug}" from server.`);
                   return;
                 }
@@ -124,11 +128,13 @@ export function useMcpLiveSync(activeSlug?: string) {
                 dismissTimerRef.current = setTimeout(() => {
                   setLastSyncedEvent(null);
                 }, 4500);
+                playStudioSound(getMcpActionSound(newest.action));
                 toast.success(`Loaded MCP update for "${newest.slug}"`, {
                   id: `mcp-sync-${newest.slug}-${newest.updatedAt}`,
                   duration: 4500,
                 });
               } catch {
+                playStudioSound("error");
                 toast.error(`Failed to reload "${newest.slug}" from server.`);
               }
             })();

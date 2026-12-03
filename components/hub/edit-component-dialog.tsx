@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useStudioStore } from "@/lib/store/studio-store";
+import { playStudioSound } from "@/lib/sound/studio-sounds";
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
 import {
   COMPONENT_TYPES,
@@ -255,6 +256,7 @@ export function EditComponentDialog({
       tags: normalizedTags,
     });
 
+    playStudioSound("update");
     onUpdated?.(effectiveComponentId, trimmedName);
     handleClose();
   };
