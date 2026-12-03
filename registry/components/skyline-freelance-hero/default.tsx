@@ -13,7 +13,8 @@ const settings = {
   primaryCtaLabel: "Try Flinkeo free",
   secondaryCtaLabel: "See features",
   dashboardImageUrl:
-    "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=85",
+    "https://miro.medium.com/v2/resize:fit:1400/1*LTNqM0iQkzBHQ4ryLz_3TQ.png",
+  tiltAngle: 20,
   theme: "auto",
 };
 
@@ -38,6 +39,7 @@ export default function SkylineFreelanceHeroDemo(
         primaryCtaLabel={config.primaryCtaLabel}
         secondaryCtaLabel={config.secondaryCtaLabel}
         dashboardImageUrl={config.dashboardImageUrl}
+        tiltAngle={config.tiltAngle}
         theme={resolvedTheme}
       />
     </div>

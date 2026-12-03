@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { ArrowRight, CheckCircle2, ImageOff, Menu, X } from "lucide-react";
 
 function cn(...classes: Array<string | false | null | undefined>): string {
@@ -33,6 +40,7 @@ export interface SkylineFreelanceHeroProps {
   skyImageUrl?: string;
   trustedByText?: string;
   partners?: PartnerLogo[];
+  tiltAngle?: number;
   theme?: HeroThemeMode;
   onPrimaryCtaClick?: () => void;
   onSecondaryCtaClick?: () => void;
@@ -58,12 +66,13 @@ const DEFAULT_PARTNERS: PartnerLogo[] = [
 ];
 
 const DEFAULT_DASHBOARD_IMAGE =
-  "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=85";
+  "https://miro.medium.com/v2/resize:fit:1400/1*LTNqM0iQkzBHQ4ryLz_3TQ.png";
 
 const DEFAULT_SKY_IMAGE =
   "https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=1920&q=85";
 
-const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const SMOOTH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const SCROLL_SCRUB_DISTANCE = 360;
 
 function BrandMark({ className }: { className?: string }) {
   return (
@@ -84,6 +93,60 @@ function BrandMark({ className }: { className?: string }) {
   );
 }
 
+function VolumetricCloudBank({
+  side,
+  fillClass,
+  highlightClass,
+  shadeClass,
+  uid,
+}: {
+  side: "left" | "right";
+  fillClass: string;
+  highlightClass: string;
+  shadeClass: string;
+  uid: string;
+}) {
+  const blurId = `cloud-blur-${side}-${uid}`;
+  const isRight = side === "right";
+
+  return (
+    <svg
+      viewBox="0 0 560 320"
+      fill="none"
+      aria-hidden="true"
+      className={cn(
+        "h-full w-full select-none",
+        isRight && "-scale-x-100"
+      )}
+    >
+      <defs>
+        <filter id={blurId} x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="22" />
+        </filter>
+      </defs>
+      {/* Soft Underside Atmospheric Shadow */}
+      <g filter={`url(#${blurId})`} className={shadeClass}>
+        <ellipse cx="165" cy="236" rx="185" ry="42" />
+        <ellipse cx="320" cy="244" rx="165" ry="34" />
+      </g>
+      {/* Main Sweeping Cumulus Bank */}
+      <g filter={`url(#${blurId})`} className={fillClass}>
+        <ellipse cx="85" cy="182" rx="125" ry="58" />
+        <ellipse cx="190" cy="158" rx="140" ry="64" />
+        <ellipse cx="305" cy="186" rx="130" ry="52" />
+        <ellipse cx="410" cy="214" rx="115" ry="40" />
+        <ellipse cx="230" cy="212" rx="235" ry="46" />
+      </g>
+      {/* Sunlit Pure White Upper Rim Highlights */}
+      <g filter={`url(#${blurId})`} className={highlightClass}>
+        <ellipse cx="178" cy="134" rx="92" ry="38" />
+        <ellipse cx="282" cy="162" rx="84" ry="32" />
+        <ellipse cx="90" cy="158" rx="78" ry="32" />
+      </g>
+    </svg>
+  );
+}
+
 function PartnerWordmark({
   partner,
   monoBadgeTextClass,
@@ -94,14 +157,14 @@ function PartnerWordmark({
   switch (partner.style) {
     case "caps":
       return (
-        <span className="text-[15px] font-semibold tracking-[0.14em] uppercase">
+        <span className="inline-flex items-center text-[18px] font-extrabold tracking-[-0.015em] uppercase sm:text-[19.5px]">
           {partner.name}
         </span>
       );
     case "mono":
       return (
-        <span className="inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.12em] uppercase">
-          <span className="inline-flex h-4 w-4 items-center justify-center rounded-[4px] bg-current text-[10px] font-bold">
+        <span className="inline-flex items-center gap-2 text-[15.5px] font-medium tracking-[0.06em] uppercase sm:text-[16.5px]">
+          <span className="inline-flex h-[24px] w-[24px] items-center justify-center rounded-[5px] bg-current text-[13px] font-bold leading-none">
             <span className={monoBadgeTextClass}>M</span>
           </span>
           {partner.name}
@@ -109,28 +172,79 @@ function PartnerWordmark({
       );
     case "serif":
       return (
-        <span className="inline-flex items-center gap-1.5 text-[17px] font-medium tracking-[-0.02em]">
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-current" />
+        <span className="inline-flex items-center gap-2 text-[19px] font-semibold tracking-[-0.03em] sm:text-[20.5px]">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 3.2c.65 3.6 3.2 6.15 6.8 6.8-3.6.65-6.15 3.2-6.8 6.8-.65-3.6-3.2-6.15-6.8-6.8 3.6-.65 6.15-3.2 6.8-6.8z"
+              fill="currentColor"
+            />
+          </svg>
           {partner.name}
         </span>
       );
     case "italic":
       return (
-        <span className="font-serif text-[18px] italic tracking-[-0.01em]">
+        <span className="inline-flex items-center font-serif text-[22px] font-semibold italic tracking-[-0.02em] sm:text-[24px]">
           {partner.name}
         </span>
       );
     case "geometric":
       return (
-        <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold tracking-[-0.01em]">
-          <span className="h-3 w-3 rotate-45 rounded-[2px] border-2 border-current" />
+        <span className="inline-flex items-center gap-2 text-[18px] font-bold tracking-[-0.02em] sm:text-[19px]">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect
+              x="10"
+              y="1.5"
+              width="12"
+              height="12"
+              rx="2.5"
+              transform="rotate(45 10 1.5)"
+              fill="currentColor"
+            />
+            <circle cx="10" cy="10" r="2.5" className={cn("fill-current", monoBadgeTextClass)} />
+          </svg>
           {partner.name}
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 text-[16px] font-semibold tracking-[-0.02em]">
-          <span className="h-3 w-3 rounded-full bg-current opacity-75" />
+        <span className="inline-flex items-center gap-2 text-[18.5px] font-semibold tracking-[-0.025em] sm:text-[19.5px]">
+          <svg
+            width="24"
+            height="16"
+            viewBox="0 0 24 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect
+              x="1"
+              y="1.5"
+              width="22"
+              height="13"
+              rx="6.5"
+              fill="currentColor"
+            />
+            <circle
+              cx="7.5"
+              cy="8"
+              r="4"
+              className={cn("fill-current", monoBadgeTextClass)}
+            />
+          </svg>
           {partner.name}
         </span>
       );
@@ -154,6 +268,7 @@ export const SkylineFreelanceHero = React.forwardRef<
     skyImageUrl = DEFAULT_SKY_IMAGE,
     trustedByText = "Trusted by 7,000+ top startups, freelancers and studios",
     partners = DEFAULT_PARTNERS,
+    tiltAngle = 20,
     theme = "auto",
     onPrimaryCtaClick,
     onSecondaryCtaClick,
@@ -165,19 +280,61 @@ export const SkylineFreelanceHero = React.forwardRef<
   const reducedMotion = Boolean(useReducedMotion());
   const uid = useId().replace(/:/g, "");
   const modalTitleId = `trial-modal-${uid}`;
+  const navPillLayoutId = `nav-pill-${uid}`;
   const dashboardRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeNav, setActiveNav] = useState<string>(
-    navItems[0]?.label ?? "Features"
-  );
+  const [activeNav, setActiveNav] = useState<string>("");
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [trialModalOpen, setTrialModalOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  const clampedTilt = Math.max(
+    0,
+    Math.min(35, Number.isFinite(tiltAngle) ? tiltAngle : 20)
+  );
+  const rawScrollProgress = useMotionValue(0);
+  const smoothScrollProgress = useSpring(rawScrollProgress, {
+    stiffness: 180,
+    damping: 28,
+    mass: 0.45,
+  });
+
+  const dashboardRotateX = useTransform(
+    smoothScrollProgress,
+    [0, 1],
+    reducedMotion ? [0, 0] : [clampedTilt, 0]
+  );
+  const dashboardScale = useTransform(
+    smoothScrollProgress,
+    [0, 1],
+    reducedMotion ? [1, 1] : [0.92, 1]
+  );
+  const dashboardTranslateY = useTransform(
+    smoothScrollProgress,
+    [0, 1],
+    reducedMotion ? [0, 0] : [18, 0]
+  );
+  const bezelSheenOpacity = useTransform(
+    smoothScrollProgress,
+    [0, 1],
+    reducedMotion ? [0.15, 0.15] : [0.65, 0.14]
+  );
+  const cloudFarY = useTransform(
+    smoothScrollProgress,
+    [0, 1],
+    reducedMotion ? [0, 0] : [0, -24]
+  );
+  const cloudNearY = useTransform(
+    smoothScrollProgress,
+    [0, 1],
+    reducedMotion ? [0, 0] : [0, -52]
+  );
 
   const isAuto = theme === "auto";
   const isDark = theme === "dark";
@@ -187,7 +344,7 @@ export const SkylineFreelanceHero = React.forwardRef<
   }, [dashboardImageUrl]);
 
   useEffect(() => {
-    const checkScroll = () => {
+    const updateScrollState = () => {
       const windowY = typeof window !== "undefined" ? window.scrollY : 0;
       let ancestorY = 0;
       let parent = sectionRef.current?.parentElement ?? null;
@@ -197,20 +354,32 @@ export const SkylineFreelanceHero = React.forwardRef<
         }
         parent = parent.parentElement;
       }
-      setIsScrolled(windowY > 40 || ancestorY > 40);
+
+      const activeScrollY = Math.max(windowY, ancestorY);
+      setIsScrolled(activeScrollY > 40);
+
+      const progress = Math.max(
+        0,
+        Math.min(1, activeScrollY / SCROLL_SCRUB_DISTANCE)
+      );
+      rawScrollProgress.set(progress);
     };
 
-    checkScroll();
-    window.addEventListener("scroll", checkScroll, { passive: true });
-    document.addEventListener("scroll", checkScroll, {
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState, { passive: true });
+    document.addEventListener("scroll", updateScrollState, {
       passive: true,
       capture: true,
     });
     return () => {
-      window.removeEventListener("scroll", checkScroll);
-      document.removeEventListener("scroll", checkScroll, { capture: true });
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+      document.removeEventListener("scroll", updateScrollState, {
+        capture: true,
+      });
     };
-  }, []);
+  }, [rawScrollProgress]);
 
   const setMergedRef = (node: HTMLElement | null) => {
     sectionRef.current = node;
@@ -251,39 +420,45 @@ export const SkylineFreelanceHero = React.forwardRef<
   const tokens = useMemo(() => {
     if (isAuto) {
       return {
-        root: "bg-[#f6f4f5] text-[#171617] dark:bg-zinc-950 dark:text-zinc-50",
+        root: "bg-[#f9f8f8] text-[#171617] dark:bg-zinc-950 dark:text-zinc-50",
         skyLayer:
-          "bg-[linear-gradient(180deg,#a0c2e4_0%,#acc5df_26%,#b9cde0_52%,#d2d8de_76%,#ebe6e1_92%,#f6f4f5_100%)] dark:bg-[linear-gradient(180deg,#0c1626_0%,#111e33_34%,#142136_64%,#0e131d_86%,#09090b_100%)]",
+          "bg-[linear-gradient(180deg,#98bce1_0%,#a8c6e4_28%,#bdd3e6_54%,#d8dce0_78%,#e9e2da_100%)] dark:bg-[linear-gradient(180deg,#09111f_0%,#0f1c31_30%,#142238_62%,#111824_100%)]",
         skyImgOpacity:
-          "opacity-45 mix-blend-screen dark:opacity-20 dark:mix-blend-luminosity",
-        cloudMist: "bg-white/55 dark:bg-sky-300/10",
-        skyFadeBottom:
-          "bg-gradient-to-b from-transparent via-transparent to-[#f6f4f5] dark:to-zinc-950",
+          "opacity-40 mix-blend-screen dark:opacity-15 dark:mix-blend-luminosity",
+        cloudFarFill: "fill-white/70 dark:fill-sky-200/[0.06]",
+        cloudFarHighlight: "fill-white/85 dark:fill-sky-100/[0.08]",
+        cloudFarShade: "fill-[#c9daec]/65 dark:fill-slate-950/35",
+        cloudNearFill: "fill-white/92 dark:fill-sky-200/[0.09]",
+        cloudNearHighlight: "fill-white dark:fill-white/[0.11]",
+        cloudNearShade: "fill-[#bfd4ea]/60 dark:fill-slate-950/40",
         navPillScrolled:
-          "bg-white/85 border-white/80 shadow-[0_10px_32px_-8px_rgba(15,23,42,0.12)] dark:bg-zinc-900/85 dark:border-zinc-800/90 dark:shadow-[0_12px_36px_-8px_rgba(0,0,0,0.6)]",
+          "bg-white/85 border-white/90 ring-1 ring-black/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_36px_-10px_rgba(15,23,42,0.14)] dark:bg-zinc-900/85 dark:border-zinc-700/70 dark:ring-white/[0.05] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_40px_-10px_rgba(0,0,0,0.65)]",
         navLink:
-          "text-[#262527]/85 hover:text-[#111011] hover:bg-black/[0.04] dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/[0.06]",
-        navLinkActive:
-          "text-[#111011] bg-black/[0.05] dark:text-white dark:bg-white/[0.08]",
+          "text-[#242326]/85 hover:text-[#111011] dark:text-zinc-300 dark:hover:text-white",
+        navLinkActive: "text-[#111011] dark:text-white",
+        navHoverPill:
+          "bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:bg-white/[0.09] dark:shadow-none",
         brandText: "text-[#161516] dark:text-zinc-50",
-        headline: "text-[#161516] dark:text-zinc-50",
-        subheadline: "text-[#3a3d42] dark:text-zinc-300",
+        headline: "text-[#141314] dark:text-zinc-50",
+        subheadline: "text-[#353940] dark:text-zinc-300",
         primaryBtn:
-          "bg-[#1c191a] text-white hover:bg-[#2b2728] shadow-[0_10px_24px_-8px_rgba(24,22,23,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white",
+          "bg-gradient-to-b from-[#312d2f] via-[#1d1a1b] to-[#110f10] text-white border border-[#3a3638]/70 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(0,0,0,0.45),0_12px_28px_-8px_rgba(18,16,17,0.52),0_2px_6px_rgba(18,16,17,0.2)] hover:from-[#3a3538] hover:via-[#242022] hover:to-[#161314] dark:from-white dark:via-zinc-100 dark:to-zinc-200 dark:text-zinc-950 dark:border-white/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_12px_28px_-8px_rgba(0,0,0,0.55)]",
+        primarySheen:
+          "bg-gradient-to-r from-transparent via-white/25 to-transparent dark:via-black/10",
         secondaryBtn:
-          "bg-white/55 text-[#1c191a] border-white/70 hover:bg-white/80 dark:bg-zinc-900/65 dark:text-zinc-100 dark:border-zinc-700/80 dark:hover:bg-zinc-800/85",
+          "bg-white/60 text-[#181617] border border-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_8px_24px_-10px_rgba(15,23,42,0.14),0_1px_2px_rgba(15,23,42,0.06)] hover:bg-white/85 dark:bg-zinc-900/65 dark:text-zinc-100 dark:border-zinc-700/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_8px_24px_-10px_rgba(0,0,0,0.5)] dark:hover:bg-zinc-800/85",
         frameBezel:
-          "bg-white/45 border-white/75 shadow-[0_28px_72px_-20px_rgba(15,23,42,0.18)] dark:bg-zinc-900/55 dark:border-zinc-700/60 dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]",
+          "bg-white/55 border-white/85 ring-1 ring-black/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_-8px_36px_-18px_rgba(15,23,42,0.16)] dark:bg-zinc-900/65 dark:border-zinc-700/65 dark:ring-white/[0.05] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_-10px_42px_-16px_rgba(0,0,0,0.65)]",
         frameInner:
-          "bg-white border-zinc-200/80 dark:bg-zinc-950 dark:border-zinc-800",
-        trustedSection: "bg-[#f6f4f5] dark:bg-zinc-950",
-        trustedCaption: "text-zinc-500 dark:text-zinc-400",
-        partnerText: "text-zinc-700/85 dark:text-zinc-400",
-        monoBadgeText: "text-white dark:text-zinc-950",
+          "bg-white border-zinc-200/85 dark:bg-zinc-950 dark:border-zinc-800",
+        trustedSection: "bg-[#f9f8f8] dark:bg-zinc-950",
+        trustedCaption: "text-[#6b6b70] dark:text-zinc-400",
+        partnerText: "text-[#68686d] dark:text-zinc-400",
+        monoBadgeText: "text-[#f9f8f8] dark:text-zinc-950",
         marqueeFadeLeft:
-          "bg-gradient-to-r from-[#f6f4f5] to-transparent dark:from-zinc-950",
+          "bg-gradient-to-r from-[#f9f8f8] via-[#f9f8f8]/85 to-transparent dark:from-zinc-950 dark:via-zinc-950/85",
         marqueeFadeRight:
-          "bg-gradient-to-l from-[#f6f4f5] to-transparent dark:from-zinc-950",
+          "bg-gradient-to-l from-[#f9f8f8] via-[#f9f8f8]/85 to-transparent dark:from-zinc-950 dark:via-zinc-950/85",
         drawer:
           "bg-white/95 border-zinc-200/90 dark:bg-zinc-900/95 dark:border-zinc-800",
         modal: "bg-white border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800",
@@ -298,30 +473,39 @@ export const SkylineFreelanceHero = React.forwardRef<
       return {
         root: "bg-zinc-950 text-zinc-50",
         skyLayer:
-          "bg-[linear-gradient(180deg,#0c1626_0%,#111e33_34%,#142136_64%,#0e131d_86%,#09090b_100%)]",
-        skyImgOpacity: "opacity-20 mix-blend-luminosity",
-        cloudMist: "bg-sky-300/10",
-        skyFadeBottom:
-          "bg-gradient-to-b from-transparent via-transparent to-zinc-950",
+          "bg-[linear-gradient(180deg,#09111f_0%,#0f1c31_30%,#142238_62%,#111824_100%)]",
+        skyImgOpacity: "opacity-15 mix-blend-luminosity",
+        cloudFarFill: "fill-sky-200/[0.06]",
+        cloudFarHighlight: "fill-sky-100/[0.08]",
+        cloudFarShade: "fill-slate-950/35",
+        cloudNearFill: "fill-sky-200/[0.09]",
+        cloudNearHighlight: "fill-white/[0.11]",
+        cloudNearShade: "fill-slate-950/40",
         navPillScrolled:
-          "bg-zinc-900/85 border-zinc-800/90 shadow-[0_12px_36px_-8px_rgba(0,0,0,0.6)]",
-        navLink: "text-zinc-300 hover:text-white hover:bg-white/[0.06]",
-        navLinkActive: "text-white bg-white/[0.08]",
+          "bg-zinc-900/85 border-zinc-700/70 ring-1 ring-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_40px_-10px_rgba(0,0,0,0.65)]",
+        navLink: "text-zinc-300 hover:text-white",
+        navLinkActive: "text-white",
+        navHoverPill: "bg-white/[0.09]",
         brandText: "text-zinc-50",
         headline: "text-zinc-50",
         subheadline: "text-zinc-300",
-        primaryBtn: "bg-zinc-100 text-zinc-950 hover:bg-white",
+        primaryBtn:
+          "bg-gradient-to-b from-white via-zinc-100 to-zinc-200 text-zinc-950 border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_12px_28px_-8px_rgba(0,0,0,0.55)] hover:from-white hover:to-zinc-100",
+        primarySheen:
+          "bg-gradient-to-r from-transparent via-black/10 to-transparent",
         secondaryBtn:
-          "bg-zinc-900/65 text-zinc-100 border-zinc-700/80 hover:bg-zinc-800/85",
+          "bg-zinc-900/65 text-zinc-100 border border-zinc-700/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_8px_24px_-10px_rgba(0,0,0,0.5)] hover:bg-zinc-800/85",
         frameBezel:
-          "bg-zinc-900/55 border-zinc-700/60 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]",
+          "bg-zinc-900/65 border-zinc-700/65 ring-1 ring-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_-10px_42px_-16px_rgba(0,0,0,0.65)]",
         frameInner: "bg-zinc-950 border-zinc-800",
         trustedSection: "bg-zinc-950",
         trustedCaption: "text-zinc-400",
         partnerText: "text-zinc-400",
         monoBadgeText: "text-zinc-950",
-        marqueeFadeLeft: "bg-gradient-to-r from-zinc-950 to-transparent",
-        marqueeFadeRight: "bg-gradient-to-l from-zinc-950 to-transparent",
+        marqueeFadeLeft:
+          "bg-gradient-to-r from-zinc-950 via-zinc-950/85 to-transparent",
+        marqueeFadeRight:
+          "bg-gradient-to-l from-zinc-950 via-zinc-950/85 to-transparent",
         drawer: "bg-zinc-900/95 border-zinc-800",
         modal: "bg-zinc-900 border-zinc-800",
         input:
@@ -332,34 +516,42 @@ export const SkylineFreelanceHero = React.forwardRef<
       };
     }
     return {
-      root: "bg-[#f6f4f5] text-[#171617]",
+      root: "bg-[#f9f8f8] text-[#171617]",
       skyLayer:
-        "bg-[linear-gradient(180deg,#a0c2e4_0%,#acc5df_26%,#b9cde0_52%,#d2d8de_76%,#ebe6e1_92%,#f6f4f5_100%)]",
-      skyImgOpacity: "opacity-45 mix-blend-screen",
-      cloudMist: "bg-white/55",
-      skyFadeBottom:
-        "bg-gradient-to-b from-transparent via-transparent to-[#f6f4f5]",
+        "bg-[linear-gradient(180deg,#98bce1_0%,#a8c6e4_28%,#bdd3e6_54%,#d8dce0_78%,#e9e2da_100%)]",
+      skyImgOpacity: "opacity-40 mix-blend-screen",
+      cloudFarFill: "fill-white/70",
+      cloudFarHighlight: "fill-white/85",
+      cloudFarShade: "fill-[#c9daec]/65",
+      cloudNearFill: "fill-white/92",
+      cloudNearHighlight: "fill-white",
+      cloudNearShade: "fill-[#bfd4ea]/60",
       navPillScrolled:
-        "bg-white/85 border-white/80 shadow-[0_10px_32px_-8px_rgba(15,23,42,0.12)]",
-      navLink:
-        "text-[#262527]/85 hover:text-[#111011] hover:bg-black/[0.04]",
-      navLinkActive: "text-[#111011] bg-black/[0.05]",
+        "bg-white/85 border-white/90 ring-1 ring-black/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_36px_-10px_rgba(15,23,42,0.14)]",
+      navLink: "text-[#242326]/85 hover:text-[#111011]",
+      navLinkActive: "text-[#111011]",
+      navHoverPill:
+        "bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]",
       brandText: "text-[#161516]",
-      headline: "text-[#161516]",
-      subheadline: "text-[#3a3d42]",
+      headline: "text-[#141314]",
+      subheadline: "text-[#353940]",
       primaryBtn:
-        "bg-[#1c191a] text-white hover:bg-[#2b2728] shadow-[0_10px_24px_-8px_rgba(24,22,23,0.45),inset_0_1px_0_rgba(255,255,255,0.16)]",
+        "bg-gradient-to-b from-[#312d2f] via-[#1d1a1b] to-[#110f10] text-white border border-[#3a3638]/70 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.28),inset_0_-1px_1px_rgba(0,0,0,0.45),0_12px_28px_-8px_rgba(18,16,17,0.52),0_2px_6px_rgba(18,16,17,0.2)] hover:from-[#3a3538] hover:via-[#242022] hover:to-[#161314]",
+      primarySheen:
+        "bg-gradient-to-r from-transparent via-white/25 to-transparent",
       secondaryBtn:
-        "bg-white/55 text-[#1c191a] border-white/70 hover:bg-white/80",
+        "bg-white/60 text-[#181617] border border-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_8px_24px_-10px_rgba(15,23,42,0.14),0_1px_2px_rgba(15,23,42,0.06)] hover:bg-white/85",
       frameBezel:
-        "bg-white/45 border-white/75 shadow-[0_28px_72px_-20px_rgba(15,23,42,0.18)]",
-      frameInner: "bg-white border-zinc-200/80",
-      trustedSection: "bg-[#f6f4f5]",
-      trustedCaption: "text-zinc-500",
-      partnerText: "text-zinc-700/85",
-      monoBadgeText: "text-white",
-      marqueeFadeLeft: "bg-gradient-to-r from-[#f6f4f5] to-transparent",
-      marqueeFadeRight: "bg-gradient-to-l from-[#f6f4f5] to-transparent",
+        "bg-white/55 border-white/85 ring-1 ring-black/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_-8px_36px_-18px_rgba(15,23,42,0.16)]",
+      frameInner: "bg-white border-zinc-200/85",
+      trustedSection: "bg-[#f9f8f8]",
+      trustedCaption: "text-[#6b6b70]",
+      partnerText: "text-[#68686d]",
+      monoBadgeText: "text-[#f9f8f8]",
+      marqueeFadeLeft:
+        "bg-gradient-to-r from-[#f9f8f8] via-[#f9f8f8]/85 to-transparent",
+      marqueeFadeRight:
+        "bg-gradient-to-l from-[#f9f8f8] via-[#f9f8f8]/85 to-transparent",
       drawer: "bg-white/95 border-zinc-200/90",
       modal: "bg-white border-zinc-200",
       input:
@@ -375,17 +567,37 @@ export const SkylineFreelanceHero = React.forwardRef<
     [partners]
   );
 
+  const headlineLine1Words = useMemo(
+    () => headlineLine1.trim().split(/\s+/).filter(Boolean),
+    [headlineLine1]
+  );
+  const headlineLine2Words = useMemo(
+    () => headlineLine2.trim().split(/\s+/).filter(Boolean),
+    [headlineLine2]
+  );
+  const subheadlineWords = useMemo(
+    () => subheadline.trim().split(/\s+/).filter(Boolean),
+    [subheadline]
+  );
+
+  const highlightedNav = hoveredNav ?? activeNav;
+
   return (
     <section
       ref={setMergedRef}
       aria-label={`${brandName} freelance SaaS hero`}
       className={cn(
-        "relative w-full overflow-x-clip font-sans",
+        "relative w-full overflow-x-clip antialiased",
+        `skyline-font-${uid}`,
         tokens.root,
         className
       )}
     >
       <style>{`
+        @import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap');
+        .skyline-font-${uid} {
+          font-family: 'Satoshi', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
         @keyframes skyline-marquee-${uid} {
           0% { transform: translate3d(0, 0, 0); }
           100% { transform: translate3d(-50%, 0, 0); }
@@ -403,151 +615,186 @@ export const SkylineFreelanceHero = React.forwardRef<
         }
       `}</style>
 
-      {/* Sticky Morphing Navigation Bar (Full-width -> Floating Frosted Pill on Scroll) */}
-      <div className="sticky top-0 z-40 -mb-[68px] w-full px-4 pt-3 sm:px-6 sm:pt-4">
-        <motion.header
-          layout={!reducedMotion}
-          transition={{ type: "spring", stiffness: 320, damping: 32 }}
-          className={cn(
-            "mx-auto flex items-center justify-between border backdrop-blur-md",
-            isScrolled
-              ? cn(
-                  "max-w-[780px] rounded-full px-3.5 py-2 sm:px-5",
-                  tokens.navPillScrolled
-                )
-              : "max-w-[1160px] rounded-full border-transparent bg-transparent px-2 py-2.5 backdrop-blur-none"
-          )}
-        >
-          <a
-            href="#top"
-            onClick={(e) => e.preventDefault()}
+      {/* Sticky Morphing Navigation Bar (Zero-Height Wrapper -> Zero Top Gap) */}
+      <div className="sticky top-0 z-40 h-0 w-full overflow-visible">
+        <div className="w-full px-4 pt-3 sm:px-6 sm:pt-4">
+          <motion.header
+            layout={!reducedMotion}
+            transition={{ type: "spring", stiffness: 320, damping: 32 }}
             className={cn(
-              "inline-flex items-center gap-2 rounded-full px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-              tokens.brandText
+              "mx-auto flex items-center justify-between border backdrop-blur-md",
+              isScrolled
+                ? cn(
+                    "max-w-[780px] rounded-full px-3.5 py-2 sm:px-5",
+                    tokens.navPillScrolled
+                  )
+                : "max-w-[1160px] rounded-full border-transparent bg-transparent px-2 py-2.5 backdrop-blur-none"
             )}
           >
-            <BrandMark />
-            <span className="text-[17px] font-semibold tracking-[-0.03em]">
-              {brandName}
-            </span>
-          </a>
-
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-1 md:flex"
-          >
-            {navItems.map((item) => {
-              const active = activeNav === item.label;
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => setActiveNav(item.label)}
-                  className={cn(
-                    "rounded-full px-3.5 py-1.5 text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-                    active ? tokens.navLinkActive : tokens.navLink
-                  )}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrimaryCta}
+            <a
+              href="#top"
+              onClick={(e) => e.preventDefault()}
               className={cn(
-                "hidden rounded-full px-5 py-2.5 text-[13.5px] font-medium active:scale-[0.98] md:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-                tokens.primaryBtn
+                "inline-flex items-center gap-2 rounded-full px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                tokens.brandText
               )}
             >
-              {primaryCtaLabel}
-            </button>
+              <BrandMark />
+              <span className="text-[17px] font-bold tracking-[-0.03em]">
+                {brandName}
+              </span>
+            </a>
 
-            <button
-              type="button"
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className={cn(
-                "inline-flex h-9 w-9 items-center justify-center rounded-full border md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-                tokens.secondaryBtn
-              )}
+            <nav
+              aria-label="Primary navigation"
+              onMouseLeave={() => setHoveredNav(null)}
+              className="hidden items-center gap-0.5 md:flex"
             >
-              {mobileMenuOpen ? (
-                <X className="h-4 w-4" />
-              ) : (
-                <Menu className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-        </motion.header>
-
-        {/* Mobile Navigation Drawer */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-              className={cn(
-                "mx-auto mt-2 max-w-[780px] rounded-2xl border p-3 backdrop-blur-md shadow-lg md:hidden",
-                tokens.drawer
-              )}
-            >
-              <div className="flex flex-col gap-1">
-                {navItems.map((item) => (
+              {navItems.map((item) => {
+                const isHighlighted = highlightedNav === item.label;
+                return (
                   <button
                     key={item.label}
                     type="button"
-                    onClick={() => {
-                      setActiveNav(item.label);
-                      setMobileMenuOpen(false);
-                    }}
+                    onMouseEnter={() => setHoveredNav(item.label)}
+                    onFocus={() => setHoveredNav(item.label)}
+                    onBlur={() => setHoveredNav(null)}
+                    onClick={() => setActiveNav(item.label)}
                     className={cn(
-                      "w-full rounded-xl px-3.5 py-2 text-left text-[14px] font-medium",
-                      activeNav === item.label
-                        ? tokens.navLinkActive
-                        : tokens.navLink
+                      "relative rounded-full px-3.5 py-1.5 text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                      isHighlighted ? tokens.navLinkActive : tokens.navLink
                     )}
                   >
-                    {item.label}
+                    {isHighlighted && (
+                      <motion.span
+                        layoutId={reducedMotion ? undefined : navPillLayoutId}
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 34,
+                        }}
+                        aria-hidden="true"
+                        className={cn(
+                          "pointer-events-none absolute inset-0 rounded-full backdrop-blur-sm",
+                          tokens.navHoverPill
+                        )}
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
                   </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    handlePrimaryCta();
-                  }}
+                );
+              })}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePrimaryCta}
+                className={cn(
+                  "group relative hidden overflow-hidden rounded-full px-5 py-2.5 text-[13.5px] font-medium transition-transform duration-200 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.985] md:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                  tokens.primaryBtn
+                )}
+              >
+                <span
+                  aria-hidden="true"
                   className={cn(
-                    "mt-2 w-full rounded-full px-4 py-2.5 text-center text-[14px] font-medium",
-                    tokens.primaryBtn
+                    "pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 transition-transform duration-700 ease-out group-hover:translate-x-[340%]",
+                    tokens.primarySheen
                   )}
-                >
-                  {primaryCtaLabel}
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                />
+                <span className="relative z-10">{primaryCtaLabel}</span>
+              </button>
+
+              <button
+                type="button"
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileMenuOpen}
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                className={cn(
+                  "inline-flex h-9 w-9 items-center justify-center rounded-full md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                  tokens.secondaryBtn
+                )}
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-4 w-4" />
+                ) : (
+                  <Menu className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </motion.header>
+
+          {/* Mobile Navigation Drawer */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                className={cn(
+                  "mx-auto mt-2 max-w-[780px] rounded-2xl border p-3 backdrop-blur-md shadow-lg md:hidden",
+                  tokens.drawer
+                )}
+              >
+                <div className="flex flex-col gap-1">
+                  {navItems.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        setActiveNav(item.label);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={cn(
+                        "w-full rounded-xl px-3.5 py-2 text-left text-[14px] font-medium",
+                        activeNav === item.label
+                          ? tokens.navLinkActive
+                          : tokens.navLink
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handlePrimaryCta();
+                    }}
+                    className={cn(
+                      "mt-2 w-full rounded-full px-4 py-2.5 text-center text-[14px] font-medium",
+                      tokens.primaryBtn
+                    )}
+                  >
+                    {primaryCtaLabel}
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
-      {/* Atmospheric Sky & Clouds Hero Backdrop */}
+      {/* Atmospheric Multi-Layer Sky & Volumetric White Clouds Backdrop */}
       <div
         className={cn(
-          "relative w-full overflow-hidden pt-[68px]",
+          "relative w-full overflow-hidden pt-[76px]",
           tokens.skyLayer
         )}
       >
+        {/* Layer 1: Soft Sky Photo Texture (Radial Center Clearance) */}
         {skyImageUrl ? (
           <img
             src={skyImageUrl}
             alt=""
             aria-hidden="true"
+            style={{
+              maskImage:
+                "linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.65) 65%, rgba(0,0,0,0) 100%)",
+              WebkitMaskImage:
+                "linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.65) 65%, rgba(0,0,0,0) 100%)",
+            }}
             className={cn(
               "pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center",
               tokens.skyImgOpacity
@@ -555,109 +802,272 @@ export const SkylineFreelanceHero = React.forwardRef<
           />
         ) : null}
 
-        {/* Flanking Soft Atmospheric Cloud Mist Accents */}
-        <div
+        {/* Layer 2: Far Volumetric Cloud Plane (Drift-In Entrance + Subtle Scroll Parallax) */}
+        <motion.div
           aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute -left-24 top-28 h-[320px] w-[420px] rounded-full blur-[64px]",
-            tokens.cloudMist
-          )}
-        />
-        <div
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute -right-24 top-24 h-[340px] w-[440px] rounded-full blur-[68px]",
-            tokens.cloudMist
-          )}
-        />
-        <div
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-0 h-44",
-            tokens.skyFadeBottom
-          )}
-        />
-
-        {/* Hero Center Copy & Dual Pill CTAs */}
-        <div className="relative z-10 mx-auto max-w-[1160px] px-4 pb-12 pt-14 text-center sm:px-6 sm:pt-20 md:pt-24">
-          <motion.h1
+          style={{ y: cloudFarY }}
+          className="pointer-events-none absolute inset-x-0 top-10 z-[1] mx-auto max-w-[1680px]"
+        >
+          <motion.div
             initial={
-              reducedMotion
-                ? { opacity: 1 }
-                : { opacity: 0, y: 18, filter: "blur(6px)" }
+              reducedMotion ? { opacity: 0.8 } : { opacity: 0, x: -36 }
             }
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.6, ease: SMOOTH_EASE }}
+            animate={{ opacity: 0.8, x: 0 }}
+            transition={{ duration: 0.95, delay: 0.04, ease: SMOOTH_EASE }}
+            className="absolute -left-36 top-4 h-[260px] w-[480px] sm:-left-20 sm:h-[310px] sm:w-[560px]"
+          >
+            <VolumetricCloudBank
+              side="left"
+              fillClass={tokens.cloudFarFill}
+              highlightClass={tokens.cloudFarHighlight}
+              shadeClass={tokens.cloudFarShade}
+              uid={`far-${uid}`}
+            />
+          </motion.div>
+          <motion.div
+            initial={reducedMotion ? { opacity: 0.8 } : { opacity: 0, x: 36 }}
+            animate={{ opacity: 0.8, x: 0 }}
+            transition={{ duration: 0.95, delay: 0.08, ease: SMOOTH_EASE }}
+            className="absolute -right-36 top-0 h-[270px] w-[500px] sm:-right-20 sm:h-[320px] sm:w-[580px]"
+          >
+            <VolumetricCloudBank
+              side="right"
+              fillClass={tokens.cloudFarFill}
+              highlightClass={tokens.cloudFarHighlight}
+              shadeClass={tokens.cloudFarShade}
+              uid={`far-${uid}`}
+            />
+          </motion.div>
+        </motion.div>
+
+        {/* Layer 3: Near Sunlit White Cumulus Cloud Plane (Drift-In Entrance + Deeper Scroll Parallax) */}
+        <motion.div
+          aria-hidden="true"
+          style={{ y: cloudNearY }}
+          className="pointer-events-none absolute inset-x-0 top-36 z-[2] mx-auto max-w-[1680px]"
+        >
+          <motion.div
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, x: -48 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 1.05, delay: 0.1, ease: SMOOTH_EASE }}
+            className="absolute -left-44 top-10 h-[280px] w-[520px] sm:-left-28 sm:h-[340px] sm:w-[620px]"
+          >
+            <VolumetricCloudBank
+              side="left"
+              fillClass={tokens.cloudNearFill}
+              highlightClass={tokens.cloudNearHighlight}
+              shadeClass={tokens.cloudNearShade}
+              uid={`near-${uid}`}
+            />
+          </motion.div>
+          <motion.div
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, x: 48 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 1.05, delay: 0.14, ease: SMOOTH_EASE }}
+            className="absolute -right-44 top-6 h-[290px] w-[540px] sm:-right-28 sm:h-[350px] sm:w-[640px]"
+          >
+            <VolumetricCloudBank
+              side="right"
+              fillClass={tokens.cloudNearFill}
+              highlightClass={tokens.cloudNearHighlight}
+              shadeClass={tokens.cloudNearShade}
+              uid={`near-${uid}`}
+            />
+          </motion.div>
+        </motion.div>
+
+        {/* Layer 4: Ultra-Subtle Optical Grain (Eliminates Gradient Banding) */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[3] h-full w-full opacity-[0.024]"
+        >
+          <filter id={`sky-grain-${uid}`}>
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.8"
+              numOctaves="3"
+              stitchTiles="stitch"
+            />
+          </filter>
+          <rect
+            width="100%"
+            height="100%"
+            filter={`url(#sky-grain-${uid})`}
+          />
+        </svg>
+
+        {/* Hero Center Copy & Premium Machined Pill CTAs */}
+        <div className="relative z-10 mx-auto max-w-[1160px] px-4 pb-0 pt-14 text-center sm:px-6 sm:pt-20 md:pt-24">
+          <h1
             className={cn(
-              "mx-auto max-w-[760px] text-[40px] font-semibold leading-[1.06] tracking-[-0.038em] sm:text-[56px] lg:text-[68px]",
+              "mx-auto max-w-[780px] text-balance text-[40px] font-bold leading-[1.03] tracking-[-0.04em] sm:text-[58px] lg:text-[70px]",
               tokens.headline
             )}
           >
-            <span className="block">{headlineLine1}</span>
-            <span className="block">{headlineLine2}</span>
-          </motion.h1>
+            <span className="block">
+              {headlineLine1Words.map((word, idx) => (
+                <React.Fragment key={`h1-l1-${idx}`}>
+                  <motion.span
+                    initial={
+                      reducedMotion
+                        ? { opacity: 1 }
+                        : { opacity: 0, y: 14, filter: "blur(12px)" }
+                    }
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{
+                      duration: 0.56,
+                      delay: 0.12 + idx * 0.065,
+                      ease: SMOOTH_EASE,
+                    }}
+                    className="inline-block will-change-[transform,opacity,filter]"
+                  >
+                    {word}
+                  </motion.span>
+                  {idx < headlineLine1Words.length - 1 ? " " : null}
+                </React.Fragment>
+              ))}
+            </span>
+            <span className="block">
+              {headlineLine2Words.map((word, idx) => {
+                const globalIdx = headlineLine1Words.length + idx;
+                return (
+                  <React.Fragment key={`h1-l2-${idx}`}>
+                    <motion.span
+                      initial={
+                        reducedMotion
+                          ? { opacity: 1 }
+                          : { opacity: 0, y: 14, filter: "blur(12px)" }
+                      }
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      transition={{
+                        duration: 0.56,
+                        delay: 0.12 + globalIdx * 0.065,
+                        ease: SMOOTH_EASE,
+                      }}
+                      className="inline-block will-change-[transform,opacity,filter]"
+                    >
+                      {word}
+                    </motion.span>
+                    {idx < headlineLine2Words.length - 1 ? " " : null}
+                  </React.Fragment>
+                );
+              })}
+            </span>
+          </h1>
 
-          <motion.p
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.1, ease: SMOOTH_EASE }}
+          <p
             className={cn(
-              "mx-auto mt-5 max-w-[540px] text-[15.5px] font-normal leading-[1.58] sm:text-[17px]",
+              "mx-auto mt-5 max-w-[540px] text-pretty text-[15.5px] font-normal leading-[1.6] tracking-[-0.01em] sm:text-[17px]",
               tokens.subheadline
             )}
           >
-            {subheadline}
-          </motion.p>
+            {subheadlineWords.map((word, idx) => (
+              <React.Fragment key={`sub-${idx}`}>
+                <motion.span
+                  initial={
+                    reducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, y: 7, filter: "blur(8px)" }
+                  }
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{
+                    duration: 0.44,
+                    delay: 0.46 + idx * 0.026,
+                    ease: SMOOTH_EASE,
+                  }}
+                  className="inline-block will-change-[transform,opacity,filter]"
+                >
+                  {word}
+                </motion.span>
+                {idx < subheadlineWords.length - 1 ? " " : null}
+              </React.Fragment>
+            ))}
+          </p>
 
-          <motion.div
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.18, ease: SMOOTH_EASE }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-3"
-          >
-            <button
-              type="button"
-              onClick={handlePrimaryCta}
-              className={cn(
-                "inline-flex items-center justify-center rounded-full px-6 py-3 text-[14.5px] font-medium active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-                tokens.primaryBtn
-              )}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <motion.div
+              initial={
+                reducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, y: 12, scale: 0.96, filter: "blur(6px)" }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+              transition={{ duration: 0.52, delay: 0.64, ease: SMOOTH_EASE }}
             >
-              {primaryCtaLabel}
-            </button>
-            <button
-              type="button"
-              onClick={handleSecondaryCta}
-              className={cn(
-                "inline-flex items-center justify-center rounded-full border px-6 py-3 text-[14.5px] font-medium backdrop-blur-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-                tokens.secondaryBtn
-              )}
-            >
-              {secondaryCtaLabel}
-            </button>
-          </motion.div>
+              <button
+                type="button"
+                onClick={handlePrimaryCta}
+                className={cn(
+                  "group relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-7 py-3.5 text-[14.5px] font-medium transition-transform duration-200 hover:-translate-y-[1.5px] active:translate-y-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                  tokens.primaryBtn
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 transition-transform duration-700 ease-out group-hover:translate-x-[340%]",
+                    tokens.primarySheen
+                  )}
+                />
+                <span className="relative z-10">{primaryCtaLabel}</span>
+              </button>
+            </motion.div>
 
-          {/* Elevated Glass-Bezel Dashboard Preview Image */}
-          <motion.div
+            <motion.div
+              initial={
+                reducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, y: 12, scale: 0.96, filter: "blur(6px)" }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+              transition={{ duration: 0.52, delay: 0.74, ease: SMOOTH_EASE }}
+            >
+              <button
+                type="button"
+                onClick={handleSecondaryCta}
+                className={cn(
+                  "group inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-7 py-3.5 text-[14.5px] font-medium backdrop-blur-xl transition-transform duration-200 hover:-translate-y-[1.5px] active:translate-y-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
+                  tokens.secondaryBtn
+                )}
+              >
+                <span>{secondaryCtaLabel}</span>
+              </button>
+            </motion.div>
+          </div>
+
+          {/* Scroll-Scrubbed 3D Perspective Dashboard Showcase (Flush-Clipped into Horizon Shelf) */}
+          <div
             ref={dashboardRef}
-            initial={
-              reducedMotion
-                ? { opacity: 1 }
-                : { opacity: 0, y: 28, scale: 0.985 }
-            }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.26, ease: SMOOTH_EASE }}
-            className="mx-auto mt-12 max-w-[1040px] sm:mt-16"
+            style={{ perspective: "1200px" }}
+            className="mx-auto mt-12 -mb-[2px] max-w-[1040px] sm:mt-16"
           >
-            <div
+            <motion.div
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.65, delay: 0.22, ease: SMOOTH_EASE }}
+              style={{
+                rotateX: dashboardRotateX,
+                scale: dashboardScale,
+                y: dashboardTranslateY,
+                transformOrigin: "50% 100%",
+                transformStyle: "preserve-3d",
+                willChange: "transform",
+              }}
               className={cn(
-                "rounded-[24px] border p-2 backdrop-blur-md sm:rounded-[28px] sm:p-2.5",
+                "relative rounded-t-[24px] rounded-b-none border border-b-0 p-2.5 pb-0 backdrop-blur-md sm:rounded-t-[28px] sm:p-3 sm:pb-0",
                 tokens.frameBezel
               )}
             >
+              {/* Scroll-Synced Optical Glass Top Sheen */}
+              <motion.div
+                aria-hidden="true"
+                style={{ opacity: bezelSheenOpacity }}
+                className="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-white to-transparent"
+              />
+
               <div
                 className={cn(
-                  "relative aspect-[16/10] w-full overflow-hidden rounded-[18px] border sm:rounded-[20px]",
+                  "relative aspect-[16/10] w-full overflow-hidden rounded-t-[17px] rounded-b-none border border-b-0 sm:rounded-t-[19px]",
                   tokens.frameInner
                 )}
               >
@@ -682,47 +1092,47 @@ export const SkylineFreelanceHero = React.forwardRef<
                   </div>
                 )}
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </div>
       </div>
 
-      {/* Trusted-By Social Proof Logo Strip */}
+      {/* Crisp Horizon Shelf & Narrow Centered Trusted-By Marquee */}
       <div
         className={cn(
-          "relative z-10 w-full py-12 sm:py-14",
+          "relative z-20 w-full py-14 sm:py-16",
           tokens.trustedSection
         )}
       >
-        <div className="mx-auto max-w-[1040px] px-4 text-center sm:px-6">
+        <div className="mx-auto max-w-[780px] px-4 text-center sm:px-6">
           <p
             className={cn(
-              "text-[13.5px] font-normal tabular-nums",
+              "text-[14px] font-medium tracking-[-0.01em] tabular-nums",
               tokens.trustedCaption
             )}
           >
             {trustedByText}
           </p>
 
-          <div className="relative mt-7 overflow-hidden">
+          <div className="relative mt-6 overflow-hidden">
             <div
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-24",
+                "pointer-events-none absolute inset-y-0 left-0 z-10 w-24 sm:w-32",
                 tokens.marqueeFadeLeft
               )}
             />
             <div
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-24",
+                "pointer-events-none absolute inset-y-0 right-0 z-10 w-24 sm:w-32",
                 tokens.marqueeFadeRight
               )}
             />
 
             <div
               className={cn(
-                "flex w-max items-center gap-12 sm:gap-16",
+                "flex w-max items-center gap-10 sm:gap-12",
                 `skyline-marquee-track-${uid}`,
                 tokens.partnerText
               )}
@@ -730,7 +1140,7 @@ export const SkylineFreelanceHero = React.forwardRef<
               {repeatedPartners.map((partner, idx) => (
                 <div
                   key={`${partner.name}-${idx}`}
-                  className="flex shrink-0 items-center select-none opacity-80 hover:opacity-100"
+                  className="flex shrink-0 items-center select-none opacity-90 transition-opacity duration-200 hover:opacity-100"
                 >
                   <PartnerWordmark
                     partner={partner}

@@ -1,35 +1,37 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T12:01:50.284Z",
-  "totalComponents": 128,
+  "updatedAt": "2026-12-03T14:28:16.180Z",
+  "totalComponents": 129,
   "components": [
     {
-      "id": "split-flap-display",
-      "slug": "split-flap-display",
-      "name": "SplitFlapDisplay",
-      "description": "Mechanical split-flap display with 3D folding digit animation, stacked flap deck depth, cylindrical chrome side hinges, and an optional brushed-aluminum housing backdrop.",
-      "category": "Widgets",
-      "componentType": "UI",
+      "id": "skyline-freelance-hero",
+      "slug": "skyline-freelance-hero",
+      "name": "SkylineFreelanceHero",
+      "description": "Atmospheric SaaS hero section with a sky-and-clouds backdrop, a scroll-morphing sticky frosted-glass pill navbar, dual pill CTAs, an elevated glass-bezel dashboard image showcase, and an infinite monochrome partner marquee.",
+      "category": "Hero",
+      "componentType": "Block",
       "tags": [
-        "clock",
-        "3d",
-        "animation",
-        "retro",
-        "tactile"
+        "hero",
+        "block",
+        "framer-motion",
+        "saas",
+        "navbar"
       ],
-      "version": "v1",
+      "version": "v10",
       "isBuiltIn": false,
-      "updatedAt": 1796299298049,
-      "lastRepoSyncAt": 1796299310087,
-      "path": "registry/components/split-flap-display",
+      "updatedAt": 1796308080279,
+      "lastRepoSyncAt": 1796308095710,
+      "path": "registry/components/skyline-freelance-hero",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     },
     {
       "id": "orbital-date-dial",
@@ -91,6 +93,34 @@
         "framer-motion",
         "lucide-react"
       ]
+    },
+    {
+      "id": "split-flap-display",
+      "slug": "split-flap-display",
+      "name": "SplitFlapDisplay",
+      "description": "Mechanical split-flap display with 3D folding digit animation, stacked flap deck depth, cylindrical chrome side hinges, and an optional brushed-aluminum housing backdrop.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "clock",
+        "3d",
+        "animation",
+        "retro",
+        "tactile"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1796283278571,
+      "lastRepoSyncAt": 1796283289595,
+      "path": "registry/components/split-flap-display",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
     },
     {
       "id": "editorial-poster-grid",
