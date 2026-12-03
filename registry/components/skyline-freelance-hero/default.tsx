@@ -15,7 +15,7 @@ const settings = {
   dashboardImageUrl:
     "https://miro.medium.com/v2/resize:fit:1400/1*LTNqM0iQkzBHQ4ryLz_3TQ.png",
   tiltAngle: 20,
-  theme: "light",
+  theme: "auto",
 };
 
 const VALID_THEMES: HeroThemeMode[] = ["auto", "light", "dark"];

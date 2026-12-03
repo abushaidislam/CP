@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T14:33:13.848Z",
+  "updatedAt": "2026-12-03T14:39:23.215Z",
   "totalComponents": 129,
   "components": [
     {
@@ -17,10 +17,10 @@
         "saas",
         "navbar"
       ],
-      "version": "v10",
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796308379518,
-      "lastRepoSyncAt": 1796308393388,
+      "updatedAt": 1796308749901,
+      "lastRepoSyncAt": 1796308762991,
       "path": "registry/components/skyline-freelance-hero",
       "files": [
         "component.tsx",
