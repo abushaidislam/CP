@@ -10,16 +10,16 @@
     "framer-motion",
     "animation",
     "badge",
-    "dark-mode"
+    "weather"
   ],
   "isBuiltIn": false,
   "createdAt": 1796278545570,
-  "updatedAt": 1796278545570,
-  "lastRepoSyncAt": 1796278545570,
+  "updatedAt": 1796280593875,
+  "lastRepoSyncAt": 1796280604759,
   "dependencies": [
     "framer-motion"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",
