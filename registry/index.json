@@ -1,6 +1,3576 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T06:33:44.924Z",
-  "totalComponents": 0,
-  "components": []
+  "updatedAt": "2026-12-03T06:38:35.980Z",
+  "totalComponents": 125,
+  "components": [
+    {
+      "id": "weather-mode-pill",
+      "slug": "weather-mode-pill",
+      "name": "WeatherModePill",
+      "description": "A tactile, beveled segmented weather mode pill switcher with a spring-gliding frosted circular puck, subtle atmospheric rim refraction, custom monoline weather icons, and full keyboard radiogroup accessibility.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "badge",
+        "dark-mode"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796278545570,
+      "lastRepoSyncAt": 1796278545570,
+      "path": "registry/components/weather-mode-pill",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "task-workspace-hero",
+      "slug": "task-workspace-hero",
+      "name": "TaskWorkspaceHero",
+      "description": "Minimalist SaaS productivity workspace hero with unified macOS-style folder cards, layered frosted glass note & reminder accents, elevated 2x2 brand icon tile, two-tone editorial typography, and an orchestrated modern first-load entrance animation.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796278529392,
+      "lastRepoSyncAt": 1796278542081,
+      "path": "registry/components/task-workspace-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "weather-mode-toggle",
+      "slug": "weather-mode-toggle",
+      "name": "WeatherModeToggle",
+      "description": "Tactile frosted-glass weather mode selector pill featuring an optical convex lens indicator that glides smoothly across Sunny, Snowy, Rainy, and Clear Night icon states with spring physics and full keyboard accessibility.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "gradient"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796278503261,
+      "lastRepoSyncAt": 1796278514050,
+      "path": "registry/components/weather-mode-toggle",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "number-wheel-switch",
+      "slug": "number-wheel-switch",
+      "name": "Number Wheel Switch",
+      "description": "Compact shadcn/ui Controls-slot numeric wheel input (h-9) with inline 3D cylindrical scroll animation, zero-layout-shift floating WheelPicker drum on click or vertical drag, dual-layer sharp center highlight window, and direct keyboard typing.",
+      "category": "Inputs",
+      "componentType": "UI",
+      "tags": [
+        "input",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "3d"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796236762855,
+      "lastRepoSyncAt": 1796236773796,
+      "path": "registry/components/number-wheel-switch",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "train-window-hero",
+      "slug": "train-window-hero",
+      "name": "TrainWindowHero",
+      "description": "Atmospheric SaaS hero section framed inside a vintage panoramic train carriage with a looping alpine video backdrop (plus automatic WebGL fallback), frosted glass navigation pill, and interactive waitlist capture form.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796236651984,
+      "lastRepoSyncAt": 1796236664005,
+      "path": "registry/components/train-window-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "kinetic-payments-hero",
+      "slug": "kinetic-payments-hero",
+      "name": "KineticPaymentsHero",
+      "description": "Editorial fintech hero featuring monumental display typography, recessed 3D capsule payment portals, floating currency and network token tiles with pointer parallax, an interactive paper-plane micro-interaction, and a floating pill navbar with waitlist capture.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796230344468,
+      "lastRepoSyncAt": 1796230355175,
+      "path": "registry/components/kinetic-payments-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "bill-workflow-showcase",
+      "slug": "bill-workflow-showcase",
+      "name": "BillWorkflowShowcase",
+      "description": "Interactive 3-card business bill management showcase featuring live invoice status, approval workflow controls, payment method switching, carousel navigation, and a 4-column KPI impact bar.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796229617619,
+      "lastRepoSyncAt": 1796229628548,
+      "path": "registry/components/bill-workflow-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "signal-hub-diagram",
+      "slug": "signal-hub-diagram",
+      "name": "SignalHubDiagram",
+      "description": "Symmetrical hub-and-spoke data integration diagram with vertical spotlight falloff, curved dashed SVG Bézier connectors, directional signal pulses, and interactive row focus.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796227538659,
+      "lastRepoSyncAt": 1796227548809,
+      "path": "registry/components/signal-hub-diagram",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metallic-metric-showcase",
+      "slug": "metallic-metric-showcase",
+      "name": "MetallicMetricShowcase",
+      "description": "Sculpted brushed-chrome financial milestone showcase card with 3D extruded metallic typography, radial-masked 60px architectural grid, smooth count-up transitions, and zero-rerender pointer-reactive studio lighting.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "gradient",
+        "3d"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796227522059,
+      "lastRepoSyncAt": 1796227532656,
+      "path": "registry/components/metallic-metric-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "collaborative-agency-hero",
+      "slug": "collaborative-agency-hero",
+      "name": "CollaborativeAgencyHero",
+      "description": "Editorial agency hero featuring a 4-stage live collaborative headline where multiplayer cursors style, format, annotate, and unite around design, development, branding, and collaboration.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796209832609,
+      "lastRepoSyncAt": 1796209844229,
+      "path": "registry/components/collaborative-agency-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "scatter-cluster",
+      "slug": "scatter-cluster",
+      "name": "ScatterCluster",
+      "description": "Scroll-scrubbed editorial card cluster that radially scatters seven tilted media and telemetry cards to reveal centered hero typography with critically damped Framer Motion springs.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796209820107,
+      "lastRepoSyncAt": 1796209831352,
+      "path": "registry/components/scatter-cluster",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "ink-wave-field",
+      "slug": "ink-wave-field",
+      "name": "InkWaveField",
+      "description": "Generative charcoal ink-filament ribbon wave rendered on a high-DPR HTML5 canvas with curl-noise tendrils, subtle breathing undulation, pointer deflection, and automatic light/dark ink adaptation.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "animation",
+        "gradient",
+        "canvas",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796208393164,
+      "lastRepoSyncAt": 1796208404221,
+      "path": "registry/components/ink-wave-field",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "editorial-blog-bento",
+      "slug": "editorial-blog-bento",
+      "name": "EditorialBlogBento",
+      "description": "Asymmetric Swiss-editorial blog showcase featuring a 1.4:1 featured bento layout, stepped bracket header divider, pointer-responsive procedural halftone dot-matrix cover art, and an accessible article reader modal.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796206980034,
+      "lastRepoSyncAt": 1796206992235,
+      "path": "registry/components/editorial-blog-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "voice-agent-hero-card",
+      "slug": "voice-agent-hero-card",
+      "name": "VoiceAgentHeroCard",
+      "description": "Editorial split-layout voice AI feature card with a soft-focus meadow backdrop, subtle binary matrix overlay, and an interactive glassmorphic incoming-call audio player with real Web Audio playback and WAV download.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796206634351,
+      "lastRepoSyncAt": 1796206646016,
+      "path": "registry/components/voice-agent-hero-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "card-spotlight",
+      "slug": "card-spotlight",
+      "name": "Card Spotlight",
+      "description": "Interactive spotlight card with a pointer-tracking radial mask and a GLSL 300 es WebGL2 dot-matrix reveal shader, featuring reduced-motion support and dark surface styling.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "spotlight"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796197962911,
+      "lastRepoSyncAt": 1796197973355,
+      "path": "registry/components/card-spotlight",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "spotlight-bento-grid",
+      "slug": "spotlight-bento-grid",
+      "name": "Spotlight Bento Grid",
+      "description": "Responsive asymmetric 5-card Bento grid matching the exact CardSpotlight aesthetic—2-column Bento on mobile and 6-column asymmetric Bento on tablet/desktop—with spring-smoothed cursor tracking, 1px specular border rim illumination, staggered entrance animations, and WebGL2 dot-matrix reveal shaders.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "spotlight"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796197944284,
+      "lastRepoSyncAt": 1796197954485,
+      "path": "registry/components/spotlight-bento-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "comp-1794668174105-ojojo",
+      "slug": "schedulecalendar",
+      "name": "Schedulecalendar",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796187111512,
+      "lastRepoSyncAt": 1796187121388,
+      "path": "registry/components/schedulecalendar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "matrix-chevron-button",
+      "slug": "matrix-chevron-button",
+      "name": "MatrixChevronButton",
+      "description": "Tactile CTA button in shadcn/ui monochrome zinc light/dark colors with a glossy expanding dot-matrix chevron pill and cascading left-to-right LED wave, plus optional lime, amber, cyan, and coral presets.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "hover",
+        "gradient"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796184310729,
+      "lastRepoSyncAt": 1796184320424,
+      "path": "registry/components/matrix-chevron-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "liquid-morph-text",
+      "slug": "liquid-morph-text",
+      "name": "LiquidMorphText",
+      "description": "Interactive liquid-ink typography that organically inflates and fuses letterforms with real-time metaball physics on cursor hover. Supports custom text, theme-aware styling, spring-damped trail inertia, and reduced-motion accessibility.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "framer-motion",
+        "animation",
+        "hover",
+        "gradient"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796149594054,
+      "lastRepoSyncAt": 1796149604109,
+      "path": "registry/components/liquid-morph-text",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "fluid-aura-stats",
+      "slug": "fluid-aura-stats",
+      "name": "FluidAuraStats",
+      "description": "Editorial 3-column stats grid with pointer-reactive WebGL fluid cloud hover auras, superscript metric typography, and smooth color-inverted transitions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "hover",
+        "gradient"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796148512140,
+      "lastRepoSyncAt": 1796148522728,
+      "path": "registry/components/fluid-aura-stats",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "editorial-article-grid",
+      "slug": "editorial-article-grid",
+      "name": "EditorialArticleGrid",
+      "description": "Architectural 3-column editorial article card grid with sharp hairline borders, lime-accented author attribution, dual-arrow hover micro-interactions, and adaptive light/dark theme support.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796148490386,
+      "lastRepoSyncAt": 1796148500966,
+      "path": "registry/components/editorial-article-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "logo-bento-grid",
+      "slug": "logo-bento-grid",
+      "name": "LogoBentoGrid",
+      "description": "Official shadcn-style 4x4 bento logo wall with automatic organic blur-flip shuffling and hover-triggered instant 3D blur-flip pair swapping across 12 hairline-framed cells surrounding a recessed diagonal-hatched statement panel.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796148465146,
+      "lastRepoSyncAt": 1796148477023,
+      "path": "registry/components/logo-bento-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "support-assistant-hero",
+      "slug": "support-assistant-hero",
+      "name": "SupportAssistantHero",
+      "description": "Editorial AI customer support hero section featuring staggered emerald-blur kinetic typography, a cursor-reactive floating 3D-styled robot mascot, live count-up metrics, a spring-animated floating pill navbar, and a continuous horizontal telemetry marquee.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796147099348,
+      "lastRepoSyncAt": 1796147111990,
+      "path": "registry/components/support-assistant-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "editorial-column-showcase",
+      "slug": "editorial-column-showcase",
+      "name": "Editorial Column Showcase",
+      "description": "Editorial 4-column interactive hero carousel with vertical clip-path hover reveals, concentric click ripple glow, zero-rerender pointer specular spotlight, frosted glassmorphic surfaces, circular next-story preview bubble, and pointer-tracking asterisk cursor.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796146048155,
+      "lastRepoSyncAt": 1796146058145,
+      "path": "registry/components/editorial-column-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "chromatic-sweep-text",
+      "slug": "chromatic-sweep-text",
+      "name": "ChromaticSweepText",
+      "description": "Editorial chromatic gradient-sweep text reveal that glides a cobalt-to-ink spectrum across staggered lines with two-tone headline hierarchy, click-to-replay, and reduced-motion support.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "gradient"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796103217019,
+      "lastRepoSyncAt": 1796103217019,
+      "path": "registry/components/chromatic-sweep-text",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "sales-trend-matrix",
+      "slug": "sales-trend-matrix",
+      "name": "SalesTrendMatrix",
+      "description": "Interactive pixel-matrix stacked bar chart for SaaS revenue analytics with Weekly/Monthly/Yearly timeframe switching, series isolation, keyboard scrubbing, and a smart-flipping crosshair tooltip.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "icons",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796100705290,
+      "lastRepoSyncAt": 1796100715140,
+      "path": "registry/components/sales-trend-matrix",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "biometric-vault-card",
+      "slug": "biometric-vault-card",
+      "name": "BiometricVaultCard",
+      "description": "An interactive security bento card featuring twin chamfered vault doors that part on hover or press to reveal a halftone dot-matrix bay, radial sonar pulse, and glowing biometric fingerprint medallion.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796100695817,
+      "lastRepoSyncAt": 1796100705867,
+      "path": "registry/components/biometric-vault-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "precision-arc-dial",
+      "slug": "precision-arc-dial",
+      "name": "PrecisionArcDial",
+      "description": "A hardware-inspired obsidian rotary arc dial featuring a stationary indigo-to-gold spectrum tick ring, inertial drag scrubbing, spring-driven vertical odometer digits, and optional synthesized mechanical detent audio.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "gradient",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796100546879,
+      "lastRepoSyncAt": 1796100555869,
+      "path": "registry/components/precision-arc-dial",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "segmented-progress-card",
+      "slug": "segmented-progress-card",
+      "name": "SegmentedProgressCard",
+      "description": "A minimalist monochrome goal-tracking card featuring a 33-segment progress bar, period-over-period trend pill, interactive pointer/keyboard scrubbing, and staggered entrance motion.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796100363756,
+      "lastRepoSyncAt": 1796100363756,
+      "path": "registry/components/segmented-progress-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1792733253358-dfj51",
+      "slug": "card-swap",
+      "name": "Card Swap",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "animation",
+        "3d",
+        "interactive",
+        "carousel",
+        "badge"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795971958807,
+      "lastRepoSyncAt": 1795971967616,
+      "path": "registry/components/card-swap",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "tactile-action-bar",
+      "slug": "tactile-action-bar",
+      "name": "TactileActionBar",
+      "description": "Tactile session action bar pairing an emerald glossy toggle switch with a crisp elevated white Invite button and a sculptural violet Join now CTA, featuring critically-damped Framer Motion spring physics and event-driven sheen feedback.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795968905776,
+      "lastRepoSyncAt": 1795968914261,
+      "path": "registry/components/tactile-action-bar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "obsidian-calligraphic-icon",
+      "slug": "obsidian-calligraphic-icon",
+      "name": "ObsidianCalligraphicIcon",
+      "description": "An animated anodized obsidian squircle app icon featuring sequential calligraphic brushstroke reveal, living ambient levitation, macOS dock bounce, and critically damped 3D pointer tilt.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "framer-motion",
+        "animation",
+        "gradient",
+        "3d"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795968558442,
+      "lastRepoSyncAt": 1795968567277,
+      "path": "registry/components/obsidian-calligraphic-icon",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "aurora-cta-footer",
+      "slug": "aurora-cta-footer",
+      "name": "AuroraCtaFooter",
+      "description": "A telehealth and SaaS closing CTA section paired with a floating frosted-glass footer over a soft pastel periwinkle-to-cyan aurora backdrop, featuring dual pill CTAs, an inline-validated newsletter form, a 12-spoke SVG starburst brand mark, and a 5-column responsive navigation grid.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795968324782,
+      "lastRepoSyncAt": 1795968336605,
+      "path": "registry/components/aurora-cta-footer",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1794925219975-ryx72",
+      "slug": "photo-box",
+      "name": "PhotoBox",
+      "description": "An interactive keepsake photo box with a frosted translucent sleeve, sliding Polaroid print tray, hover lift physics, and an accessible full-bleed print viewer modal.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795968294314,
+      "lastRepoSyncAt": 1795968302819,
+      "path": "registry/components/photo-box",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "luminous-split-button",
+      "slug": "luminous-split-button",
+      "name": "LuminousSplitButton",
+      "description": "Backlit electric-violet split action button featuring a specular gradient bezel, filled plus-squircle icon, translucent hairline divider, event-driven sheen sweep, and keyboard-accessible spring dropdown menu.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795968268301,
+      "lastRepoSyncAt": 1795968278041,
+      "path": "registry/components/luminous-split-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "kinetic-echo-text",
+      "slug": "kinetic-echo-text",
+      "name": "KineticEchoText",
+      "description": "Infinite telescopic kinetic typography effect that renders luminous Gaussian inner-glow glyph echoes expanding seamlessly from alternating corners at 60fps on HTML5 Canvas with zero external dependencies.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "animation",
+        "glow",
+        "canvas",
+        "kinetic"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795966616610,
+      "lastRepoSyncAt": 1795966628833,
+      "path": "registry/components/kinetic-echo-text",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "liquid-morph-footer",
+      "slug": "liquid-morph-footer",
+      "name": "Liquid Morph Footer",
+      "description": "Minimalist editorial footer block anchored by an interactive monumental LiquidMorphText brand wordmark with real-time Gaussian metaball hover physics, an inline-validated newsletter capsule, structured navigation columns, and theme-aware styling.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795965635100,
+      "lastRepoSyncAt": 1795965644535,
+      "path": "registry/components/liquid-morph-footer",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "isometric-brand-plinth",
+      "slug": "isometric-brand-plinth",
+      "name": "IsometricBrandPlinth",
+      "description": "Dual-theme 2:1 isometric floating brand plinth with real-time 4-tier vector ASCII fire burning on a machined obsidian cap, native light/dark ceramic-slate materials, and 60fps 360-degree rounded-square orbiting typography underneath.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795965598524,
+      "lastRepoSyncAt": 1795965610409,
+      "path": "registry/components/isometric-brand-plinth",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "liquid-home-button",
+      "slug": "liquid-home-button",
+      "name": "LiquidHomeButton",
+      "description": "Spatial liquid-glass pill button featuring a concentric chromatic dispersion prism ring, orbiting white-hot caustic light arcs, and brushed-silver Home iconography with tactile spring feedback.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "glow"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795965171476,
+      "lastRepoSyncAt": 1795965186901,
+      "path": "registry/components/liquid-home-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "tactile-media-transport",
+      "slug": "tactile-media-transport",
+      "name": "TactileMediaTransport",
+      "description": "Braun-inspired tactile 5-key mechanical media transport deck with sculpted concave brushed-aluminum keycaps, depressed under-bezel bounce glow, latching/momentary switch physics, keyboard roving focus, and synthesized Web Audio clicks.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "glow"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795965133426,
+      "lastRepoSyncAt": 1795965142104,
+      "path": "registry/components/tactile-media-transport",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "ascii-editorial-showcase",
+      "slug": "ascii-editorial-showcase",
+      "name": "AsciiEditorialShowcase",
+      "description": "CAD-inspired monochrome editorial app footer aligned to a 48rem bordered rail with diagonal striped divider, 2-to-4 column metadata grid, outlined architectural site title, light/dark semantic theming, and a live 2D cellular ASCII fire canvas along the bottom stage.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "block",
+        "tailwind",
+        "canvas",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795951543652,
+      "lastRepoSyncAt": 1795951553566,
+      "path": "registry/components/ascii-editorial-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "matrix-reveal-grid",
+      "slug": "matrix-reveal-grid",
+      "name": "MatrixRevealGrid",
+      "description": "Architectural 3-column integration showcase grid where hovering or focusing each card triggers a 60fps radial dot-matrix canvas wave, crossfading monochrome wireframe marks into full-color emblems with an optical lift and label reveal.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "shimmer",
+        "canvas"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795884959809,
+      "lastRepoSyncAt": 1795884968065,
+      "path": "registry/components/matrix-reveal-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "avatar-gender-toggle",
+      "slug": "avatar-gender-toggle",
+      "name": "AvatarGenderToggle",
+      "description": "An expressive vertical avatar toggle where an illustrated face slides between female and male states with morphing bangs, hair color crossfades, synchronized vertical-wipe labels, and subtle idle micro-animations.",
+      "category": "Forms",
+      "componentType": "UI",
+      "tags": [
+        "form",
+        "framer-motion",
+        "animation",
+        "interactive",
+        "badge"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795883974931,
+      "lastRepoSyncAt": 1795883989936,
+      "path": "registry/components/avatar-gender-toggle",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "pocket-assistant-cards",
+      "slug": "pocket-assistant-cards",
+      "name": "PocketAssistantCards",
+      "description": "An interactive 3-column stitched pocket deck with 9 swappable AI note cards, drag-to-pull spring physics, live recipe scalers & checklists, clickable trail map waypoints, essay structure highlighters, and optional Web Audio paper-slide SFX.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795878753965,
+      "lastRepoSyncAt": 1795878761582,
+      "path": "registry/components/pocket-assistant-cards",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "account-switcher-menu",
+      "slug": "account-switcher-menu",
+      "name": "AccountSwitcherMenu",
+      "description": "Interactive multi-account profile popover menu with smooth spring-animated hover highlights, instant account switching with animated radio selection, keyboard accessibility, and adaptive light/dark theming.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795877796302,
+      "lastRepoSyncAt": 1795877803821,
+      "path": "registry/components/account-switcher-menu",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "kinetic-poster-typography",
+      "slug": "kinetic-poster-typography",
+      "name": "KineticPosterTypography",
+      "description": "A full-screen Swiss kinetic typography hero section and poster block featuring a staggered slit-masked vertical word swap, dramatic 3D perspective X-axis cylinder flip, and effortless zero-config customization.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "3d"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795877482818,
+      "lastRepoSyncAt": 1795877489610,
+      "path": "registry/components/kinetic-poster-typography",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "social-sign-on-card",
+      "slug": "social-sign-on-card",
+      "name": "SocialSignOnCard",
+      "description": "Interactive Social Sign-On (SSO) feature card with staggered stepped OAuth provider conveyor tracks, a hover-illuminated cyan cloud core, and animated dotted circuit data pulses.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795876786666,
+      "lastRepoSyncAt": 1795880031301,
+      "path": "registry/components/social-sign-on-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "cloud-dashboard-shell",
+      "slug": "cloud-dashboard-shell",
+      "name": "CloudDashboardShell",
+      "description": "Pitch-black developer cloud dashboard shell with workspace and project switchers, F-shortcut navigation filtering, expandable route groups, and a contextual Agent drawer.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "block",
+        "radix",
+        "framer-motion",
+        "animation"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795875941115,
+      "lastRepoSyncAt": 1795875941201,
+      "path": "registry/components/cloud-dashboard-shell",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "@radix-ui/react-collapsible",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-popover",
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "api-keys-card",
+      "slug": "api-keys-card",
+      "name": "ApiKeysCard",
+      "description": "Dual-card authentication bento showcase stacking an interactive Social Sign-On hub (glowing cyan cloud core, stepped OAuth provider conveyor tracks, dotted packet traces) above the 3D-hinged API Keys & 3U server rack card.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795875869664,
+      "lastRepoSyncAt": 1795875869752,
+      "path": "registry/components/api-keys-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "kinetic-numeral",
+      "slug": "kinetic-numeral",
+      "name": "KineticNumeral",
+      "description": "A Swiss-modernist modular 3x8 kinetic numeral specimen where solid rectangular bars elastically stretch and swim across the grid to morph seamlessly between digits 0-9.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795874697762,
+      "lastRepoSyncAt": 1795874704901,
+      "path": "registry/components/kinetic-numeral",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "ascii-spotlight-error",
+      "slug": "ascii-spotlight-error",
+      "name": "AsciiSpotlightError",
+      "description": "Minimal monochrome error state featuring a 60fps cursor-tracking ASCII spotlight beam radiating from a central prism beacon with smooth angular damping and light/dark theme support.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "tailwind",
+        "shimmer",
+        "spotlight",
+        "canvas"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795600729575,
+      "lastRepoSyncAt": 1795600734604,
+      "path": "registry/components/ascii-spotlight-error",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "daily-ritual-checklist",
+      "slug": "daily-ritual-checklist",
+      "name": "DailyRitualChecklist",
+      "description": "Minimalist daily ritual and habit checklist with dashed rounded-square checkboxes, spring-animated ritual emblems, crisp dashed dividers, and an inline pill composer for adding new habits.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795589350023,
+      "lastRepoSyncAt": 1795589356666,
+      "path": "registry/components/daily-ritual-checklist",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "daily-routine-checklist",
+      "slug": "daily-routine-checklist",
+      "name": "DailyRoutineChecklist",
+      "description": "Minimalist daily habit and routine checklist with dashed SVG checkboxes that morph into signature filled icons on completion, dotted row dividers, and an inline add-item pill.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795589311184,
+      "lastRepoSyncAt": 1795589317448,
+      "path": "registry/components/daily-routine-checklist",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "abushaid-signature",
+      "slug": "abushaid-signature",
+      "name": "Abushaid Signature",
+      "description": "Physics-driven cursive fountain-pen signature animation with curvature-weighted 2/3 power law pacing, layered clip-path masking, spring-damped wrist tilt, dynamic 3D pen shadow, wet-ink sheen, and optional Web Audio API pen-on-paper sound.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "icons",
+        "animation",
+        "3d",
+        "abushaid"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795588095769,
+      "lastRepoSyncAt": 1795588100695,
+      "path": "registry/components/abushaid-signature",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "spotlight-qk-logo",
+      "slug": "spotlight-qk-logo",
+      "name": "Spotlight QK Logo",
+      "description": "An isometric 3D \"QK\" SVG logo with a cursor-tracking radial gradient spotlight, diagonal hatch top faces, springy press animation, and synthesized tactile click sound.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "framer-motion",
+        "animation",
+        "hover",
+        "spotlight"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795474408478,
+      "lastRepoSyncAt": 1795474413253,
+      "path": "registry/components/spotlight-qk-logo",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "comp-1795458623385-hiqbe",
+      "slug": "signature-image",
+      "name": "Signature image ..",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "interactive",
+        "button",
+        "accessible"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795459657674,
+      "lastRepoSyncAt": 1795459662878,
+      "path": "registry/components/signature-image",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "chrome-keycap-button",
+      "slug": "chrome-keycap-button",
+      "name": "ChromeKeycapButton",
+      "description": "Glassmorphic industrial chrome keycap button featuring an event-driven 360-degree bezel glow sweep on hover or click, translucent frosted glass depth, pointer-tracking refraction sheen, dynamic 5x7 SVG dot-matrix legend, live Spacebar actuation, and mechanical switch audio.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "hover",
+        "glow"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795441670631,
+      "lastRepoSyncAt": 1795441676740,
+      "path": "registry/components/chrome-keycap-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "project-workflow-tree",
+      "slug": "project-workflow-tree",
+      "name": "ProjectWorkflowTree",
+      "description": "Interactive client project workflow tree connecting onboarding, tasks, notes, draggable stacked subtasks, and assigned role cards with animated SVG flow connectors.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795335103144,
+      "lastRepoSyncAt": 1795335109638,
+      "path": "registry/components/project-workflow-tree",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "retainer-solution-showcase",
+      "slug": "retainer-solution-showcase",
+      "name": "RetainerSolutionShowcase",
+      "description": "An agency retainer solution showcase with an interactive PM-tool integration hub, animated SVG connector beams, and three pastel bento feature cards for usage transparency, task collaboration, and a client-facing portal.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795288487748,
+      "lastRepoSyncAt": 1795288495756,
+      "path": "registry/components/retainer-solution-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "pinned-roadmap-cards",
+      "slug": "pinned-roadmap-cards",
+      "name": "PinnedRoadmapCards",
+      "description": "An editorial vertical roadmap of zig-zag rotated polaroid-framed pastel cards with tactile paper grain, etched notebook ruled lines, 3D glossy pushpins with wobble physics, curved dashed SVG connectors, and an interactive checklist with live note pinning.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "glow"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795287631216,
+      "lastRepoSyncAt": 1795287636316,
+      "path": "registry/components/pinned-roadmap-cards",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "developer-profile-grid",
+      "slug": "developer-profile-grid",
+      "name": "DeveloperProfileGrid",
+      "description": "A responsive multi-card grid of layered dark developer availability profile cards with neon cradle trays, dedicated Follow buttons with inline follower counts, animated availability filtering, and hover lift motion.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795286049337,
+      "lastRepoSyncAt": 1795286053653,
+      "path": "registry/components/developer-profile-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "developer-profile-card",
+      "slug": "developer-profile-card",
+      "name": "DeveloperProfileCard",
+      "description": "A layered dark developer availability profile card cradled in a neon-lime status tray, featuring live availability pulse, clipboard copy feedback, and tactile Framer Motion hover lift.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795283159737,
+      "lastRepoSyncAt": 1795283164167,
+      "path": "registry/components/developer-profile-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "task-notification-stack",
+      "slug": "task-notification-stack",
+      "name": "TaskNotificationStack",
+      "description": "A tactile double-bezel stacked task notification widget with swipe-to-act gestures, hover stack fan-out, icon micro-animations, optional undo toast, and subtle Web Audio chimes.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795282818071,
+      "lastRepoSyncAt": 1795282823545,
+      "path": "registry/components/task-notification-stack",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1795086871704-ydhci",
+      "slug": "split-accordion",
+      "name": "Split Accordion",
+      "description": "A sleek, detaching accordion where the active item smoothly splits away from adjacent rows into an elevated rounded card while collapsed neighbors seamlessly re-merge.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "tailwind",
+        "framer-motion",
+        "animation",
+        "icons",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795281762012,
+      "lastRepoSyncAt": 1795281771990,
+      "path": "registry/components/split-accordion",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "clsx",
+        "tailwind-merge",
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "followers-trend-card",
+      "slug": "followers-trend-card",
+      "name": "FollowersTrendCard",
+      "description": "Interactive pastel analytics card visualizing follower growth with 31 scrubbable vertical bars, a decaying hover wake trail, spring-tracked floating tooltip pill, and staggered rolling KPI digits.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795280903993,
+      "lastRepoSyncAt": 1795280907133,
+      "path": "registry/components/followers-trend-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "workflow-integration-card",
+      "slug": "workflow-integration-card",
+      "name": "WorkflowIntegrationCard",
+      "description": "Tailored operations bento card featuring an interactive dot-grid workflow integration diagram with animated dashed connector pulses, crisp SVG app clusters, and a diagonal-hatched footer.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795280019106,
+      "lastRepoSyncAt": 1795280023381,
+      "path": "registry/components/workflow-integration-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "bento-brand-footer",
+      "slug": "bento-brand-footer",
+      "name": "Bento Brand Footer",
+      "description": "A modern SaaS bento-grid footer featuring a textured royal-blue gradient brand card, an interactive 3D glossy floating badge, dual navigation columns, an email newsletter capture form, and an oversized background wordmark.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795279606304,
+      "lastRepoSyncAt": 1795279616118,
+      "path": "registry/components/bento-brand-footer",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1795247514740-7ss4h",
+      "slug": "agency-bento-showcase",
+      "name": "Agency Bento Showcase",
+      "description": "A monochrome agency bento grid featuring a morphing brand logo, kinetic vertical typography marquee, layered social profile card, rotating procedural stardust orb, and an interactive Figma-style colla",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "gradient",
+        "bento"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795273460508,
+      "lastRepoSyncAt": 1795278351733,
+      "path": "registry/components/agency-bento-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "probe-button",
+      "slug": "probe-button",
+      "name": "Probe Button",
+      "description": "Test",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "probe",
+        "interactive",
+        "cta",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795271708877,
+      "lastRepoSyncAt": 1795271711399,
+      "path": "registry/components/probe-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "perspective-stack-gallery",
+      "slug": "perspective-stack-gallery",
+      "name": "Perspective Stack Gallery",
+      "description": "An interactive 3D perspective card stack gallery with receding depth geometry, tactile hover-peek previews, forward-tilting exit transitions, wheel and swipe navigation, and a vertical dot indicator rail.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "hover",
+        "glow"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795271695112,
+      "lastRepoSyncAt": 1795271699737,
+      "path": "registry/components/perspective-stack-gallery",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "comp-1795158023910-or7yk",
+      "slug": "built-to-scale",
+      "name": "BuiltToScale",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind",
+        "3d"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795271682919,
+      "lastRepoSyncAt": 1795271686670,
+      "path": "registry/components/built-to-scale",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "radial-dissolve-brand-card",
+      "slug": "radial-dissolve-brand-card",
+      "name": "Radial Dissolve Brand Card",
+      "description": "A Swiss-editorial brand identity bento card featuring a real-time 60fps radial dissolve shader that morphs an 8-spoke emblem across smooth, scanline halftone, and ASCII matrix states, paired with isometric mobile app icon and browser favicon mockups.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "glow"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795271669130,
+      "lastRepoSyncAt": 1795271672262,
+      "path": "registry/components/radial-dissolve-brand-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1795198052646-cc84b",
+      "slug": "networking-card",
+      "name": "NetworkingCard",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "tailwind",
+        "hover",
+        "spotlight",
+        "canvas"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795200050427,
+      "lastRepoSyncAt": 1795200054589,
+      "path": "registry/components/networking-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1795198904500-i870q",
+      "slug": "lenticular-glyph",
+      "name": "Lenticular Glyph",
+      "description": "",
+      "category": "Custom",
+      "componentType": "Icon",
+      "tags": [
+        "icon",
+        "tailwind",
+        "hover",
+        "canvas",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795198947899,
+      "lastRepoSyncAt": 1795198952305,
+      "path": "registry/components/lenticular-glyph",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1795191221625-1myv8",
+      "slug": "iridescent-orb",
+      "name": "IridescentOrb",
+      "description": "A WebGL-powered 3D iridescent caustic ribbon orb with Fresnel rim dispersion, pointer-reactive field tilt, and state-driven AI presence animations.",
+      "category": "Custom",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "animation",
+        "glow",
+        "gradient",
+        "3d"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795191980472,
+      "lastRepoSyncAt": 1795191985025,
+      "path": "registry/components/iridescent-orb",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1795151952242-4ag6g",
+      "slug": "reactive-gradient-character",
+      "name": "Reactive Gradient Character",
+      "description": "An expressive metallic-gradient character stage with 9-second kinetic typography, depth-of-field camera pans, blinking eye choreography, and zero-rerender cursor tracking.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "glow",
+        "gradient",
+        "parallax"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795152489754,
+      "lastRepoSyncAt": 1795152492800,
+      "path": "registry/components/reactive-gradient-character",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1795152376378-295ap",
+      "slug": "code-singularity",
+      "name": "CodeSingularity",
+      "description": "GPU-accelerated WebGL black hole shader that pulls curved 3D streams of monospace source code through spaghettification, a 360-degree radial warp tunnel, and a swirling plasma event horizon.",
+      "category": "Custom",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "parallax",
+        "3d",
+        "interactive",
+        "analytics"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795152397919,
+      "lastRepoSyncAt": 1795152400982,
+      "path": "registry/components/code-singularity",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794635799526-1ellv",
+      "slug": "retro-hardware-handheld-clock",
+      "name": "Retro Hardware Handheld Clock",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "retro",
+        "hardware",
+        "handheld",
+        "clock"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795100773965,
+      "lastRepoSyncAt": 1795100786801,
+      "path": "registry/components/retro-hardware-handheld-clock",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1795089925039-noo1w",
+      "slug": "thermal-receipt",
+      "name": "ThermalReceipt",
+      "description": "An interactive thermal receipt printer card that feeds order line items one by one with live print progress, serrated tear edges, a scan-to-pay QR reveal, and a tactile tear-off reset.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "interactive",
+        "badge"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795090685233,
+      "lastRepoSyncAt": 1795090696235,
+      "path": "registry/components/thermal-receipt",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1795087680744-pfft4",
+      "slug": "brand-profile-card",
+      "name": "Brand Profile Card",
+      "description": "A sleek social brand profile card with an atmospheric mesh-gradient banner, overlapping emblem avatar, social links, and an animated Follow button with live follower count updates.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind",
+        "gradient"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795087951250,
+      "lastRepoSyncAt": 1795087962490,
+      "path": "registry/components/brand-profile-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "comp-1795072783869-qjna8",
+      "slug": "card-shuffle-deck",
+      "name": "CardShuffleDeck",
+      "description": "An interactive fanned card deck that continuously flings the front card out to the bottom-left and tucks it smoothly behind the stack, with click, drag-to-flick, and keyboard navigation.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795085055153,
+      "lastRepoSyncAt": 1795085064718,
+      "path": "registry/components/card-shuffle-deck",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "comp-1795077612417-mgl7x",
+      "slug": "frequency-selector",
+      "name": "Frequency Selector",
+      "description": "A compact pill-shaped recurrence selector that morphs into an inline segmented picker with blur-dissolve transitions and an expandable weekday row when Weekly is chosen.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover",
+        "badge"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795077776767,
+      "lastRepoSyncAt": 1795077786586,
+      "path": "registry/components/frequency-selector",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1795005545986-6n5cr",
+      "slug": "aurora-search-bar",
+      "name": "Aurora Search Bar",
+      "description": "An expandable circular-to-pill search bar with critically-damped spring morphing and an iridescent bottom-edge aurora shimmer.",
+      "category": "Custom",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "shimmer"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795076861413,
+      "lastRepoSyncAt": 1795076870964,
+      "path": "registry/components/aurora-search-bar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1795071437892-ej5ud",
+      "slug": "case-study-carousel",
+      "name": "Case Study Carousel",
+      "description": "A multi-card depth carousel for SaaS and agency case studies powered by Framer Motion spring transitions, peeking side cards, swipe gestures, and KPI metrics.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "gradient",
+        "glassmorphism",
+        "carousel"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795071957163,
+      "lastRepoSyncAt": 1795071968917,
+      "path": "registry/components/case-study-carousel",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1795070872332-xpn9o",
+      "slug": "service-category-grid",
+      "name": "ServiceCategoryGrid",
+      "description": "A pastel-accented 2x2 service category card grid with capability pill tags, crisp white action footers, and reduced-motion-aware hover transitions.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover",
+        "glow"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1795071225001,
+      "lastRepoSyncAt": 1795071235622,
+      "path": "registry/components/service-category-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794989377194-vo0t2",
+      "slug": "creative-grid-poster",
+      "name": "CreativeGridPoster",
+      "description": "An interactive 13x14 Swiss-grid editorial quote poster combining staggered typography, 17 vector artifact tiles, and hover museum-label captions.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "hover",
+        "gradient",
+        "glassmorphism"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794994109822,
+      "lastRepoSyncAt": 1794994120980,
+      "path": "registry/components/creative-grid-poster",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794990574287-6zazx",
+      "slug": "text-scroll-reveal",
+      "name": "TextScrollReveal",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "accessible",
+        "text",
+        "scroll"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794991657697,
+      "lastRepoSyncAt": 1794991668883,
+      "path": "registry/components/text-scroll-reveal",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794984337235-ww84y",
+      "slug": "sticky-services-stack",
+      "name": "StickyServicesStack",
+      "description": "An editorial scroll-stacking services section with oversized index numerals, animated motion preview cards, and scroll-linked depth dimming as each layer pins.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "hover",
+        "gradient",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794985587522,
+      "lastRepoSyncAt": 1794985596945,
+      "path": "registry/components/sticky-services-stack",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794935044468-dg8nw",
+      "slug": "isometric-ranking-stack",
+      "name": "IsometricRankingStack",
+      "description": "Interactive isometric 4-tier AI visibility cube stack with cumulative layer shading, floating prompt/answer cards, and spring-tracked step callouts.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794936097649,
+      "lastRepoSyncAt": 1794936109089,
+      "path": "registry/components/isometric-ranking-stack",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "comp-1794933862605-fmpfy",
+      "slug": "ai-search-hero",
+      "name": "AiSearchHero",
+      "description": "SaaS hero section with inline AI platform squircle badges, staggered blur-to-sharp text reveal, and a top-lit gradient primary CTA.",
+      "category": "Custom",
+      "componentType": "Block",
+      "tags": [
+        "block",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794934914168,
+      "lastRepoSyncAt": 1794935062388,
+      "path": "registry/components/ai-search-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794928690536-i4n5g",
+      "slug": "spatial-card-carousel",
+      "name": "SpatialCardCarousel",
+      "description": "A 3D orbital card showcase that keeps one editorial card centered in crisp focus while surrounding satellite cards drift across layered Z-depths, supporting light/dark themes, pointer tilt, and keyboa",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "glow",
+        "3d",
+        "card",
+        "hero"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794929302919,
+      "lastRepoSyncAt": 1794929312022,
+      "path": "registry/components/spatial-card-carousel",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794928292961-lnv9u",
+      "slug": "legal-bento-showcase",
+      "name": "LegalBentoShowcase",
+      "description": "Asymmetric 5-card editorial bento showcase for AI legal and compliance research platforms, featuring an interactive document-action stack, staggered category grid, and natural-language download comman",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "bento",
+        "interactive",
+        "card"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794928473522,
+      "lastRepoSyncAt": 1794928483637,
+      "path": "registry/components/legal-bento-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794923856828-2l2cs",
+      "slug": "pill-pagination",
+      "name": "PillPagination",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover",
+        "badge"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794927178528,
+      "lastRepoSyncAt": 1794927187467,
+      "path": "registry/components/pill-pagination",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794914807480-pm3um",
+      "slug": "leather-wallet-widget",
+      "name": "LeatherWalletWidget",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "interactive",
+        "badge",
+        "card",
+        "accessible"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794915670444,
+      "lastRepoSyncAt": 1794915679452,
+      "path": "registry/components/leather-wallet-widget",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794911670084-bxw3x",
+      "slug": "alarm-wighht",
+      "name": "AlarmWighht",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "hover",
+        "badge",
+        "card"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794913072109,
+      "lastRepoSyncAt": 1794913081661,
+      "path": "registry/components/alarm-wighht",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794888607294-l6uu5",
+      "slug": "thermaldialwidget",
+      "name": "Thermaldialwidget",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "icons",
+        "animation",
+        "glow",
+        "gradient"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794912633039,
+      "lastRepoSyncAt": 1794912643137,
+      "path": "registry/components/thermaldialwidget",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1794818189282-2mauz",
+      "slug": "unlimiteddesignhero",
+      "name": "Unlimiteddesignhero",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "canvas",
+        "badge",
+        "button",
+        "svg",
+        "unlimiteddesignhero"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794834850194,
+      "lastRepoSyncAt": 1794834863194,
+      "path": "registry/components/unlimiteddesignhero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794745474910-4muv7",
+      "slug": "fontdownloadcard",
+      "name": "Fontdownloadcard",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "form",
+        "badge",
+        "card"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794752922464,
+      "lastRepoSyncAt": 1794752954368,
+      "path": "registry/components/fontdownloadcard",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794725302138-x0bba",
+      "slug": "bookacallbutton",
+      "name": "Bookacallbutton",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "hover",
+        "gradient",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794727448637,
+      "lastRepoSyncAt": 1794727460825,
+      "path": "registry/components/bookacallbutton",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794664896917-5l7qr",
+      "slug": "emotionwheel",
+      "name": "Emotionwheel",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "hover",
+        "svg",
+        "emotionwheel"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794725172405,
+      "lastRepoSyncAt": 1794725292800,
+      "path": "registry/components/emotionwheel",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "comp-1794724237735-0pr8y",
+      "slug": "peak-chart",
+      "name": "PeakChart",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "hover",
+        "glow",
+        "canvas",
+        "dropdown"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794724244304,
+      "lastRepoSyncAt": 1794724395624,
+      "path": "registry/components/peak-chart",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794673524638-yody2",
+      "slug": "floatingtoolbar",
+      "name": "Floatingtoolbar",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "interactive",
+        "dropdown",
+        "form"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794674134550,
+      "lastRepoSyncAt": 1794678641680,
+      "path": "registry/components/floatingtoolbar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794667946115-uzl1i",
+      "slug": "segmentedmodetoggle",
+      "name": "Segmentedmodetoggle",
+      "description": "",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "animation",
+        "hover",
+        "interactive",
+        "badge"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794668114655,
+      "lastRepoSyncAt": 1794678918558,
+      "path": "registry/components/segmentedmodetoggle",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1792523276168-z7cvi",
+      "slug": "value",
+      "name": "Value",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover",
+        "glow"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794666731864,
+      "lastRepoSyncAt": 1794678849696,
+      "path": "registry/components/value",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794633759466-efzax",
+      "slug": "fmradiotuner",
+      "name": "Fmradiotuner",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "interactive",
+        "badge",
+        "accessible",
+        "svg"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794634754434,
+      "lastRepoSyncAt": 1794678949691,
+      "path": "registry/components/fmradiotuner",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794626474629-cy0xn",
+      "slug": "swimmingpoolwidget",
+      "name": "Swimmingpoolwidget",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "animation",
+        "hover",
+        "interactive",
+        "carousel"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794630292381,
+      "lastRepoSyncAt": 1794678952161,
+      "path": "registry/components/swimmingpoolwidget",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794546412282-yetcc",
+      "slug": "bento-gird",
+      "name": "Bento Gird",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "glow",
+        "gradient",
+        "bento",
+        "badge",
+        "card"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794597450398,
+      "lastRepoSyncAt": 1794678960784,
+      "path": "registry/components/bento-gird",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1793992621538-is3my",
+      "slug": "b-ento",
+      "name": "bENTO",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "animation",
+        "hover",
+        "glow",
+        "gradient",
+        "bento"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794568755188,
+      "lastRepoSyncAt": 1794678956430,
+      "path": "registry/components/b-ento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794548767132-o1uzb",
+      "slug": "flex-fit-brand-showcase-bento-grid-layout",
+      "name": "FlexFit Brand Showcase Bento Grid layout",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "bento",
+        "button",
+        "responsive",
+        "accessible",
+        "svg"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794564626210,
+      "lastRepoSyncAt": 1794678963972,
+      "path": "registry/components/flex-fit-brand-showcase-bento-grid-layout",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794303148718-az41d",
+      "slug": "multi-on-dock",
+      "name": "MultiOnDock",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "interactive",
+        "badge"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794307285226,
+      "lastRepoSyncAt": 1794678990433,
+      "path": "registry/components/multi-on-dock",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794059967767-p8sj7",
+      "slug": "mega-menu",
+      "name": "Mega menu",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "hover",
+        "canvas",
+        "dropdown"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794064126760,
+      "lastRepoSyncAt": 1794678967909,
+      "path": "registry/components/mega-menu",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1794052524543-39225",
+      "slug": "interactive-logo-grid",
+      "name": "InteractiveLogoGrid",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "accessible",
+        "svg",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1794053952246,
+      "lastRepoSyncAt": 1794678987563,
+      "path": "registry/components/interactive-logo-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1793543805011-tg93i",
+      "slug": "diff-slipt-icon",
+      "name": "Diff slipt icon",
+      "description": "",
+      "category": "Custom",
+      "componentType": "Icon",
+      "tags": [
+        "icon",
+        "framer-motion",
+        "animation",
+        "interactive",
+        "button"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1793545398910,
+      "lastRepoSyncAt": 1794678976257,
+      "path": "registry/components/diff-slipt-icon",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1793339550529-xn3n1",
+      "slug": "open-new-page",
+      "name": "Open New page",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "animation",
+        "tailwind",
+        "interactive",
+        "open",
+        "page"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1793525937887,
+      "lastRepoSyncAt": 1794678972818,
+      "path": "registry/components/open-new-page",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1793435462316-79g3w",
+      "slug": "praxd",
+      "name": "praxd",
+      "description": "Llogo",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "animation",
+        "tailwind",
+        "hover",
+        "glow",
+        "gradient"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1793456829841,
+      "lastRepoSyncAt": 1794678869031,
+      "path": "registry/components/praxd",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1793104962588-cmj9k",
+      "slug": "framer-motion-morph",
+      "name": "Framer Motion Morph",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1793110115803,
+      "lastRepoSyncAt": 1794678861106,
+      "path": "registry/components/framer-motion-morph",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "comp-1792853279780-z7w6h",
+      "slug": "div-switch",
+      "name": "Div Switch",
+      "description": "",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "hover",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1793101738221,
+      "lastRepoSyncAt": 1794678857543,
+      "path": "registry/components/div-switch",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1792854346645-lz961",
+      "slug": "binto-1-3",
+      "name": "Binto 1*3",
+      "description": "",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "hover",
+        "gradient"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1792854754899,
+      "lastRepoSyncAt": 1794678857543,
+      "path": "registry/components/binto-1-3",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1792566184875-b6d4f",
+      "slug": "verified-vadge",
+      "name": "Verified Vadge",
+      "description": "",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "tailwind",
+        "accessible",
+        "svg",
+        "verified"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1792678771756,
+      "lastRepoSyncAt": 1794678853148,
+      "path": "registry/components/verified-vadge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "comp-1792522646826-3xyfx",
+      "slug": "career-hero",
+      "name": "Career Hero",
+      "description": "",
+      "category": "Custom",
+      "componentType": "Block",
+      "tags": [
+        "block",
+        "tailwind",
+        "animation",
+        "interactive",
+        "hero"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1792523167172,
+      "lastRepoSyncAt": 1794678846406,
+      "path": "registry/components/career-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "isBuiltIn": true,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "isBuiltIn": true,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "isBuiltIn": true,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "isBuiltIn": true,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "isBuiltIn": true,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/spotlight-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    }
+  ]
 }

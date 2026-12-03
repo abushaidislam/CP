@@ -576,8 +576,11 @@ export class ComponentRegistryService {
       const raw = await fs.readFile(indexPath, "utf-8");
       const parsed = JSON.parse(raw) as { components?: RepoIndexEntry[] };
       return Array.isArray(parsed.components) ? parsed.components : [];
-    } catch {
-      return [];
+    } catch (err: unknown) {
+      if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
+        return [];
+      }
+      throw err;
     }
   }
 
