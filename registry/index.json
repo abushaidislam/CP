@@ -1,8 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T06:15:42.498Z",
-  "totalComponents": 123,
+  "updatedAt": "2026-12-03T06:15:45.669Z",
+  "totalComponents": 125,
   "components": [
+    {
+      "id": "weather-mode-pill",
+      "slug": "weather-mode-pill",
+      "name": "WeatherModePill",
+      "description": "A tactile, beveled segmented weather mode pill switcher with a spring-gliding frosted circular puck, subtle atmospheric rim refraction, custom monoline weather icons, and full keyboard radiogroup accessibility.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796278545570,
+      "lastRepoSyncAt": 1796278545570,
+      "path": "registry/components/weather-mode-pill",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "task-workspace-hero",
       "slug": "task-workspace-hero",
@@ -16,13 +35,32 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "weather-mode-toggle",
+      "slug": "weather-mode-toggle",
+      "name": "WeatherModeToggle",
+      "description": "Tactile frosted-glass weather mode selector pill featuring an optical convex lens indicator that glides smoothly across Sunny, Snowy, Rainy, and Clear Night icon states with spring physics and full keyboard accessibility.",
+      "category": "Widgets",
+      "isBuiltIn": false,
+      "updatedAt": 1796278503261,
+      "lastRepoSyncAt": 1796278514050,
+      "path": "registry/components/weather-mode-toggle",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "clsx",
+        "tailwind-merge"
       ]
     },
     {
