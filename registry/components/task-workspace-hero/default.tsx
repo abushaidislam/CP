@@ -8,7 +8,6 @@ const settings = {
   headlinePrimary: "Think, plan, and track",
   headlineSecondary: "all in one place",
   ctaLabel: "Get free demo",
-  interactiveParallax: true,
   theme: "auto",
 };
 
@@ -31,7 +30,6 @@ export default function TaskWorkspaceHeroDemo(
         headlinePrimary={config.headlinePrimary}
         headlineSecondary={config.headlineSecondary}
         ctaLabel={config.ctaLabel}
-        interactiveParallax={Boolean(config.interactiveParallax)}
         theme={resolvedTheme}
       />
     </div>
