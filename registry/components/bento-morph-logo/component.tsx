@@ -1,410 +1,496 @@
 'use client';
 
 import * as React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  type MotionValue,
+} from 'framer-motion';
 
 function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(' ');
 }
 
-export type BentoMorphLogoVariant = 'morph' | 'pulse' | 'assemble' | 'interactive';
+export type BentoMorphLogoTrigger = 'hover' | 'loop' | 'pulse';
 export type BentoMorphLogoTheme = 'auto' | 'light' | 'dark';
 
 export interface BentoMorphLogoProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** Overall square size of the logo in pixels. */
+  /** Overall square size of the logo mark in pixels (24 to 240). */
   size?: number;
-  /** Animation choreography mode. */
-  variant?: BentoMorphLogoVariant;
-  /** Playback speed multiplier (0.25 to 3). */
-  speed?: number;
+  /** Motion mode: 'hover' (morphs into block monogram on hover), 'loop' (alternates bento mark and monogram), or 'pulse' (60fps continuous orbital wave). */
+  trigger?: BentoMorphLogoTrigger;
   /** Color theme mode. Defaults to 'auto' to follow site light/dark mode. */
   theme?: BentoMorphLogoTheme;
-  /** Wraps the logo mark in an official shadcn-style architectural tile frame. */
+  /** Playback speed multiplier (0.5 to 2). */
+  speed?: number;
+  /** Wraps the logo mark in a machined shadcn/ui architectural icon tile. */
   showFrame?: boolean;
-  /** Pauses autonomous animation loops. */
-  paused?: boolean;
-  /** Enables hover illumination and click-to-morph interaction. */
-  interactive?: boolean;
-  /** Accessible label describing the logo mark. */
+  /** Optional brand wordmark rendered beside the icon mark for navbar/header lockups. */
+  brandName?: string;
+  /** Accessible label describing the logo. */
   ariaLabel?: string;
-  /** Callback fired whenever the morph layout step changes. */
-  onStepChange?: (stepIndex: number) => void;
+  /** Callback fired whenever the monogram morphed state toggles. */
+  onMorphChange?: (isMonogram: boolean) => void;
 }
 
-interface TileSlot {
-  col: number;
-  row: number;
-  colSpan: number;
-  rowSpan: number;
+interface TileBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  r: readonly [number, number, number, number]; // TL, TR, BR, BL
 }
 
-/**
- * Collision-free 5-tile permutations on a 3x2 grid (4 unit tiles + 1 double-cell hero pill).
- * Tile index order in Home state (0): 0=TL, 1=TM, 2=BL, 3=BM, 4=R.
- */
-const MORPH_STATES: ReadonlyArray<ReadonlyArray<TileSlot>> = [
-  // State 0: Home (1:1 reference mark — right vertical pill)
-  [
-    { col: 0, row: 0, colSpan: 1, rowSpan: 1 },
-    { col: 1, row: 0, colSpan: 1, rowSpan: 1 },
-    { col: 0, row: 1, colSpan: 1, rowSpan: 1 },
-    { col: 1, row: 1, colSpan: 1, rowSpan: 1 },
-    { col: 2, row: 0, colSpan: 1, rowSpan: 2 },
-  ],
-  // State 1: Top-right horizontal pill
-  [
-    { col: 0, row: 0, colSpan: 1, rowSpan: 1 },
-    { col: 1, row: 0, colSpan: 2, rowSpan: 1 },
-    { col: 0, row: 1, colSpan: 1, rowSpan: 1 },
-    { col: 1, row: 1, colSpan: 1, rowSpan: 1 },
-    { col: 2, row: 1, colSpan: 1, rowSpan: 1 },
-  ],
-  // State 2: Center vertical spine
-  [
-    { col: 0, row: 0, colSpan: 1, rowSpan: 1 },
-    { col: 1, row: 0, colSpan: 1, rowSpan: 2 },
-    { col: 0, row: 1, colSpan: 1, rowSpan: 1 },
-    { col: 2, row: 1, colSpan: 1, rowSpan: 1 },
-    { col: 2, row: 0, colSpan: 1, rowSpan: 1 },
-  ],
-  // State 3: Bottom-left horizontal pill
-  [
-    { col: 0, row: 0, colSpan: 1, rowSpan: 1 },
-    { col: 1, row: 0, colSpan: 1, rowSpan: 1 },
-    { col: 0, row: 1, colSpan: 2, rowSpan: 1 },
-    { col: 2, row: 1, colSpan: 1, rowSpan: 1 },
-    { col: 2, row: 0, colSpan: 1, rowSpan: 1 },
-  ],
-  // State 4: Left vertical spine (mirror of Home)
-  [
-    { col: 0, row: 0, colSpan: 1, rowSpan: 2 },
-    { col: 1, row: 0, colSpan: 1, rowSpan: 1 },
-    { col: 1, row: 1, colSpan: 1, rowSpan: 1 },
-    { col: 2, row: 1, colSpan: 1, rowSpan: 1 },
-    { col: 2, row: 0, colSpan: 1, rowSpan: 1 },
-  ],
-];
-
-// Measured clockwise luminance order from reference recording:
-// R (4) -> BM (3) -> BL (2) -> TL (0) -> TM (1)
-const PULSE_ORDER: ReadonlyArray<number> = [4, 3, 2, 0, 1];
-
-// Measured 1:1 proportions from 135x135 reference logo:
+// Measured 1:1 proportions from 135x135 reference bento mark:
 // Cols: 41 + 6 + 41 + 6 + 41 = 135; Rows: 64.5 + 6 + 64.5 = 135
 const GRID_TOTAL = 135;
-const COL_W = 41;
-const ROW_H = 64.5;
-const GAP = 6;
-const OUTER_RADIUS_RATIO = 15 / GRID_TOTAL;
-const INNER_RADIUS_RATIO = 5 / GRID_TOTAL;
 
-function getTileGeometry(slot: TileSlot, markSize: number) {
-  const scale = markSize / GRID_TOTAL;
-  const x = slot.col * (COL_W + GAP) * scale;
-  const y = slot.row * (ROW_H + GAP) * scale;
-  const width = (slot.colSpan * COL_W + (slot.colSpan - 1) * GAP) * scale;
-  const height = (slot.rowSpan * ROW_H + (slot.rowSpan - 1) * GAP) * scale;
+const HOME_TILES: ReadonlyArray<TileBox> = [
+  { x: 0, y: 0, w: 41, h: 64.5, r: [15, 5, 5, 5] }, // 0: Top-Left
+  { x: 47, y: 0, w: 41, h: 64.5, r: [5, 5, 5, 5] }, // 1: Top-Mid
+  { x: 0, y: 70.5, w: 41, h: 64.5, r: [5, 5, 5, 15] }, // 2: Bottom-Left
+  { x: 47, y: 70.5, w: 41, h: 64.5, r: [5, 5, 5, 5] }, // 3: Bottom-Mid
+  { x: 94, y: 0, w: 41, h: 135, r: [5, 15, 15, 5] }, // 4: Right Hero Pill
+];
 
-  const outerR = Math.max(4, markSize * OUTER_RADIUS_RATIO);
-  const innerR = Math.max(2, markSize * INNER_RADIUS_RATIO);
+// Block-wise geometric monogram formed from the exact same 5 tiles inside 135x135:
+// Tiles 0, 1, 2 -> modular letter C (spine + top bar + bottom bar)
+// Tiles 3, 4 -> modular letter P (stem + hollow rounded bowl with true transparent counter)
+const MONOGRAM_TILES: ReadonlyArray<TileBox> = [
+  { x: 4, y: 18, w: 18, h: 99, r: [10, 3, 3, 10] }, // 0: C left spine
+  { x: 26, y: 18, w: 35, h: 18, r: [3, 8, 3, 3] }, // 1: C top arm
+  { x: 26, y: 99, w: 35, h: 18, r: [3, 3, 8, 3] }, // 2: C bottom arm
+  { x: 74, y: 18, w: 18, h: 99, r: [6, 3, 3, 6] }, // 3: P vertical stem
+  { x: 96, y: 18, w: 35, h: 58, r: [3, 26, 26, 3] }, // 4: P hollow bowl
+];
 
-  const touchesLeft = slot.col === 0;
-  const touchesRight = slot.col + slot.colSpan === 3;
-  const touchesTop = slot.row === 0;
-  const touchesBottom = slot.row + slot.rowSpan === 2;
+// Clockwise phase order for 60fps continuous orbital wave:
+// R(4) -> BM(3) -> BL(2) -> TL(0) -> TM(1)
+const TILE_PHASE_ORDER: ReadonlyArray<number> = [3, 4, 2, 1, 0];
 
-  return {
-    x,
-    y,
-    width,
-    height,
-    borderTopLeftRadius: touchesLeft && touchesTop ? outerR : innerR,
-    borderTopRightRadius: touchesRight && touchesTop ? outerR : innerR,
-    borderBottomRightRadius: touchesRight && touchesBottom ? outerR : innerR,
-    borderBottomLeftRadius: touchesLeft && touchesBottom ? outerR : innerR,
-  };
+interface ThemeClassSet {
+  rest: string;
+  restAlt: string;
+  peakBg: string;
+  peakBorder: string;
+  tileRing: string;
+  frame: string;
+  text: string;
+  focusRing: string;
+  sheenBg: string;
 }
 
-const THEME_TOKENS: Record<BentoMorphLogoTheme, string> = {
-  auto: [
-    '[--bml-rest:#e4e4e7]',
-    '[--bml-peak:#09090b]',
-    '[--bml-rim:rgba(9,9,11,0.06)]',
-    '[--bml-frame-bg:#ffffff]',
-    '[--bml-frame-border:#e4e4e7]',
-    '[--bml-frame-sheen:rgba(9,9,11,0.03)]',
-    'dark:[--bml-rest:#403e46]',
-    'dark:[--bml-peak:#fafafa]',
-    'dark:[--bml-rim:rgba(255,255,255,0.08)]',
-    'dark:[--bml-frame-bg:#09090b]',
-    'dark:[--bml-frame-border:#27272a]',
-    'dark:[--bml-frame-sheen:rgba(255,255,255,0.06)]',
-  ].join(' '),
-  light: [
-    '[--bml-rest:#e4e4e7]',
-    '[--bml-peak:#09090b]',
-    '[--bml-rim:rgba(9,9,11,0.06)]',
-    '[--bml-frame-bg:#ffffff]',
-    '[--bml-frame-border:#e4e4e7]',
-    '[--bml-frame-sheen:rgba(9,9,11,0.03)]',
-  ].join(' '),
-  dark: [
-    '[--bml-rest:#403e46]',
-    '[--bml-peak:#fafafa]',
-    '[--bml-rim:rgba(255,255,255,0.08)]',
-    '[--bml-frame-bg:#09090b]',
-    '[--bml-frame-border:#27272a]',
-    '[--bml-frame-sheen:rgba(255,255,255,0.06)]',
-  ].join(' '),
+const THEME_CLASSES: Record<BentoMorphLogoTheme, ThemeClassSet> = {
+  auto: {
+    rest: 'bg-zinc-300 dark:bg-zinc-700',
+    restAlt: 'bg-zinc-400 dark:bg-zinc-600',
+    peakBg: 'bg-zinc-950 dark:bg-zinc-50',
+    peakBorder: 'border-zinc-950 dark:border-zinc-50',
+    tileRing: 'ring-1 ring-inset ring-zinc-950/5 dark:ring-white/10',
+    frame: 'border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950',
+    text: 'text-zinc-950 dark:text-zinc-50',
+    focusRing: 'focus-visible:ring-zinc-950/25 dark:focus-visible:ring-zinc-50/30',
+    sheenBg: 'from-transparent via-white/35 to-transparent dark:via-white/25',
+  },
+  light: {
+    rest: 'bg-zinc-300',
+    restAlt: 'bg-zinc-400',
+    peakBg: 'bg-zinc-950',
+    peakBorder: 'border-zinc-950',
+    tileRing: 'ring-1 ring-inset ring-zinc-950/5',
+    frame: 'border border-zinc-200 bg-white shadow-sm',
+    text: 'text-zinc-950',
+    focusRing: 'focus-visible:ring-zinc-950/25',
+    sheenBg: 'from-transparent via-white/35 to-transparent',
+  },
+  dark: {
+    rest: 'bg-zinc-700',
+    restAlt: 'bg-zinc-600',
+    peakBg: 'bg-zinc-50',
+    peakBorder: 'border-zinc-50',
+    tileRing: 'ring-1 ring-inset ring-white/10',
+    frame: 'border border-zinc-800 bg-zinc-950 shadow-sm',
+    text: 'text-zinc-50',
+    focusRing: 'focus-visible:ring-zinc-50/30',
+    sheenBg: 'from-transparent via-white/25 to-transparent',
+  },
 };
+
+interface MorphTileProps {
+  tileIndex: number;
+  isMonogram: boolean;
+  isPulseMode: boolean;
+  markSize: number;
+  pulseOpacity: MotionValue<number>;
+  prefersReducedMotion: boolean;
+  speed: number;
+  sheenRunId: number;
+  palette: ThemeClassSet;
+}
+
+function MorphTile({
+  tileIndex,
+  isMonogram,
+  isPulseMode,
+  markSize,
+  pulseOpacity,
+  prefersReducedMotion,
+  speed,
+  sheenRunId,
+  palette,
+}: MorphTileProps) {
+  const scale = markSize / GRID_TOTAL;
+  const box = isMonogram ? MONOGRAM_TILES[tileIndex] : HOME_TILES[tileIndex];
+
+  const x = box.x * scale;
+  const y = box.y * scale;
+  const width = box.w * scale;
+  const height = box.h * scale;
+  const [rTL, rTR, rBR, rBL] = box.r.map((val) => Math.max(1.5, val * scale));
+
+  const springTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : {
+        type: 'spring' as const,
+        stiffness: 235 * Math.min(1.35, Math.max(0.7, speed)),
+        damping: 25,
+        mass: 0.86,
+        delay: tileIndex * 0.016,
+      };
+
+  // Tile 4 (Right Pill -> Hollow P-Bowl) uses inward border-box borders so the P counter is genuinely transparent on any light/dark background
+  if (tileIndex === 4 && !isPulseMode) {
+    const stroke = Math.max(2, 17 * scale);
+    const solidFillBorder = Math.ceil((41 * scale) / 2) + 1;
+
+    return (
+      <motion.div
+        initial={false}
+        animate={{
+          x,
+          y,
+          width,
+          height,
+          borderTopLeftRadius: rTL,
+          borderTopRightRadius: rTR,
+          borderBottomRightRadius: rBR,
+          borderBottomLeftRadius: rBL,
+          borderTopWidth: isMonogram ? stroke : solidFillBorder,
+          borderRightWidth: isMonogram ? stroke : solidFillBorder,
+          borderBottomWidth: isMonogram ? stroke : solidFillBorder,
+          borderLeftWidth: isMonogram ? 0 : solidFillBorder,
+        }}
+        transition={springTransition}
+        style={{
+          boxSizing: 'border-box',
+          borderStyle: 'solid',
+          backgroundColor: 'transparent',
+          zIndex: 2,
+        }}
+        className={cn(
+          'absolute left-0 top-0 will-change-transform',
+          palette.peakBorder
+        )}
+      />
+    );
+  }
+
+  const isSecondaryRest = !isMonogram && tileIndex === 1;
+  const showPeakSolid = isMonogram || tileIndex === 4;
+
+  return (
+    <motion.div
+      initial={false}
+      animate={{
+        x,
+        y,
+        width,
+        height,
+        borderTopLeftRadius: rTL,
+        borderTopRightRadius: rTR,
+        borderBottomRightRadius: rBR,
+        borderBottomLeftRadius: rBL,
+      }}
+      transition={springTransition}
+      style={{ zIndex: tileIndex === 4 ? 2 : 1 }}
+      className={cn(
+        'absolute left-0 top-0 overflow-hidden will-change-transform',
+        isSecondaryRest ? palette.restAlt : palette.rest,
+        palette.tileRing
+      )}
+    >
+      {isPulseMode ? (
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: pulseOpacity }}
+          className={cn('pointer-events-none h-full w-full', palette.peakBg)}
+        />
+      ) : (
+        <motion.div
+          aria-hidden="true"
+          initial={false}
+          animate={{ opacity: showPeakSolid ? 1 : 0 }}
+          transition={
+            prefersReducedMotion
+              ? { duration: 0 }
+              : {
+                  duration: 0.36 / speed,
+                  delay: tileIndex * 0.018,
+                  ease: [0.22, 1, 0.36, 1],
+                }
+          }
+          className={cn('pointer-events-none h-full w-full', palette.peakBg)}
+        />
+      )}
+
+      {/* Tile-clipped specular sheen so background negative space stays 100% pure transparent */}
+      {!prefersReducedMotion && sheenRunId > 0 ? (
+        <motion.div
+          key={sheenRunId}
+          aria-hidden="true"
+          initial={{ x: '-140%', opacity: 0 }}
+          animate={{ x: '160%', opacity: [0, 0.85, 0] }}
+          transition={{
+            duration: 0.62 / speed,
+            delay: tileIndex * 0.025,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className={cn(
+            'pointer-events-none absolute inset-0 bg-gradient-to-r',
+            palette.sheenBg
+          )}
+        />
+      ) : null}
+    </motion.div>
+  );
+}
 
 export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoProps>(
   function BentoMorphLogo(
     {
-      size = 96,
-      variant = 'morph',
+      size = 72,
+      trigger = 'hover',
       speed = 1,
       theme = 'auto',
       showFrame = false,
-      paused = false,
-      interactive = true,
-      ariaLabel = 'Animated bento grid logo',
+      brandName = '',
+      ariaLabel,
       className,
-      onStepChange,
+      onMorphChange,
       onClick,
       onKeyDown,
+      onPointerEnter,
+      onPointerLeave,
       ...rest
     },
     ref
   ) {
-    const prefersReducedMotion = useReducedMotion();
-    const clampedSize = Math.max(24, Math.min(320, Number.isFinite(size) ? size : 96));
-    const clampedSpeed = Math.max(0.25, Math.min(3, Number.isFinite(speed) ? speed : 1));
+    const prefersReducedMotion = Boolean(useReducedMotion());
+    const clampedSize = Math.max(24, Math.min(240, Number.isFinite(size) ? size : 72));
+    const clampedSpeed = Math.max(0.5, Math.min(2, Number.isFinite(speed) ? speed : 1));
 
-    const [morphStep, setMorphStep] = React.useState(0);
-    const [pulseCursor, setPulseCursor] = React.useState(0);
-    const [assembled, setAssembled] = React.useState(true);
-    const [hoveredTile, setHoveredTile] = React.useState<number | null>(null);
+    const [isHovered, setIsHovered] = React.useState(false);
+    const [isLocked, setIsLocked] = React.useState(false);
     const [isPressed, setIsPressed] = React.useState(false);
+    const [loopMonogram, setLoopMonogram] = React.useState(false);
+    const [sheenRunId, setSheenRunId] = React.useState(0);
 
     const hasMountedRef = React.useRef(false);
-    const isStatic = Boolean(prefersReducedMotion || paused);
+    const palette = THEME_CLASSES[theme];
 
-    // Notify parent cleanly outside render/updater phase
+    // 5 zero-rerender MotionValues for 60fps orbital luminance in 'pulse' mode
+    const p0 = useMotionValue(0);
+    const p1 = useMotionValue(0.26);
+    const p2 = useMotionValue(0);
+    const p3 = useMotionValue(0);
+    const p4 = useMotionValue(1);
+    const pulseValues = React.useMemo(() => [p0, p1, p2, p3, p4], [p0, p1, p2, p3, p4]);
+
+    const isMonogram =
+      trigger === 'pulse'
+        ? false
+        : trigger === 'hover'
+          ? isHovered || isLocked
+          : loopMonogram;
+
+    // Notify parent cleanly outside render phase
     React.useEffect(() => {
       if (!hasMountedRef.current) {
         hasMountedRef.current = true;
         return;
       }
-      onStepChange?.(morphStep);
-    }, [morphStep, onStepChange]);
+      onMorphChange?.(isMonogram);
+    }, [isMonogram, onMorphChange]);
 
-    // Reset layout to Home when switching to pulse or reduced motion
+    // Reset lock when switching triggers
     React.useEffect(() => {
-      if (variant === 'pulse' || prefersReducedMotion) {
-        setMorphStep(0);
-        setAssembled(true);
-      }
-    }, [variant, prefersReducedMotion]);
+      setIsLocked(false);
+      setLoopMonogram(false);
+    }, [trigger]);
 
-    // Clockwise luminance wave (reference measured period: 1.8s total = 360ms per tile)
+    // 60fps continuous orbital luminance wave for 'pulse' mode (1.8s period at 1x)
     React.useEffect(() => {
-      if (isStatic || variant === 'interactive') return;
-      const stepMs = Math.round(360 / clampedSpeed);
-      const timer = window.setInterval(() => {
-        setPulseCursor((prev) => (prev + 1) % PULSE_ORDER.length);
-      }, stepMs);
-      return () => window.clearInterval(timer);
-    }, [isStatic, variant, clampedSpeed]);
-
-    // Morph layout choreography loop
-    React.useEffect(() => {
-      if (isStatic || variant !== 'morph') return;
-      const morphMs = Math.round(1650 / clampedSpeed);
-      const timer = window.setInterval(() => {
-        setMorphStep((prev) => (prev + 1) % MORPH_STATES.length);
-      }, morphMs);
-      return () => window.clearInterval(timer);
-    }, [isStatic, variant, clampedSpeed]);
-
-    // Assemble choreography loop
-    React.useEffect(() => {
-      if (isStatic || variant !== 'assemble') {
-        setAssembled(true);
+      if (trigger !== 'pulse') return;
+      if (prefersReducedMotion) {
+        pulseValues[0].set(0);
+        pulseValues[1].set(0.26);
+        pulseValues[2].set(0);
+        pulseValues[3].set(0);
+        pulseValues[4].set(1);
         return;
       }
-      let expandTimer: number | undefined;
-      const cycleMs = Math.round(2800 / clampedSpeed);
-      const holdCollapsedMs = Math.round(480 / clampedSpeed);
 
-      const runCycle = () => {
-        setAssembled(false);
-        expandTimer = window.setTimeout(() => {
-          setMorphStep((prev) => (prev + 1) % MORPH_STATES.length);
-          setAssembled(true);
-        }, holdCollapsedMs);
+      let rafId = 0;
+      const startTime = performance.now();
+      const periodMs = 1800 / clampedSpeed;
+
+      const tick = (now: number) => {
+        const progress = ((now - startTime) % periodMs) / periodMs;
+        const waveAngle = progress * Math.PI * 2;
+
+        for (let i = 0; i < 5; i++) {
+          const tileAngle = (TILE_PHASE_ORDER[i] / 5) * Math.PI * 2;
+          const raw = Math.cos(waveAngle - tileAngle);
+          pulseValues[i].set(raw > 0 ? Math.pow(raw, 3.2) : 0);
+        }
+
+        rafId = window.requestAnimationFrame(tick);
       };
 
-      const collapseTimer = window.setInterval(runCycle, cycleMs);
-      return () => {
-        window.clearInterval(collapseTimer);
-        if (expandTimer !== undefined) window.clearTimeout(expandTimer);
-      };
-    }, [isStatic, variant, clampedSpeed]);
+      rafId = window.requestAnimationFrame(tick);
+      return () => window.cancelAnimationFrame(rafId);
+    }, [trigger, prefersReducedMotion, clampedSpeed, pulseValues]);
 
-    const triggerManualAdvance = React.useCallback(() => {
-      if (!interactive) return;
-      if (variant === 'pulse') {
-        setPulseCursor((prev) => (prev + 1) % PULSE_ORDER.length);
+    // Calm showcase loop alternating Bento Logo <-> Block Monogram
+    React.useEffect(() => {
+      if (trigger !== 'loop' || prefersReducedMotion) {
+        setLoopMonogram(false);
         return;
       }
-      setMorphStep((prev) => (prev + 1) % MORPH_STATES.length);
-      setPulseCursor((prev) => (prev + 1) % PULSE_ORDER.length);
-    }, [interactive, variant]);
+      const intervalMs = Math.round(2400 / clampedSpeed);
+      const timer = window.setInterval(() => {
+        setLoopMonogram((prev) => !prev);
+        setSheenRunId((prev) => prev + 1);
+      }, intervalMs);
+      return () => window.clearInterval(timer);
+    }, [trigger, prefersReducedMotion, clampedSpeed]);
+
+    const handlePointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
+      setIsHovered(true);
+      if (!prefersReducedMotion) {
+        setSheenRunId((prev) => prev + 1);
+      }
+      onPointerEnter?.(event);
+    };
+
+    const handlePointerLeave = (event: React.PointerEvent<HTMLDivElement>) => {
+      setIsHovered(false);
+      setIsPressed(false);
+      onPointerLeave?.(event);
+    };
+
+    const handleActivate = () => {
+      if (trigger === 'hover') {
+        setIsLocked((prev) => !prev);
+      } else if (trigger === 'loop') {
+        setLoopMonogram((prev) => !prev);
+      }
+      if (!prefersReducedMotion) {
+        setSheenRunId((prev) => prev + 1);
+      }
+    };
 
     const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-      triggerManualAdvance();
+      handleActivate();
       onClick?.(event);
     };
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (interactive && (event.key === 'Enter' || event.key === ' ')) {
+      if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        triggerManualAdvance();
+        handleActivate();
       }
       onKeyDown?.(event);
     };
 
-    const activeLayout = MORPH_STATES[variant === 'pulse' ? 0 : morphStep];
-    const peakTileIndex = PULSE_ORDER[pulseCursor];
-    const trailTileIndex =
-      PULSE_ORDER[(pulseCursor - 1 + PULSE_ORDER.length) % PULSE_ORDER.length];
-
-    const markSize = showFrame ? Math.round(clampedSize * 0.66) : clampedSize;
+    const markSize = showFrame ? Math.round(clampedSize * 0.64) : clampedSize;
     const frameRadius = Math.round(clampedSize * 0.22);
-
-    const springTransition = prefersReducedMotion
-      ? { duration: 0 }
-      : {
-          type: 'spring' as const,
-          stiffness: 270 * Math.min(1.4, Math.max(0.7, clampedSpeed)),
-          damping: 25,
-          mass: 0.85,
-        };
-
-    const getTileIntensity = (tileIndex: number): number => {
-      if (interactive && hoveredTile !== null) {
-        if (hoveredTile === tileIndex) return 1;
-        const pos = PULSE_ORDER.indexOf(hoveredTile);
-        const neighborPrev = PULSE_ORDER[(pos - 1 + PULSE_ORDER.length) % PULSE_ORDER.length];
-        if (neighborPrev === tileIndex) return 0.28;
-        return 0;
-      }
-      if (tileIndex === peakTileIndex) return 1;
-      if (tileIndex === trailTileIndex) return 0.28;
-      return 0;
-    };
+    const hasWordmark = brandName.trim().length > 0;
+    const wordmarkFontSize = Math.max(14, Math.round(clampedSize * 0.4));
 
     return (
       <div
         ref={ref}
-        role={interactive ? 'button' : 'img'}
-        tabIndex={interactive ? 0 : undefined}
-        aria-label={ariaLabel}
+        role="button"
+        tabIndex={0}
+        aria-label={ariaLabel || (hasWordmark ? `${brandName} logo` : 'Bento monogram logo')}
+        aria-pressed={trigger === 'hover' ? isLocked : undefined}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onPointerDown={() => setIsPressed(true)}
+        onPointerUp={() => setIsPressed(false)}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        onPointerDown={() => interactive && setIsPressed(true)}
-        onPointerUp={() => setIsPressed(false)}
-        onPointerLeave={() => {
-          setIsPressed(false);
-          setHoveredTile(null);
-        }}
-        style={{
-          width: clampedSize,
-          height: clampedSize,
-          borderRadius: showFrame ? frameRadius : undefined,
-          backgroundColor: showFrame ? 'var(--bml-frame-bg)' : undefined,
-          borderColor: showFrame ? 'var(--bml-frame-border)' : undefined,
-          boxShadow: showFrame ? 'inset 0 1px 0 var(--bml-frame-sheen)' : undefined,
-        }}
         className={cn(
-          'relative inline-flex select-none items-center justify-center align-middle',
-          THEME_TOKENS[theme],
-          showFrame && 'border shadow-sm',
-          interactive &&
-            'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/25 dark:focus-visible:ring-zinc-100/25',
+          'group inline-flex cursor-pointer select-none items-center rounded-xl align-middle focus-visible:outline-none focus-visible:ring-2',
+          palette.focusRing,
+          hasWordmark && 'gap-3 pr-1',
           className
         )}
         {...rest}
       >
         <motion.div
-          animate={{ scale: isPressed && !prefersReducedMotion ? 0.96 : 1 }}
-          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-          style={{ width: markSize, height: markSize }}
-          className="relative"
+          animate={{
+            scale: prefersReducedMotion ? 1 : isPressed ? 0.95 : 1,
+          }}
+          transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+          style={{
+            width: clampedSize,
+            height: clampedSize,
+            borderRadius: showFrame ? frameRadius : undefined,
+          }}
+          className={cn(
+            'relative inline-flex shrink-0 items-center justify-center',
+            showFrame && palette.frame
+          )}
         >
-          {activeLayout.map((slot, tileIndex) => {
-            const geom = getTileGeometry(slot, markSize);
-            const intensity = getTileIntensity(tileIndex);
-            const isHeroPill = slot.colSpan > 1 || slot.rowSpan > 1;
-            const collapsedCenter = markSize * 0.5 - geom.width * 0.5;
-            const collapsedTop = markSize * 0.5 - geom.height * 0.5;
-
-            return (
-              <motion.div
+          <div
+            style={{
+              width: markSize,
+              height: markSize,
+            }}
+            className="relative"
+          >
+            {[0, 1, 2, 3, 4].map((tileIndex) => (
+              <MorphTile
                 key={tileIndex}
-                onPointerEnter={() => interactive && setHoveredTile(tileIndex)}
-                initial={false}
-                animate={{
-                  x: assembled ? geom.x : collapsedCenter,
-                  y: assembled ? geom.y : collapsedTop,
-                  width: geom.width,
-                  height: geom.height,
-                  scale: assembled
-                    ? intensity === 1 && !prefersReducedMotion
-                      ? 1.015
-                      : 1
-                    : 0.72,
-                  opacity: assembled ? 1 : isHeroPill ? 0.92 : 0.45,
-                  borderTopLeftRadius: geom.borderTopLeftRadius,
-                  borderTopRightRadius: geom.borderTopRightRadius,
-                  borderBottomRightRadius: geom.borderBottomRightRadius,
-                  borderBottomLeftRadius: geom.borderBottomLeftRadius,
-                }}
-                transition={{
-                  ...springTransition,
-                  delay:
-                    variant === 'assemble' && !prefersReducedMotion
-                      ? tileIndex * (0.035 / clampedSpeed)
-                      : 0,
-                }}
-                style={{
-                  backgroundColor: 'var(--bml-rest)',
-                  boxShadow: 'inset 0 0 0 1px var(--bml-rim)',
-                  zIndex: intensity === 1 ? 2 : isHeroPill ? 1 : 0,
-                }}
-                className="absolute left-0 top-0 overflow-hidden will-change-transform"
-              >
-                <motion.div
-                  aria-hidden="true"
-                  initial={false}
-                  animate={{ opacity: intensity }}
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : {
-                          duration: 0.34 / clampedSpeed,
-                          ease: [0.22, 1, 0.36, 1],
-                        }
-                  }
-                  style={{ backgroundColor: 'var(--bml-peak)' }}
-                  className="pointer-events-none h-full w-full"
-                />
-              </motion.div>
-            );
-          })}
+                tileIndex={tileIndex}
+                isMonogram={isMonogram}
+                isPulseMode={trigger === 'pulse'}
+                markSize={markSize}
+                pulseOpacity={pulseValues[tileIndex]}
+                prefersReducedMotion={prefersReducedMotion}
+                speed={clampedSpeed}
+                sheenRunId={sheenRunId}
+                palette={palette}
+              />
+            ))}
+          </div>
         </motion.div>
+
+        {hasWordmark ? (
+          <span
+            style={{ fontSize: wordmarkFontSize }}
+            className={cn(
+              'font-sans font-semibold tracking-tight leading-none',
+              palette.text
+            )}
+          >
+            {brandName}
+          </span>
+        ) : null}
       </div>
     );
   }

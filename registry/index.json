@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T20:28:58.451Z",
+  "updatedAt": "2026-12-03T20:29:04.695Z",
   "totalComponents": 130,
   "components": [
     {
@@ -19,8 +19,8 @@
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796329726958,
-      "lastRepoSyncAt": 1796329738020,
+      "updatedAt": 1796329733546,
+      "lastRepoSyncAt": 1796329744560,
       "path": "registry/components/bento-morph-logo",
       "files": [
         "component.tsx",
