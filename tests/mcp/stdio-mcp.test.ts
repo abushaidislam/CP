@@ -17,7 +17,7 @@ describe("Stdio MCP Server Protocol", () => {
         listeners.forEach((fn) => fn());
       });
 
-      const waitForStdout = (predicate: (text: string) => boolean, timeoutMs = 8000) =>
+      const waitForStdout = (predicate: (text: string) => boolean, timeoutMs = 4500) =>
         new Promise<void>((resolve, reject) => {
           if (predicate(stdoutData)) {
             resolve();
@@ -120,5 +120,5 @@ describe("Stdio MCP Server Protocol", () => {
       } finally {
         proc.kill();
       }
-  }, { timeout: 15000 });
+  });
 });

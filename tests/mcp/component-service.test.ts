@@ -78,22 +78,25 @@ describe("ComponentRegistryService (MCP Core Service)", () => {
   });
 
   it("should list the component in listComponents with search, category, componentType, and tag filtering", async () => {
-    const listByCategory = await service.listComponents({ category: "Cards" });
+    const [listByCategory, listByType, listBySearch] = await Promise.all([
+      service.listComponents({ category: "Cards", limit: 200 }),
+      service.listComponents({ componentType: "UI", limit: 200 }),
+      service.listComponents({ search: "Aurora Card", limit: 200 }),
+    ]);
+
     const foundInCategory = listByCategory.components.find((c) => c.slug === testSlug);
     expect(foundInCategory).toBeDefined();
     expect(foundInCategory?.componentType).toBe("UI");
     expect(Array.isArray(foundInCategory?.tags)).toBe(true);
 
-    const listByType = await service.listComponents({ componentType: "UI" });
     expect(listByType.components.some((c) => c.slug === testSlug)).toBe(true);
 
     const firstTag = foundInCategory?.tags?.[0];
     if (firstTag) {
-      const listByTag = await service.listComponents({ tag: firstTag });
+      const listByTag = await service.listComponents({ tag: firstTag, limit: 200 });
       expect(listByTag.components.some((c) => c.slug === testSlug)).toBe(true);
     }
 
-    const listBySearch = await service.listComponents({ search: "Aurora Card" });
     expect(listBySearch.components.some((c) => c.slug === testSlug)).toBe(true);
   });
 
@@ -133,7 +136,7 @@ describe("ComponentRegistryService (MCP Core Service)", () => {
     expect(fetched.manifest.tags).toEqual(["aurora", "framer-motion", "glow"]);
     expect(fetched.files["component.tsx"]).toContain("Updated Aurora");
 
-    const listByUpdatedType = await service.listComponents({ componentType: "Effect", tag: "glow" });
+    const listByUpdatedType = await service.listComponents({ componentType: "Effect", tag: "glow", limit: 200 });
     expect(listByUpdatedType.components.some((c) => c.slug === testSlug)).toBe(true);
   });
 
