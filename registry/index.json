@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T20:01:43.583Z",
+  "updatedAt": "2026-12-03T20:03:27.448Z",
   "totalComponents": 130,
   "components": [
     {
@@ -19,15 +19,14 @@
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796328091773,
-      "lastRepoSyncAt": 1796328102991,
+      "updatedAt": 1796328195996,
+      "lastRepoSyncAt": 1796328207223,
       "path": "registry/components/bento-morph-logo",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
