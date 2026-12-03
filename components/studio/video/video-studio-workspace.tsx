@@ -1081,6 +1081,11 @@ export function VideoStudioWorkspace({
         backdropClassName={backdropClassName}
       />
 
+      <div
+        aria-hidden="true"
+        onClick={handleClose}
+        className="absolute inset-0 z-20 bg-black/30 backdrop-blur-[1px] @[720px]:hidden"
+      />
       <VideoDirectorSidebar
         phase={phase}
         isBusy={isBusy}

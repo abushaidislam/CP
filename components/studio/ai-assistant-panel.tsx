@@ -497,9 +497,14 @@ export function AiAssistantPanel({
     }
   }, [aiPanelWidth, isMobile]);
 
-  const handleResizeStart = (e: React.MouseEvent) => {
+  const handleResizeStart = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isMobile) return;
     e.preventDefault();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable
+    }
     isResizingRef.current = true;
     startXRef.current = e.clientX;
     startWidthRef.current = panelRef.current
@@ -509,7 +514,7 @@ export function AiAssistantPanel({
     document.body.style.cursor = "ew-resize";
     document.body.style.userSelect = "none";
 
-    // Disable iframe pointer events during drag so the canvas never intercepts mousemove/mouseup
+    // Disable iframe pointer events during drag so the canvas never intercepts pointermove/pointerup
     document.querySelectorAll("iframe").forEach((frame) => {
       frame.style.pointerEvents = "none";
     });
@@ -533,7 +538,7 @@ export function AiAssistantPanel({
       }
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       if (!isResizingRef.current) return;
       const deltaX = startXRef.current - e.clientX;
       const maxAllowedWidth = Math.max(
@@ -551,12 +556,14 @@ export function AiAssistantPanel({
       }
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", restoreResizeState);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", restoreResizeState);
+    window.addEventListener("pointercancel", restoreResizeState);
     window.addEventListener("blur", restoreResizeState);
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", restoreResizeState);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", restoreResizeState);
+      window.removeEventListener("pointercancel", restoreResizeState);
       window.removeEventListener("blur", restoreResizeState);
       restoreResizeState();
     };
@@ -1061,7 +1068,7 @@ export function AiAssistantPanel({
           aria-valuemin={340}
           aria-valuemax={800}
           tabIndex={0}
-          onMouseDown={handleResizeStart}
+          onPointerDown={handleResizeStart}
           onKeyDown={(e) => {
             const step = e.shiftKey ? 40 : 20;
             if (e.key === "ArrowLeft") {

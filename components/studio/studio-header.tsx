@@ -564,7 +564,7 @@ export function StudioHeader() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-7 gap-1.5 px-2 text-xs font-medium text-foreground hover:bg-muted/70 rounded-md border border-transparent hover:border-border/80 font-sans active:scale-[0.98] transition-all duration-100 max-w-[95px] sm:max-w-[140px] truncate hidden xs:inline-flex"
+                    className="h-7 gap-1.5 px-2 text-xs font-medium text-foreground hover:bg-muted/70 rounded-md border border-transparent hover:border-border/80 font-sans active:scale-[0.98] transition-colors duration-100 max-w-[95px] sm:max-w-[140px] truncate hidden xs:inline-flex"
                   >
                     <GitBranch className="size-3 text-muted-foreground shrink-0" />
                     <span className="font-medium text-xs truncate">{activeVariant.name}</span>
@@ -782,7 +782,7 @@ export function StudioHeader() {
       </div>
 
       {/* Center: Icon-Only Layout View Mode Switcher with Sliding Indicator */}
-      <div className="hidden sm:flex items-center">
+      <div className="hidden md:flex items-center">
         <div
           role="group"
           aria-label="Workspace layout view"
@@ -1246,22 +1246,14 @@ export function StudioHeader() {
                 </kbd>
               </DropdownMenuItem>
 
-              {/* Responsive Layout Mode Switcher */}
-              <DropdownMenuSeparator className="sm:hidden" />
-              <DropdownMenuLabel className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider font-sans sm:hidden">
+              {/* Responsive Layout Mode Switcher (< md screens where desktop split bar is hidden) */}
+              <DropdownMenuSeparator className="md:hidden" />
+              <DropdownMenuLabel className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider font-sans md:hidden">
                 Layout View
               </DropdownMenuLabel>
               <DropdownMenuItem
-                onClick={() => setLayoutMode("split")}
-                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs sm:hidden"
-              >
-                <Columns2 className="size-3.5" />
-                <span className="flex-1">Split View</span>
-                {layoutMode === "split" && <Check className="size-3 text-primary" />}
-              </DropdownMenuItem>
-              <DropdownMenuItem
                 onClick={() => setLayoutMode("editor")}
-                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs sm:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs md:hidden"
               >
                 <Code2 className="size-3.5" />
                 <span className="flex-1">Code Editor</span>
@@ -1269,7 +1261,7 @@ export function StudioHeader() {
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => setLayoutMode("preview")}
-                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs sm:hidden"
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-xs md:hidden"
               >
                 <Eye className="size-3.5" />
                 <span className="flex-1">Live Preview</span>

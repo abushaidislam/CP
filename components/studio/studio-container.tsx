@@ -112,8 +112,14 @@ export function StudioContainer(props: StudioContainerProps = {}) {
   const isDraggingRef = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Allow dragging the center splitter divider
-  const handleMouseDown = () => {
+  // Allow dragging the center splitter divider (mouse, touch, and pen via Pointer Events)
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable in synthetic test environments
+    }
     isDraggingRef.current = true;
     setIsDragging(true);
     document.body.style.cursor = "col-resize";
@@ -121,7 +127,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
   };
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       if (!isDraggingRef.current) return;
       const newRatio = (e.clientX / window.innerWidth) * 100;
       if (newRatio >= 25 && newRatio <= 75) {
@@ -129,7 +135,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
       }
     };
 
-    const handleMouseUp = () => {
+    const stopDragging = () => {
       if (isDraggingRef.current) {
         isDraggingRef.current = false;
         setIsDragging(false);
@@ -138,11 +144,15 @@ export function StudioContainer(props: StudioContainerProps = {}) {
       }
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", stopDragging);
+    window.addEventListener("pointercancel", stopDragging);
+    window.addEventListener("blur", stopDragging);
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", stopDragging);
+      window.removeEventListener("pointercancel", stopDragging);
+      window.removeEventListener("blur", stopDragging);
     };
   }, []);
 
@@ -181,7 +191,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
   }, [layoutMode]);
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground font-sans">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground font-sans">
       {/* Top Header */}
       <StudioHeader />
 
@@ -259,7 +269,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
               aria-valuemax={75}
               aria-label="Panel size divider"
               tabIndex={0}
-              onMouseDown={handleMouseDown}
+              onPointerDown={handlePointerDown}
               onKeyDown={(e) => {
                 if (e.key === "ArrowLeft") setSplitRatio((r) => Math.max(25, r - 2));
                 if (e.key === "ArrowRight") setSplitRatio((r) => Math.min(75, r + 2));
@@ -272,7 +282,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
                   setSplitRatio(75);
                 }
               }}
-              className={`hidden md:flex relative w-1.5 cursor-col-resize items-center justify-center bg-background transition-colors duration-150 ease-smooth-out z-20 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`hidden md:flex relative w-1.5 cursor-col-resize touch-none items-center justify-center bg-background transition-colors duration-150 ease-smooth-out z-20 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isDragging ? "bg-primary/20" : "hover:bg-primary/20"
               }`}
               title="Drag or use arrow keys to resize panels"

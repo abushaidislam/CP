@@ -746,8 +746,13 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     };
   }, [iframeRef, currentTemplateId]);
 
-  const handleResizeStart = (e: React.MouseEvent) => {
+  const handleResizeStart = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable
+    }
     isResizingRef.current = true;
     setIsResizing(true);
     document.body.style.cursor = "ew-resize";
@@ -755,7 +760,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
   };
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       if (!isResizingRef.current || !cardRef.current || !containerRef.current)
         return;
       const cardRect = cardRef.current.getBoundingClientRect();
@@ -763,7 +768,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
       setDraggedWidth(Math.round(newWidth));
     };
 
-    const handleMouseUp = () => {
+    const stopResizing = () => {
       if (isResizingRef.current) {
         isResizingRef.current = false;
         setIsResizing(false);
@@ -772,11 +777,15 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
       }
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", stopResizing);
+    window.addEventListener("pointercancel", stopResizing);
+    window.addEventListener("blur", stopResizing);
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", stopResizing);
+      window.removeEventListener("pointercancel", stopResizing);
+      window.removeEventListener("blur", stopResizing);
     };
   }, []);
 
@@ -1034,7 +1043,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                   aria-valuemin={320}
                   aria-valuemax={1600}
                   tabIndex={0}
-                  onMouseDown={handleResizeStart}
+                  onPointerDown={handleResizeStart}
                   onKeyDown={(e) => {
                     const step = e.shiftKey ? 50 : 20;
                     const currentW =
@@ -1054,7 +1063,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                     }
                   }}
                   title="Drag or use arrow keys to resize preview width"
-                  className="absolute right-0 top-0 bottom-0 w-3 cursor-ew-resize hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring flex items-center justify-center transition-colors duration-150 ease-smooth-out group z-20"
+                  className="absolute right-0 top-0 bottom-0 w-3 cursor-ew-resize touch-none hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring flex items-center justify-center transition-colors duration-150 ease-smooth-out group z-20"
                 >
                   <div
                     className={cn(
@@ -1068,19 +1077,26 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
 
             {/* 21st.dev Native Component Controls Panel (Docked on wide preview, overlay drawer on narrow split) */}
             {isControlsOpen && (
-              <DemoControlsPanel
-                parsed={parsedDemoControls}
-                values={effectiveControlValues}
-                modifiedKeys={modifiedControlKeys}
-                onChangeValue={handleControlChange}
-                onResetKey={handleResetControlKey}
-                onResetAll={handleResetAllControls}
-                onCopyBakedCode={handleCopyBakedDemoCode}
-                onApplyToEditor={handleApplyBakedToEditor}
-                onScaffoldControls={handleScaffoldControls}
-                onClose={() => setIsControlsOpen(false)}
-                className="absolute right-0 top-0 bottom-0 z-30 shadow-lg @[720px]:static @[720px]:shadow-none"
-              />
+              <>
+                <div
+                  aria-hidden="true"
+                  onClick={() => setIsControlsOpen(false)}
+                  className="absolute inset-0 z-20 bg-black/30 backdrop-blur-[1px] @[720px]:hidden"
+                />
+                <DemoControlsPanel
+                  parsed={parsedDemoControls}
+                  values={effectiveControlValues}
+                  modifiedKeys={modifiedControlKeys}
+                  onChangeValue={handleControlChange}
+                  onResetKey={handleResetControlKey}
+                  onResetAll={handleResetAllControls}
+                  onCopyBakedCode={handleCopyBakedDemoCode}
+                  onApplyToEditor={handleApplyBakedToEditor}
+                  onScaffoldControls={handleScaffoldControls}
+                  onClose={() => setIsControlsOpen(false)}
+                  className="absolute right-0 top-0 bottom-0 z-30 shadow-lg @[720px]:static @[720px]:shadow-none"
+                />
+              </>
             )}
           </>
         )}

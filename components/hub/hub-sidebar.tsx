@@ -142,9 +142,12 @@ export function HubSidebar({
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  isActive
+                  isActive={selectedQuickView === "All" && selectedTag === null}
                   tooltip="Component Library"
-                  onClick={() => onSelectQuickView("All")}
+                  onClick={() => {
+                    onSelectTag(null);
+                    onSelectQuickView("All");
+                  }}
                   className="font-sans"
                 >
                   <Layers className="size-4" strokeWidth={1.65} aria-hidden="true" />

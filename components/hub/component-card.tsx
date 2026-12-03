@@ -449,9 +449,9 @@ function ComponentCardInner({
             )}
           </div>
 
-          {/* Top-Right Hover & Focus Menu Action */}
+          {/* Top-Right Always-Accessible on Touch / Hover & Focus Menu Action */}
           <div
-            className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150"
+            className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             <DropdownMenu modal={false}>

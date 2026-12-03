@@ -249,7 +249,7 @@ export function DesignSystemShowcase() {
               <span className="font-sans text-xs font-semibold text-sidebar-foreground truncate">
                 Design System
               </span>
-              <span className="font-mono text-[10px] text-muted-foreground truncate">
+              <span className="font-sans text-[10px] tabular-nums text-muted-foreground truncate">
                 {APP_VERSION_LABEL} · Neutral
               </span>
             </div>

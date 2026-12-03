@@ -86,9 +86,14 @@ export function TerminalPanel() {
     }
   }, [terminalLogs, terminalFilter]);
 
-  // Resizing logic for top handle
-  const handleMouseDown = (e: React.MouseEvent) => {
+  // Resizing logic for top handle (mouse, touch, and pen via Pointer Events)
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable
+    }
     isResizingRef.current = true;
     setIsResizing(true);
     startYRef.current = e.clientY;
@@ -98,14 +103,14 @@ export function TerminalPanel() {
   };
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       if (!isResizingRef.current) return;
       const deltaY = startYRef.current - e.clientY;
       const newHeight = startHeightRef.current + deltaY;
       setTerminalHeight(newHeight);
     };
 
-    const handleMouseUp = () => {
+    const stopResizing = () => {
       if (isResizingRef.current) {
         isResizingRef.current = false;
         setIsResizing(false);
@@ -114,11 +119,15 @@ export function TerminalPanel() {
       }
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", stopResizing);
+    window.addEventListener("pointercancel", stopResizing);
+    window.addEventListener("blur", stopResizing);
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", stopResizing);
+      window.removeEventListener("pointercancel", stopResizing);
+      window.removeEventListener("blur", stopResizing);
     };
   }, [setTerminalHeight]);
 
@@ -380,12 +389,12 @@ export function TerminalPanel() {
         aria-valuemin={140}
         aria-valuemax={600}
         tabIndex={0}
-        onMouseDown={handleMouseDown}
+        onPointerDown={handlePointerDown}
         onKeyDown={(e) => {
           if (e.key === "ArrowUp") setTerminalHeight(terminalHeight + 24);
           if (e.key === "ArrowDown") setTerminalHeight(terminalHeight - 24);
         }}
-        className="absolute top-0 left-0 right-0 h-1.5 cursor-ns-resize hover:bg-primary/40 transition-colors z-30 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="absolute top-0 left-0 right-0 h-1.5 cursor-ns-resize touch-none hover:bg-primary/40 transition-colors z-30 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title="Drag up/down or use arrow keys to resize terminal"
       >
         <div
@@ -397,19 +406,19 @@ export function TerminalPanel() {
       </div>
 
       {/* Terminal Header & Filter Tabs */}
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-muted/40 px-3 pt-1">
+      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-muted/40 px-2.5 sm:px-3 pt-1 overflow-hidden">
         {/* Left: Terminal Title & Filters */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-foreground font-semibold text-xs mr-1">
+        <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+          <div className="flex items-center gap-1.5 text-foreground font-semibold text-xs mr-0.5 sm:mr-1 shrink-0">
             <Terminal className="size-3.5 text-emerald-500 dark:text-emerald-400" />
-            <span>Terminal</span>
+            <span className="hidden sm:inline">Terminal</span>
           </div>
 
           {/* Filter Pills with sliding indicator */}
           <div
             role="group"
             aria-label="Terminal log filters"
-            className="relative flex items-center bg-muted/60 p-0.5 rounded-md border border-border text-[11px]"
+            className="relative flex items-center bg-muted/60 p-0.5 rounded-md border border-border text-[11px] overflow-x-auto max-w-full scrollbar-none"
           >
             {(
               [

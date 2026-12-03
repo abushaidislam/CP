@@ -92,7 +92,7 @@ export function VideoDirectorSidebar({
     <aside
       aria-label="Video Capture Controls"
       className={cn(
-        "flex h-full w-72 sm:w-80 shrink-0 flex-col border-l border-border bg-card text-card-foreground font-sans select-none overflow-hidden",
+        "flex h-full w-full max-w-80 sm:w-80 shrink-0 flex-col border-l border-border bg-card text-card-foreground font-sans select-none overflow-hidden",
         className
       )}
     >

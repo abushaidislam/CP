@@ -40,6 +40,8 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
+  --breakpoint-xs: 30rem;
+
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -156,13 +158,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
     scroll-behavior: auto !important;
+  }
+
+  .animate-shimmer::after,
+  .animate-collapsible-down,
+  .animate-collapsible-up {
+    animation: none !important;
+  }
+
+  .animate-studio-progress {
+    animation-duration: 2.8s !important;
   }
 }
 
@@ -350,5 +357,4 @@ html.theme-switching *::after {
 
 .animate-studio-progress {
   animation: studio-progress-slide 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  will-change: transform;
 }
