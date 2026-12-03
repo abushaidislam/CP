@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T14:39:23.215Z",
+  "updatedAt": "2026-12-03T14:39:46.665Z",
   "totalComponents": 129,
   "components": [
     {
@@ -19,14 +19,15 @@
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796308749901,
-      "lastRepoSyncAt": 1796308762991,
+      "updatedAt": 1796308771499,
+      "lastRepoSyncAt": 1796308786461,
       "path": "registry/components/skyline-freelance-hero",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
