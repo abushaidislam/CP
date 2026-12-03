@@ -14,12 +14,12 @@
   ],
   "isBuiltIn": false,
   "createdAt": 1796284410669,
-  "updatedAt": 1796284410669,
-  "lastRepoSyncAt": 1796284410669,
+  "updatedAt": 1796291854058,
+  "lastRepoSyncAt": 1796291864689,
   "dependencies": [
     "framer-motion"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",

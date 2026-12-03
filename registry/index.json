@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T07:53:31.013Z",
-  "totalComponents": 128,
+  "updatedAt": "2026-12-03T09:57:45.300Z",
+  "totalComponents": 126,
   "components": [
     {
       "id": "orbital-date-dial",
@@ -18,67 +18,19 @@
         "interactive"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1796284410669,
-      "lastRepoSyncAt": 1796284410669,
+      "updatedAt": 1796291854058,
+      "lastRepoSyncAt": 1796291864689,
       "path": "registry/components/orbital-date-dial",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
       ]
-    },
-    {
-      "id": "split-flap-display",
-      "slug": "split-flap-display",
-      "name": "SplitFlapDisplay",
-      "description": "Mechanical split-flap display with 3D folding digit animation, stacked flap deck depth, cylindrical chrome side hinges, and an optional brushed-aluminum housing backdrop.",
-      "category": "Widgets",
-      "componentType": "UI",
-      "tags": [
-        "clock",
-        "3d",
-        "animation",
-        "retro",
-        "tactile"
-      ],
-      "isBuiltIn": false,
-      "updatedAt": 1796283278571,
-      "lastRepoSyncAt": 1796283289595,
-      "path": "registry/components/split-flap-display",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "editorial-poster-grid",
-      "slug": "editorial-poster-grid",
-      "name": "Editorial Poster Grid",
-      "description": "A 3x2 Swiss editorial brand poster grid featuring vermilion-and-charcoal surfaces, 20x20 dot-matrix clusters, fluted glass and gallery plinth compositions, and subtle pointer-reactive eye tracking.",
-      "category": "Block",
-      "componentType": "Block",
-      "tags": [
-        "bento-grid",
-        "swiss-design",
-        "poster",
-        "editorial",
-        "dot-matrix"
-      ],
-      "isBuiltIn": false,
-      "updatedAt": 1796282499189,
-      "lastRepoSyncAt": 1796282499189,
-      "path": "registry/components/editorial-poster-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
     },
     {
       "id": "weather-mode-pill",
@@ -151,7 +103,7 @@
         "framer-motion",
         "animation",
         "tailwind",
-        "glassmorphism"
+        "gradient"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796278503261,
@@ -213,8 +165,8 @@
         "button",
         "framer-motion",
         "animation",
-        "badge",
-        "matrix"
+        "hover",
+        "gradient"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796237539765,
@@ -242,8 +194,8 @@
         "input",
         "framer-motion",
         "animation",
-        "3d",
-        "interactive"
+        "tailwind",
+        "3d"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796237495370,
@@ -362,7 +314,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "spotlight"
+        "tailwind"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796227538659,
@@ -391,8 +343,8 @@
         "card",
         "framer-motion",
         "animation",
-        "3d",
-        "metallic"
+        "gradient",
+        "3d"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796227522059,
@@ -451,7 +403,7 @@
         "block",
         "framer-motion",
         "animation",
-        "badge"
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796209820107,
@@ -477,10 +429,10 @@
       "componentType": "Effect",
       "tags": [
         "effect",
+        "animation",
+        "gradient",
         "canvas",
-        "ink",
-        "wave",
-        "field"
+        "interactive"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796208393164,
@@ -507,7 +459,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "bento"
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796206980034,
@@ -537,7 +489,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "interactive"
+        "tailwind"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796206634351,
@@ -629,7 +581,7 @@
         "framer-motion",
         "animation",
         "hover",
-        "interactive"
+        "gradient"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796149594054,
@@ -658,7 +610,7 @@
         "framer-motion",
         "animation",
         "hover",
-        "3d"
+        "gradient"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796148512140,
@@ -716,8 +668,8 @@
         "card",
         "framer-motion",
         "animation",
-        "hover",
-        "bento"
+        "tailwind",
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796148465146,
@@ -862,8 +814,8 @@
         "card",
         "framer-motion",
         "animation",
-        "hover",
-        "bento"
+        "tailwind",
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796100695817,
@@ -891,8 +843,8 @@
         "widget",
         "framer-motion",
         "animation",
-        "interactive",
-        "precision"
+        "gradient",
+        "interactive"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796100546879,
@@ -921,7 +873,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "interactive"
+        "tailwind"
       ],
       "isBuiltIn": false,
       "updatedAt": 1796100363756,
@@ -946,11 +898,11 @@
       "category": "Custom",
       "componentType": "UI",
       "tags": [
-        "card",
-        "swap",
-        "ui",
-        "tailwind",
-        "react"
+        "animation",
+        "3d",
+        "interactive",
+        "carousel",
+        "badge"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795971958807,
@@ -977,7 +929,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tactile"
+        "tailwind"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795968905776,
@@ -1006,8 +958,8 @@
         "effect",
         "framer-motion",
         "animation",
-        "3d",
-        "obsidian"
+        "gradient",
+        "3d"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795968558442,
@@ -1096,7 +1048,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "gradient"
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795968268301,
@@ -1123,10 +1075,10 @@
       "componentType": "Effect",
       "tags": [
         "effect",
+        "animation",
         "glow",
         "canvas",
-        "kinetic",
-        "echo"
+        "kinetic"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795966616610,
@@ -1182,8 +1134,8 @@
         "effect",
         "framer-motion",
         "animation",
-        "isometric",
-        "brand"
+        "tailwind",
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795965598524,
@@ -1211,8 +1163,8 @@
         "button",
         "framer-motion",
         "animation",
-        "glassmorphism",
-        "badge"
+        "tailwind",
+        "glow"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795965171476,
@@ -1240,8 +1192,8 @@
         "widget",
         "framer-motion",
         "animation",
-        "glow",
-        "tactile"
+        "tailwind",
+        "glow"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795965133426,
@@ -1268,9 +1220,9 @@
       "tags": [
         "navigation",
         "block",
-        "icons",
-        "badge",
-        "ascii"
+        "tailwind",
+        "canvas",
+        "interactive"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795951543652,
@@ -1296,8 +1248,8 @@
         "card",
         "framer-motion",
         "animation",
-        "canvas",
-        "matrix"
+        "shimmer",
+        "canvas"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795884959809,
@@ -1325,8 +1277,8 @@
         "form",
         "framer-motion",
         "animation",
-        "avatar",
-        "gender"
+        "interactive",
+        "badge"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795883974931,
@@ -1354,8 +1306,8 @@
         "card",
         "framer-motion",
         "animation",
-        "interactive",
-        "pocket"
+        "tailwind",
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795878753965,
@@ -1442,8 +1394,8 @@
         "card",
         "framer-motion",
         "animation",
-        "hover",
-        "interactive"
+        "tailwind",
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795876786666,
@@ -1505,8 +1457,8 @@
         "card",
         "framer-motion",
         "animation",
-        "bento",
-        "3d"
+        "tailwind",
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795875869664,
@@ -1535,7 +1487,7 @@
         "framer-motion",
         "animation",
         "tailwind",
-        "kinetic"
+        "interactive"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795874697762,
@@ -1563,10 +1515,10 @@
       "componentType": "Effect",
       "tags": [
         "effect",
+        "tailwind",
+        "shimmer",
         "spotlight",
-        "ascii",
-        "error",
-        "animation"
+        "canvas"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795600729575,
@@ -1593,7 +1545,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "badge"
+        "tailwind"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795589350023,
@@ -1623,7 +1575,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "badge"
+        "tailwind"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795589311184,
@@ -1681,8 +1633,8 @@
         "effect",
         "framer-motion",
         "animation",
-        "spotlight",
-        "gradient"
+        "hover",
+        "spotlight"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795474408478,
@@ -1707,11 +1659,11 @@
       "category": "Custom",
       "componentType": "UI",
       "tags": [
-        "signature",
-        "image",
-        "ui",
-        "tailwind",
-        "react"
+        "framer-motion",
+        "animation",
+        "interactive",
+        "button",
+        "accessible"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795459657674,
@@ -1767,7 +1719,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "interactive"
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795335103144,
@@ -1797,7 +1749,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "bento"
+        "tailwind"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795288487748,
@@ -1827,7 +1779,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "3d"
+        "glow"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795287631216,
@@ -1917,7 +1869,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "hover"
+        "tailwind"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795282818071,
@@ -1947,7 +1899,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "card"
+        "interactive"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795281762012,
@@ -1979,7 +1931,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "hover"
+        "tailwind"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795280903993,
@@ -2008,8 +1960,8 @@
         "card",
         "framer-motion",
         "animation",
-        "bento",
-        "interactive"
+        "tailwind",
+        "hover"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795280019106,
@@ -2064,11 +2016,11 @@
       "category": "Custom",
       "componentType": "UI",
       "tags": [
-        "bento",
-        "interactive",
-        "card",
-        "agency",
-        "showcase"
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "gradient",
+        "bento"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795273460508,
@@ -2122,7 +2074,7 @@
         "framer-motion",
         "animation",
         "hover",
-        "3d"
+        "glow"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795271695112,
@@ -2150,8 +2102,8 @@
         "framer-motion",
         "animation",
         "icons",
-        "to-scale",
-        "ui"
+        "tailwind",
+        "3d"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795271682919,
@@ -2181,7 +2133,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "bento"
+        "glow"
       ],
       "isBuiltIn": false,
       "updatedAt": 1795271669130,
@@ -3524,8 +3476,8 @@
         "hero",
         "block",
         "icons",
-        "gradient",
-        "button"
+        "animation",
+        "hover"
       ],
       "isBuiltIn": true,
       "updatedAt": 1700000000000,
@@ -3579,7 +3531,7 @@
         "icons",
         "animation",
         "gradient",
-        "tooltip"
+        "glassmorphism"
       ],
       "isBuiltIn": true,
       "updatedAt": 1700000000000,
@@ -3607,7 +3559,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "shimmer"
+        "hover"
       ],
       "isBuiltIn": true,
       "updatedAt": 1700000000000,
