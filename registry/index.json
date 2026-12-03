@@ -1,30 +1,26 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T18:53:46.189Z",
-  "totalComponents": 122,
+  "updatedAt": "2026-12-03T06:02:34.993Z",
+  "totalComponents": 123,
   "components": [
     {
-      "id": "comp-1794668174105-ojojo",
-      "slug": "schedulecalendar",
-      "name": "Schedulecalendar",
-      "description": "",
-      "category": "Cards",
+      "id": "task-workspace-hero",
+      "slug": "task-workspace-hero",
+      "name": "TaskWorkspaceHero",
+      "description": "Minimalist SaaS productivity workspace hero featuring a fine dot-matrix canvas, elevated 2x2 brand icon tile, two-tone editorial typography, four interactive floating corner desk widgets with pointer parallax, and a built-in demo request dialog.",
+      "category": "Hero",
       "isBuiltIn": false,
-      "updatedAt": 1796237615455,
-      "lastRepoSyncAt": 1796237625743,
-      "path": "registry/components/schedulecalendar",
+      "updatedAt": 1796277754660,
+      "lastRepoSyncAt": 1796277754660,
+      "path": "registry/components/task-workspace-hero",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
+        "lucide-react"
       ]
     },
     {
@@ -305,6 +301,30 @@
       ],
       "dependencies": [
         "framer-motion",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "comp-1794668174105-ojojo",
+      "slug": "schedulecalendar",
+      "name": "Schedulecalendar",
+      "description": "",
+      "category": "Cards",
+      "isBuiltIn": false,
+      "updatedAt": 1796187111512,
+      "lastRepoSyncAt": 1796187121388,
+      "path": "registry/components/schedulecalendar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
         "clsx",
         "tailwind-merge"
       ]
