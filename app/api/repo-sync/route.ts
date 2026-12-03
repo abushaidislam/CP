@@ -25,6 +25,7 @@ import {
   type RepoComponentManifest,
   type RepoIndexEntry,
 } from "@/lib/registry/server-registry";
+import { resolveComponentVersion } from "@/lib/registry/version";
 import {
   deleteRedisComponent,
   getRedisComponent,
@@ -889,6 +890,10 @@ async function readAllRepoComponents(
               category: manifest.category,
               componentType: manifest.componentType,
               tags: manifest.tags,
+              version: resolveComponentVersion({
+                version: manifest.version,
+                variants: manifest.variants,
+              }),
               isBuiltIn: manifest.isBuiltIn,
               updatedAt: manifest.updatedAt,
               lastRepoSyncAt: manifest.lastRepoSyncAt,
@@ -1402,6 +1407,10 @@ export async function POST(req: NextRequest) {
         category: manifest.category,
         componentType: manifest.componentType,
         tags: manifest.tags,
+        version: resolveComponentVersion({
+          version: manifest.version,
+          variants: manifest.variants,
+        }),
         isBuiltIn: manifest.isBuiltIn,
         updatedAt: manifest.updatedAt,
         lastRepoSyncAt: manifest.lastRepoSyncAt,
