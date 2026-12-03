@@ -855,7 +855,171 @@ export function compileSandboxHtml(
       return width > 0 ? Math.min(targetScale, maxOutW / width) : 1;
     }
 
-    function renderDomFallbackToPng(root, width, height, baseBgColor) {
+    function createColorNormalizer() {
+      let cCanvas = null;
+      let cCtx = null;
+      const cache = new Map();
+      const modernColorRe = /\\b(?:oklch|oklab|lch|lab|color-mix|light-dark|color)\\s*\\(/i;
+
+      function normalizeColor(raw) {
+        if (!raw || typeof raw !== "string") return raw;
+        const trimmed = raw.trim();
+        if (
+          !trimmed ||
+          trimmed === "none" ||
+          trimmed === "transparent" ||
+          trimmed === "currentColor" ||
+          trimmed === "inherit" ||
+          trimmed === "initial" ||
+          trimmed.startsWith("url(")
+        ) {
+          return trimmed;
+        }
+        if (!modernColorRe.test(trimmed)) {
+          return trimmed;
+        }
+        const cached = cache.get(trimmed);
+        if (cached !== undefined) return cached;
+        try {
+          if (!cCanvas) {
+            cCanvas = document.createElement("canvas");
+            cCanvas.width = 1;
+            cCanvas.height = 1;
+            cCtx = cCanvas.getContext("2d", { willReadFrequently: true });
+          }
+          if (!cCtx) return trimmed;
+          cCtx.clearRect(0, 0, 1, 1);
+          cCtx.fillStyle = "rgba(0, 0, 0, 0)";
+          cCtx.fillStyle = trimmed;
+          cCtx.fillRect(0, 0, 1, 1);
+          const d = cCtx.getImageData(0, 0, 1, 1).data;
+          const a = Math.round((d[3] / 255) * 1000) / 1000;
+          const resolved =
+            a >= 1
+              ? "rgb(" + d[0] + ", " + d[1] + ", " + d[2] + ")"
+              : "rgba(" + d[0] + ", " + d[1] + ", " + d[2] + ", " + a + ")";
+          cache.set(trimmed, resolved);
+          return resolved;
+        } catch (e) {
+          return trimmed;
+        }
+      }
+
+      function normalizeValue(val) {
+        if (!val || typeof val !== "string" || !modernColorRe.test(val)) return val;
+        // Replace nested modern color expressions (supports balanced parens for color-mix/oklch)
+        let out = "";
+        let i = 0;
+        const len = val.length;
+        const fnStartRe = /(?:oklch|oklab|lch|lab|color-mix|light-dark|color)\\s*\\(/gi;
+        while (i < len) {
+          fnStartRe.lastIndex = i;
+          const m = fnStartRe.exec(val);
+          if (!m) {
+            out += val.slice(i);
+            break;
+          }
+          out += val.slice(i, m.index);
+          let depth = 0;
+          let j = m.index + m[0].length - 1;
+          for (; j < len; j++) {
+            const ch = val[j];
+            if (ch === "(") depth++;
+            else if (ch === ")") {
+              depth--;
+              if (depth === 0) break;
+            }
+          }
+          if (depth === 0 && j < len) {
+            const expr = val.slice(m.index, j + 1);
+            out += normalizeColor(expr);
+            i = j + 1;
+          } else {
+            out += val.slice(m.index);
+            break;
+          }
+        }
+        return out;
+      }
+
+      return { normalizeColor, normalizeValue };
+    }
+
+    function bakeSvgElementForStandalone(liveSvg, colorNorm) {
+      try {
+        const clone = liveSvg.cloneNode(true);
+        const svgRect = liveSvg.getBoundingClientRect();
+        const svgCs = window.getComputedStyle(liveSvg);
+        const sw = Math.max(1, Math.round(svgRect.width || parseFloat(svgCs.width) || 24));
+        const sh = Math.max(1, Math.round(svgRect.height || parseFloat(svgCs.height) || 24));
+        clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        if (!clone.getAttribute("viewBox")) {
+          const attrW = parseFloat(liveSvg.getAttribute("width") || "") || sw;
+          const attrH = parseFloat(liveSvg.getAttribute("height") || "") || sh;
+          if (attrW > 0 && attrH > 0) {
+            clone.setAttribute("viewBox", "0 0 " + attrW + " " + attrH);
+          }
+        }
+        clone.setAttribute("width", String(sw));
+        clone.setAttribute("height", String(sh));
+        if (svgCs.color) {
+          clone.style.color = colorNorm.normalizeColor(svgCs.color);
+        }
+
+        const lq = [liveSvg];
+        const cq = [clone];
+        let count = 0;
+        let usesXlink = false;
+        while (lq.length > 0 && count < 1500) {
+          const le = lq.shift();
+          const ce = cq.shift();
+          if (!le || !ce || !(le instanceof Element) || !(ce instanceof Element)) continue;
+          count++;
+          if (ce.hasAttribute("xlink:href")) usesXlink = true;
+          try {
+            const cs = window.getComputedStyle(le);
+            const tag = le.tagName.toUpperCase();
+            if (tag === "STOP") {
+              if (cs.stopColor) {
+                const sc = colorNorm.normalizeColor(cs.stopColor);
+                ce.setAttribute("stop-color", sc);
+                ce.style.stopColor = sc;
+              }
+              if (cs.stopOpacity) {
+                ce.setAttribute("stop-opacity", cs.stopOpacity);
+              }
+            } else if (tag !== "DEFS" && tag !== "LINEARGRADIENT" && tag !== "RADIALGRADIENT" && tag !== "FILTER" && tag !== "CLIPPATH" && tag !== "MASK") {
+              if (cs.fill && !cs.fill.startsWith("url(")) {
+                ce.style.fill = colorNorm.normalizeColor(cs.fill);
+              }
+              if (cs.stroke && !cs.stroke.startsWith("url(")) {
+                ce.style.stroke = colorNorm.normalizeColor(cs.stroke);
+              }
+              if (cs.strokeWidth) ce.style.strokeWidth = cs.strokeWidth;
+              if (cs.fillOpacity) ce.style.fillOpacity = cs.fillOpacity;
+              if (cs.strokeOpacity) ce.style.strokeOpacity = cs.strokeOpacity;
+              if (cs.opacity) ce.style.opacity = cs.opacity;
+              if (cs.color) ce.style.color = colorNorm.normalizeColor(cs.color);
+            }
+          } catch (e) {}
+          const lc = le.children;
+          const cc = ce.children;
+          const n = Math.min(lc.length, cc.length);
+          for (let i = 0; i < n; i++) {
+            lq.push(lc[i]);
+            cq.push(cc[i]);
+          }
+        }
+        if (usesXlink) {
+          clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+        }
+        return { svgMarkup: new XMLSerializer().serializeToString(clone), width: sw, height: sh };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function renderDomFallbackToPng(root, width, height, baseBgColor) {
       try {
         const canvas = document.createElement("canvas");
         const scale = getCaptureScale(width);
@@ -864,11 +1028,13 @@ export function compileSandboxHtml(
         const ctx = canvas.getContext("2d");
         if (!ctx) return null;
 
+        const colorNorm = createColorNormalizer();
+
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.save();
         ctx.scale(scale, scale);
-        ctx.fillStyle = baseBgColor || "#09090b";
+        ctx.fillStyle = colorNorm.normalizeColor(baseBgColor || "#09090b");
         ctx.fillRect(0, 0, width, height);
 
         function isTransparent(c) {
@@ -927,6 +1093,21 @@ export function compileSandboxHtml(
         collect(root, 1, 0);
         items.sort((a, b) => (a.z !== b.z ? a.z - b.z : a.order - b.order));
 
+        // Pre-rasterize inline <svg> items so the fallback canvas faithfully draws SVG graphics too
+        const svgImageMap = new Map();
+        const svgItems = items.filter((item) => item.tag === "SVG").slice(0, 60);
+        await Promise.all(
+          svgItems.map((item) => new Promise((resolve) => {
+            const baked = bakeSvgElementForStandalone(item.el, colorNorm);
+            if (!baked) { resolve(); return; }
+            const sImg = new Image();
+            const timer = setTimeout(() => { sImg.onload = null; sImg.onerror = null; resolve(); }, 350);
+            sImg.onload = () => { clearTimeout(timer); svgImageMap.set(item.el, sImg); resolve(); };
+            sImg.onerror = () => { clearTimeout(timer); resolve(); };
+            sImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(baked.svgMarkup);
+          }))
+        );
+
         const textRange = typeof document.createRange === "function" ? document.createRange() : null;
 
         for (let i = 0; i < items.length; i++) {
@@ -940,14 +1121,14 @@ export function compileSandboxHtml(
 
           if (cs.backgroundColor && !isTransparent(cs.backgroundColor)) {
             roundedRect(ctx, rect.left, rect.top, rect.width, rect.height, rTL, rTR, rBR, rBL);
-            ctx.fillStyle = cs.backgroundColor;
+            ctx.fillStyle = colorNorm.normalizeColor(cs.backgroundColor);
             ctx.fill();
           }
 
           const bTop = parseFloat(cs.borderTopWidth) || 0;
           if (bTop > 0 && cs.borderTopStyle !== "none" && !isTransparent(cs.borderTopColor)) {
             roundedRect(ctx, rect.left + bTop * 0.5, rect.top + bTop * 0.5, Math.max(0, rect.width - bTop), Math.max(0, rect.height - bTop), rTL, rTR, rBR, rBL);
-            ctx.strokeStyle = cs.borderTopColor;
+            ctx.strokeStyle = colorNorm.normalizeColor(cs.borderTopColor);
             ctx.lineWidth = bTop;
             ctx.stroke();
           }
@@ -972,12 +1153,19 @@ export function compileSandboxHtml(
               ctx.drawImage(el, rect.left, rect.top, rect.width, rect.height);
               ctx.restore();
             } catch (e) {}
+          } else if (tag === "SVG") {
+            const svgImg = svgImageMap.get(el);
+            if (svgImg) {
+              try {
+                ctx.drawImage(svgImg, rect.left, rect.top, rect.width, rect.height);
+              } catch (e) {}
+            }
           }
 
-          if (textRange && el.childNodes && el.childNodes.length > 0) {
+          if (textRange && tag !== "SVG" && el.childNodes && el.childNodes.length > 0) {
             const fontSizePx = parseFloat(cs.fontSize) || 14;
             ctx.font = (cs.fontStyle || "normal") + " " + (cs.fontWeight || "400") + " " + (cs.fontSize || "14px") + " " + (cs.fontFamily || "sans-serif");
-            ctx.fillStyle = cs.color || "#fafafa";
+            ctx.fillStyle = colorNorm.normalizeColor(cs.color || "#fafafa");
             ctx.textBaseline = "alphabetic";
             for (let c = 0; c < el.childNodes.length; c++) {
               const node = el.childNodes[c];
@@ -1034,18 +1222,20 @@ export function compileSandboxHtml(
           return;
         }
 
-        // Wait for web fonts & one animation frame so 2D/WebGL canvases and Framer Motion settle
+        // Wait for web fonts & two animation frames so Tailwind CDN styles, canvases, and Framer Motion settle
         if (document.fonts && document.fonts.ready) {
           try {
             await Promise.race([
               document.fonts.ready,
-              new Promise((r) => setTimeout(r, 120)),
+              new Promise((r) => setTimeout(r, 150)),
             ]);
           } catch (e) {}
         }
-        await new Promise((r) => requestAnimationFrame(() => r()));
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-        // 1. Snapshot any live <canvas> inside #root (and composite into clonedRoot rather than discarding DOM layout)
+        const colorNorm = createColorNormalizer();
+
+        // 1. Snapshot any live <canvas> inside #root as a fallback
         const innerCanvas = root.querySelector("canvas");
         let fallbackSingleCanvasUrl = null;
         if (innerCanvas) {
@@ -1055,56 +1245,186 @@ export function compileSandboxHtml(
               fallbackSingleCanvasUrl = dataUrl;
             }
           } catch (canvasErr) {
-            // Canvas export failed or tainted, continue to SVG fallback
+            // Canvas export failed or tainted, continue to SVG pipeline
           }
         }
 
-        // 2. Capture the full #root DOM + embedded <canvas> + <svg> layout using SVG <foreignObject>
+        // 2. Compute exact responsive viewport dimensions without aggressively slicing narrow mobile/responsive heights
         const rect = root.getBoundingClientRect();
         const vw = window.innerWidth || Math.ceil(rect.width) || 800;
         const vh = window.innerHeight || Math.ceil(rect.height) || 600;
-        const width = Math.max(Math.ceil(rect.width) || vw || 800, 320);
-        const rawHeight = Math.max(Math.ceil(rect.height) || 0, vh || 0) || 600;
-        // Clamp height to a crisp thumbnail frame (max ~4:3 / 0.85 aspect) so tall scrolling demos never capture as thin slivers
-        const height = Math.max(Math.min(rawHeight, Math.round(width * 0.85)), 240);
+        const width = Math.max(Math.round(vw || Math.ceil(rect.width) || 800), 320);
+        const rawHeight = Math.max(Math.ceil(rect.height) || 0, Math.round(vh) || 0) || 600;
+        const maxFrameHeight = Math.min(1600, Math.max(Math.round(vh), Math.round(width * 0.85)));
+        const height = Math.max(Math.min(rawHeight, maxFrameHeight), 240);
+
+        // 3. Advanced CSSOM & Responsive @media Resolution Engine
+        // Evaluates every @media query against the LIVE iframe viewport & theme so HiDPI 2x-3x SVG scaling
+        // NEVER triggers wrong responsive breakpoints (sm:, md:, lg:, xl:) or host OS prefers-color-scheme.
+        function rewriteRootSelectors(selectorText) {
+          return selectorText
+            .replace(/:root\\b/g, ":root, .__capture_root__")
+            .replace(/(^|[},\\s])html(?=\\.|\\[|:|\\s|,|$)/gi, "$1.__capture_root__")
+            .replace(/(^|[},\\s])body(?=\\.|\\[|:|\\s|,|$)/gi, "$1.__capture_root__")
+            .replace(/\\.__capture_root__\\s+\\.__capture_root__/g, ".__capture_root__")
+            .replace(/\\.dark\\s+\\.__capture_root__/g, ".__capture_root__.dark");
+        }
+
+        function rewriteRawCssSelectors(cssText) {
+          return cssText.replace(/(^|\\})([^{}]+)\\{/g, function (match, boundary, sel) {
+            if (/^\\s*@/.test(sel)) return match;
+            return boundary + rewriteRootSelectors(sel) + "{";
+          });
+        }
+
+        function serializeCssRuleList(rules) {
+          let out = "";
+          if (!rules) return out;
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (!rule) continue;
+            // CSSMediaRule (4): unwrap ONLY rules matching the live responsive viewport right now
+            if (rule.type === 4) {
+              const cond = rule.conditionText || (rule.media && rule.media.mediaText) || "";
+              let matches = true;
+              if (cond && typeof window.matchMedia === "function") {
+                try {
+                  // Never let host OS prefers-color-scheme override the studio's explicit light/dark class theme
+                  if (/prefers-color-scheme\\s*:\\s*dark/i.test(cond)) {
+                    matches = document.documentElement.classList.contains("dark");
+                  } else if (/prefers-color-scheme\\s*:\\s*light/i.test(cond)) {
+                    matches = !document.documentElement.classList.contains("dark");
+                  } else {
+                    matches = window.matchMedia(cond).matches;
+                  }
+                } catch (e) {
+                  matches = true;
+                }
+              }
+              if (matches && rule.cssRules) {
+                out += serializeCssRuleList(rule.cssRules);
+              }
+              continue;
+            }
+            // CSSSupportsRule (12): unwrap matching @supports rules
+            if (rule.type === 12) {
+              let supported = true;
+              try {
+                if (rule.conditionText && typeof CSS !== "undefined" && typeof CSS.supports === "function") {
+                  supported = CSS.supports(rule.conditionText);
+                }
+              } catch (e) {
+                supported = true;
+              }
+              if (supported && rule.cssRules) {
+                out += serializeCssRuleList(rule.cssRules);
+              }
+              continue;
+            }
+            // Skip @import (3), @charset (2), @font-face (5 with external urls), @keyframes (7/8)
+            if (rule.type === 2 || rule.type === 3 || rule.type === 7 || rule.type === 8) {
+              continue;
+            }
+            if (rule.type === 5) {
+              if (rule.cssText && /url\\(\\s*['"]?data:/i.test(rule.cssText)) {
+                out += rule.cssText + "\\n";
+              }
+              continue;
+            }
+            // Handle @layer / @container / nested grouping rules
+            if (rule.cssRules && rule.cssRules.length > 0 && rule.type !== 1) {
+              out += serializeCssRuleList(rule.cssRules);
+              continue;
+            }
+            if (rule.cssText) {
+              if (rule.type === 1) {
+                const braceIdx = rule.cssText.indexOf("{");
+                if (braceIdx !== -1) {
+                  const selPart = rewriteRootSelectors(rule.cssText.slice(0, braceIdx));
+                  const bodyPart = colorNorm.normalizeValue(rule.cssText.slice(braceIdx));
+                  out += selPart + bodyPart + "\\n";
+                  continue;
+                }
+              }
+              out += colorNorm.normalizeValue(rule.cssText) + "\\n";
+            }
+          }
+          return out;
+        }
 
         let stylesText = "";
+        const processedStyleNodes = new Set();
+        try {
+          const sheets = document.styleSheets || [];
+          for (let s = 0; s < sheets.length; s++) {
+            const sheet = sheets[s];
+            const owner = sheet && sheet.ownerNode;
+            if (owner && (owner.id === "__video_studio_styles__" || owner.id === "__video_studio_hover_mirror__")) {
+              processedStyleNodes.add(owner);
+              continue;
+            }
+            try {
+              if (sheet && sheet.cssRules && sheet.cssRules.length > 0) {
+                stylesText += serializeCssRuleList(sheet.cssRules);
+                if (owner) processedStyleNodes.add(owner);
+              }
+            } catch (e) {
+              // Cross-origin stylesheet; fallback handled below for <style> nodes
+            }
+          }
+        } catch (e) {}
+
         const styleElements = document.querySelectorAll("style");
         for (const el of styleElements) {
+          if (processedStyleNodes.has(el)) continue;
           if (el.id === "__video_studio_styles__" || el.id === "__video_studio_hover_mirror__") continue;
-          if (el.innerHTML) {
-            stylesText += el.innerHTML + "\\n";
-          } else if (el.sheet && el.sheet.cssRules) {
+          if (el.sheet && el.sheet.cssRules && el.sheet.cssRules.length > 0) {
             try {
-              for (let r = 0; r < el.sheet.cssRules.length; r++) {
-                stylesText += el.sheet.cssRules[r].cssText + "\\n";
-              }
+              stylesText += serializeCssRuleList(el.sheet.cssRules);
+              continue;
             } catch (e) {}
           }
+          if (el.innerHTML) {
+            stylesText += rewriteRawCssSelectors(colorNorm.normalizeValue(el.innerHTML)) + "\\n";
+          }
         }
-        // Sanitize styles so external @import / url(http...) never block or taint <foreignObject> rasterization
-        // Also alias :root / html / body selectors to .__capture_root__ so Tailwind v4 CSS variables resolve inside <foreignObject>
+
+        // Sanitize external @import / url(http...) while keeping resolved rules intact
         stylesText = stylesText
           .replace(/\\]\\]>/g, "")
           .replace(/@import\\s+[^;]+;/gi, "")
           .replace(/@charset\\s+[^;]+;/gi, "")
-          .replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none")
-          .replace(/:root\\b/g, ":root, .__capture_root__");
+          .replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none");
         stylesText += "\\n*, *::before, *::after { animation-play-state: paused !important; transition: none !important; }\\n";
+
+        // 4. Snapshot active CSS Custom Properties (--*) from :root and body so var(--*) resolves identically
+        let rootVarsCss = "";
+        try {
+          const seenVars = new Set();
+          const collectCustomProps = (sourceEl) => {
+            if (!sourceEl) return;
+            const cs = window.getComputedStyle(sourceEl);
+            for (let i = 0; i < cs.length; i++) {
+              const prop = cs[i];
+              if (prop && prop.startsWith("--") && !seenVars.has(prop)) {
+                const rawVal = cs.getPropertyValue(prop).trim();
+                if (rawVal) {
+                  seenVars.add(prop);
+                  rootVarsCss += prop + ":" + colorNorm.normalizeValue(rawVal) + ";";
+                }
+              }
+            }
+          };
+          collectCustomProps(document.body);
+          collectCustomProps(document.documentElement);
+        } catch (e) {}
 
         const clonedRoot = root.cloneNode(true);
 
-        // Remove elements that are invalid or slow inside static SVG <foreignObject>
-        const removable = clonedRoot.querySelectorAll(
-          "script, style, link, iframe, object, embed, video, audio, source, track, feTurbulence"
-        );
-        for (let i = 0; i < removable.length; i++) {
-          removable[i].remove();
-        }
-
-        // Composite all live <canvas> bitmaps directly into clonedRoot as <img> elements
+        // 5. Composite all live <canvas> bitmaps into clonedRoot (same child count kept during lockstep walk)
         const liveCanvases = root.querySelectorAll("canvas");
         const clonedCanvases = clonedRoot.querySelectorAll("canvas");
+        const canvasReplacements = [];
         for (let i = 0; i < liveCanvases.length && i < clonedCanvases.length; i++) {
           const liveC = liveCanvases[i];
           const cloneC = clonedCanvases[i];
@@ -1126,10 +1446,282 @@ export function compileSandboxHtml(
                     (cRect.width > 0 ? "width:" + Math.round(cRect.width) + "px;" : "") +
                     (cRect.height > 0 ? "height:" + Math.round(cRect.height) + "px;" : "")
                 );
-                cloneC.replaceWith(imgRep);
+                canvasReplacements.push([cloneC, imgRep]);
               }
             } catch (e) {}
           }
+        }
+
+        // 6. Lockstep 1-to-1 Paired DOM & Deep Inline SVG Fidelity Pass
+        // CRITICAL: Never remove <style>/<script> nodes BEFORE walking root & clonedRoot in parallel,
+        // otherwise sibling indices shift and styles/display:none get applied to the wrong elements!
+        const removableTags = new Set([
+          "SCRIPT",
+          "STYLE",
+          "LINK",
+          "META",
+          "NOSCRIPT",
+          "TEMPLATE",
+          "IFRAME",
+          "OBJECT",
+          "EMBED",
+          "VIDEO",
+          "AUDIO",
+          "SOURCE",
+          "TRACK",
+        ]);
+        const svgPaintTags = new Set([
+          "PATH",
+          "CIRCLE",
+          "ELLIPSE",
+          "RECT",
+          "LINE",
+          "POLYLINE",
+          "POLYGON",
+          "TEXT",
+          "TSPAN",
+          "G",
+          "USE",
+        ]);
+        const svgSkipPaintTags = new Set([
+          "DEFS",
+          "LINEARGRADIENT",
+          "RADIALGRADIENT",
+          "FILTER",
+          "CLIPPATH",
+          "MASK",
+          "PATTERN",
+          "MARKER",
+          "SYMBOL",
+          "METADATA",
+          "TITLE",
+          "DESC",
+        ]);
+        const validXmlAttrRe = /^[a-zA-Z_:][a-zA-Z0-9_.:-]*$/;
+        const nodesToRemove = [];
+        const liveQueue = [root];
+        const cloneQueue = [clonedRoot];
+        let visited = 0;
+
+        while (liveQueue.length > 0 && visited < 4000) {
+          const liveEl = liveQueue.shift();
+          const cloneEl = cloneQueue.shift();
+          if (!liveEl || !cloneEl || !(liveEl instanceof Element) || !(cloneEl instanceof Element)) continue;
+          visited++;
+
+          const tag = liveEl.tagName.toUpperCase();
+          if (removableTags.has(tag) || liveEl.id === "__video_studio_overlay__") {
+            nodesToRemove.push(cloneEl);
+            continue;
+          }
+
+          // Sanitize attributes for strict XHTML/XML serialization
+          if (cloneEl.attributes) {
+            for (let a = cloneEl.attributes.length - 1; a >= 0; a--) {
+              const attr = cloneEl.attributes[a];
+              if (!attr) continue;
+              const name = attr.name || "";
+              const lower = name.toLowerCase();
+              if (!validXmlAttrRe.test(name) || lower.startsWith("on")) {
+                try { cloneEl.removeAttribute(name); } catch (e) {}
+              } else if (lower === "style" && attr.value && attr.value.indexOf("url(") !== -1) {
+                try {
+                  cloneEl.setAttribute(
+                    "style",
+                    attr.value.replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none")
+                  );
+                } catch (e) {}
+              }
+            }
+          }
+
+          let cs = null;
+          try { cs = window.getComputedStyle(liveEl); } catch (e) {}
+
+          if (cs) {
+            if (cs.display === "none" && !svgSkipPaintTags.has(tag) && tag !== "STOP" && !tag.startsWith("FE")) {
+              cloneEl.style.display = "none";
+              continue;
+            }
+
+            // Copy any element-scoped CSS custom properties (--*) with resolved/normalized values
+            try {
+              if (liveEl.style && liveEl.style.length > 0) {
+                for (let p = 0; p < liveEl.style.length; p++) {
+                  const propName = liveEl.style[p];
+                  if (propName && propName.startsWith("--")) {
+                    const resolvedVar = cs.getPropertyValue(propName).trim();
+                    if (resolvedVar) {
+                      cloneEl.style.setProperty(propName, colorNorm.normalizeValue(resolvedVar));
+                    }
+                  }
+                }
+              }
+            } catch (e) {}
+
+            const isSvgNode = liveEl.namespaceURI === "http://www.w3.org/2000/svg";
+
+            if (tag === "SVG") {
+              cloneEl.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+              if (cloneEl.querySelector && cloneEl.querySelector("[*|href]")) {
+                cloneEl.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+              }
+              const svgRect = liveEl.getBoundingClientRect();
+              const rawSw = svgRect.width || parseFloat(cs.width) || 0;
+              const rawSh = svgRect.height || parseFloat(cs.height) || 0;
+              const sw = rawSw > 0 ? Number(rawSw.toFixed(2)) : 0;
+              const sh = rawSh > 0 ? Number(rawSh.toFixed(2)) : 0;
+              if (!cloneEl.getAttribute("viewBox")) {
+                const origW = parseFloat(liveEl.getAttribute("width") || "") || sw;
+                const origH = parseFloat(liveEl.getAttribute("height") || "") || sh;
+                if (origW > 0 && origH > 0) {
+                  cloneEl.setAttribute("viewBox", "0 0 " + origW + " " + origH);
+                }
+              }
+              if (sw > 0 && sh > 0) {
+                cloneEl.setAttribute("width", String(sw));
+                cloneEl.setAttribute("height", String(sh));
+                cloneEl.style.width = sw + "px";
+                cloneEl.style.height = sh + "px";
+              }
+              if (cs.color) cloneEl.style.color = colorNorm.normalizeColor(cs.color);
+              if (cs.opacity && cs.opacity !== "1") cloneEl.style.opacity = cs.opacity;
+              if (cs.overflow) cloneEl.style.overflow = cs.overflow;
+              if (cs.filter && cs.filter !== "none") cloneEl.style.filter = colorNorm.normalizeValue(cs.filter);
+              if (cs.transform && cs.transform !== "none") cloneEl.style.transform = cs.transform;
+            } else if (isSvgNode) {
+              if (tag === "STOP") {
+                if (cs.stopColor) {
+                  const normStop = colorNorm.normalizeColor(cs.stopColor);
+                  cloneEl.setAttribute("stop-color", normStop);
+                  cloneEl.style.stopColor = normStop;
+                }
+                if (cs.stopOpacity) {
+                  cloneEl.setAttribute("stop-opacity", cs.stopOpacity);
+                  cloneEl.style.stopOpacity = cs.stopOpacity;
+                }
+              } else if (svgPaintTags.has(tag)) {
+                if (cs.color) cloneEl.style.color = colorNorm.normalizeColor(cs.color);
+                if (cs.fill) {
+                  if (cs.fill.startsWith("url(")) {
+                    cloneEl.style.fill = cs.fill;
+                  } else {
+                    cloneEl.style.fill = colorNorm.normalizeColor(cs.fill);
+                  }
+                }
+                if (cs.stroke) {
+                  if (cs.stroke.startsWith("url(")) {
+                    cloneEl.style.stroke = cs.stroke;
+                  } else {
+                    cloneEl.style.stroke = colorNorm.normalizeColor(cs.stroke);
+                  }
+                }
+                if (cs.strokeWidth) cloneEl.style.strokeWidth = cs.strokeWidth;
+                if (cs.fillOpacity && cs.fillOpacity !== "1") cloneEl.style.fillOpacity = cs.fillOpacity;
+                if (cs.strokeOpacity && cs.strokeOpacity !== "1") cloneEl.style.strokeOpacity = cs.strokeOpacity;
+                if (cs.opacity && cs.opacity !== "1") cloneEl.style.opacity = cs.opacity;
+                if (cs.strokeLinecap && cs.strokeLinecap !== "butt") cloneEl.style.strokeLinecap = cs.strokeLinecap;
+                if (cs.strokeLinejoin && cs.strokeLinejoin !== "miter") cloneEl.style.strokeLinejoin = cs.strokeLinejoin;
+                if (cs.strokeDasharray && cs.strokeDasharray !== "none") cloneEl.style.strokeDasharray = cs.strokeDasharray;
+                if (cs.vectorEffect && cs.vectorEffect !== "none") cloneEl.style.vectorEffect = cs.vectorEffect;
+                if (cs.mixBlendMode && cs.mixBlendMode !== "normal") cloneEl.style.mixBlendMode = cs.mixBlendMode;
+                if (cs.filter && cs.filter !== "none") cloneEl.style.filter = colorNorm.normalizeValue(cs.filter);
+                if (cs.clipPath && cs.clipPath !== "none") cloneEl.style.clipPath = cs.clipPath;
+                if (cs.transform && cs.transform !== "none") cloneEl.style.transform = cs.transform;
+                if (tag === "TEXT" || tag === "TSPAN") {
+                  if (cs.fontFamily) cloneEl.style.fontFamily = cs.fontFamily;
+                  if (cs.fontSize) cloneEl.style.fontSize = cs.fontSize;
+                  if (cs.fontWeight) cloneEl.style.fontWeight = cs.fontWeight;
+                  if (cs.textAnchor) cloneEl.style.textAnchor = cs.textAnchor;
+                  if (cs.dominantBaseline) cloneEl.style.dominantBaseline = cs.dominantBaseline;
+                }
+              }
+            } else {
+              // HTML element: lock live responsive colors, gradients, borders, shadows, and layout
+              if (cs.color) cloneEl.style.color = colorNorm.normalizeColor(cs.color);
+              if (cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent") {
+                cloneEl.style.backgroundColor = colorNorm.normalizeColor(cs.backgroundColor);
+              }
+              if (cs.backgroundImage && cs.backgroundImage !== "none") {
+                const safeBgImg = colorNorm.normalizeValue(
+                  cs.backgroundImage.replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none")
+                );
+                if (safeBgImg && safeBgImg !== "none") {
+                  cloneEl.style.backgroundImage = safeBgImg;
+                }
+              }
+              const bgClip = cs.webkitBackgroundClip || cs.backgroundClip;
+              if (bgClip === "text") {
+                cloneEl.style.backgroundClip = "text";
+                cloneEl.style.webkitBackgroundClip = "text";
+                if (cs.webkitTextFillColor) {
+                  cloneEl.style.webkitTextFillColor = colorNorm.normalizeColor(cs.webkitTextFillColor);
+                }
+              }
+              if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopColor) {
+                cloneEl.style.borderTopColor = colorNorm.normalizeColor(cs.borderTopColor);
+              }
+              if (parseFloat(cs.borderRightWidth) > 0 && cs.borderRightColor) {
+                cloneEl.style.borderRightColor = colorNorm.normalizeColor(cs.borderRightColor);
+              }
+              if (parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomColor) {
+                cloneEl.style.borderBottomColor = colorNorm.normalizeColor(cs.borderBottomColor);
+              }
+              if (parseFloat(cs.borderLeftWidth) > 0 && cs.borderLeftColor) {
+                cloneEl.style.borderLeftColor = colorNorm.normalizeColor(cs.borderLeftColor);
+              }
+              if (cs.boxShadow && cs.boxShadow !== "none") {
+                cloneEl.style.boxShadow = colorNorm.normalizeValue(cs.boxShadow);
+              }
+              if (cs.textShadow && cs.textShadow !== "none") {
+                cloneEl.style.textShadow = colorNorm.normalizeValue(cs.textShadow);
+              }
+              if (cs.opacity && cs.opacity !== "1") {
+                cloneEl.style.opacity = cs.opacity;
+              }
+              if (cs.display === "grid" || cs.display === "inline-grid") {
+                cloneEl.style.display = cs.display;
+                if (cs.gridTemplateColumns && cs.gridTemplateColumns !== "none") {
+                  cloneEl.style.gridTemplateColumns = cs.gridTemplateColumns;
+                }
+                if (cs.gridTemplateRows && cs.gridTemplateRows !== "none") {
+                  cloneEl.style.gridTemplateRows = cs.gridTemplateRows;
+                }
+                if (cs.gap && cs.gap !== "normal") {
+                  cloneEl.style.gap = cs.gap;
+                }
+              } else if (cs.display === "flex" || cs.display === "inline-flex") {
+                cloneEl.style.display = cs.display;
+                if (cs.flexDirection) cloneEl.style.flexDirection = cs.flexDirection;
+                if (cs.gap && cs.gap !== "normal") cloneEl.style.gap = cs.gap;
+              }
+              const hasAnim =
+                (cs.animationName && cs.animationName !== "none") ||
+                (typeof liveEl.getAnimations === "function" && liveEl.getAnimations().length > 0);
+              if (hasAnim) {
+                if (cs.transform && cs.transform !== "none") cloneEl.style.transform = cs.transform;
+                if (cs.opacity) cloneEl.style.opacity = cs.opacity;
+                if (cs.filter && cs.filter !== "none") cloneEl.style.filter = colorNorm.normalizeValue(cs.filter);
+                cloneEl.style.animation = "none";
+              }
+            }
+          }
+
+          const lChildren = liveEl.children;
+          const cChildren = cloneEl.children;
+          const count = Math.min(lChildren.length, cChildren.length);
+          for (let i = 0; i < count; i++) {
+            liveQueue.push(lChildren[i]);
+            cloneQueue.push(cChildren[i]);
+          }
+        }
+
+        // Apply deferred removals and canvas->img swaps AFTER lockstep walk completes
+        for (let i = 0; i < nodesToRemove.length; i++) {
+          try { nodesToRemove[i].remove(); } catch (e) {}
+        }
+        for (let i = 0; i < canvasReplacements.length; i++) {
+          try { canvasReplacements[i][0].replaceWith(canvasReplacements[i][1]); } catch (e) {}
         }
 
         // Inline any non-data: <img> elements so <foreignObject> never taints or shows broken images
@@ -1147,7 +1739,6 @@ export function compileSandboxHtml(
           if (src && src.startsWith("data:")) continue;
 
           let inlinedUrl = null;
-          // Find matching live <img> by src attribute
           for (let j = 0; j < liveImgs.length; j++) {
             const lImg = liveImgs[j];
             if ((lImg.getAttribute("src") || "") === src && lImg.complete && lImg.naturalWidth > 0) {
@@ -1157,8 +1748,8 @@ export function compileSandboxHtml(
                   scratchCtx = scratchCanvas.getContext("2d");
                 }
                 if (scratchCtx) {
-                  const iw = Math.min(640, Math.max(16, lImg.naturalWidth));
-                  const ih = Math.min(640, Math.max(16, lImg.naturalHeight));
+                  const iw = Math.min(800, Math.max(16, lImg.naturalWidth));
+                  const ih = Math.min(800, Math.max(16, lImg.naturalHeight));
                   scratchCanvas.width = iw;
                   scratchCanvas.height = ih;
                   scratchCtx.clearRect(0, 0, iw, ih);
@@ -1182,124 +1773,88 @@ export function compileSandboxHtml(
           }
         }
 
-        // Sync live computed grid/flex layout, SVG dimensions, and Framer Motion / CSS animation states
-        const validXmlAttrRe = /^[a-zA-Z_:][a-zA-Z0-9_.:-]*$/;
-        const liveQueue = [root];
-        const cloneQueue = [clonedRoot];
-        let visited = 0;
-        while (liveQueue.length > 0 && visited < 650) {
-          const liveEl = liveQueue.shift();
-          const cloneEl = cloneQueue.shift();
-          if (!liveEl || !cloneEl || !(liveEl instanceof Element) || !(cloneEl instanceof Element)) continue;
-          visited++;
-
-          if (cloneEl.attributes) {
-            for (let a = cloneEl.attributes.length - 1; a >= 0; a--) {
-              const attr = cloneEl.attributes[a];
-              if (!attr) continue;
-              const name = attr.name || "";
-              const lower = name.toLowerCase();
-              if (!validXmlAttrRe.test(name) || lower.startsWith("on")) {
-                try { cloneEl.removeAttribute(name); } catch (e) {}
-              } else if (lower === "style" && attr.value && attr.value.indexOf("url(") !== -1) {
-                try {
-                  cloneEl.setAttribute(
-                    "style",
-                    attr.value.replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none")
-                  );
-                } catch (e) {}
-              }
-            }
-          }
-
-          let cs = null;
-          try { cs = window.getComputedStyle(liveEl); } catch (e) {}
-          if (cs) {
-            if (cs.display === "none") {
-              cloneEl.style.display = "none";
-              continue;
-            }
-            const tag = liveEl.tagName.toUpperCase();
-            if (tag === "SVG") {
-              const svgRect = liveEl.getBoundingClientRect();
-              const sw = Math.round(svgRect.width || parseFloat(cs.width) || 0);
-              const sh = Math.round(svgRect.height || parseFloat(cs.height) || 0);
-              if (sw > 0 && sh > 0) {
-                if (!cloneEl.getAttribute("width")) cloneEl.setAttribute("width", String(sw));
-                if (!cloneEl.getAttribute("height")) cloneEl.setAttribute("height", String(sh));
-              }
-            }
-            if (cs.display === "grid" || cs.display === "inline-grid") {
-              cloneEl.style.display = cs.display;
-              if (cs.gridTemplateColumns && cs.gridTemplateColumns !== "none") {
-                cloneEl.style.gridTemplateColumns = cs.gridTemplateColumns;
-              }
-              if (cs.gap && cs.gap !== "normal") {
-                cloneEl.style.gap = cs.gap;
-              }
-            }
-            const hasAnim =
-              (cs.animationName && cs.animationName !== "none") ||
-              (typeof liveEl.getAnimations === "function" && liveEl.getAnimations().length > 0);
-            if (hasAnim) {
-              if (cs.transform && cs.transform !== "none") cloneEl.style.transform = cs.transform;
-              if (cs.opacity) cloneEl.style.opacity = cs.opacity;
-              if (cs.filter && cs.filter !== "none") cloneEl.style.filter = cs.filter;
-              cloneEl.style.animation = "none";
-            }
-          }
-
-          const lChildren = liveEl.children;
-          const cChildren = cloneEl.children;
-          const count = Math.min(lChildren.length, cChildren.length);
-          for (let i = 0; i < count; i++) {
-            liveQueue.push(lChildren[i]);
-            cloneQueue.push(cChildren[i]);
-          }
-        }
-
-        const rawSerialized = new XMLSerializer().serializeToString(clonedRoot);
-        const serializedHtml = String(rawSerialized || "")
-          .replace(/&nbsp;/g, "&#160;")
-          .replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g, "");
-
         const isDark = document.documentElement.classList.contains("dark");
         const bodyCs = window.getComputedStyle(document.body);
-        const stageBgColor =
+        const stageBgColor = colorNorm.normalizeColor(
           bodyCs.backgroundColor &&
-          bodyCs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
-          bodyCs.backgroundColor !== "transparent"
+            bodyCs.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+            bodyCs.backgroundColor !== "transparent"
             ? bodyCs.backgroundColor
             : isDark
             ? "#09090b"
-            : "#ffffff";
-        const stageTextColor = bodyCs.color || (isDark ? "#fafafa" : "#09090b");
+            : "#ffffff"
+        );
+        const stageTextColor = colorNorm.normalizeColor(
+          bodyCs.color || (isDark ? "#fafafa" : "#09090b")
+        );
+        const stageBgImage =
+          bodyCs.backgroundImage && bodyCs.backgroundImage !== "none"
+            ? colorNorm.normalizeValue(
+                bodyCs.backgroundImage.replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none")
+              )
+            : "";
+        const stageBgExtras = stageBgImage
+          ? "background-image:" +
+            stageBgImage +
+            ";background-size:" +
+            (bodyCs.backgroundSize || "auto") +
+            ";background-position:" +
+            (bodyCs.backgroundPosition || "0% 0%") +
+            ";background-repeat:" +
+            (bodyCs.backgroundRepeat || "repeat") +
+            ";"
+          : "";
 
         const wrapperClasses = (document.documentElement.className + " " + document.body.className)
           .replace(/__vs_hide_native_cursor__/g, "")
           .replace(/["<>]/g, "")
           .trim();
+        const canvasBgAttr = (document.body.getAttribute("data-canvas-bg") || "").replace(/["<>]/g, "");
+        const fitModeAttr = (document.documentElement.getAttribute("data-fit-mode") || "").replace(/["<>]/g, "");
         const bodyStyles = document.body.style.cssText ? document.body.style.cssText + ";" : "";
         const centerAlignStyle =
           rect.height > 0 && rect.height < height
             ? "display:flex;flex-direction:column;justify-content:center;"
             : "";
 
+        // Lock clonedRoot dimensions to live viewport width so responsive layouts never reflow inside <foreignObject>
+        clonedRoot.style.width = width + "px";
+        clonedRoot.style.minHeight = height + "px";
+
         const captureScale = getCaptureScale(width);
         const outWidth = Math.max(1, Math.round(width * captureScale));
         const outHeight = Math.max(1, Math.round(height * captureScale));
 
-        const svgString =
-          '<svg xmlns="http://www.w3.org/2000/svg" width="' + outWidth + '" height="' + outHeight + '" viewBox="0 0 ' + width + ' ' + height + '">' +
-          '<foreignObject width="100%" height="100%">' +
-          '<div xmlns="http://www.w3.org/1999/xhtml" class="__capture_root__ ' + wrapperClasses + '" style="width:100%;height:100%;overflow:hidden;background-color:' + stageBgColor + ';color:' + stageTextColor + ';' + centerAlignStyle + bodyStyles + '">' +
-          '<style>/* <![CDATA[ */\\n' + stylesText + '\\n/* ]]> */</style>' +
-          serializedHtml +
-          '</div>' +
-          '</foreignObject>' +
-          '</svg>';
+        function escapeXmlAttr(str) {
+          return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "'")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
 
-        const svgDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString);
+        const wrapperStyleAttr = escapeXmlAttr(
+          "width:" + width + "px;height:" + height + "px;overflow:hidden;background-color:" + stageBgColor + ";color:" + stageTextColor + ";" + stageBgExtras + centerAlignStyle + rootVarsCss + bodyStyles
+        );
+
+        function buildForeignObjectSvg(targetClone) {
+          const rawSerialized = new XMLSerializer().serializeToString(targetClone);
+          const serializedHtml = String(rawSerialized || "")
+            .replace(/&nbsp;/g, "&#160;")
+            .replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g, "");
+
+          const svgString =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="' + outWidth + '" height="' + outHeight + '" viewBox="0 0 ' + width + ' ' + height + '">' +
+            '<foreignObject width="100%" height="100%">' +
+            '<div xmlns="http://www.w3.org/1999/xhtml" data-canvas-bg="' + canvasBgAttr + '" data-fit-mode="' + fitModeAttr + '" class="__capture_root__ ' + wrapperClasses + '" style="' + wrapperStyleAttr + '">' +
+            '<style>/* <![CDATA[ */\\n' + stylesText + '\\n/* ]]> */</style>' +
+            serializedHtml +
+            '</div>' +
+            '</foreignObject>' +
+            '</svg>';
+
+          return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgString);
+        }
 
         function isCanvasBlank(canvas) {
           try {
@@ -1327,53 +1882,67 @@ export function compileSandboxHtml(
           }
         }
 
-        // 3. Attempt offscreen Image -> Canvas conversion for clean PNG
-        const convertToPng = new Promise((resolve) => {
-          const img = new Image();
-          const timer = setTimeout(() => {
-            img.onload = null;
-            img.onerror = null;
-            resolve(null);
-          }, 1500);
-
-          img.onload = () => {
-            clearTimeout(timer);
-            try {
-              const offCanvas = document.createElement("canvas");
-              offCanvas.width = outWidth;
-              offCanvas.height = outHeight;
-              const ctx = offCanvas.getContext("2d");
-              if (!ctx) {
-                resolve(null);
-                return;
-              }
-              ctx.imageSmoothingEnabled = true;
-              ctx.imageSmoothingQuality = "high";
-              ctx.fillStyle = stageBgColor;
-              ctx.fillRect(0, 0, outWidth, outHeight);
-              ctx.drawImage(img, 0, 0, outWidth, outHeight);
-              if (isCanvasBlank(offCanvas)) {
-                resolve(null);
-                return;
-              }
-              const pngDataUrl = offCanvas.toDataURL("image/png");
-              resolve(pngDataUrl);
-            } catch (e) {
+        function rasterizeSvgDataUrl(svgDataUrl, timeoutMs) {
+          return new Promise((resolve) => {
+            const img = new Image();
+            const timer = setTimeout(() => {
+              img.onload = null;
+              img.onerror = null;
               resolve(null);
-            }
-          };
+            }, timeoutMs || 1800);
 
-          img.onerror = () => {
-            clearTimeout(timer);
-            resolve(null);
-          };
+            img.onload = () => {
+              clearTimeout(timer);
+              try {
+                const offCanvas = document.createElement("canvas");
+                offCanvas.width = outWidth;
+                offCanvas.height = outHeight;
+                const ctx = offCanvas.getContext("2d");
+                if (!ctx) {
+                  resolve(null);
+                  return;
+                }
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = "high";
+                ctx.fillStyle = stageBgColor;
+                ctx.fillRect(0, 0, outWidth, outHeight);
+                ctx.drawImage(img, 0, 0, outWidth, outHeight);
+                if (isCanvasBlank(offCanvas)) {
+                  resolve(null);
+                  return;
+                }
+                const pngDataUrl = offCanvas.toDataURL("image/png");
+                resolve(pngDataUrl);
+              } catch (e) {
+                resolve(null);
+              }
+            };
 
-          img.src = svgDataUrl;
-        });
+            img.onerror = () => {
+              clearTimeout(timer);
+              resolve(null);
+            };
 
-        let pngResult = await convertToPng;
+            img.src = svgDataUrl;
+          });
+        }
+
+        // 7. Two-pass SVG rasterization:
+        // Pass 1 keeps all SVG filters (including <feTurbulence>) for full visual fidelity.
+        // Pass 2 retries without heavy turbulence filters if the browser drops or times out on Pass 1.
+        let pngResult = await rasterizeSvgDataUrl(buildForeignObjectSvg(clonedRoot), 1800);
         if (!pngResult) {
-          pngResult = renderDomFallbackToPng(root, width, height, stageBgColor);
+          const heavyFilters = clonedRoot.querySelectorAll("feTurbulence");
+          if (heavyFilters.length > 0) {
+            for (let i = 0; i < heavyFilters.length; i++) {
+              try { heavyFilters[i].remove(); } catch (e) {}
+            }
+            pngResult = await rasterizeSvgDataUrl(buildForeignObjectSvg(clonedRoot), 1500);
+          }
+        }
+
+        if (!pngResult) {
+          pngResult = await renderDomFallbackToPng(root, width, height, stageBgColor);
         }
         const finalDataUrl = pngResult || fallbackSingleCanvasUrl || null;
 

@@ -202,7 +202,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     captureTimeoutRef.current = setTimeout(() => {
       setIsCapturingSnapshot(false);
       pendingCaptureActionRef.current = null;
-    }, 4500);
+    }, 6000);
 
     if (iframeRef.current && iframeRef.current.contentWindow) {
       iframeRef.current.contentWindow.postMessage(

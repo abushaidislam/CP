@@ -644,7 +644,7 @@ export function ComponentHub({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
-            <div className="relative w-28 xs:w-40 sm:w-64 lg:w-72">
+            <div className="relative w-40 xs:w-48 sm:w-64 lg:w-72">
               <Search
                 aria-hidden="true"
                 className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none"
@@ -653,10 +653,10 @@ export function ComponentHub({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search components by name, type, or tags"
-                placeholder="Search components by name, type, or tags..."
-                className="pl-8 pr-7 sm:pr-8 rounded-md font-sans text-xs h-8 bg-background border-border"
+                placeholder="Search components..."
+                className="pl-8 pr-11 rounded-md font-sans text-xs h-8 bg-background border-border"
               />
-              {searchQuery.trim().length > 0 && (
+              {searchQuery.trim().length > 0 ? (
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -666,29 +666,25 @@ export function ComponentHub({
                 >
                   <X className="size-3.5" aria-hidden="true" />
                 </Button>
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsCommandPaletteOpen(true)}
+                      aria-label="Open Command Palette (Ctrl+K)"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-6 px-1.5 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/80"
+                    >
+                      <kbd className="font-mono text-[10px] leading-none">⌘K</kbd>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="font-sans text-xs">
+                    Command Palette &amp; shadcn CLI Search (⌘K / Ctrl+K)
+                  </TooltipContent>
+                </Tooltip>
               )}
             </div>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsCommandPaletteOpen(true)}
-                  className="h-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground font-sans text-xs gap-1.5 px-2 sm:px-2.5 shrink-0"
-                  aria-label="Open Command Palette (Ctrl+K)"
-                >
-                  <Search className="size-3.5 md:hidden" aria-hidden="true" />
-                  <span className="hidden md:inline">Quick Jump</span>
-                  <kbd className="hidden sm:inline-block font-mono text-[10px] bg-muted px-1 py-0.5 rounded border border-border/60">
-                    ⌘K
-                  </kbd>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="font-sans text-xs">
-                Command Palette &amp; shadcn CLI Search (⌘K / Ctrl+K)
-              </TooltipContent>
-            </Tooltip>
 
             <SoundToggle className="hidden sm:inline-flex bg-card/70" iconClassName="size-3.5" />
 
