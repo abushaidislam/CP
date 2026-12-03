@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T06:13:32.360Z",
-  "totalComponents": 124,
+  "updatedAt": "2026-12-03T06:15:14.645Z",
+  "totalComponents": 123,
   "components": [
     {
       "id": "weather-mode-toggle",
@@ -10,38 +10,20 @@
       "description": "Tactile frosted-glass weather mode selector pill featuring an optical convex lens indicator that glides smoothly across Sunny, Snowy, Rainy, and Clear Night icon states with spring physics and full keyboard accessibility.",
       "category": "Widgets",
       "isBuiltIn": false,
-      "updatedAt": 1796278412244,
-      "lastRepoSyncAt": 1796278412244,
+      "updatedAt": 1796278503261,
+      "lastRepoSyncAt": 1796278514050,
       "path": "registry/components/weather-mode-toggle",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json"
+        "index.css",
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
         "clsx",
         "tailwind-merge"
-      ]
-    },
-    {
-      "id": "task-workspace-hero",
-      "slug": "task-workspace-hero",
-      "name": "TaskWorkspaceHero",
-      "description": "Minimalist SaaS productivity workspace hero with unified macOS-style folder cards, layered frosted glass note & reminder accents, elevated 2x2 brand icon tile, two-tone editorial typography, and an orchestrated modern first-load entrance animation.",
-      "category": "Hero",
-      "isBuiltIn": false,
-      "updatedAt": 1796278100301,
-      "lastRepoSyncAt": 1796278100301,
-      "path": "registry/components/task-workspace-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {

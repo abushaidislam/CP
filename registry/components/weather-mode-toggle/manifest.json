@@ -6,14 +6,14 @@
   "category": "Widgets",
   "isBuiltIn": false,
   "createdAt": 1796278412244,
-  "updatedAt": 1796278412244,
-  "lastRepoSyncAt": 1796278412244,
+  "updatedAt": 1796278503261,
+  "lastRepoSyncAt": 1796278514050,
   "dependencies": [
     "framer-motion",
     "clsx",
     "tailwind-merge"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",
