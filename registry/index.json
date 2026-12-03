@@ -1,26 +1,26 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T20:03:27.448Z",
+  "updatedAt": "2026-12-03T20:28:58.451Z",
   "totalComponents": 130,
   "components": [
     {
       "id": "bento-morph-logo",
       "slug": "bento-morph-logo",
       "name": "Bento Morph Logo",
-      "description": "Official shadcn/ui-inspired animated 5-tile bento logo mark featuring collision-free geometric spring morphing, clockwise luminance pulse wave, adaptive corner radii, interactive hover/click states, and atomic light/dark monochrome theming.",
+      "description": "Machined shadcn/ui 5-tile bento brand logo that seamlessly spring-morphs its exact 5 blocks into a modular geometric C and P monogram on hover, with native Tailwind light/dark/auto theming, tile-clipped specular sheen, true transparent bowl counter, and 60fps orbital pulse mode.",
       "category": "Effects",
       "componentType": "UI",
       "tags": [
         "logo",
         "bento",
         "morph",
-        "framer-motion",
-        "animation"
+        "hover",
+        "framer-motion"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796328195996,
-      "lastRepoSyncAt": 1796328207223,
+      "updatedAt": 1796329726958,
+      "lastRepoSyncAt": 1796329738020,
       "path": "registry/components/bento-morph-logo",
       "files": [
         "component.tsx",
