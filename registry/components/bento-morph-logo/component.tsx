@@ -80,6 +80,7 @@ interface ThemeClassSet {
   text: string;
   focusRing: string;
   sheenBg: string;
+  sheenPeakBg: string;
 }
 
 const THEME_CLASSES: Record<BentoMorphLogoTheme, ThemeClassSet> = {
@@ -93,6 +94,7 @@ const THEME_CLASSES: Record<BentoMorphLogoTheme, ThemeClassSet> = {
     text: 'text-zinc-950 dark:text-zinc-50',
     focusRing: 'focus-visible:ring-zinc-950/25 dark:focus-visible:ring-zinc-50/30',
     sheenBg: 'from-transparent via-white/35 to-transparent dark:via-white/25',
+    sheenPeakBg: 'from-transparent via-white/35 to-transparent dark:via-zinc-950/20',
   },
   light: {
     rest: 'bg-zinc-300',
@@ -104,6 +106,7 @@ const THEME_CLASSES: Record<BentoMorphLogoTheme, ThemeClassSet> = {
     text: 'text-zinc-950',
     focusRing: 'focus-visible:ring-zinc-950/25',
     sheenBg: 'from-transparent via-white/35 to-transparent',
+    sheenPeakBg: 'from-transparent via-white/35 to-transparent',
   },
   dark: {
     rest: 'bg-zinc-700',
@@ -115,6 +118,7 @@ const THEME_CLASSES: Record<BentoMorphLogoTheme, ThemeClassSet> = {
     text: 'text-zinc-50',
     focusRing: 'focus-visible:ring-zinc-50/30',
     sheenBg: 'from-transparent via-white/25 to-transparent',
+    sheenPeakBg: 'from-transparent via-zinc-950/20 to-transparent',
   },
 };
 
@@ -167,6 +171,7 @@ function MorphTile({
 
     return (
       <motion.div
+        key="tile-4-hollow"
         initial={false}
         animate={{
           x,
@@ -199,9 +204,12 @@ function MorphTile({
 
   const isSecondaryRest = !isMonogram && tileIndex === 1;
   const showPeakSolid = isMonogram || tileIndex === 4;
+  const activeSheenClass =
+    isMonogram && !isPulseMode ? palette.sheenPeakBg : palette.sheenBg;
 
   return (
     <motion.div
+      key={`tile-${tileIndex}-solid`}
       initial={false}
       animate={{
         x,
@@ -215,37 +223,71 @@ function MorphTile({
       }}
       transition={springTransition}
       style={{ zIndex: tileIndex === 4 ? 2 : 1 }}
-      className={cn(
-        'absolute left-0 top-0 overflow-hidden will-change-transform',
-        isSecondaryRest ? palette.restAlt : palette.rest,
-        palette.tileRing
-      )}
+      className="absolute left-0 top-0 overflow-hidden will-change-transform"
     >
       {isPulseMode ? (
-        <motion.div
-          aria-hidden="true"
-          style={{ opacity: pulseOpacity }}
-          className={cn('pointer-events-none h-full w-full', palette.peakBg)}
-        />
+        <>
+          <div
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute inset-0',
+              isSecondaryRest ? palette.restAlt : palette.rest,
+              palette.tileRing
+            )}
+          />
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: pulseOpacity }}
+            className={cn('pointer-events-none absolute inset-0', palette.peakBg)}
+          />
+        </>
       ) : (
-        <motion.div
-          aria-hidden="true"
-          initial={false}
-          animate={{ opacity: showPeakSolid ? 1 : 0 }}
-          transition={
-            prefersReducedMotion
-              ? { duration: 0 }
-              : {
-                  duration: 0.36 / speed,
-                  delay: tileIndex * 0.018,
-                  ease: [0.22, 1, 0.36, 1],
-                }
-          }
-          className={cn('pointer-events-none h-full w-full', palette.peakBg)}
-        />
+        <>
+          {/* Dedicated resting layer fades out once peak ink settles to avoid subpixel gray corner fringe */}
+          <motion.div
+            aria-hidden="true"
+            initial={false}
+            animate={{ opacity: showPeakSolid ? 0 : 1 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : showPeakSolid
+                  ? {
+                      duration: 0.16 / speed,
+                      delay: 0.2 / speed + tileIndex * 0.018,
+                      ease: [0.22, 1, 0.36, 1],
+                    }
+                  : {
+                      duration: 0.16 / speed,
+                      delay: tileIndex * 0.018,
+                      ease: [0.22, 1, 0.36, 1],
+                    }
+            }
+            className={cn(
+              'pointer-events-none absolute inset-0',
+              isSecondaryRest ? palette.restAlt : palette.rest,
+              palette.tileRing
+            )}
+          />
+          <motion.div
+            aria-hidden="true"
+            initial={false}
+            animate={{ opacity: showPeakSolid ? 1 : 0 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : {
+                    duration: 0.36 / speed,
+                    delay: tileIndex * 0.018,
+                    ease: [0.22, 1, 0.36, 1],
+                  }
+            }
+            className={cn('pointer-events-none absolute inset-0', palette.peakBg)}
+          />
+        </>
       )}
 
-      {/* Tile-clipped specular sheen so background negative space stays 100% pure transparent */}
+      {/* Tile-clipped specular sheen with theme-contrasting glint on light & dark morphed ink */}
       {!prefersReducedMotion && sheenRunId > 0 ? (
         <motion.div
           key={sheenRunId}
@@ -259,7 +301,7 @@ function MorphTile({
           }}
           className={cn(
             'pointer-events-none absolute inset-0 bg-gradient-to-r',
-            palette.sheenBg
+            activeSheenClass
           )}
         />
       ) : null}
@@ -283,6 +325,9 @@ export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoPro
       onKeyDown,
       onPointerEnter,
       onPointerLeave,
+      onPointerDown,
+      onPointerUp,
+      onPointerCancel,
       ...rest
     },
     ref
@@ -290,15 +335,17 @@ export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoPro
     const prefersReducedMotion = Boolean(useReducedMotion());
     const clampedSize = Math.max(24, Math.min(240, Number.isFinite(size) ? size : 72));
     const clampedSpeed = Math.max(0.5, Math.min(2, Number.isFinite(speed) ? speed : 1));
+    const resolvedTrigger: BentoMorphLogoTrigger =
+      trigger === 'loop' || trigger === 'pulse' ? trigger : 'hover';
 
     const [isHovered, setIsHovered] = React.useState(false);
     const [isLocked, setIsLocked] = React.useState(false);
     const [isPressed, setIsPressed] = React.useState(false);
     const [loopMonogram, setLoopMonogram] = React.useState(false);
+    const [loopCycleKey, setLoopCycleKey] = React.useState(0);
     const [sheenRunId, setSheenRunId] = React.useState(0);
 
-    const hasMountedRef = React.useRef(false);
-    const palette = THEME_CLASSES[theme];
+    const palette = THEME_CLASSES[theme] ?? THEME_CLASSES.auto;
 
     // 5 zero-rerender MotionValues for 60fps orbital luminance in 'pulse' mode
     const p0 = useMotionValue(0);
@@ -309,30 +356,35 @@ export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoPro
     const pulseValues = React.useMemo(() => [p0, p1, p2, p3, p4], [p0, p1, p2, p3, p4]);
 
     const isMonogram =
-      trigger === 'pulse'
+      resolvedTrigger === 'pulse'
         ? false
-        : trigger === 'hover'
+        : resolvedTrigger === 'hover'
           ? isHovered || isLocked
           : loopMonogram;
 
-    // Notify parent cleanly outside render phase
+    const onMorphChangeRef = React.useRef(onMorphChange);
     React.useEffect(() => {
-      if (!hasMountedRef.current) {
-        hasMountedRef.current = true;
-        return;
-      }
-      onMorphChange?.(isMonogram);
-    }, [isMonogram, onMorphChange]);
+      onMorphChangeRef.current = onMorphChange;
+    }, [onMorphChange]);
+
+    const prevMonogramRef = React.useRef<boolean>(isMonogram);
+
+    // Notify parent cleanly only on real transitions (StrictMode & inline-callback safe)
+    React.useEffect(() => {
+      if (prevMonogramRef.current === isMonogram) return;
+      prevMonogramRef.current = isMonogram;
+      onMorphChangeRef.current?.(isMonogram);
+    }, [isMonogram]);
 
     // Reset lock when switching triggers
     React.useEffect(() => {
       setIsLocked(false);
       setLoopMonogram(false);
-    }, [trigger]);
+    }, [resolvedTrigger]);
 
     // 60fps continuous orbital luminance wave for 'pulse' mode (1.8s period at 1x)
     React.useEffect(() => {
-      if (trigger !== 'pulse') return;
+      if (resolvedTrigger !== 'pulse') return;
       if (prefersReducedMotion) {
         pulseValues[0].set(0);
         pulseValues[1].set(0.26);
@@ -361,11 +413,11 @@ export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoPro
 
       rafId = window.requestAnimationFrame(tick);
       return () => window.cancelAnimationFrame(rafId);
-    }, [trigger, prefersReducedMotion, clampedSpeed, pulseValues]);
+    }, [resolvedTrigger, prefersReducedMotion, clampedSpeed, pulseValues]);
 
     // Calm showcase loop alternating Bento Logo <-> Block Monogram
     React.useEffect(() => {
-      if (trigger !== 'loop' || prefersReducedMotion) {
+      if (resolvedTrigger !== 'loop' || prefersReducedMotion) {
         setLoopMonogram(false);
         return;
       }
@@ -375,7 +427,7 @@ export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoPro
         setSheenRunId((prev) => prev + 1);
       }, intervalMs);
       return () => window.clearInterval(timer);
-    }, [trigger, prefersReducedMotion, clampedSpeed]);
+    }, [resolvedTrigger, prefersReducedMotion, clampedSpeed, loopCycleKey]);
 
     const handlePointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
       setIsHovered(true);
@@ -391,11 +443,27 @@ export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoPro
       onPointerLeave?.(event);
     };
 
+    const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+      setIsPressed(true);
+      onPointerDown?.(event);
+    };
+
+    const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+      setIsPressed(false);
+      onPointerUp?.(event);
+    };
+
+    const handlePointerCancel = (event: React.PointerEvent<HTMLDivElement>) => {
+      setIsPressed(false);
+      onPointerCancel?.(event);
+    };
+
     const handleActivate = () => {
-      if (trigger === 'hover') {
+      if (resolvedTrigger === 'hover') {
         setIsLocked((prev) => !prev);
-      } else if (trigger === 'loop') {
+      } else if (resolvedTrigger === 'loop') {
         setLoopMonogram((prev) => !prev);
+        setLoopCycleKey((prev) => prev + 1);
       }
       if (!prefersReducedMotion) {
         setSheenRunId((prev) => prev + 1);
@@ -426,11 +494,12 @@ export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoPro
         role="button"
         tabIndex={0}
         aria-label={ariaLabel || (hasWordmark ? `${brandName} logo` : 'Bento monogram logo')}
-        aria-pressed={trigger === 'hover' ? isLocked : undefined}
+        aria-pressed={resolvedTrigger === 'hover' ? isLocked : undefined}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
-        onPointerDown={() => setIsPressed(true)}
-        onPointerUp={() => setIsPressed(false)}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         className={cn(
@@ -468,7 +537,7 @@ export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoPro
                 key={tileIndex}
                 tileIndex={tileIndex}
                 isMonogram={isMonogram}
-                isPulseMode={trigger === 'pulse'}
+                isPulseMode={resolvedTrigger === 'pulse'}
                 markSize={markSize}
                 pulseOpacity={pulseValues[tileIndex]}
                 prefersReducedMotion={prefersReducedMotion}

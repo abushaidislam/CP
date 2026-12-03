@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T20:29:04.695Z",
+  "updatedAt": "2026-12-03T20:43:58.942Z",
   "totalComponents": 130,
   "components": [
     {
@@ -17,16 +17,17 @@
         "hover",
         "framer-motion"
       ],
-      "version": "v1",
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1796329733546,
-      "lastRepoSyncAt": 1796329744560,
+      "updatedAt": 1796330627434,
+      "lastRepoSyncAt": 1796330638756,
       "path": "registry/components/bento-morph-logo",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"

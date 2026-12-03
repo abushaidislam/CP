@@ -4,36 +4,38 @@ import * as React from 'react';
 import {
   BentoMorphLogo,
   type BentoMorphLogoTheme,
-  type BentoMorphLogoVariant,
+  type BentoMorphLogoTrigger,
 } from '@/components/ui/component';
 
 const settings = {
-  variant: 'morph',
+  trigger: 'hover',
   size: 112,
   speed: 1,
   theme: 'auto',
   showFrame: false,
-  paused: false,
-  interactive: true,
+  brandName: '',
 };
 
-const VALID_VARIANTS: ReadonlyArray<BentoMorphLogoVariant> = [
-  'morph',
+const VALID_TRIGGERS: ReadonlyArray<BentoMorphLogoTrigger> = [
+  'hover',
+  'loop',
   'pulse',
-  'assemble',
-  'interactive',
 ];
 
-const VALID_THEMES: ReadonlyArray<BentoMorphLogoTheme> = ['auto', 'light', 'dark'];
+const VALID_THEMES: ReadonlyArray<BentoMorphLogoTheme> = [
+  'auto',
+  'light',
+  'dark',
+];
 
 export function Demo(props: Partial<typeof settings>) {
   const merged = { ...settings, ...props };
 
-  const variant: BentoMorphLogoVariant = VALID_VARIANTS.includes(
-    merged.variant as BentoMorphLogoVariant
+  const trigger: BentoMorphLogoTrigger = VALID_TRIGGERS.includes(
+    merged.trigger as BentoMorphLogoTrigger
   )
-    ? (merged.variant as BentoMorphLogoVariant)
-    : 'morph';
+    ? (merged.trigger as BentoMorphLogoTrigger)
+    : 'hover';
 
   const theme: BentoMorphLogoTheme = VALID_THEMES.includes(
     merged.theme as BentoMorphLogoTheme
@@ -44,13 +46,12 @@ export function Demo(props: Partial<typeof settings>) {
   return (
     <div className="flex min-h-[260px] w-full items-center justify-center p-8">
       <BentoMorphLogo
-        variant={variant}
+        trigger={trigger}
         size={merged.size}
         speed={merged.speed}
         theme={theme}
         showFrame={merged.showFrame}
-        paused={merged.paused}
-        interactive={merged.interactive}
+        brandName={merged.brandName}
       />
     </div>
   );
