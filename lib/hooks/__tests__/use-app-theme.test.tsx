@@ -13,8 +13,6 @@ describe("useAppTheme", () => {
   let storageMap = new Map<string, string>();
   let metaContent = "#050506";
   let startViewTransitionCalls = 0;
-  let resolveTransition: (() => void) | null = null;
-  let reducedMotion = false;
 
   beforeEach(() => {
     classSet = new Set<string>(["dark"]);
@@ -22,8 +20,6 @@ describe("useAppTheme", () => {
     storageMap = new Map<string, string>();
     metaContent = "#050506";
     startViewTransitionCalls = 0;
-    resolveTransition = null;
-    reducedMotion = false;
 
     useStudioStore.setState({ appTheme: "dark" });
 
@@ -35,9 +31,6 @@ describe("useAppTheme", () => {
         setItem: (k: string, v: string) => storageMap.set(k, v),
         removeItem: (k: string) => storageMap.delete(k),
       },
-      matchMedia: (query: string) => ({
-        matches: query.includes("prefers-reduced-motion") ? reducedMotion : false,
-      }),
       requestAnimationFrame: (cb: FrameRequestCallback) => {
         cb(0);
         return 1;
@@ -64,14 +57,8 @@ describe("useAppTheme", () => {
               },
             }
           : null,
-      startViewTransition: (cb: () => void) => {
+      startViewTransition: () => {
         startViewTransitionCalls += 1;
-        cb();
-        return {
-          finished: new Promise<void>((resolve) => {
-            resolveTransition = resolve;
-          }),
-        };
       },
     };
   });
@@ -81,7 +68,7 @@ describe("useAppTheme", () => {
     (globalThis as any).window = originalWindow;
   });
 
-  it("uses View Transitions API with button geometry and cleans up theme-switching class", async () => {
+  it("switches theme directly without circular View Transition and cleans up theme-switching class", () => {
     let latestApi: ReturnType<typeof useAppTheme> | null = null;
 
     function Harness() {
@@ -92,35 +79,20 @@ describe("useAppTheme", () => {
     renderToString(<Harness />);
     expect(latestApi).not.toBeNull();
 
-    const fakeTarget = {
-      getBoundingClientRect: () => ({
-        left: 1100,
-        top: 10,
-        width: 32,
-        height: 32,
-      }),
-    };
+    latestApi!.toggleTheme();
 
-    latestApi!.toggleTheme({ currentTarget: fakeTarget } as unknown as React.MouseEvent);
-
-    expect(startViewTransitionCalls).toBe(1);
+    expect(startViewTransitionCalls).toBe(0);
     expect(useStudioStore.getState().appTheme).toBe("light");
     expect(classSet.has("dark")).toBe(false);
-    expect(classSet.has("theme-switching")).toBe(true);
+    expect(classSet.has("theme-switching")).toBe(false);
     expect(storageMap.get("cp-app-theme")).toBe("light");
     expect(metaContent).toBe("#ffffff");
-    expect(styleMap.get("--vt-x")).toBe("1116px");
-    expect(styleMap.get("--vt-y")).toBe("26px");
-    expect(styleMap.get("--vt-r")).toBeTruthy();
-
-    resolveTransition?.();
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(classSet.has("theme-switching")).toBe(false);
+    expect(styleMap.has("--vt-x")).toBe(false);
+    expect(styleMap.has("--vt-y")).toBe(false);
+    expect(styleMap.has("--vt-r")).toBe(false);
   });
 
-  it("bypasses startViewTransition when prefers-reduced-motion is enabled", () => {
-    reducedMotion = true;
+  it("switches back to dark theme cleanly via setThemeWithTransition", () => {
     let latestApi: ReturnType<typeof useAppTheme> | null = null;
 
     function Harness() {
@@ -129,11 +101,17 @@ describe("useAppTheme", () => {
     }
 
     renderToString(<Harness />);
-    latestApi!.toggleTheme();
-
-    expect(startViewTransitionCalls).toBe(0);
+    latestApi!.setThemeWithTransition("light");
     expect(useStudioStore.getState().appTheme).toBe("light");
     expect(classSet.has("dark")).toBe(false);
+
+    latestApi!.setThemeWithTransition("dark");
+
+    expect(startViewTransitionCalls).toBe(0);
+    expect(useStudioStore.getState().appTheme).toBe("dark");
+    expect(classSet.has("dark")).toBe(true);
     expect(classSet.has("theme-switching")).toBe(false);
+    expect(storageMap.get("cp-app-theme")).toBe("dark");
+    expect(metaContent).toBe("#0a0a0a");
   });
 });

@@ -164,45 +164,13 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-
-  ::view-transition-group(root),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-  }
 }
 
-/* Atomic theme switching: suppress per-element color transitions during View Transition snapshot */
+/* Atomic theme switching: suppress per-element color transitions during theme swap */
 html.theme-switching *:not([data-theme-toggle-icon]),
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition: none !important;
-}
-
-/* Smooth circular View Transition reveal on theme change */
-::view-transition-group(root) {
-  animation-duration: 0.65s;
-  animation-timing-function: var(--expo-out);
-}
-
-::view-transition-old(root),
-.dark::view-transition-old(root) {
-  animation: none;
-  animation-fill-mode: both;
-  z-index: -1;
-}
-
-::view-transition-new(root) {
-  animation: theme-reveal 0.65s var(--expo-out) both;
-}
-
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
-  }
-  to {
-    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
-  }
 }
 
 /* Studio Glass & Surface Utilities (semantic-token backed) */

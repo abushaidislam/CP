@@ -14,14 +14,6 @@ const META_THEME_COLORS: Record<AppTheme, string> = {
   dark: "#0a0a0a",
 };
 
-interface ViewTransitionLike {
-  finished: Promise<void>;
-}
-
-type DocumentWithViewTransition = Document & {
-  startViewTransition?: (updateCallback: () => void) => ViewTransitionLike;
-};
-
 /**
  * Synchronizes the active theme class, color-scheme, theme-color meta tag, and
  * fast-boot localStorage key with the document root.
@@ -57,51 +49,7 @@ function applyThemeToDom(theme: AppTheme): void {
 }
 
 /**
- * Resolves the circular View Transition origin and radius from the triggering element or pointer event.
- */
-function getTransitionGeometry(
-  trigger?: React.MouseEvent | HTMLElement | null
-): { x: number; y: number; r: number } {
-  const width = typeof window !== "undefined" ? window.innerWidth || 1280 : 1280;
-  const height = typeof window !== "undefined" ? window.innerHeight || 720 : 720;
-
-  let x = width - 40;
-  let y = 24;
-
-  if (trigger) {
-    const maybeEvent = trigger as React.MouseEvent;
-    const currentTarget = maybeEvent.currentTarget as
-      | { getBoundingClientRect?: () => DOMRect }
-      | undefined;
-    const directTarget = trigger as { getBoundingClientRect?: () => DOMRect };
-    const rectSource =
-      typeof currentTarget?.getBoundingClientRect === "function"
-        ? currentTarget
-        : typeof directTarget?.getBoundingClientRect === "function"
-          ? directTarget
-          : null;
-
-    if (rectSource?.getBoundingClientRect) {
-      const rect = rectSource.getBoundingClientRect();
-      x = rect.left + rect.width / 2;
-      y = rect.top + rect.height / 2;
-    } else if (
-      typeof maybeEvent.clientX === "number" &&
-      typeof maybeEvent.clientY === "number" &&
-      (maybeEvent.clientX !== 0 || maybeEvent.clientY !== 0)
-    ) {
-      x = maybeEvent.clientX;
-      y = maybeEvent.clientY;
-    }
-  }
-
-  const r = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
-  return { x, y, r };
-}
-
-/**
- * Shared hook managing application dark/light mode with zero-flash persistence
- * and smooth View Transitions API circular reveal.
+ * Shared hook managing application dark/light mode with zero-flash persistence.
  */
 export function useAppTheme() {
   const { appTheme, setAppTheme } = useStudioStore(
@@ -121,66 +69,30 @@ export function useAppTheme() {
   }, [appTheme]);
 
   const setThemeWithTransition = useCallback(
-    (nextTheme: AppTheme, trigger?: React.MouseEvent | HTMLElement | null) => {
+    (nextTheme: AppTheme, _trigger?: React.MouseEvent | HTMLElement | null) => {
       if (typeof document === "undefined") {
         setAppTheme(nextTheme);
         setIsDark(nextTheme === "dark");
         return;
       }
 
-      const doc = document as DocumentWithViewTransition;
-      const root = doc.documentElement;
-      const prefersReducedMotion =
-        typeof window !== "undefined" &&
-        Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
-      const startViewTransition =
-        typeof doc.startViewTransition === "function"
-          ? doc.startViewTransition.bind(doc)
-          : null;
+      const root = document.documentElement;
+      root?.classList?.add("theme-switching");
 
-      if (!startViewTransition || prefersReducedMotion || !root?.style) {
-        root?.classList?.add("theme-switching");
+      flushSync(() => {
         applyThemeToDom(nextTheme);
         setAppTheme(nextTheme);
         setIsDark(nextTheme === "dark");
+      });
 
-        if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(() => {
           window.requestAnimationFrame(() => {
             root?.classList?.remove("theme-switching");
           });
-        } else {
-          root?.classList?.remove("theme-switching");
-        }
-        return;
-      }
-
-      const { x, y, r } = getTransitionGeometry(trigger);
-      root.style.setProperty("--vt-x", `${x}px`);
-      root.style.setProperty("--vt-y", `${y}px`);
-      root.style.setProperty("--vt-r", `${r}px`);
-      root.classList?.add("theme-switching");
-
-      try {
-        const transition = startViewTransition(() => {
-          flushSync(() => {
-            applyThemeToDom(nextTheme);
-            setAppTheme(nextTheme);
-            setIsDark(nextTheme === "dark");
-          });
         });
-
-        Promise.resolve(transition?.finished)
-          .catch(() => {
-            // Ignore AbortError when toggling rapidly
-          })
-          .finally(() => {
-            root.classList?.remove("theme-switching");
-          });
-      } catch {
-        applyThemeToDom(nextTheme);
-        setAppTheme(nextTheme);
-        setIsDark(nextTheme === "dark");
-        root.classList?.remove("theme-switching");
+      } else {
+        root?.classList?.remove("theme-switching");
       }
     },
     [setAppTheme]

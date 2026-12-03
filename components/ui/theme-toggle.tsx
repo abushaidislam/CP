@@ -45,7 +45,7 @@ function DarkSideIcon({
 }
 
 /**
- * Header button that switches light/dark themes using View Transitions API.
+ * Header button that switches between light and dark themes.
  */
 export function ThemeToggle({ className, iconClassName }: ThemeToggleProps) {
   const { isDark, toggleTheme } = useAppTheme();
