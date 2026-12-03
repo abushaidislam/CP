@@ -14,10 +14,10 @@
   ],
   "isBuiltIn": false,
   "createdAt": 1796282964061,
-  "updatedAt": 1796282964061,
-  "lastRepoSyncAt": 1796282964061,
+  "updatedAt": 1796283278571,
+  "lastRepoSyncAt": 1796283289595,
   "dependencies": [],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",
