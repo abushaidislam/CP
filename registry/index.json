@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T19:59:01.846Z",
-  "totalComponents": 130,
+  "updatedAt": "2026-12-03T20:00:08.847Z",
+  "totalComponents": 131,
   "components": [
+    {
+      "id": "monochrome-mega-navbar",
+      "slug": "monochrome-mega-navbar",
+      "name": "MonochromeMegaNavbar",
+      "description": "Minimalist monochrome SaaS navigation bar with seamless full-width 3-column mega-menu drawers, zero-lag hover switching, unified bottom hairline border, editorial link typography, responsive mobile drawer, and adaptive light/dark theming.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "navbar",
+        "dropdown",
+        "framer-motion",
+        "responsive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796328008687,
+      "lastRepoSyncAt": 1796328008687,
+      "path": "registry/components/monochrome-mega-navbar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "bento-morph-logo",
       "slug": "bento-morph-logo",
@@ -17,6 +45,7 @@
         "framer-motion",
         "animation"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796327941684,
       "lastRepoSyncAt": 1796327941684,
