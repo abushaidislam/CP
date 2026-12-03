@@ -1,8 +1,11 @@
 #!/usr/bin/env bun
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { ZodError } from "zod";
+import { APP_VERSION } from "../lib/app-version";
 import { componentRegistryService } from "../lib/mcp/component-service";
+import { normalizeMcpToolArgs } from "../lib/mcp/normalize-args";
 import {
   DESIGN_GUIDELINES_RESOURCE_URI,
   DESIGN_TOKENS_RESOURCE_URI,
@@ -42,8 +45,52 @@ function formatToolErrorMessage(prefix: string, err: unknown): string {
 export function createComponentStudioMcpServer(): McpServer {
   const server = new McpServer({
     name: "component-studio-mcp",
-    version: "1.1.0",
+    version: APP_VERSION,
   });
+
+  // Normalize incoming stdio tool arguments (e.g. component_type, comma-separated tags)
+  // before McpServer runs Zod schema validation on CallToolRequestSchema.
+  const originalSetRequestHandler = server.server.setRequestHandler.bind(server.server);
+  server.server.setRequestHandler = (<
+    T extends Parameters<typeof server.server.setRequestHandler>[0],
+  >(
+    requestSchema: T,
+    handler: Parameters<typeof server.server.setRequestHandler<T>>[1]
+  ) => {
+    if ((requestSchema as unknown) === CallToolRequestSchema) {
+      type CallToolHandler = Parameters<
+        typeof server.server.setRequestHandler<typeof CallToolRequestSchema>
+      >[1];
+      const typedHandler = handler as unknown as CallToolHandler;
+      const wrappedHandler: CallToolHandler = (request, extra) => {
+        const params = request.params;
+        if (params && typeof params.name === "string") {
+          const rawArgs =
+            params.arguments &&
+            typeof params.arguments === "object" &&
+            !Array.isArray(params.arguments)
+              ? (params.arguments as Record<string, unknown>)
+              : {};
+          return typedHandler(
+            {
+              ...request,
+              params: {
+                ...params,
+                arguments: normalizeMcpToolArgs(params.name, rawArgs),
+              },
+            },
+            extra
+          );
+        }
+        return typedHandler(request, extra);
+      };
+      return originalSetRequestHandler(
+        CallToolRequestSchema,
+        wrappedHandler
+      );
+    }
+    return originalSetRequestHandler(requestSchema, handler);
+  }) as typeof server.server.setRequestHandler;
 
   // Tool: create_component
   server.tool(
@@ -110,7 +157,7 @@ export function createComponentStudioMcpServer(): McpServer {
     "list_components",
     getToolDescription(
       "list_components",
-      "Lists components in the Component Studio registry with optional category and search filters."
+      "Lists components in the Component Studio registry with optional category, componentType, tag, and search filters."
     ),
     listComponentsSchema.shape,
     async (args) => {

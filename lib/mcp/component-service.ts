@@ -14,6 +14,7 @@ import {
 } from "@/lib/registry/server-registry";
 import {
   type ComponentType,
+  COMPONENT_TYPES,
   generateComponentTags,
   inferComponentType,
   MAX_TAGS_PER_COMPONENT,
@@ -1071,6 +1072,8 @@ export class ComponentRegistryService {
 
   async listComponents(rawInput: ListComponentsInput = {}): Promise<{
     total: number;
+    availableTypes: Record<ComponentType, number>;
+    availableTags: Array<{ tag: string; count: number }>;
     components: Array<{
       id: string;
       slug: string;
@@ -1117,6 +1120,36 @@ export class ComponentRegistryService {
         });
       }
     }
+
+    const availableTypes = COMPONENT_TYPES.reduce(
+      (acc, type) => {
+        acc[type] = 0;
+        return acc;
+      },
+      {} as Record<ComponentType, number>
+    );
+    const tagCounts = new Map<string, number>();
+
+    for (const item of combinedSummaries) {
+      const resolvedType = item.componentType
+        ? normalizeComponentType(item.componentType)
+        : "UI";
+      availableTypes[resolvedType] = (availableTypes[resolvedType] || 0) + 1;
+
+      if (Array.isArray(item.tags)) {
+        const seenInItem = new Set<string>();
+        for (const rawTag of item.tags) {
+          const cleanTag = normalizeTag(rawTag);
+          if (!cleanTag || seenInItem.has(cleanTag)) continue;
+          seenInItem.add(cleanTag);
+          tagCounts.set(cleanTag, (tagCounts.get(cleanTag) || 0) + 1);
+        }
+      }
+    }
+
+    const availableTags = Array.from(tagCounts.entries())
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 
     let filtered = combinedSummaries;
 
@@ -1171,6 +1204,8 @@ export class ComponentRegistryService {
 
     return {
       total: filtered.length,
+      availableTypes,
+      availableTags,
       components: paginated.map((c) => ({
         id: c.id,
         slug: c.repoSlug,

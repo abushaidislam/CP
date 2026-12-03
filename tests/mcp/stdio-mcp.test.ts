@@ -1,8 +1,9 @@
 import { describe, it, expect } from "bun:test";
 import { spawn } from "child_process";
+import { APP_VERSION } from "@/lib/app-version";
 
 describe("Stdio MCP Server Protocol", () => {
-  it("should initialize and respond to tools/list via JSON-RPC over stdio", async () => {
+  it("should initialize and respond to tools/list and normalized tools/call via JSON-RPC over stdio", async () => {
       const proc = spawn("bun", ["run", "scripts/mcp-server.ts"], {
         cwd: process.cwd(),
         env: process.env,
@@ -16,7 +17,7 @@ describe("Stdio MCP Server Protocol", () => {
         listeners.forEach((fn) => fn());
       });
 
-      const waitForStdout = (predicate: (text: string) => boolean, timeoutMs = 4200) =>
+      const waitForStdout = (predicate: (text: string) => boolean, timeoutMs = 8000) =>
         new Promise<void>((resolve, reject) => {
           if (predicate(stdoutData)) {
             resolve();
@@ -55,6 +56,7 @@ describe("Stdio MCP Server Protocol", () => {
 
         expect(stdoutData).toContain('"jsonrpc":"2.0"');
         expect(stdoutData).toContain("component-studio-mcp");
+        expect(stdoutData).toContain(APP_VERSION);
 
         // 2. Send tools/list request
         const toolsRequest = {
@@ -70,14 +72,53 @@ describe("Stdio MCP Server Protocol", () => {
         expect(stdoutData).toContain("create_component");
         expect(stdoutData).toContain("get_component");
         expect(stdoutData).toContain("list_components");
+        expect(stdoutData).toContain("componentType");
         expect(stdoutData).toContain("update_component");
         expect(stdoutData).toContain("delete_component");
         expect(stdoutData).toContain("manage_versions");
         expect(stdoutData).toContain("patch_component");
         expect(stdoutData).toContain("diff_versions");
         expect(stdoutData).toContain("validate_component");
+
+        // 3. Send tools/call list_components with snake_case component_type and comma-separated tags
+        const listCallRequest = {
+          jsonrpc: "2.0",
+          id: 3,
+          method: "tools/call",
+          params: {
+            name: "list_components",
+            arguments: {
+              component_type: "button",
+              tags: "button, shimmer",
+              limit: 5,
+            },
+          },
+        };
+
+        proc.stdin.write(JSON.stringify(listCallRequest) + "\n");
+        await waitForStdout((t) => t.includes('"id":3'));
+
+        const callResponseLine = stdoutData
+          .split(/\r?\n/)
+          .find((line) => line.includes('"id":3'));
+        expect(callResponseLine).toBeDefined();
+        const callResponse = JSON.parse(callResponseLine!) as {
+          result?: { isError?: boolean; content?: Array<{ text?: string }> };
+        };
+        expect(callResponse.result?.isError).not.toBe(true);
+        const listPayload = JSON.parse(callResponse.result?.content?.[0]?.text || "{}") as {
+          availableTypes?: Record<string, number>;
+          availableTags?: Array<{ tag: string; count: number }>;
+          components?: Array<{ componentType: string }>;
+        };
+        expect(listPayload.availableTypes).toBeDefined();
+        expect(Array.isArray(listPayload.availableTags)).toBe(true);
+        expect((listPayload.components || []).length).toBeGreaterThan(0);
+        for (const comp of listPayload.components || []) {
+          expect(comp.componentType).toBe("Button");
+        }
       } finally {
         proc.kill();
       }
-  });
+  }, { timeout: 15000 });
 });

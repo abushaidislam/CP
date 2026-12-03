@@ -86,6 +86,15 @@ export default function Demo() {
     expect(compTsx).toContain("export function CosmicGlowBadge");
     expect(defaultTsx).toContain("import { CosmicGlowBadge } from");
     expect(manifestJson).toContain('"slug": "cosmic-glow-badge"');
+
+    const manifest = JSON.parse(manifestJson) as {
+      componentType?: string;
+      tags?: string[];
+    };
+    expect(manifest.componentType).toBe("UI");
+    expect(Array.isArray(manifest.tags)).toBe(true);
+    expect(manifest.tags!.length).toBeGreaterThan(0);
+    expect(manifest.tags!.length).toBeLessThanOrEqual(5);
   });
 
   it("should retrieve the component through MCP resources/read", async () => {
@@ -106,5 +115,53 @@ export default function Demo() {
     expect(readRes.status).toBe(200);
     const readData = await readRes.json();
     expect(readData.result.contents[0].text).toContain("Cosmic Glow Badge");
+  });
+
+  it("should serve Type + 5-Tag taxonomy guidance in design://guidelines and create-component-guidelines prompt", async () => {
+    const guidelinesReq = new NextRequest("http://localhost:3000/api/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 103,
+        method: "resources/read",
+        params: {
+          uri: "design://guidelines",
+        },
+      }),
+    });
+
+    const guidelinesRes = await POST(guidelinesReq);
+    expect(guidelinesRes.status).toBe(200);
+    const guidelinesData = await guidelinesRes.json();
+    const guidelinesText: string = guidelinesData.result.contents[0].text;
+    expect(guidelinesText).toContain("componentType");
+    expect(guidelinesText).toContain("availableTags");
+    expect(guidelinesText).toContain("availableTypes");
+    expect(guidelinesText).toContain("list_components");
+    expect(guidelinesText).toContain("Hook");
+    expect(guidelinesText).toContain("Effect");
+
+    const promptReq = new NextRequest("http://localhost:3000/api/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 104,
+        method: "prompts/get",
+        params: {
+          name: "create-component-guidelines",
+        },
+      }),
+    });
+
+    const promptRes = await POST(promptReq);
+    expect(promptRes.status).toBe(200);
+    const promptData = await promptRes.json();
+    const promptText: string = promptData.result.messages[0].content.text;
+    expect(promptText).toContain("componentType");
+    expect(promptText).toContain("availableTags");
+    expect(promptText).toContain("availableTypes");
+    expect(promptText).toContain("list_components");
   });
 });

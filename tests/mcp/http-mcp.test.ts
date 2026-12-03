@@ -87,7 +87,7 @@ describe("HTTP / SSE MCP & Gemini Connector Endpoint (/api/mcp)", () => {
       body: JSON.stringify({
         functionCall: {
           name: "list_components",
-          args: { limit: 5 },
+          args: { limit: 5, component_type: "button", tags: "button, shimmer" },
         },
       }),
     });
@@ -98,6 +98,11 @@ describe("HTTP / SSE MCP & Gemini Connector Endpoint (/api/mcp)", () => {
     expect(body.functionResponse).toBeDefined();
     expect(body.functionResponse.name).toBe("list_components");
     expect(body.functionResponse.response.components).toBeDefined();
+    expect(body.functionResponse.response.availableTypes).toBeDefined();
+    expect(Array.isArray(body.functionResponse.response.availableTags)).toBe(true);
+    for (const comp of body.functionResponse.response.components) {
+      expect(comp.componentType).toBe("Button");
+    }
   });
 
   it("should enforce authentication when MCP_API_KEY is configured", async () => {

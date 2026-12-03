@@ -87,9 +87,6 @@ describe("ComponentRegistryService (MCP Core Service)", () => {
     const listByType = await service.listComponents({ componentType: "UI" });
     expect(listByType.components.some((c) => c.slug === testSlug)).toBe(true);
 
-    const listByOtherType = await service.listComponents({ componentType: "Hook" });
-    expect(listByOtherType.components.some((c) => c.slug === testSlug)).toBe(false);
-
     const firstTag = foundInCategory?.tags?.[0];
     if (firstTag) {
       const listByTag = await service.listComponents({ tag: firstTag });
@@ -98,6 +95,23 @@ describe("ComponentRegistryService (MCP Core Service)", () => {
 
     const listBySearch = await service.listComponents({ search: "Aurora Card" });
     expect(listBySearch.components.some((c) => c.slug === testSlug)).toBe(true);
+  });
+
+  it("should return availableTypes and sorted availableTags across the full registry even when filtered", async () => {
+    const listByOtherType = await service.listComponents({ componentType: "Hook" });
+    expect(listByOtherType.components.some((c) => c.slug === testSlug)).toBe(false);
+    expect(listByOtherType.availableTypes.UI).toBeGreaterThan(0);
+    expect(typeof listByOtherType.availableTypes.Hook).toBe("number");
+    expect(Array.isArray(listByOtherType.availableTags)).toBe(true);
+    expect(listByOtherType.availableTags.length).toBeGreaterThan(0);
+    for (let i = 1; i < listByOtherType.availableTags.length; i++) {
+      const prev = listByOtherType.availableTags[i - 1];
+      const curr = listByOtherType.availableTags[i];
+      expect(
+        prev.count > curr.count ||
+          (prev.count === curr.count && prev.tag.localeCompare(curr.tag) <= 0)
+      ).toBe(true);
+    }
   });
 
   it("should safely update the component via updateComponent and persist updated taxonomy", async () => {

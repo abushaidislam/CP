@@ -1,3 +1,7 @@
+import {
+  COMPONENT_TYPES,
+  MAX_TAGS_PER_COMPONENT,
+} from "@/lib/registry/taxonomy";
 import { COPILOT_PREMIUM_DESIGN_MANIFESTO } from "@/lib/sandbox/copilot-design-knowledge";
 
 export const DESIGN_GUIDELINES_RESOURCE_URI = "design://guidelines";
@@ -65,7 +69,25 @@ Follow these conventions when creating or updating components via MCP so every c
 - **Optical Craft & Anti-Slop Aesthetics**: Use concentric radii (\`outerRadius = innerRadius + padding\`), subtle 1px borders (\`border border-border/50\`), refined neutral surfaces, and avoid gratuitous neon \`from-purple-* to-pink-*\` gradient blobs.
 - **Dependencies**: List all imported npm packages (e.g., \`framer-motion\`, \`lucide-react\`) in \`dependencies\`.
 
-## 5. Premium Design Engineering Manifesto Reference
+## 5. Component Taxonomy (\`componentType\`, \`tags\`, & \`list_components\` Discovery)
+Component Studio organizes the Hub using a canonical **Type + ${MAX_TAGS_PER_COMPONENT}-Tag** taxonomy:
+- **\`componentType\`** (must be one of \`${COMPONENT_TYPES.join("` | `")}\`):
+  - \`"UI"\`: Reusable UI primitives & interactive widgets (cards, badges, inputs, forms, dialogs, tabs, tables, switches, tooltips).
+  - \`"Block"\`: Multi-part page sections & layout blocks (heroes, navbars, headers, footers, sidebars, pricing sections, bento showcases).
+  - \`"Button"\`: Standalone interactive buttons, CTA triggers, and shimmer/magnetic button variants.
+  - \`"Hook"\`: Custom React hooks (\`use*\` utilities, state, sensor, or animation hooks).
+  - \`"Icon"\`: Standalone SVG icons, animated icon glyphs, and vector marks.
+  - \`"Effect"\`: Visual effects, backgrounds, shaders, particles, cursors, and ambient motion layers.
+  - If \`componentType\` is omitted, Component Studio automatically infers the best canonical type from the component name, description, legacy \`category\`, tags, and source code.
+- **\`tags\`** (up to \`${MAX_TAGS_PER_COMPONENT}\` concise lowercase kebab-case tags):
+  - Choose up to ${MAX_TAGS_PER_COMPONENT} descriptive tags covering style, interaction, layout, and domain (e.g., \`["hero", "glassmorphism", "framer-motion", "waitlist", "saas"]\`).
+  - The Hub sidebar is **dynamically tag-wise** (populated directly from component tags with live counts).
+  - If \`tags\` is omitted, Component Studio deterministically auto-fills up to ${MAX_TAGS_PER_COMPONENT} relevant tags from metadata, dependencies, and code; explicitly provided tags are normalized to lowercase kebab-case, deduplicated, and capped at ${MAX_TAGS_PER_COMPONENT}.
+- **\`list_components\` Discovery & Tag Reuse**:
+  - Call \`list_components\` with optional \`componentType\`, \`tag\`, \`tags\`, and \`search\` filters to browse existing components.
+  - Inspect \`availableTags\` and \`availableTypes\` returned by \`list_components\` before authoring so new components reuse established sidebar tags rather than introducing fragmented synonyms.
+
+## 6. Premium Design Engineering Manifesto Reference
 ${COPILOT_PREMIUM_DESIGN_MANIFESTO.trim()}
 `;
 }
@@ -307,6 +329,8 @@ ${getDesignGuidelinesMarkdown()}
 
 Workflow Tips:
 - Read \`design://guidelines\` and \`design://tokens\` before authoring when you need exact CSS variable names or sandbox rules.
+- Inspect \`list_components\` (\`availableTags\`, \`availableTypes\`, and filters \`componentType\`, \`tag\`, \`tags\`, \`search\`) before creating a new component so you can reuse existing sidebar tags.
+- Set \`componentType\` to one of ${COMPONENT_TYPES.map((t) => `\`"${t}"\``).join(", ")} (auto-inferred if omitted) and include up to ${MAX_TAGS_PER_COMPONENT} concise lowercase kebab-case \`tags\` (e.g. \`["hero", "glassmorphism", "framer-motion", "waitlist", "saas"]\`)—the Hub sidebar is dynamically tag-wise and auto-fills up to ${MAX_TAGS_PER_COMPONENT} tags if omitted.
 - Call \`create_component\`, \`update_component\`, or \`patch_component\` — each returns a \`validation\` object (\`compilesCleanly\`, \`guidelineScore\`, \`errors\`, \`warnings\`, \`fixSuggestions\`). If \`compilesCleanly\` is false or \`fixSuggestions\` is non-empty, immediately iterate with \`patch_component\` until clean.
 - Use \`patch_component\` for targeted edits instead of resending entire files, and include enough surrounding context lines so each \`search\` block matches uniquely.`,
       },
