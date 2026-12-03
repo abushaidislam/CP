@@ -1,8 +1,35 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T14:55:33.850Z",
-  "totalComponents": 129,
+  "updatedAt": "2026-12-03T19:59:01.846Z",
+  "totalComponents": 130,
   "components": [
+    {
+      "id": "bento-morph-logo",
+      "slug": "bento-morph-logo",
+      "name": "Bento Morph Logo",
+      "description": "Official shadcn/ui-inspired animated 5-tile bento logo mark featuring collision-free geometric spring morphing, clockwise luminance pulse wave, adaptive corner radii, interactive hover/click states, and atomic light/dark monochrome theming.",
+      "category": "Effects",
+      "componentType": "UI",
+      "tags": [
+        "logo",
+        "bento",
+        "morph",
+        "framer-motion",
+        "animation"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796327941684,
+      "lastRepoSyncAt": 1796327941684,
+      "path": "registry/components/bento-morph-logo",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "skyline-freelance-hero",
       "slug": "skyline-freelance-hero",
@@ -17,7 +44,7 @@
         "saas",
         "navbar"
       ],
-      "version": "v12",
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1796309719327,
       "lastRepoSyncAt": 1796309733578,
@@ -192,7 +219,7 @@
         "framer-motion",
         "animation",
         "tailwind",
-        "gradient"
+        "glassmorphism"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -256,8 +283,8 @@
         "button",
         "framer-motion",
         "animation",
-        "hover",
-        "gradient"
+        "badge",
+        "matrix"
       ],
       "version": "v5",
       "isBuiltIn": false,
@@ -286,8 +313,8 @@
         "input",
         "framer-motion",
         "animation",
-        "tailwind",
-        "3d"
+        "3d",
+        "interactive"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -410,7 +437,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "spotlight"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -440,8 +467,8 @@
         "card",
         "framer-motion",
         "animation",
-        "gradient",
-        "3d"
+        "3d",
+        "metallic"
       ],
       "version": "v4",
       "isBuiltIn": false,
@@ -502,7 +529,7 @@
         "block",
         "framer-motion",
         "animation",
-        "hover"
+        "badge"
       ],
       "version": "v2",
       "isBuiltIn": false,
@@ -529,10 +556,10 @@
       "componentType": "Effect",
       "tags": [
         "effect",
-        "animation",
-        "gradient",
         "canvas",
-        "interactive"
+        "ink",
+        "wave",
+        "field"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -560,7 +587,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "hover"
+        "bento"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -591,7 +618,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "interactive"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -686,7 +713,7 @@
         "framer-motion",
         "animation",
         "hover",
-        "gradient"
+        "interactive"
       ],
       "version": "v2",
       "isBuiltIn": false,
@@ -716,7 +743,7 @@
         "framer-motion",
         "animation",
         "hover",
-        "gradient"
+        "3d"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -776,8 +803,8 @@
         "card",
         "framer-motion",
         "animation",
-        "tailwind",
-        "hover"
+        "hover",
+        "bento"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -927,8 +954,8 @@
         "card",
         "framer-motion",
         "animation",
-        "tailwind",
-        "hover"
+        "hover",
+        "bento"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -957,8 +984,8 @@
         "widget",
         "framer-motion",
         "animation",
-        "gradient",
-        "interactive"
+        "interactive",
+        "precision"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -988,7 +1015,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "interactive"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1014,11 +1041,11 @@
       "category": "Custom",
       "componentType": "UI",
       "tags": [
-        "animation",
-        "3d",
-        "interactive",
-        "carousel",
-        "badge"
+        "card",
+        "swap",
+        "ui",
+        "tailwind",
+        "react"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -1046,7 +1073,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "tactile"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1076,8 +1103,8 @@
         "effect",
         "framer-motion",
         "animation",
-        "gradient",
-        "3d"
+        "3d",
+        "obsidian"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -1169,7 +1196,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "hover"
+        "gradient"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -1197,10 +1224,10 @@
       "componentType": "Effect",
       "tags": [
         "effect",
-        "animation",
         "glow",
         "canvas",
-        "kinetic"
+        "kinetic",
+        "echo"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1258,8 +1285,8 @@
         "effect",
         "framer-motion",
         "animation",
-        "tailwind",
-        "hover"
+        "isometric",
+        "brand"
       ],
       "version": "v7",
       "isBuiltIn": false,
@@ -1288,8 +1315,8 @@
         "button",
         "framer-motion",
         "animation",
-        "tailwind",
-        "glow"
+        "glassmorphism",
+        "badge"
       ],
       "version": "v4",
       "isBuiltIn": false,
@@ -1318,8 +1345,8 @@
         "widget",
         "framer-motion",
         "animation",
-        "tailwind",
-        "glow"
+        "glow",
+        "tactile"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1347,9 +1374,9 @@
       "tags": [
         "navigation",
         "block",
-        "tailwind",
-        "canvas",
-        "interactive"
+        "icons",
+        "badge",
+        "ascii"
       ],
       "version": "v4",
       "isBuiltIn": false,
@@ -1376,8 +1403,8 @@
         "card",
         "framer-motion",
         "animation",
-        "shimmer",
-        "canvas"
+        "canvas",
+        "matrix"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1406,8 +1433,8 @@
         "form",
         "framer-motion",
         "animation",
-        "interactive",
-        "badge"
+        "avatar",
+        "gender"
       ],
       "version": "v2",
       "isBuiltIn": false,
@@ -1436,8 +1463,8 @@
         "card",
         "framer-motion",
         "animation",
-        "tailwind",
-        "hover"
+        "interactive",
+        "pocket"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -1527,8 +1554,8 @@
         "card",
         "framer-motion",
         "animation",
-        "tailwind",
-        "hover"
+        "hover",
+        "interactive"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1592,8 +1619,8 @@
         "card",
         "framer-motion",
         "animation",
-        "tailwind",
-        "hover"
+        "bento",
+        "3d"
       ],
       "version": "v2",
       "isBuiltIn": false,
@@ -1623,7 +1650,7 @@
         "framer-motion",
         "animation",
         "tailwind",
-        "interactive"
+        "kinetic"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -1652,10 +1679,10 @@
       "componentType": "Effect",
       "tags": [
         "effect",
-        "tailwind",
-        "shimmer",
         "spotlight",
-        "canvas"
+        "ascii",
+        "error",
+        "animation"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1683,7 +1710,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "badge"
       ],
       "version": "v2",
       "isBuiltIn": false,
@@ -1714,7 +1741,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "badge"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1774,8 +1801,8 @@
         "effect",
         "framer-motion",
         "animation",
-        "hover",
-        "spotlight"
+        "spotlight",
+        "gradient"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1801,11 +1828,11 @@
       "category": "Custom",
       "componentType": "UI",
       "tags": [
-        "framer-motion",
-        "animation",
-        "interactive",
-        "button",
-        "accessible"
+        "signature",
+        "image",
+        "ui",
+        "tailwind",
+        "react"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -1863,7 +1890,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "hover"
+        "interactive"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -1894,7 +1921,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "bento"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -1925,7 +1952,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "glow"
+        "3d"
       ],
       "version": "v2",
       "isBuiltIn": false,
@@ -2018,7 +2045,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "hover"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -2049,7 +2076,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "interactive"
+        "card"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -2082,7 +2109,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -2112,8 +2139,8 @@
         "card",
         "framer-motion",
         "animation",
-        "tailwind",
-        "hover"
+        "bento",
+        "interactive"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -2170,11 +2197,11 @@
       "category": "Custom",
       "componentType": "UI",
       "tags": [
-        "framer-motion",
-        "animation",
-        "tailwind",
-        "gradient",
-        "bento"
+        "bento",
+        "interactive",
+        "card",
+        "agency",
+        "showcase"
       ],
       "version": "v1",
       "isBuiltIn": false,
@@ -2230,7 +2257,7 @@
         "framer-motion",
         "animation",
         "hover",
-        "glow"
+        "3d"
       ],
       "version": "v2",
       "isBuiltIn": false,
@@ -2259,8 +2286,8 @@
         "framer-motion",
         "animation",
         "icons",
-        "tailwind",
-        "3d"
+        "to-scale",
+        "ui"
       ],
       "version": "v3",
       "isBuiltIn": false,
@@ -2291,7 +2318,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "glow"
+        "bento"
       ],
       "version": "v2",
       "isBuiltIn": false,
@@ -3683,8 +3710,8 @@
         "hero",
         "block",
         "icons",
-        "animation",
-        "hover"
+        "gradient",
+        "button"
       ],
       "version": "v1",
       "isBuiltIn": true,
@@ -3740,7 +3767,7 @@
         "icons",
         "animation",
         "gradient",
-        "glassmorphism"
+        "tooltip"
       ],
       "version": "v1",
       "isBuiltIn": true,
@@ -3769,7 +3796,7 @@
         "framer-motion",
         "animation",
         "icons",
-        "hover"
+        "shimmer"
       ],
       "version": "v1",
       "isBuiltIn": true,
