@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T14:39:46.665Z",
+  "updatedAt": "2026-12-03T14:54:29.334Z",
   "totalComponents": 129,
   "components": [
     {
@@ -17,17 +17,16 @@
         "saas",
         "navbar"
       ],
-      "version": "v1",
+      "version": "v12",
       "isBuiltIn": false,
-      "updatedAt": 1796308771499,
-      "lastRepoSyncAt": 1796308786461,
+      "updatedAt": 1796309654657,
+      "lastRepoSyncAt": 1796309668721,
       "path": "registry/components/skyline-freelance-hero",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
