@@ -9,7 +9,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { ArrowRight, Check, CheckCircle2, ImageOff, Menu, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, ImageOff, Menu, X } from "lucide-react";
 
 function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
@@ -27,19 +27,6 @@ export interface PartnerLogo {
   style: "serif" | "caps" | "mono" | "italic" | "bold" | "geometric";
 }
 
-export interface PricingPlan {
-  id: string;
-  name: string;
-  annualPrice: string;
-  monthlyPrice: string;
-  priceSuffix?: string;
-  badge?: string;
-  description: string;
-  features: string[];
-  ctaLabel: string;
-  highlighted?: boolean;
-}
-
 export interface SkylineFreelanceHeroProps {
   brandName?: string;
   headlineLine1?: string;
@@ -53,15 +40,10 @@ export interface SkylineFreelanceHeroProps {
   skyImageUrl?: string;
   trustedByText?: string;
   partners?: PartnerLogo[];
-  pricingHeadingLine1?: string;
-  pricingHeadingLine2?: string;
-  pricingPlans?: PricingPlan[];
-  defaultBilling?: "annually" | "monthly";
   tiltAngle?: number;
   theme?: HeroThemeMode;
   onPrimaryCtaClick?: () => void;
   onSecondaryCtaClick?: () => void;
-  onPlanSelect?: (planName: string, billing: "annually" | "monthly") => void;
   onTrialSubmit?: (email: string) => void;
   className?: string;
 }
@@ -286,15 +268,10 @@ export const SkylineFreelanceHero = React.forwardRef<
     skyImageUrl = DEFAULT_SKY_IMAGE,
     trustedByText = "Trusted by 7,000+ top startups, freelancers and studios",
     partners = DEFAULT_PARTNERS,
-    pricingHeadingLine1 = "Simple pricing",
-    pricingHeadingLine2 = "for serious work",
-    pricingPlans,
-    defaultBilling = "annually",
     tiltAngle = 20,
-    theme = "auto",
+    theme = "light",
     onPrimaryCtaClick,
     onSecondaryCtaClick,
-    onPlanSelect,
     onTrialSubmit,
     className,
   },
@@ -304,9 +281,7 @@ export const SkylineFreelanceHero = React.forwardRef<
   const uid = useId().replace(/:/g, "");
   const modalTitleId = `trial-modal-${uid}`;
   const navPillLayoutId = `nav-pill-${uid}`;
-  const billingPillLayoutId = `billing-pill-${uid}`;
   const dashboardRef = useRef<HTMLDivElement | null>(null);
-  const pricingRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -315,10 +290,6 @@ export const SkylineFreelanceHero = React.forwardRef<
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [trialModalOpen, setTrialModalOpen] = useState(false);
-  const [selectedPlanName, setSelectedPlanName] = useState<string | null>(null);
-  const [billingCycle, setBillingCycle] = useState<"annually" | "monthly">(
-    defaultBilling
-  );
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -373,10 +344,6 @@ export const SkylineFreelanceHero = React.forwardRef<
   }, [dashboardImageUrl]);
 
   useEffect(() => {
-    setBillingCycle(defaultBilling);
-  }, [defaultBilling]);
-
-  useEffect(() => {
     const updateScrollState = () => {
       const windowY = typeof window !== "undefined" ? window.scrollY : 0;
       let ancestorY = 0;
@@ -425,31 +392,9 @@ export const SkylineFreelanceHero = React.forwardRef<
 
   const handlePrimaryCta = () => {
     onPrimaryCtaClick?.();
-    setSelectedPlanName(null);
     setSubmitted(false);
     setEmailError("");
     setTrialModalOpen(true);
-  };
-
-  const handlePlanCta = (plan: PricingPlan) => {
-    onPlanSelect?.(plan.name, billingCycle);
-    setSelectedPlanName(plan.name);
-    setSubmitted(false);
-    setEmailError("");
-    setTrialModalOpen(true);
-  };
-
-  const handleNavClick = (item: NavItem) => {
-    setActiveNav(item.label);
-    if (
-      item.href === "#pricing" ||
-      item.label.toLowerCase().includes("pricing")
-    ) {
-      pricingRef.current?.scrollIntoView({
-        behavior: reducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
-    }
   };
 
   const handleSecondaryCta = () => {
@@ -522,25 +467,6 @@ export const SkylineFreelanceHero = React.forwardRef<
         mutedText: "text-zinc-500 dark:text-zinc-400",
         successIcon: "text-emerald-600 dark:text-emerald-400",
         successHeading: "text-emerald-700 dark:text-emerald-400",
-        pricingCard:
-          "bg-white border-black/[0.05] shadow-[0_12px_36px_-18px_rgba(15,23,42,0.08)] dark:bg-zinc-900/90 dark:border-zinc-800 dark:shadow-[0_14px_38px_-16px_rgba(0,0,0,0.65)]",
-        pricingCardFeatured:
-          "bg-[linear-gradient(180deg,#a6ccf6_0%,#c2dcf5_46%,#e8e5e0_82%,#f3e7dc_100%)] border-[#7ab4f5] shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_20px_50px_-22px_rgba(59,130,246,0.28)] dark:bg-[linear-gradient(180deg,#102340_0%,#152b4a_48%,#1a2433_100%)] dark:border-[#5b9cf5]/65 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_22px_52px_-20px_rgba(0,0,0,0.75)]",
-        billingTrack:
-          "bg-[#f4f1ec]/95 border-white/70 dark:bg-zinc-950/70 dark:border-white/10",
-        billingThumb:
-          "bg-white shadow-[0_2px_8px_rgba(15,23,42,0.08)] dark:bg-zinc-800 dark:shadow-[0_2px_8px_rgba(0,0,0,0.45)]",
-        billingActiveText: "text-[#141314] dark:text-white",
-        billingInactiveText:
-          "text-[#3e4047] hover:text-[#141314] dark:text-zinc-400 dark:hover:text-zinc-100",
-        saveBadge:
-          "bg-[#ebfbf0] text-[#178a47] border-[#5fd08c] dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/40",
-        planName: "text-[#2d2f36] dark:text-zinc-300",
-        planDesc: "text-[#474952] dark:text-zinc-400",
-        planFeature: "text-[#222328] dark:text-zinc-200",
-        planCheck: "text-[#1a1a1d] dark:text-zinc-300",
-        planSecondaryBtn:
-          "bg-[#f3f0ec] text-[#161516] border border-black/[0.04] hover:bg-[#e9e4de] dark:bg-zinc-800 dark:text-zinc-100 dark:border-zinc-700/80 dark:hover:bg-zinc-700",
       };
     }
     if (isDark) {
@@ -587,21 +513,6 @@ export const SkylineFreelanceHero = React.forwardRef<
         mutedText: "text-zinc-400",
         successIcon: "text-emerald-400",
         successHeading: "text-emerald-400",
-        pricingCard:
-          "bg-zinc-900/90 border-zinc-800 shadow-[0_14px_38px_-16px_rgba(0,0,0,0.65)]",
-        pricingCardFeatured:
-          "bg-[linear-gradient(180deg,#102340_0%,#152b4a_48%,#1a2433_100%)] border-[#5b9cf5]/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_22px_52px_-20px_rgba(0,0,0,0.75)]",
-        billingTrack: "bg-zinc-950/70 border-white/10",
-        billingThumb: "bg-zinc-800 shadow-[0_2px_8px_rgba(0,0,0,0.45)]",
-        billingActiveText: "text-white",
-        billingInactiveText: "text-zinc-400 hover:text-zinc-100",
-        saveBadge: "bg-emerald-500/15 text-emerald-300 border-emerald-400/40",
-        planName: "text-zinc-300",
-        planDesc: "text-zinc-400",
-        planFeature: "text-zinc-200",
-        planCheck: "text-zinc-300",
-        planSecondaryBtn:
-          "bg-zinc-800 text-zinc-100 border border-zinc-700/80 hover:bg-zinc-700",
       };
     }
     return {
@@ -648,77 +559,8 @@ export const SkylineFreelanceHero = React.forwardRef<
       mutedText: "text-zinc-500",
       successIcon: "text-emerald-600",
       successHeading: "text-emerald-700",
-      pricingCard:
-        "bg-white border-black/[0.05] shadow-[0_12px_36px_-18px_rgba(15,23,42,0.08)]",
-      pricingCardFeatured:
-        "bg-[linear-gradient(180deg,#a6ccf6_0%,#c2dcf5_46%,#e8e5e0_82%,#f3e7dc_100%)] border-[#7ab4f5] shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_20px_50px_-22px_rgba(59,130,246,0.28)]",
-      billingTrack: "bg-[#f4f1ec]/95 border-white/70",
-      billingThumb: "bg-white shadow-[0_2px_8px_rgba(15,23,42,0.08)]",
-      billingActiveText: "text-[#141314]",
-      billingInactiveText: "text-[#3e4047] hover:text-[#141314]",
-      saveBadge: "bg-[#ebfbf0] text-[#178a47] border-[#5fd08c]",
-      planName: "text-[#2d2f36]",
-      planDesc: "text-[#474952]",
-      planFeature: "text-[#222328]",
-      planCheck: "text-[#1a1a1d]",
-      planSecondaryBtn:
-        "bg-[#f3f0ec] text-[#161516] border border-black/[0.04] hover:bg-[#e9e4de]",
     };
   }, [isAuto, isDark]);
-
-  const resolvedPlans = useMemo<PricingPlan[]>(() => {
-    if (pricingPlans && pricingPlans.length > 0) return pricingPlans;
-    return [
-      {
-        id: "basic",
-        name: `${brandName} Basic`,
-        annualPrice: "Free",
-        monthlyPrice: "Free",
-        description: "For solo use with light needs.",
-        features: [
-          "Unlimited projects",
-          "Unlimited clients",
-          "Time tracking",
-          "CRM",
-          "iOS & Android app",
-        ],
-        ctaLabel: `Try ${brandName} free`,
-      },
-      {
-        id: "premium",
-        name: `${brandName} Premium`,
-        annualPrice: "$189",
-        monthlyPrice: "$236",
-        priceSuffix: "/mo",
-        badge: "Save 20%",
-        description: "For pro use with growing needs.",
-        features: [
-          "Everything in Basic",
-          "Invoices & payments",
-          "Expense tracking",
-          "Income tracking",
-          "Scheduling",
-        ],
-        ctaLabel: "Get started",
-        highlighted: true,
-      },
-      {
-        id: "enterprise",
-        name: `${brandName} Enterprise`,
-        annualPrice: "Flexible",
-        monthlyPrice: "Flexible",
-        description: "For team use with custom needs.",
-        features: [
-          "Everything in Premium",
-          "Custom data import",
-          "Advanced onboarding",
-          "CRM integration",
-          "Timesheets",
-        ],
-        ctaLabel: "Contact sales",
-      },
-    ];
-  }, [brandName, pricingPlans]);
 
   const repeatedPartners = useMemo(
     () => [...partners, ...partners],
@@ -817,7 +659,7 @@ export const SkylineFreelanceHero = React.forwardRef<
                     onMouseEnter={() => setHoveredNav(item.label)}
                     onFocus={() => setHoveredNav(item.label)}
                     onBlur={() => setHoveredNav(null)}
-                    onClick={() => handleNavClick(item)}
+                    onClick={() => setActiveNav(item.label)}
                     className={cn(
                       "relative rounded-full px-3.5 py-1.5 text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
                       isHighlighted ? tokens.navLinkActive : tokens.navLink
@@ -901,7 +743,7 @@ export const SkylineFreelanceHero = React.forwardRef<
                       key={item.label}
                       type="button"
                       onClick={() => {
-                        handleNavClick(item);
+                        setActiveNav(item.label);
                         setMobileMenuOpen(false);
                       }}
                       className={cn(
@@ -1258,7 +1100,7 @@ export const SkylineFreelanceHero = React.forwardRef<
       {/* Crisp Horizon Shelf & Narrow Centered Trusted-By Marquee */}
       <div
         className={cn(
-          "relative z-20 w-full pb-12 pt-14 sm:pb-16 sm:pt-16",
+          "relative z-20 w-full py-14 sm:py-16",
           tokens.trustedSection
         )}
       >
@@ -1311,239 +1153,6 @@ export const SkylineFreelanceHero = React.forwardRef<
         </div>
       </div>
 
-      {/* Pricing & Package Tiers Section */}
-      <div
-        id="pricing"
-        ref={pricingRef}
-        className={cn(
-          "relative z-20 w-full pb-20 pt-8 sm:pb-28 sm:pt-12",
-          tokens.trustedSection
-        )}
-      >
-        <div className="mx-auto max-w-[1060px] px-4 sm:px-6">
-          <motion.div
-            initial={
-              reducedMotion
-                ? { opacity: 1 }
-                : { opacity: 0, y: 16, filter: "blur(8px)" }
-            }
-            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.55, ease: SMOOTH_EASE }}
-            className="mx-auto max-w-[600px] text-center"
-          >
-            <h2
-              className={cn(
-                "text-balance text-[34px] font-bold leading-[1.06] tracking-[-0.035em] sm:text-[46px] lg:text-[52px]",
-                tokens.headline
-              )}
-            >
-              <span className="block">{pricingHeadingLine1}</span>
-              <span className="block">{pricingHeadingLine2}</span>
-            </h2>
-          </motion.div>
-
-          <div className="mt-12 grid grid-cols-1 items-end gap-5 sm:mt-14 lg:grid-cols-3 lg:gap-6">
-            {resolvedPlans.map((plan, idx) => {
-              const isFeatured = Boolean(plan.highlighted);
-              const displayedPrice =
-                billingCycle === "annually"
-                  ? plan.annualPrice
-                  : plan.monthlyPrice;
-              const showSuffix = Boolean(
-                plan.priceSuffix &&
-                  displayedPrice !== "Free" &&
-                  displayedPrice !== "Flexible"
-              );
-
-              return (
-                <motion.div
-                  key={plan.id}
-                  initial={
-                    reducedMotion
-                      ? { opacity: 1 }
-                      : { opacity: 0, y: 20, filter: "blur(6px)" }
-                  }
-                  whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: idx * 0.08,
-                    ease: SMOOTH_EASE,
-                  }}
-                  className={cn(
-                    "relative flex flex-col justify-between transition-transform duration-300",
-                    isFeatured
-                      ? cn(
-                          "rounded-[26px] border-2 p-7 sm:p-8",
-                          tokens.pricingCardFeatured
-                        )
-                      : cn(
-                          "rounded-[24px] border p-7 sm:p-8",
-                          tokens.pricingCard
-                        )
-                  )}
-                >
-                  <div>
-                    {isFeatured && (
-                      <div
-                        role="radiogroup"
-                        aria-label="Billing interval"
-                        className={cn(
-                          "mb-7 grid grid-cols-2 rounded-full border p-1",
-                          tokens.billingTrack
-                        )}
-                      >
-                        {(["annually", "monthly"] as const).map((cycle) => {
-                          const isActive = billingCycle === cycle;
-                          const label =
-                            cycle === "annually" ? "Annually" : "Monthly";
-                          return (
-                            <button
-                              key={cycle}
-                              type="button"
-                              role="radio"
-                              aria-checked={isActive}
-                              onClick={() => setBillingCycle(cycle)}
-                              className={cn(
-                                "relative rounded-full py-2.5 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-                                isActive
-                                  ? tokens.billingActiveText
-                                  : tokens.billingInactiveText
-                              )}
-                            >
-                              {isActive && (
-                                <motion.span
-                                  layoutId={
-                                    reducedMotion
-                                      ? undefined
-                                      : billingPillLayoutId
-                                  }
-                                  transition={{
-                                    type: "spring",
-                                    stiffness: 420,
-                                    damping: 32,
-                                  }}
-                                  aria-hidden="true"
-                                  className={cn(
-                                    "pointer-events-none absolute inset-0 rounded-full",
-                                    tokens.billingThumb
-                                  )}
-                                />
-                              )}
-                              <span className="relative z-10">{label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h3
-                        className={cn(
-                          "text-[15px] font-medium tracking-[-0.01em]",
-                          tokens.planName
-                        )}
-                      >
-                        {plan.name}
-                      </h3>
-                      {plan.badge && (
-                        <span
-                          className={cn(
-                            "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[12px] font-semibold tracking-[-0.01em] transition-opacity duration-200",
-                            tokens.saveBadge,
-                            billingCycle === "monthly" && "opacity-45"
-                          )}
-                        >
-                          {plan.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="mt-2.5 flex items-baseline overflow-hidden">
-                      <AnimatePresence mode="wait" initial={false}>
-                        <motion.span
-                          key={`${plan.id}-${displayedPrice}`}
-                          initial={
-                            reducedMotion
-                              ? { opacity: 1 }
-                              : { opacity: 0, y: 6, filter: "blur(4px)" }
-                          }
-                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                          exit={
-                            reducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, y: -6, filter: "blur(4px)" }
-                          }
-                          transition={{ duration: 0.22, ease: SMOOTH_EASE }}
-                          className={cn(
-                            "text-[36px] font-bold leading-[1.08] tracking-[-0.035em] tabular-nums sm:text-[40px]",
-                            tokens.headline
-                          )}
-                        >
-                          {displayedPrice}
-                          {showSuffix ? plan.priceSuffix : ""}
-                        </motion.span>
-                      </AnimatePresence>
-                    </div>
-
-                    <p
-                      className={cn(
-                        "mt-5 text-[14.5px] font-normal leading-relaxed",
-                        tokens.planDesc
-                      )}
-                    >
-                      {plan.description}
-                    </p>
-
-                    <ul className="mt-5 space-y-3">
-                      {plan.features.map((feature) => (
-                        <li
-                          key={feature}
-                          className={cn(
-                            "flex items-center gap-3 text-[14.5px] font-normal",
-                            tokens.planFeature
-                          )}
-                        >
-                          <Check
-                            aria-hidden="true"
-                            className={cn(
-                              "h-4 w-4 shrink-0 stroke-[2]",
-                              tokens.planCheck
-                            )}
-                          />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handlePlanCta(plan)}
-                    className={cn(
-                      "group relative mt-8 inline-flex w-full items-center justify-center overflow-hidden whitespace-nowrap rounded-full px-6 py-3.5 text-[14.5px] font-semibold transition-transform duration-200 hover:-translate-y-[1.5px] active:translate-y-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500",
-                      isFeatured ? tokens.primaryBtn : tokens.planSecondaryBtn
-                    )}
-                  >
-                    {isFeatured && (
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 transition-transform duration-700 ease-out group-hover:translate-x-[340%]",
-                          tokens.primarySheen
-                        )}
-                      />
-                    )}
-                    <span className="relative z-10">{plan.ctaLabel}</span>
-                  </button>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
       {/* Free Trial Modal */}
       <AnimatePresence>
         {trialModalOpen && (
@@ -1582,9 +1191,7 @@ export const SkylineFreelanceHero = React.forwardRef<
                     id={modalTitleId}
                     className={cn("text-[16px] font-semibold", tokens.headline)}
                   >
-                    {selectedPlanName
-                      ? `Continue with ${selectedPlanName}`
-                      : `Start your free ${brandName} workspace`}
+                    Start your free {brandName} workspace
                   </h2>
                   <p
                     className={cn(
