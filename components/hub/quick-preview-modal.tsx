@@ -41,6 +41,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   DropdownMenu,
@@ -677,9 +678,7 @@ export function QuickPreviewModal({
   const isSaved = Boolean(savedIds[component.id]);
   const hasInteractiveControls =
     parsedDemoControls.status === "active" && parsedDemoControls.controls.length > 0;
-  const isHeaderScrolled = scrollOffset > 20;
-  // Softly dim the preview stage as user scrolls down toward Similar components (compositor opacity only)
-  const stageScrollOpacity = Math.max(0.45, 1 - scrollOffset / 650);
+  const isHeaderScrolled = scrollOffset > 12;
   const prevPreviewSrc = getUsablePreviewSrc(prevComponent);
   const nextPreviewSrc = getUsablePreviewSrc(nextComponent);
 
@@ -1059,8 +1058,8 @@ export function QuickPreviewModal({
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent
         hideCloseButton
-        overlayClassName="bg-black/60 dark:bg-black/75 backdrop-blur-md"
-        className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background/90 dark:bg-black/84 backdrop-blur-md p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans"
+        overlayClassName="bg-background/70 backdrop-blur-xs"
+        className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background/95 p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans"
       >
         <Tabs
           value={activeTab}
@@ -1069,7 +1068,7 @@ export function QuickPreviewModal({
           }
           className="flex-1 min-h-0 flex flex-col w-full"
         >
-          {/* Single Scrollable Full-Viewport Lightbox Container (Sticky Top Bar + Centered Stage + Below-the-Fold Similar Grid) */}
+          {/* Single Scrollable Full-Viewport Lightbox Container */}
           <div
             ref={scrollContainerRef}
             onScroll={(e) => {
@@ -1078,17 +1077,17 @@ export function QuickPreviewModal({
             }}
             className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden scroll-smooth relative"
           >
-            {/* 1. STICKY FLOATING TOP BAR (21st.dev Edge-to-Edge Positioning) */}
+            {/* 1. STICKY TOP BAR (Matches StudioHeader h-12 & shadcn token rhythm) */}
             <DialogHeader
               className={cn(
-                "sticky top-0 z-40 h-14 w-full px-4 sm:px-5 pr-4 sm:pr-5 flex flex-row items-center justify-between gap-3 shrink-0 transition-[background-color,border-color,backdrop-filter] duration-200",
+                "sticky top-0 z-40 h-12 w-full px-3 sm:px-4 pr-3 sm:pr-4 flex flex-row items-center justify-between gap-3 shrink-0 transition-[background-color,border-color] duration-150",
                 isHeaderScrolled
-                  ? "bg-background/88 dark:bg-background/82 backdrop-blur-md border-b border-border/70"
+                  ? "studio-glass-header border-b border-border"
                   : "bg-transparent border-b border-transparent"
               )}
             >
               <div className="sr-only">
-                <Badge variant="eyebrow" className="rounded-md">
+                <Badge variant="eyebrow" className="rounded-sm">
                   21ST QUICK PREVIEW
                 </Badge>
                 <DialogDescription>
@@ -1096,9 +1095,9 @@ export function QuickPreviewModal({
                 </DialogDescription>
               </div>
 
-              {/* Top-Left: Monogram Avatar + Component Title + Subtle Type Badge */}
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="size-7 rounded-md bg-foreground text-background flex items-center justify-center text-[11px] font-semibold tracking-tight shrink-0 select-none">
+              {/* Top-Left: Subtle Monogram + Component Title + Type Badge */}
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <div className="size-7 rounded-md border border-border bg-card text-foreground flex items-center justify-center text-[11px] font-semibold tracking-tight shrink-0 select-none">
                   {getComponentMonogram(component.name)}
                 </div>
                 <DialogTitle className="font-sans font-semibold text-sm tracking-tight text-foreground truncate min-w-0">
@@ -1112,26 +1111,26 @@ export function QuickPreviewModal({
                 </Badge>
               </div>
 
-              {/* Top-Center: Quiet Mode Switcher (Preview | Code | History) so bottom action bar stays clean */}
+              {/* Top-Center: Official shadcn TabsList Switcher */}
               <div className="hidden md:flex items-center justify-center shrink-0">
-                <TabsList className="font-sans h-8 w-fit rounded-lg border border-border/70 bg-card/80 backdrop-blur-xs p-0.5">
+                <TabsList className="h-8 rounded-md border border-border bg-muted/60 p-0.5">
                   <TabsTrigger
                     value="preview"
-                    className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
+                    className="h-7 px-2.5 text-xs gap-1.5"
                   >
                     <Eye className="size-3.5" />
                     <span>Preview</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="code"
-                    className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
+                    className="h-7 px-2.5 text-xs gap-1.5"
                   >
                     <Code2 className="size-3.5" />
                     <span>Code</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="history"
-                    className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
+                    className="h-7 px-2.5 text-xs gap-1.5"
                   >
                     <History className="size-3.5" />
                     <span>History</span>
@@ -1139,40 +1138,40 @@ export function QuickPreviewModal({
                 </TabsList>
               </div>
 
-              {/* Top-Right: Minimal Icon-Only Utility Bar matching 21st.dev rhythm */}
+              {/* Top-Right: Official Studio Icon Strip with Separator */}
               <div className="flex items-center justify-end gap-1 shrink-0 flex-1">
                 <Button
                   variant="ghost"
-                  size="icon-sm"
-                  className="size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  size="icon"
+                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                   onClick={handleOpenStudio}
                   title="Open in Studio"
                   aria-label="Open in Studio"
                 >
-                  <ExternalLink className="size-4" />
+                  <ExternalLink className="size-3.5" />
                   <span className="sr-only">Open in Studio</span>
                 </Button>
 
                 <Button
                   variant="ghost"
-                  size="icon-sm"
-                  className="size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  size="icon"
+                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                   onClick={handleCopyCli}
                   title="Copy npx shadcn CLI command"
                   aria-label="Copy CLI link"
                 >
                   {copiedCli ? (
-                    <Check className="size-4 text-emerald-500" />
+                    <Check className="size-3.5 text-emerald-500" />
                   ) : (
-                    <Link2 className="size-4" />
+                    <Link2 className="size-3.5" />
                   )}
                   <span className="sr-only">Copy CLI link</span>
                 </Button>
 
                 <Button
                   variant="ghost"
-                  size="icon-sm"
-                  className="size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  size="icon"
+                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                   onClick={handleToggleTheme}
                   title={
                     previewTheme === "dark"
@@ -1182,9 +1181,9 @@ export function QuickPreviewModal({
                   aria-label={previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
                 >
                   {previewTheme === "dark" ? (
-                    <Sun className="size-4" />
+                    <Sun className="size-3.5" />
                   ) : (
-                    <Moon className="size-4" />
+                    <Moon className="size-3.5" />
                   )}
                   <span className="sr-only">
                     {previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
@@ -1193,8 +1192,8 @@ export function QuickPreviewModal({
 
                 <Button
                   variant="ghost"
-                  size="icon-sm"
-                  className="size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  size="icon"
+                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                   onClick={() => {
                     setReloadKey((k) => k + 1);
                     setIsIframeLoading(true);
@@ -1202,18 +1201,18 @@ export function QuickPreviewModal({
                   title="Reset Preview"
                   aria-label="Reset Preview"
                 >
-                  <RotateCcw className="size-4" />
+                  <RotateCcw className="size-3.5" />
                   <span className="sr-only">Reset Preview</span>
                 </Button>
 
                 {activeTab === "preview" && (
                   <Button
                     variant={showControls ? "secondary" : "ghost"}
-                    size="icon-sm"
+                    size="icon"
                     className={cn(
-                      "size-8 rounded-md",
+                      "studio-icon-btn relative size-8 rounded-md",
                       showControls
-                        ? "text-foreground"
+                        ? "border border-border text-foreground"
                         : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                     )}
                     onClick={() => setShowControls((v) => !v)}
@@ -1221,20 +1220,30 @@ export function QuickPreviewModal({
                     aria-label={showControls ? "Hide Controls" : "Show Controls"}
                     aria-pressed={showControls}
                   >
-                    <SlidersHorizontal className="size-4" />
+                    <SlidersHorizontal className="size-3.5" />
+                    {hasInteractiveControls && !showControls && (
+                      <Badge
+                        variant="secondary"
+                        className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-sm px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
+                      >
+                        {parsedDemoControls.controls.length}
+                      </Badge>
+                    )}
                   </Button>
                 )}
+
+                <Separator orientation="vertical" className="h-4 mx-0.5" />
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
-                      className="size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      size="icon"
+                      className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                       title="More options"
                       aria-label="More options"
                     >
-                      <MoreVertical className="size-4" />
+                      <MoreVertical className="size-3.5" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
@@ -1286,70 +1295,67 @@ export function QuickPreviewModal({
 
                 <DialogClose asChild>
                   <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                    variant="outline"
+                    size="icon"
+                    className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:bg-muted hover:text-foreground"
                     title="Close"
                     aria-label="Close preview"
                   >
-                    <X className="size-4" />
+                    <X className="size-3.5" />
                   </Button>
                 </DialogClose>
               </div>
             </DialogHeader>
 
-            {/* 2. FIRST FOLD: Centered Hero Preview Stage + Carousel Flanking Peeks + Floating Bottom Action Bar */}
-            <div className="min-h-[calc(100dvh-3.5rem)] w-full flex flex-col items-center justify-between pt-1 pb-5 relative">
+            {/* 2. FIRST FOLD: Centered Hero Preview Stage + Flanking Carousel Peeks + Bottom Action Bar */}
+            <div className="min-h-[calc(100dvh-3rem)] w-full flex flex-col items-center justify-between pt-2 pb-5 relative">
               {/* Center Stage Row with Flanking Carousel Navigation & Adjacent Peeking Cards */}
-              <div
-                className="relative w-full flex-1 min-h-0 flex items-center justify-center px-3 sm:px-6 lg:px-10 xl:px-24 2xl:px-32 py-1 transition-opacity duration-200"
-                style={{ opacity: stageScrollOpacity }}
-              >
-                {/* Left Peeking Adjacent Component Sliver (xl+ screens) */}
+              <div className="relative w-full flex-1 min-h-0 flex items-center justify-center px-3 sm:px-6 lg:px-20 xl:px-24 2xl:px-32 py-1">
+                {/* Left Peeking Adjacent Component Card (lg+ screens, matching ComponentCard rounded-xl inset framing) */}
                 {prevComponent && (
                   <Button
                     variant="ghost"
                     onClick={() => handleNavigateComponent(prevComponent.id)}
                     aria-label={`Preview previous component: ${prevComponent.name}`}
                     title={`Previous: ${prevComponent.name}`}
-                    className="hidden xl:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(390px,64dvh,640px)] w-[72px] 2xl:w-[96px] p-0 rounded-none rounded-r-2xl border border-l-0 border-border/70 bg-card/85 hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1.5 transition-[transform,opacity,background-color] duration-200 shadow-vercel-floating items-center justify-center"
+                    className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(380px,64dvh,640px)] w-[56px] xl:w-[72px] 2xl:w-[92px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
                   >
-                    {prevPreviewSrc ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={prevPreviewSrc}
-                        alt={prevComponent.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-right pointer-events-none select-none"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-muted/60 flex items-center justify-center px-2">
-                        <span className="text-[11px] font-medium text-muted-foreground truncate">
+                    <div className="w-full h-full rounded-r-lg border border-l-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
+                      {prevPreviewSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={prevPreviewSrc}
+                          alt={prevComponent.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover object-right pointer-events-none select-none"
+                        />
+                      ) : (
+                        <span className="text-[11px] font-medium text-muted-foreground truncate px-1">
                           {getComponentMonogram(prevComponent.name)}
                         </span>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </Button>
                 )}
 
                 {/* Left Carousel Chevron */}
-                <div className="hidden md:flex items-center justify-center w-10 lg:w-12 shrink-0 mr-1 lg:mr-3">
+                <div className="hidden md:flex items-center justify-center w-9 lg:w-11 shrink-0 mr-1.5 lg:mr-3">
                   {prevComponent && (
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="icon"
                       onClick={() => handleNavigateComponent(prevComponent.id)}
                       aria-label={`Previous component: ${prevComponent.name}`}
                       title={`Previous: ${prevComponent.name}`}
-                      className="size-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                      className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
                     >
-                      <ChevronLeft className="size-5" />
+                      <ChevronLeft className="size-4" />
                     </Button>
                   )}
                 </div>
 
-                {/* Dominant Center Stage Frame (~74-78% Viewport Width, ~69% Viewport Height) */}
-                <div className="w-full max-w-[1120px] h-[clamp(420px,68dvh,680px)] flex flex-col min-w-0">
+                {/* Dominant Center Stage Frame (Matches ComponentCard rounded-xl & crisp border-border) */}
+                <div className="w-full max-w-[1120px] h-[clamp(420px,69dvh,680px)] flex flex-col min-w-0">
                   {/* PREVIEW STAGE */}
                   <TabsContent
                     value="preview"
@@ -1358,7 +1364,7 @@ export function QuickPreviewModal({
                     {compileError && (
                       <div
                         role="alert"
-                        className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive font-sans flex items-center justify-between gap-2 shrink-0"
+                        className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive font-sans flex items-center justify-between gap-2 shrink-0"
                       >
                         <span className="truncate">
                           Preview compilation error: {compileError}
@@ -1378,7 +1384,7 @@ export function QuickPreviewModal({
                       </div>
                     )}
 
-                    <div className="w-full flex-1 min-h-0 flex flex-col lg:flex-row items-stretch rounded-2xl border border-border/80 bg-card shadow-vercel-floating overflow-hidden">
+                    <div className="w-full flex-1 min-h-0 flex flex-col lg:flex-row items-stretch rounded-xl border border-border bg-card overflow-hidden">
                       {/* Live Interactive Sandbox Iframe */}
                       <div className="relative flex-1 min-w-0 h-full overflow-hidden bg-background">
                         {isIframeLoading && !compileError && (
@@ -1443,21 +1449,6 @@ export function QuickPreviewModal({
                           sandbox="allow-scripts allow-modals allow-popups"
                           className="w-full h-full border-0"
                         />
-
-                        {/* Subtle floating Controls pill when component exposes interactive controls */}
-                        {!showControls && hasInteractiveControls && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setShowControls(true)}
-                            aria-label="Open controls"
-                            title="Show interactive controls"
-                            className="absolute top-3 right-3 z-20 h-8 px-2.5 rounded-lg border-border/80 bg-card/90 text-muted-foreground hover:bg-muted hover:text-foreground backdrop-blur-xs shadow-sm gap-1.5 text-xs"
-                          >
-                            <SlidersHorizontal className="size-3.5" />
-                            <span>Controls</span>
-                          </Button>
-                        )}
                       </div>
 
                       {/* Optional Side-by-Side Controls Drawer inside the Stage Frame */}
@@ -1547,7 +1538,7 @@ export function QuickPreviewModal({
                   {/* CODE STAGE (Identical Centered Stage Frame) */}
                   <TabsContent
                     value="code"
-                    className="w-full h-full flex flex-col gap-3 m-0 rounded-2xl border border-border/80 bg-card p-5 shadow-vercel-floating overflow-hidden"
+                    className="w-full h-full flex flex-col gap-3 m-0 rounded-xl border border-border bg-card p-4 sm:p-5 overflow-hidden"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
                       <Tabs
@@ -1641,7 +1632,7 @@ export function QuickPreviewModal({
                   {/* HISTORY STAGE (Identical Centered Stage Frame) */}
                   <TabsContent
                     value="history"
-                    className="w-full h-full flex flex-col gap-3 m-0 rounded-2xl border border-border/80 bg-card p-5 shadow-vercel-floating overflow-y-auto"
+                    className="w-full h-full flex flex-col gap-3 m-0 rounded-xl border border-border bg-card p-4 sm:p-5 overflow-y-auto"
                   >
                     {componentVariants.length === 0 ? (
                       <div className="flex flex-1 flex-col items-center justify-center p-8 text-center border border-dashed border-border rounded-lg bg-muted/20">
@@ -1728,71 +1719,71 @@ export function QuickPreviewModal({
                 </div>
 
                 {/* Right Carousel Chevron */}
-                <div className="hidden md:flex items-center justify-center w-10 lg:w-12 shrink-0 ml-1 lg:ml-3">
+                <div className="hidden md:flex items-center justify-center w-9 lg:w-11 shrink-0 ml-1.5 lg:ml-3">
                   {nextComponent && (
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="icon"
                       onClick={() => handleNavigateComponent(nextComponent.id)}
                       aria-label={`Next component: ${nextComponent.name}`}
                       title={`Next: ${nextComponent.name}`}
-                      className="size-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                      className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
                     >
-                      <ChevronRight className="size-5" />
+                      <ChevronRight className="size-4" />
                     </Button>
                   )}
                 </div>
 
-                {/* Right Peeking Adjacent Component Sliver (xl+ screens, matching 21st.dev right-edge card peek) */}
+                {/* Right Peeking Adjacent Component Card (lg+ screens, matching ComponentCard rounded-xl inset framing) */}
                 {nextComponent && (
                   <Button
                     variant="ghost"
                     onClick={() => handleNavigateComponent(nextComponent.id)}
                     aria-label={`Preview next component: ${nextComponent.name}`}
                     title={`Next: ${nextComponent.name}`}
-                    className="hidden xl:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(390px,64dvh,640px)] w-[72px] 2xl:w-[96px] p-0 rounded-none rounded-l-2xl border border-r-0 border-border/70 bg-card/90 hover:bg-card overflow-hidden opacity-85 hover:opacity-100 hover:-translate-x-1.5 transition-[transform,opacity,background-color] duration-200 shadow-vercel-floating items-center justify-center"
+                    className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(380px,64dvh,640px)] w-[56px] xl:w-[72px] 2xl:w-[92px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
                   >
-                    {nextPreviewSrc ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={nextPreviewSrc}
-                        alt={nextComponent.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-left pointer-events-none select-none"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-muted/60 flex items-center justify-center px-2">
-                        <span className="text-[11px] font-medium text-muted-foreground truncate">
+                    <div className="w-full h-full rounded-l-lg border border-r-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
+                      {nextPreviewSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={nextPreviewSrc}
+                          alt={nextComponent.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover object-left pointer-events-none select-none"
+                        />
+                      ) : (
+                        <span className="text-[11px] font-medium text-muted-foreground truncate px-1">
                           {getComponentMonogram(nextComponent.name)}
                         </span>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </Button>
                 )}
               </div>
 
-              {/* 3. CENTERED FLOATING BOTTOM ACTION BAR (Exact 21st.dev Silhouette) */}
-              <div className="w-full max-w-3xl px-4 flex flex-col items-center gap-2.5 pt-3 shrink-0 z-20">
+              {/* 3. CENTERED BOTTOM ACTION BAR (Official shadcn Button + rounded-md rhythm) */}
+              <div className="w-full max-w-3xl px-4 flex flex-col items-center gap-2 pt-3 shrink-0 z-20">
                 {/* Mobile-only mode switcher */}
                 <div className="flex md:hidden items-center justify-center">
-                  <TabsList className="font-sans h-8 w-fit rounded-lg border border-border/70 bg-card/80 p-0.5">
+                  <TabsList className="h-8 rounded-md border border-border bg-muted/60 p-0.5">
                     <TabsTrigger
                       value="preview"
-                      className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
+                      className="h-7 px-2.5 text-xs gap-1.5"
                     >
                       <Eye className="size-3.5" />
                       <span>Preview</span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="code"
-                      className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
+                      className="h-7 px-2.5 text-xs gap-1.5"
                     >
                       <Code2 className="size-3.5" />
                       <span>Code</span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="history"
-                      className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
+                      className="h-7 px-2.5 text-xs gap-1.5"
                     >
                       <History className="size-3.5" />
                       <span>History</span>
@@ -1803,20 +1794,20 @@ export function QuickPreviewModal({
                 {/* Primary Centered Action Cluster: Remix · Save · Copy code | v */}
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <Button
-                    variant="ghost"
-                    size="sm"
+                    variant="outline"
+                    size="default"
                     onClick={handleOpenStudio}
-                    className="h-9 px-3.5 rounded-lg text-xs font-medium text-foreground/85 hover:text-foreground hover:bg-muted/70 gap-1.5"
+                    className="h-8 px-3 rounded-md border-border bg-card/80 hover:bg-muted text-xs font-medium gap-1.5"
                   >
                     <Sparkles className="size-3.5" />
                     <span>Remix</span>
                   </Button>
 
                   <Button
-                    variant="ghost"
-                    size="sm"
+                    variant="outline"
+                    size="default"
                     onClick={handleToggleSave}
-                    className="h-9 px-3.5 rounded-lg text-xs font-medium text-foreground/85 hover:text-foreground hover:bg-muted/70 gap-1.5"
+                    className="h-8 px-3 rounded-md border-border bg-card/80 hover:bg-muted text-xs font-medium gap-1.5"
                   >
                     <Bookmark
                       className={cn(
@@ -1827,13 +1818,13 @@ export function QuickPreviewModal({
                     <span>{isSaved ? "Saved" : "Save"}</span>
                   </Button>
 
-                  {/* Split Primary "Copy code | v" Button using our semantic primary surface */}
-                  <div className="inline-flex items-center rounded-lg overflow-hidden shadow-sm border border-primary/20">
+                  {/* Split Primary "Copy code | v" Button (Official shadcn h-8 rounded-md) */}
+                  <div className="inline-flex items-center rounded-md overflow-hidden">
                     <Button
                       variant="default"
-                      size="sm"
+                      size="default"
                       onClick={handleFloatingCopyPrimary}
-                      className="h-9 pl-4 pr-3.5 rounded-none rounded-l-lg text-xs font-medium gap-1.5 border-0"
+                      className="h-8 pl-3.5 pr-3 rounded-none rounded-l-md text-xs font-medium gap-1.5"
                     >
                       {copiedFloatingCode ? (
                         <Check className="size-3.5" />
@@ -1847,9 +1838,9 @@ export function QuickPreviewModal({
                       <DropdownMenuTrigger asChild>
                         <Button
                           variant="default"
-                          size="sm"
+                          size="default"
                           aria-label="More copy options"
-                          className="h-9 px-2.5 rounded-none rounded-r-lg border-l border-primary-foreground/20"
+                          className="h-8 px-2 rounded-none rounded-r-md border-l border-primary-foreground/20"
                         >
                           <ChevronDown className="size-3.5" />
                         </Button>
@@ -1896,16 +1887,16 @@ export function QuickPreviewModal({
                   </div>
                 </div>
 
-                {/* Centered "See similar v" Scroll Trigger */}
+                {/* Centered "See similar v" Scroll Trigger (Clean shadcn ghost button) */}
                 {similarComponents.length > 0 && (
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     onClick={handleScrollToSimilar}
-                    className="h-8 px-4 rounded-full border-border/80 bg-card/85 hover:bg-muted text-xs font-medium text-foreground/90 gap-1.5 backdrop-blur-xs"
+                    className="h-7 px-3 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 gap-1"
                   >
                     <span>See similar</span>
-                    <ChevronDown className="size-3.5 text-muted-foreground" />
+                    <ChevronDown className="size-3.5" />
                   </Button>
                 )}
               </div>
@@ -1938,9 +1929,9 @@ export function QuickPreviewModal({
               <section
                 ref={similarSectionRef}
                 aria-label="Similar components"
-                className="relative z-30 w-full border-t border-border/70 bg-background/95 backdrop-blur-md"
+                className="relative z-30 w-full border-t border-border bg-background"
               >
-                <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
+                <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 pt-6 pb-14">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {similarComponents.map((sim, idx) => {
                       const variants = variantsByTemplate?.[sim.id] || [];
