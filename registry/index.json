@@ -1,8 +1,38 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-04T08:38:06.848Z",
+  "updatedAt": "2026-12-04T12:47:11.044Z",
   "totalComponents": 131,
   "components": [
+    {
+      "id": "bento-morph-logo",
+      "slug": "bento-morph-logo",
+      "name": "Bento Morph Logo",
+      "description": "Machined shadcn/ui 5-tile bento brand logo that seamlessly spring-morphs its exact 5 blocks into a modular geometric C and P monogram on hover, with native Tailwind light/dark/auto theming, tile-clipped specular sheen, true transparent bowl counter, and 60fps orbital pulse mode.",
+      "category": "Effects",
+      "componentType": "UI",
+      "tags": [
+        "logo",
+        "bento",
+        "morph",
+        "hover",
+        "framer-motion"
+      ],
+      "version": "v3",
+      "isBuiltIn": false,
+      "updatedAt": 1796388418184,
+      "lastRepoSyncAt": 1796388430546,
+      "path": "registry/components/bento-morph-logo",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "kinetic-payments-hero",
       "slug": "kinetic-payments-hero",
@@ -93,36 +123,6 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
-      ]
-    },
-    {
-      "id": "bento-morph-logo",
-      "slug": "bento-morph-logo",
-      "name": "Bento Morph Logo",
-      "description": "Machined shadcn/ui 5-tile bento brand logo that seamlessly spring-morphs its exact 5 blocks into a modular geometric C and P monogram on hover, with native Tailwind light/dark/auto theming, tile-clipped specular sheen, true transparent bowl counter, and 60fps orbital pulse mode.",
-      "category": "Effects",
-      "componentType": "UI",
-      "tags": [
-        "logo",
-        "bento",
-        "morph",
-        "hover",
-        "framer-motion"
-      ],
-      "version": "v3",
-      "isBuiltIn": false,
-      "updatedAt": 1796330627434,
-      "lastRepoSyncAt": 1796330638756,
-      "path": "registry/components/bento-morph-logo",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
       ]
     },
     {
