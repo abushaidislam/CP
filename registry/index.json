@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T21:05:22.731Z",
-  "totalComponents": 130,
+  "updatedAt": "2026-12-04T08:33:19.059Z",
+  "totalComponents": 129,
   "components": [
     {
-      "id": "monochrome-mega-navbar",
-      "slug": "monochrome-mega-navbar",
-      "name": "MonochromeMegaNavbar",
-      "description": "Minimalist monochrome SaaS navigation bar featuring a kinetic split-facet logo with specular sheen and right-click brand kit, gliding layoutId nav pill, seamless 3-column mega-menu with an interactive Swiss 20x20 dot-matrix poster card, and cursor-tracked specular hairline.",
-      "category": "Navigation",
-      "componentType": "Block",
+      "id": "comp-1794914807480-pm3um",
+      "slug": "leather-wallet-widget",
+      "name": "LeatherWalletWidget",
+      "description": "Tactile pebbled leather wallet widget with interactive stacked payment cards, concave thumb notch, and dual-tone balance display.",
+      "category": "Custom",
+      "componentType": "UI",
       "tags": [
-        "navigation",
-        "navbar",
-        "dropdown",
         "framer-motion",
-        "responsive"
+        "interactive",
+        "badge",
+        "card",
+        "accessible"
       ],
-      "version": "v10",
+      "version": "v6",
       "isBuiltIn": false,
-      "updatedAt": 1796331908280,
-      "lastRepoSyncAt": 1796331922536,
-      "path": "registry/components/monochrome-mega-navbar",
+      "updatedAt": 1796373180568,
+      "lastRepoSyncAt": 1796373198547,
+      "path": "registry/components/leather-wallet-widget",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,8 +30,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
@@ -2930,34 +2929,6 @@
       "updatedAt": 1794927178528,
       "lastRepoSyncAt": 1794927187467,
       "path": "registry/components/pill-pagination",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "comp-1794914807480-pm3um",
-      "slug": "leather-wallet-widget",
-      "name": "LeatherWalletWidget",
-      "description": "",
-      "category": "Custom",
-      "componentType": "UI",
-      "tags": [
-        "framer-motion",
-        "interactive",
-        "badge",
-        "card",
-        "accessible"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1794915670444,
-      "lastRepoSyncAt": 1794915679452,
-      "path": "registry/components/leather-wallet-widget",
       "files": [
         "component.tsx",
         "default.tsx",
