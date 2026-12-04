@@ -104,10 +104,26 @@ const CORNER_HANDLES: Array<{
   positionClass: string;
   cursorClass: string;
 }> = [
-  { id: "nw", positionClass: "top-0 left-0", cursorClass: "cursor-nwse-resize" },
-  { id: "ne", positionClass: "top-0 right-0", cursorClass: "cursor-nesw-resize" },
-  { id: "sw", positionClass: "bottom-0 left-0", cursorClass: "cursor-nesw-resize" },
-  { id: "se", positionClass: "bottom-0 right-0", cursorClass: "cursor-nwse-resize" },
+  {
+    id: "nw",
+    positionClass: "top-0 left-0 -translate-x-1/2 -translate-y-1/2",
+    cursorClass: "cursor-nwse-resize",
+  },
+  {
+    id: "ne",
+    positionClass: "top-0 right-0 translate-x-1/2 -translate-y-1/2",
+    cursorClass: "cursor-nesw-resize",
+  },
+  {
+    id: "sw",
+    positionClass: "bottom-0 left-0 -translate-x-1/2 translate-y-1/2",
+    cursorClass: "cursor-nesw-resize",
+  },
+  {
+    id: "se",
+    positionClass: "bottom-0 right-0 translate-x-1/2 translate-y-1/2",
+    cursorClass: "cursor-nwse-resize",
+  },
 ];
 
 const EDGE_HANDLES: Array<{
@@ -856,42 +872,42 @@ export function ThumbnailSelectionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-[1000px] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col gap-0 p-0 rounded-xl border border-border/80 bg-card shadow-2xl font-sans">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-[960px] max-h-[88vh] overflow-hidden flex flex-col gap-0 p-0 rounded-xl border border-border bg-card shadow-lg font-sans">
         <TooltipProvider delayDuration={250}>
-          {/* 1. Header */}
-          <DialogHeader className="px-5 py-4 pr-14 border-b border-border/70 gap-0">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-muted/40 text-foreground">
-                <Crop className="size-4" aria-hidden="true" />
+          {/* 1. Compact Pinned Header */}
+          <DialogHeader className="shrink-0 px-4 py-3 pr-12 border-b border-border gap-0 bg-card">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/40 text-foreground">
+                <Crop className="size-3.5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex flex-col gap-0.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <DialogTitle className="text-[15px] font-semibold tracking-tight text-foreground font-sans">
+                <div className="flex items-center gap-2 min-w-0">
+                  <DialogTitle className="text-sm font-semibold tracking-tight text-foreground font-sans truncate">
                     Capture Studio
                   </DialogTitle>
-                  <Badge
-                    variant="secondary"
-                    className="rounded-md px-2 py-0.5 h-5 text-[11px] font-sans font-medium tabular-nums text-muted-foreground"
-                  >
+                  <span aria-hidden="true" className="text-border">
+                    ·
+                  </span>
+                  <span className="text-xs font-sans font-medium tabular-nums text-muted-foreground shrink-0">
                     {dimensionLabel}
-                  </Badge>
+                  </span>
                 </div>
-                <DialogDescription className="text-xs text-muted-foreground font-sans">
+                <DialogDescription className="text-[11px] leading-snug text-muted-foreground font-sans truncate">
                   Drag frame to crop &amp; resize, drag outside or scroll to pan &amp; zoom freely
                 </DialogDescription>
               </div>
             </div>
           </DialogHeader>
 
-          {/* 2. Ultra-Clean Unified Single-Row Toolbar (No Crop/Position Mode Toggle Needed) */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border/70 bg-muted/15 px-5 py-2.5">
+          {/* 2. Pinned Single-Row Aspect & Framing Toolbar (Official shadcn h-8 / rounded-md rhythm) */}
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/20 px-4 py-1.5">
             <Tabs value={aspectPreset} onValueChange={handleAspectChange}>
-              <TabsList className="h-9 rounded-lg border border-border/80 bg-background/80 p-1 gap-0.5">
+              <TabsList className="h-8 rounded-md border border-border bg-background p-0.5 gap-0.5">
                 {ASPECT_OPTIONS.map((opt) => (
                   <TabsTrigger
                     key={opt.value}
                     value={opt.value}
-                    className="h-7 rounded-md px-3 text-xs font-sans font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    className="h-7 rounded-sm px-2.5 text-xs font-sans font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:shadow-none"
                   >
                     {opt.label}
                   </TabsTrigger>
@@ -899,7 +915,7 @@ export function ThumbnailSelectionDialog({
               </TabsList>
             </Tabs>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -907,7 +923,7 @@ export function ThumbnailSelectionDialog({
                     variant="outline"
                     size="sm"
                     onClick={handleCenterAll}
-                    className="h-9 rounded-lg border-border/80 bg-background/70 px-3 text-xs font-sans font-medium gap-1.5 hover:bg-muted/60"
+                    className="h-8 rounded-md border-border bg-background px-2.5 text-xs font-sans font-medium gap-1.5 hover:bg-muted/70"
                   >
                     <LocateFixed className="size-3.5" aria-hidden="true" />
                     Center
@@ -923,7 +939,7 @@ export function ThumbnailSelectionDialog({
                 variant="outline"
                 size="sm"
                 onClick={handleResetFrame}
-                className="h-9 rounded-lg border-border/80 bg-background/70 px-3.5 text-xs font-sans font-medium gap-1.5 hover:bg-muted/60"
+                className="h-8 rounded-md border-border bg-background px-2.5 text-xs font-sans font-medium gap-1.5 hover:bg-muted/70"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
                 Reset frame
@@ -931,10 +947,10 @@ export function ThumbnailSelectionDialog({
             </div>
           </div>
 
-          {/* 3. Main Split Workspace: Unified Free Dot-Grid Live Canvas + Export Preview Sidebar */}
+          {/* 3. Flush Split-Pane Workspace (Zero nested card-inside-card chrome, zero desktop vertical scroll) */}
           {image && (
-            <div className="p-5 flex flex-col lg:flex-row gap-4 items-stretch">
-              {/* Interactive Unified Canvas Viewport */}
+            <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+              {/* Left Pane: Interactive Free Dot-Grid Live Canvas */}
               <div
                 ref={viewportRef}
                 onPointerDown={handleViewportPointerDown}
@@ -946,7 +962,7 @@ export function ThumbnailSelectionDialog({
                 }}
                 onDoubleClick={handleCenterAll}
                 className={cn(
-                  "relative flex-1 min-w-0 min-h-[340px] lg:min-h-[420px] max-h-[54vh] rounded-xl border border-border/80 bg-muted/40 dark:bg-[#070709] bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_14%,transparent)_1px,transparent_1px)] [background-size:16px_16px] overflow-hidden flex items-center justify-center p-6 touch-none select-none",
+                  "relative flex-1 min-w-0 min-h-[290px] lg:min-h-[380px] bg-muted/35 dark:bg-[#09090b] bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_13%,transparent)_1px,transparent_1px)] [background-size:16px_16px] overflow-hidden flex items-center justify-center px-5 py-9 touch-none select-none",
                   spacePressed || activeDragKind === "pan"
                     ? isDragging
                       ? "cursor-grabbing"
@@ -956,19 +972,17 @@ export function ThumbnailSelectionDialog({
                       : "cursor-grab"
                 )}
               >
-                {/* Floating Top-Left Stage Eyebrow */}
-                <div className="pointer-events-none absolute top-3 left-3 z-20 flex items-center rounded-md border border-border/70 bg-background/85 px-2.5 py-1 backdrop-blur-md">
-                  <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                    LIVE CANVAS
-                  </span>
-                </div>
+                {/* Quiet Unboxed Top-Left Stage Eyebrow */}
+                <span className="pointer-events-none absolute top-3 left-3.5 z-20 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground/80">
+                  LIVE CANVAS
+                </span>
 
-                {/* Floating Top-Right Zoom & Fit Controls */}
+                {/* Compact Top-Right Zoom & Fit Controls */}
                 <div
                   data-floating-control="true"
-                  className="absolute top-3 right-3 z-20 flex items-center gap-1.5"
+                  className="absolute top-2.5 right-3 z-20 flex items-center gap-1"
                 >
-                  <div className="flex items-center rounded-lg border border-border/80 bg-background/90 p-0.5 backdrop-blur-md shadow-xs">
+                  <div className="flex items-center rounded-md border border-border bg-card/95 p-0.5">
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button
@@ -978,9 +992,9 @@ export function ThumbnailSelectionDialog({
                           onClick={handleZoomOut}
                           disabled={transform.zoom <= FREE_MIN_ZOOM}
                           aria-label="Zoom out"
-                          className="size-7 rounded-md text-muted-foreground hover:text-foreground"
+                          className="size-6 rounded-sm text-muted-foreground hover:text-foreground"
                         >
-                          <Minus className="size-3.5" aria-hidden="true" />
+                          <Minus className="size-3" aria-hidden="true" />
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" className="font-sans text-xs">
@@ -997,7 +1011,7 @@ export function ThumbnailSelectionDialog({
                           onClick={handleResetZoom}
                           disabled={isDefaultView}
                           aria-label="Reset zoom to 100%"
-                          className="h-7 min-w-[46px] px-1.5 rounded-md font-sans text-xs font-medium tabular-nums text-foreground hover:bg-muted/70 disabled:opacity-100"
+                          className="h-6 min-w-[42px] px-1.5 rounded-sm font-sans text-[11px] font-medium tabular-nums text-foreground hover:bg-muted/70 disabled:opacity-100"
                         >
                           {zoomPercent}%
                         </Button>
@@ -1016,9 +1030,9 @@ export function ThumbnailSelectionDialog({
                           onClick={handleZoomIn}
                           disabled={transform.zoom >= MAX_ZOOM}
                           aria-label="Zoom in"
-                          className="size-7 rounded-md text-muted-foreground hover:text-foreground"
+                          className="size-6 rounded-sm text-muted-foreground hover:text-foreground"
                         >
-                          <Plus className="size-3.5" aria-hidden="true" />
+                          <Plus className="size-3" aria-hidden="true" />
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" className="font-sans text-xs">
@@ -1035,9 +1049,9 @@ export function ThumbnailSelectionDialog({
                         size="icon-sm"
                         onClick={handleFitFullFrame}
                         aria-label="Fit full preview"
-                        className="size-8 rounded-lg border-border/80 bg-background/90 backdrop-blur-md text-muted-foreground hover:text-foreground shadow-xs"
+                        className="size-7 rounded-md border-border bg-card/95 text-muted-foreground hover:text-foreground"
                       >
-                        <Maximize2 className="size-3.5" aria-hidden="true" />
+                        <Maximize2 className="size-3" aria-hidden="true" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom" className="font-sans text-xs">
@@ -1062,7 +1076,7 @@ export function ThumbnailSelectionDialog({
                       transform: `translate(${transform.panX}px, ${transform.panY}px) scale(${transform.zoom})`,
                       transformOrigin: "center center",
                     }}
-                    className="block h-auto max-h-[44vh] max-w-full object-contain will-change-transform pointer-events-none"
+                    className="block h-auto max-h-[min(42vh,330px)] max-w-full object-contain will-change-transform pointer-events-none"
                   />
 
                   {/* Magnetic Center Snap Guides */}
@@ -1093,7 +1107,7 @@ export function ThumbnailSelectionDialog({
                         </>
                       )}
 
-                      {/* 4 Corner Resize Handles */}
+                      {/* 4 Corner Resize Handles (centered cleanly on each corner vertex) */}
                       {!spacePressed &&
                         CORNER_HANDLES.map((handle) => (
                           <div
@@ -1101,12 +1115,12 @@ export function ThumbnailSelectionDialog({
                             role="presentation"
                             onPointerDown={(e) => handleResizeHandlePointerDown(handle.id, e)}
                             className={cn(
-                              "pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex size-5 items-center justify-center",
+                              "pointer-events-auto absolute flex size-5 items-center justify-center",
                               handle.positionClass,
                               handle.cursorClass
                             )}
                           >
-                            <span className="size-2.5 rounded-[1px] bg-white shadow-sm ring-1 ring-black/40" />
+                            <span className="size-2.5 rounded-[2px] bg-white shadow-sm ring-1 ring-black/45" />
                           </div>
                         ))}
 
@@ -1135,54 +1149,59 @@ export function ThumbnailSelectionDialog({
                   )}
                 </div>
 
-                {/* Subtle Bottom-Left Direct Manipulation Hint */}
-                <div className="pointer-events-none absolute bottom-3 left-3 z-20 hidden sm:flex items-center gap-1.5 rounded-md border border-border/60 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground backdrop-blur-md font-sans">
+                {/* Quiet Unboxed Bottom-Left Interaction Hint */}
+                <div className="pointer-events-none absolute bottom-2.5 left-3.5 z-20 hidden sm:flex items-center gap-1.5 text-[11px] text-muted-foreground/75 font-sans">
                   <span>Inside: move crop</span>
                   <span aria-hidden="true">·</span>
                   <span>Outside /</span>
-                  <kbd className="rounded border border-border/80 bg-muted px-1 py-0.5 font-mono text-[9px] text-foreground leading-none">
+                  <kbd className="rounded-sm border border-border bg-card px-1 py-0.5 font-mono text-[9px] text-foreground leading-none">
                     Space
                   </kbd>
-                  <span>: pan image</span>
+                  <span>pan image</span>
                   <span aria-hidden="true">·</span>
                   <span>Scroll: zoom</span>
                 </div>
               </div>
 
-              {/* Right Sidebar: Export Preview & Settings */}
-              <aside className="w-full lg:w-[276px] shrink-0 rounded-xl border border-border/80 bg-muted/20 p-4 flex flex-col justify-between gap-4">
+              {/* Right Pane: Flush shadcn Inspector Sidebar (2-column compact settings grid, zero scroll) */}
+              <aside className="w-full lg:w-[292px] shrink-0 border-t lg:border-t-0 lg:border-l border-border bg-muted/15 p-3.5 flex flex-col justify-between gap-3">
                 <div className="flex flex-col gap-3">
-                  <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    EXPORT PREVIEW
-                  </span>
-
-                  {/* Live WYSIWYG Export Preview Stage */}
-                  <div
-                    className={cn(
-                      "relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-border/80 flex items-center justify-center",
-                      !resolvedBackgroundFill
-                        ? "bg-muted/50 dark:bg-[#0b0b0e] bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_12%,transparent)_1px,transparent_1px)] [background-size:10px_10px]"
-                        : "bg-muted/30"
-                    )}
-                  >
-                    <canvas
-                      ref={previewCanvasRef}
-                      className="h-full w-full block"
-                      aria-label="Live cropped thumbnail preview"
-                    />
+                  {/* Inspector Section Eyebrow */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                      EXPORT PREVIEW
+                    </span>
                     <Badge
                       variant="secondary"
-                      className="pointer-events-none absolute top-2 right-2 rounded-md border border-border/70 bg-background/85 px-1.5 py-0.5 text-[10px] font-sans font-medium text-foreground/90 backdrop-blur-sm"
+                      className="rounded-sm px-1.5 py-0 h-4 text-[10px] font-sans font-medium text-muted-foreground"
                     >
                       {aspectPreset === "free" ? "Free" : aspectPreset}
                     </Badge>
                   </div>
 
-                  {/* Export Properties */}
-                  <div className="flex flex-col divide-y divide-border/50 pt-1 text-xs font-sans">
+                  {/* Compact Live WYSIWYG Export Preview Frame */}
+                  <div
+                    className={cn(
+                      "relative h-[138px] w-full overflow-hidden rounded-md border border-border flex items-center justify-center",
+                      !resolvedBackgroundFill
+                        ? "bg-muted/50 dark:bg-[#0b0b0e] bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_12%,transparent)_1px,transparent_1px)] [background-size:10px_10px]"
+                        : "bg-background/60"
+                    )}
+                  >
+                    <canvas
+                      ref={previewCanvasRef}
+                      className="h-full w-auto max-w-full block object-contain"
+                      aria-label="Live cropped thumbnail preview"
+                    />
+                  </div>
+
+                  {/* Compact 2-Column Export Controls Grid */}
+                  <div className="grid grid-cols-2 gap-2 text-xs font-sans">
                     {/* Format */}
-                    <div className="flex items-center justify-between gap-2 py-2">
-                      <span className="text-muted-foreground">Format</span>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        Format
+                      </span>
                       <Select
                         value={exportFormat}
                         onValueChange={(value) => setExportFormat(value as ExportFormat)}
@@ -1190,11 +1209,11 @@ export function ThumbnailSelectionDialog({
                         <SelectTrigger
                           size="sm"
                           aria-label="Export format"
-                          className="h-7 w-auto gap-1.5 border-0 bg-transparent px-1.5 text-xs font-sans font-medium text-foreground shadow-none hover:bg-muted/60 focus-visible:ring-1"
+                          className="h-8 w-full rounded-md border-border bg-background px-2.5 text-xs font-sans font-medium text-foreground shadow-none"
                         >
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent align="end" className="font-sans text-xs min-w-[96px]">
+                        <SelectContent align="start" className="font-sans text-xs min-w-[96px]">
                           <SelectItem value="png" className="text-xs font-sans">
                             PNG
                           </SelectItem>
@@ -1208,17 +1227,11 @@ export function ThumbnailSelectionDialog({
                       </Select>
                     </div>
 
-                    {/* Dimensions */}
-                    <div className="flex items-center justify-between gap-2 py-2">
-                      <span className="text-muted-foreground">Dimensions</span>
-                      <span className="font-sans text-xs font-medium tabular-nums text-foreground">
-                        {dimensionLabel}
-                      </span>
-                    </div>
-
                     {/* Scale */}
-                    <div className="flex items-center justify-between gap-2 py-2">
-                      <span className="text-muted-foreground">Scale</span>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        Scale
+                      </span>
                       <Select
                         value={exportScale}
                         onValueChange={(value) => setExportScale(value as ExportScale)}
@@ -1226,11 +1239,11 @@ export function ThumbnailSelectionDialog({
                         <SelectTrigger
                           size="sm"
                           aria-label="Export scale"
-                          className="h-7 w-auto gap-1.5 border-0 bg-transparent px-1.5 text-xs font-sans font-medium tabular-nums text-foreground shadow-none hover:bg-muted/60 focus-visible:ring-1"
+                          className="h-8 w-full rounded-md border-border bg-background px-2.5 text-xs font-sans font-medium tabular-nums text-foreground shadow-none"
                         >
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent align="end" className="font-sans text-xs min-w-[84px]">
+                        <SelectContent align="start" className="font-sans text-xs min-w-[84px]">
                           <SelectItem value="1" className="text-xs font-sans tabular-nums">
                             1x
                           </SelectItem>
@@ -1242,8 +1255,10 @@ export function ThumbnailSelectionDialog({
                     </div>
 
                     {/* Frame Padding */}
-                    <div className="flex items-center justify-between gap-2 py-2">
-                      <span className="text-muted-foreground">Padding</span>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        Padding
+                      </span>
                       <Select
                         value={exportPadding}
                         onValueChange={(value) => setExportPadding(value as ExportPadding)}
@@ -1251,11 +1266,11 @@ export function ThumbnailSelectionDialog({
                         <SelectTrigger
                           size="sm"
                           aria-label="Frame padding"
-                          className="h-7 w-auto gap-1.5 border-0 bg-transparent px-1.5 text-xs font-sans font-medium tabular-nums text-foreground shadow-none hover:bg-muted/60 focus-visible:ring-1"
+                          className="h-8 w-full rounded-md border-border bg-background px-2.5 text-xs font-sans font-medium tabular-nums text-foreground shadow-none"
                         >
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent align="end" className="font-sans text-xs min-w-[96px]">
+                        <SelectContent align="start" className="font-sans text-xs min-w-[96px]">
                           <SelectItem value="0" className="text-xs font-sans tabular-nums">
                             0 px
                           </SelectItem>
@@ -1273,8 +1288,10 @@ export function ThumbnailSelectionDialog({
                     </div>
 
                     {/* Background Fill */}
-                    <div className="flex items-center justify-between gap-2 py-2">
-                      <span className="text-muted-foreground">Background</span>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        Background
+                      </span>
                       <Select
                         value={
                           backgroundMode === "transparent" && !formatMeta.supportsAlpha
@@ -1286,12 +1303,12 @@ export function ThumbnailSelectionDialog({
                         <SelectTrigger
                           size="sm"
                           aria-label="Export background"
-                          className="h-7 w-auto gap-1.5 border-0 bg-transparent px-1.5 text-xs font-sans font-medium text-foreground shadow-none hover:bg-muted/60 focus-visible:ring-1"
+                          className="h-8 w-full rounded-md border-border bg-background px-2 text-xs font-sans font-medium text-foreground shadow-none gap-1.5"
                         >
                           <span
                             aria-hidden="true"
                             className={cn(
-                              "size-3 rounded-[3px] border border-border/80 shrink-0",
+                              "size-3 rounded-[3px] border border-border shrink-0",
                               !resolvedBackgroundFill &&
                                 "bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_28%,transparent)_1px,transparent_1px)] [background-size:4px_4px]"
                             )}
@@ -1322,27 +1339,35 @@ export function ThumbnailSelectionDialog({
                       </Select>
                     </div>
                   </div>
+
+                  {/* Output Dimensions Readout Row */}
+                  <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-2.5 text-xs font-sans">
+                    <span className="text-muted-foreground">Dimensions</span>
+                    <span className="font-sans text-xs font-medium tabular-nums text-foreground">
+                      {dimensionLabel}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Subtle Preservation Hint */}
-                <div className="flex items-center gap-2 border-t border-border/60 pt-3 text-[11px] text-muted-foreground font-sans">
-                  <Info className="size-3.5 shrink-0 text-muted-foreground/80" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 border-t border-border/70 pt-2.5 text-[11px] text-muted-foreground font-sans">
+                  <Info className="size-3 shrink-0 text-muted-foreground/80" aria-hidden="true" />
                   <span>Aspect ratio is preserved on export.</span>
                 </div>
               </aside>
             </div>
           )}
 
-          {/* 4. Action Footer */}
-          <DialogFooter className="border-t border-border/70 bg-muted/10 px-5 py-3.5 flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:space-x-0">
-            <div className="flex flex-wrap items-center gap-2">
+          {/* 4. Pinned Action Footer (Always visible without scrolling) */}
+          <DialogFooter className="shrink-0 border-t border-border bg-card px-4 py-2.5 flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 sm:space-x-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={handleCopyImage}
                 disabled={!hasValidSelection}
-                className="h-9 rounded-lg border-border/80 bg-background/70 px-3.5 font-sans text-xs font-medium gap-2 hover:bg-muted/60"
+                className="h-8 rounded-md border-border bg-background px-3 font-sans text-xs font-medium gap-1.5 hover:bg-muted/70"
               >
                 {exportFeedback === "copied" ? (
                   <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
@@ -1357,7 +1382,7 @@ export function ThumbnailSelectionDialog({
                 size="sm"
                 onClick={handleDownloadImage}
                 disabled={!hasValidSelection}
-                className="h-9 rounded-lg border-border/80 bg-background/70 px-3.5 font-sans text-xs font-medium gap-2 hover:bg-muted/60"
+                className="h-8 rounded-md border-border bg-background px-3 font-sans text-xs font-medium gap-1.5 hover:bg-muted/70"
               >
                 {exportFeedback === "downloaded" ? (
                   <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
@@ -1370,17 +1395,17 @@ export function ThumbnailSelectionDialog({
               </Button>
             </div>
 
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-end gap-1.5">
               <Separator
                 orientation="vertical"
-                className="hidden sm:block h-5 bg-border/80 mr-1"
+                className="hidden sm:block h-4 bg-border mr-1"
               />
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => onOpenChange(false)}
-                className="h-9 rounded-lg px-4 font-sans text-xs font-medium text-muted-foreground hover:text-foreground"
+                className="h-8 rounded-md px-3 font-sans text-xs font-medium text-muted-foreground hover:text-foreground"
               >
                 Cancel
               </Button>
@@ -1390,7 +1415,7 @@ export function ThumbnailSelectionDialog({
                 size="sm"
                 onClick={confirm}
                 disabled={!hasValidSelection}
-                className="h-9 rounded-lg px-4 font-sans text-xs font-medium gap-1.5 shadow-xs"
+                className="h-8 rounded-md px-3.5 font-sans text-xs font-medium gap-1.5"
               >
                 <Check className="size-3.5" aria-hidden="true" />
                 Save thumbnail
