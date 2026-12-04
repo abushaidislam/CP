@@ -1,8 +1,39 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-04T08:37:05.891Z",
-  "totalComponents": 129,
+  "updatedAt": "2026-12-04T08:38:06.848Z",
+  "totalComponents": 131,
   "components": [
+    {
+      "id": "kinetic-payments-hero",
+      "slug": "kinetic-payments-hero",
+      "name": "KineticPaymentsHero",
+      "description": "Editorial fintech hero featuring monumental display typography, recessed 3D capsule payment portals, floating currency and network token tiles with pointer parallax, an interactive paper-plane micro-interaction, and a floating pill navbar with waitlist capture.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "version": "v4",
+      "isBuiltIn": false,
+      "updatedAt": 1796373470076,
+      "lastRepoSyncAt": 1796373486333,
+      "path": "registry/components/kinetic-payments-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "comp-1794914807480-pm3um",
       "slug": "leather-wallet-widget",
@@ -22,6 +53,67 @@
       "updatedAt": 1796373407726,
       "lastRepoSyncAt": 1796373425182,
       "path": "registry/components/leather-wallet-widget",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "monochrome-mega-navbar",
+      "slug": "monochrome-mega-navbar",
+      "name": "MonochromeMegaNavbar",
+      "description": "Minimalist monochrome SaaS navigation bar featuring a kinetic split-facet logo with specular sheen and right-click brand kit, gliding layoutId nav pill, seamless 3-column mega-menu with an interactive Swiss 20x20 dot-matrix poster card, and cursor-tracked specular hairline.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "navbar",
+        "dropdown",
+        "framer-motion",
+        "responsive"
+      ],
+      "version": "v10",
+      "isBuiltIn": false,
+      "updatedAt": 1796331908280,
+      "lastRepoSyncAt": 1796331922536,
+      "path": "registry/components/monochrome-mega-navbar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "bento-morph-logo",
+      "slug": "bento-morph-logo",
+      "name": "Bento Morph Logo",
+      "description": "Machined shadcn/ui 5-tile bento brand logo that seamlessly spring-morphs its exact 5 blocks into a modular geometric C and P monogram on hover, with native Tailwind light/dark/auto theming, tile-clipped specular sheen, true transparent bowl counter, and 60fps orbital pulse mode.",
+      "category": "Effects",
+      "componentType": "UI",
+      "tags": [
+        "logo",
+        "bento",
+        "morph",
+        "hover",
+        "framer-motion"
+      ],
+      "version": "v3",
+      "isBuiltIn": false,
+      "updatedAt": 1796330627434,
+      "lastRepoSyncAt": 1796330638756,
+      "path": "registry/components/bento-morph-logo",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -355,37 +447,6 @@
       "updatedAt": 1796236651984,
       "lastRepoSyncAt": 1796236664005,
       "path": "registry/components/train-window-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "kinetic-payments-hero",
-      "slug": "kinetic-payments-hero",
-      "name": "KineticPaymentsHero",
-      "description": "Editorial fintech hero featuring monumental display typography, recessed 3D capsule payment portals, floating currency and network token tiles with pointer parallax, an interactive paper-plane micro-interaction, and a floating pill navbar with waitlist capture.",
-      "category": "Hero",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "icons"
-      ],
-      "version": "v3",
-      "isBuiltIn": false,
-      "updatedAt": 1796230344468,
-      "lastRepoSyncAt": 1796230355175,
-      "path": "registry/components/kinetic-payments-hero",
       "files": [
         "component.tsx",
         "default.tsx",
