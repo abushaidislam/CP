@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-04T08:33:19.059Z",
+  "updatedAt": "2026-12-04T08:37:05.891Z",
   "totalComponents": 129,
   "components": [
     {
@@ -17,10 +17,10 @@
         "card",
         "accessible"
       ],
-      "version": "v6",
+      "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1796373180568,
-      "lastRepoSyncAt": 1796373198547,
+      "updatedAt": 1796373407726,
+      "lastRepoSyncAt": 1796373425182,
       "path": "registry/components/leather-wallet-widget",
       "files": [
         "component.tsx",
