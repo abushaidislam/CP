@@ -842,6 +842,7 @@ export function ComponentHub({
       {isEditComponentDialogOpen && <EditComponentDialog />}
       {Boolean(quickPreviewComponentId) && (
         <QuickPreviewModal
+          orderedComponentIds={filteredComponents.map((c) => c.id)}
           onOpenStudio={handleOpenStudio}
           onSelectTag={(tag) => {
             handleSelectTag(tag);
