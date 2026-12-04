@@ -150,6 +150,58 @@ function getComponentMonogram(name: string): string {
   return name.trim().slice(0, 2).toUpperCase() || "UI";
 }
 
+// Lightweight module-level LRU cache for compiled sandbox HTML so revisiting
+// components via prev/next carousel skips synchronous Sucrase transpilation.
+const MAX_COMPILED_HTML_CACHE = 24;
+const compiledHtmlCache = new Map<
+  string,
+  { compiledHtml: string; compileError: string | null }
+>();
+
+function getCachedSandboxCompile(
+  cacheKey: string,
+  componentCode: string,
+  demoCode: string,
+  cssCode: string,
+  dependencies: string[],
+  theme: PreviewTheme
+): { compiledHtml: string; compileError: string | null } {
+  const cached = compiledHtmlCache.get(cacheKey);
+  if (cached) {
+    // Refresh LRU order
+    compiledHtmlCache.delete(cacheKey);
+    compiledHtmlCache.set(cacheKey, cached);
+    return cached;
+  }
+
+  let result: { compiledHtml: string; compileError: string | null };
+  try {
+    const res = compileSandboxHtml(
+      componentCode,
+      demoCode,
+      cssCode,
+      dependencies,
+      theme === "dark" ? "dark" : "light",
+      theme
+    );
+    result = { compiledHtml: res.html, compileError: res.error };
+  } catch (err) {
+    result = {
+      compiledHtml: "",
+      compileError: err instanceof Error ? err.message : String(err),
+    };
+  }
+
+  compiledHtmlCache.set(cacheKey, result);
+  if (compiledHtmlCache.size > MAX_COMPILED_HTML_CACHE) {
+    const oldestKey = compiledHtmlCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      compiledHtmlCache.delete(oldestKey);
+    }
+  }
+  return result;
+}
+
 export function QuickPreviewModal({
   onOpenStudio,
   onSelectTag,
@@ -196,7 +248,11 @@ export function QuickPreviewModal({
   >("compiling");
   const [showControls, setShowControls] = useState<boolean>(false);
   const [controlOverrides, setControlOverrides] = useState<Record<string, DemoControlValue>>({});
-  const [scrollOffset, setScrollOffset] = useState<number>(0);
+  const [isHeaderScrolled, setIsHeaderScrolled] = useState<boolean>(false);
+  const [hasVisitedPreview, setHasVisitedPreview] = useState<boolean>(
+    defaultTab === "preview"
+  );
+  const [shouldRenderSimilarGrid, setShouldRenderSimilarGrid] = useState<boolean>(false);
 
   const quickIframeRef = useRef<HTMLIFrameElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -219,7 +275,16 @@ export function QuickPreviewModal({
 
   useEffect(() => {
     setActiveTab(defaultTab);
+    if (defaultTab === "preview") {
+      setHasVisitedPreview(true);
+    }
   }, [defaultTab]);
+
+  useEffect(() => {
+    if (activeTab === "preview") {
+      setHasVisitedPreview(true);
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     setSelectedCodeFile(defaultCodeFile);
@@ -234,14 +299,17 @@ export function QuickPreviewModal({
     );
   }, [quickPreviewComponentId, userComponents]);
 
+  const isWaitingForFiles = Boolean(
+    component &&
+      component.filesLoaded === false &&
+      !component.files?.["component.tsx"]?.trim()
+  );
+
   // Lazily hydrate full source files when opening Quick Preview on a summary-only repo component
   useEffect(() => {
-    if (!quickPreviewComponentId) return;
-    const target = userComponents?.[quickPreviewComponentId];
-    if (target && (target.filesLoaded === false || !target.files?.["component.tsx"])) {
-      void ensureComponentFilesLoaded(quickPreviewComponentId);
-    }
-  }, [quickPreviewComponentId, userComponents, ensureComponentFilesLoaded]);
+    if (!quickPreviewComponentId || !isWaitingForFiles) return;
+    void ensureComponentFilesLoaded(quickPreviewComponentId);
+  }, [quickPreviewComponentId, isWaitingForFiles, ensureComponentFilesLoaded]);
 
   const allBrowsableComponents = useMemo((): UserComponent[] => {
     const existingList = Object.values(userComponents || {});
@@ -360,13 +428,46 @@ export function QuickPreviewModal({
   const handleNavigateComponent = useCallback(
     (nextId: string) => {
       setQuickPreviewComponentId(nextId);
-      setScrollOffset(0);
+      setIsHeaderScrolled(false);
       if (scrollContainerRef.current) {
         scrollContainerRef.current.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
     [setQuickPreviewComponentId]
   );
+
+  // Idle prefetch adjacent prev/next component source files so carousel switching has zero network wait
+  useEffect(() => {
+    if (!quickPreviewComponentId || isWaitingForFiles) return;
+    const targets: string[] = [];
+    if (
+      nextComponent &&
+      (nextComponent.filesLoaded === false || !nextComponent.files?.["component.tsx"]?.trim())
+    ) {
+      targets.push(nextComponent.id);
+    }
+    if (
+      prevComponent &&
+      (prevComponent.filesLoaded === false || !prevComponent.files?.["component.tsx"]?.trim())
+    ) {
+      targets.push(prevComponent.id);
+    }
+    if (targets.length === 0) return;
+
+    const timer = setTimeout(() => {
+      for (const id of targets) {
+        void ensureComponentFilesLoaded(id);
+      }
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [
+    quickPreviewComponentId,
+    isWaitingForFiles,
+    prevComponent,
+    nextComponent,
+    ensureComponentFilesLoaded,
+  ]);
 
   // Keyboard carousel navigation (ArrowLeft / ArrowRight) when not typing inside inputs
   useEffect(() => {
@@ -394,31 +495,35 @@ export function QuickPreviewModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [quickPreviewComponentId, prevComponent, nextComponent, handleNavigateComponent]);
 
-  const handleOpenStudio = () => {
+  const handleOpenStudio = useCallback(() => {
     if (!component) return;
     loadComponent(component.id);
     setQuickPreviewComponentId(null);
     if (onOpenStudio) {
       onOpenStudio(component.id);
     }
-  };
+  }, [component, loadComponent, setQuickPreviewComponentId, onOpenStudio]);
 
-  const handleOpenSimilarInStudio = (targetId: string) => {
-    loadComponent(targetId);
-    setQuickPreviewComponentId(null);
-    if (onOpenStudio) {
-      onOpenStudio(targetId);
-    }
-  };
+  const handleOpenSimilarInStudio = useCallback(
+    (targetId: string) => {
+      loadComponent(targetId);
+      setQuickPreviewComponentId(null);
+      if (onOpenStudio) {
+        onOpenStudio(targetId);
+      }
+    },
+    [loadComponent, setQuickPreviewComponentId, onOpenStudio]
+  );
 
-  const handleScrollToSimilar = () => {
+  const handleScrollToSimilar = useCallback(() => {
+    setShouldRenderSimilarGrid(true);
     if (similarSectionRef.current) {
       similarSectionRef.current.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
     }
-  };
+  }, []);
 
   const copyText = async (text: string): Promise<boolean> => {
     try {
@@ -490,7 +595,8 @@ export function QuickPreviewModal({
     controlOverridesRef.current = {};
     setStageThemeSelect("auto");
     setShowControls(false);
-    setScrollOffset(0);
+    setIsHeaderScrolled(false);
+    setShouldRenderSimilarGrid(false);
   }, [component?.id]);
 
   const effectiveControlValues = useMemo(() => {
@@ -565,24 +671,24 @@ export function QuickPreviewModal({
   };
 
   const { compiledHtml, compileError } = useMemo(() => {
-    if (!component) return { compiledHtml: "", compileError: null };
-    try {
-      const res = compileSandboxHtml(
-        component.files["component.tsx"] || "",
-        demoSourceForControls,
-        component.files["index.css"] || "",
-        component.dependencies || [],
-        previewThemeRef.current === "dark" ? "dark" : "light",
-        previewThemeRef.current
-      );
-      return { compiledHtml: res.html, compileError: res.error };
-    } catch (err) {
-      return {
-        compiledHtml: "",
-        compileError: err instanceof Error ? err.message : String(err),
-      };
+    if (!component || isWaitingForFiles) {
+      return { compiledHtml: "", compileError: null };
     }
-  }, [component, demoSourceForControls]);
+    const compCode = component.files?.["component.tsx"] || "";
+    const cssCode = component.files?.["index.css"] || "";
+    const deps = component.dependencies || [];
+    const theme = previewThemeRef.current;
+    const cacheKey = `${component.id}|${component.updatedAt || 0}|${theme}|${deps.join(",")}|${compCode.length}:${demoSourceForControls.length}:${cssCode.length}|${compCode}\0${demoSourceForControls}\0${cssCode}`;
+
+    return getCachedSandboxCompile(
+      cacheKey,
+      compCode,
+      demoSourceForControls,
+      cssCode,
+      deps,
+      theme
+    );
+  }, [component, demoSourceForControls, isWaitingForFiles]);
 
   useEffect(() => {
     if (!quickIframeRef.current?.contentWindow) return;
@@ -615,10 +721,34 @@ export function QuickPreviewModal({
 
   const isOpen = Boolean(quickPreviewComponentId && component);
 
+  // Defer mounting the below-the-fold Similar Components grid until the user scrolls near it,
+  // avoiding 16 concurrent IndexedDB cache lookups + image decodes during iframe boot.
+  useEffect(() => {
+    if (!isOpen || shouldRenderSimilarGrid || similarComponents.length === 0) return;
+    const target = similarSectionRef.current;
+    const root = scrollContainerRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") {
+      setShouldRenderSimilarGrid(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldRenderSimilarGrid(true);
+          observer.disconnect();
+        }
+      },
+      { root, rootMargin: "280px 0px" }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [isOpen, shouldRenderSimilarGrid, similarComponents.length, component?.id]);
+
   useEffect(() => {
     if (!isOpen) return;
     setIsIframeLoading(true);
     setPreviewHydrationStage("compiling");
+    if (isWaitingForFiles) return;
     const advanceTimer = setTimeout(() => {
       setPreviewHydrationStage((prev) =>
         prev === "compiling" ? "hydrating-deps" : prev
@@ -663,7 +793,7 @@ export function QuickPreviewModal({
       clearTimeout(advanceTimer);
       clearTimeout(timer);
     };
-  }, [isOpen, component?.id, reloadKey]);
+  }, [isOpen, component?.id, reloadKey, isWaitingForFiles]);
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
@@ -678,7 +808,6 @@ export function QuickPreviewModal({
   const isSaved = Boolean(savedIds[component.id]);
   const hasInteractiveControls =
     parsedDemoControls.status === "active" && parsedDemoControls.controls.length > 0;
-  const isHeaderScrolled = scrollOffset > 12;
   const prevPreviewSrc = getUsablePreviewSrc(prevComponent);
   const nextPreviewSrc = getUsablePreviewSrc(nextComponent);
 
@@ -1058,8 +1187,8 @@ export function QuickPreviewModal({
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent
         hideCloseButton
-        overlayClassName="bg-background/70 backdrop-blur-xs"
-        className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background/95 p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans"
+        overlayClassName="bg-background/90 data-[state=open]:duration-150 data-[state=closed]:duration-100"
+        className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:duration-150 data-[state=closed]:duration-100"
       >
         <Tabs
           value={activeTab}
@@ -1072,18 +1201,20 @@ export function QuickPreviewModal({
           <div
             ref={scrollContainerRef}
             onScroll={(e) => {
-              const nextTop = e.currentTarget.scrollTop;
-              setScrollOffset(nextTop);
+              const nextScrolled = e.currentTarget.scrollTop > 12;
+              setIsHeaderScrolled((prev) =>
+                prev === nextScrolled ? prev : nextScrolled
+              );
             }}
-            className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden scroll-smooth relative"
+            className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden relative overscroll-contain"
           >
-            {/* 1. STICKY TOP BAR (Matches StudioHeader h-12 & shadcn token rhythm) */}
+            {/* 1. STICKY TOP BAR (Matches StudioHeader h-12 & shadcn token rhythm; opaque surface avoids GPU blur over iframe) */}
             <DialogHeader
               className={cn(
                 "sticky top-0 z-40 h-12 w-full px-3 sm:px-4 pr-3 sm:pr-4 flex flex-row items-center justify-between gap-3 shrink-0 transition-[background-color,border-color] duration-150",
                 isHeaderScrolled
-                  ? "studio-glass-header border-b border-border"
-                  : "bg-transparent border-b border-transparent"
+                  ? "bg-background/98 border-b border-border"
+                  : "bg-background border-b border-transparent"
               )}
             >
               <div className="sr-only">
@@ -1355,11 +1486,12 @@ export function QuickPreviewModal({
                 </div>
 
                 {/* Dominant Center Stage Frame (Expansive viewport-adaptive footprint matching ComponentCard rounded-xl) */}
-                <div className="w-full max-w-[1280px] h-[clamp(460px,calc(100dvh-9.75rem),860px)] flex flex-col min-w-0">
-                  {/* PREVIEW STAGE */}
+                <div className="w-full max-w-[1280px] h-[clamp(460px,calc(100dvh-9.75rem),860px)] flex flex-col min-w-0 [contain:layout_style]">
+                  {/* PREVIEW STAGE (forceMount keeps live iframe warm when toggling Preview <-> Code <-> History) */}
                   <TabsContent
                     value="preview"
-                    className="w-full h-full flex flex-col gap-2 m-0 min-h-0"
+                    forceMount
+                    className="w-full h-full flex flex-col gap-2 m-0 min-h-0 data-[state=inactive]:hidden"
                   >
                     {compileError && (
                       <div
@@ -1441,14 +1573,16 @@ export function QuickPreviewModal({
                           </div>
                         )}
 
-                        <iframe
-                          ref={quickIframeRef}
-                          key={`${component.id}-${reloadKey}`}
-                          title={`${component.name} Preview`}
-                          srcDoc={compiledHtml}
-                          sandbox="allow-scripts allow-modals allow-popups"
-                          className="w-full h-full border-0"
-                        />
+                        {hasVisitedPreview && !isWaitingForFiles && (
+                          <iframe
+                            ref={quickIframeRef}
+                            key={`${component.id}-${reloadKey}`}
+                            title={`${component.name} Preview`}
+                            srcDoc={compiledHtml}
+                            sandbox="allow-scripts allow-modals allow-popups"
+                            className="w-full h-full border-0"
+                          />
+                        )}
                       </div>
 
                       {/* Optional Side-by-Side Controls Drawer inside the Stage Frame */}
@@ -1924,39 +2058,41 @@ export function QuickPreviewModal({
               </div>
             )}
 
-            {/* 4. SECOND FOLD (BELOW THE FOLD): Edge-to-Edge 4-Column Similar Components Grid */}
+            {/* 4. SECOND FOLD (BELOW THE FOLD): Edge-to-Edge 4-Column Similar Components Grid (lazily mounted on scroll) */}
             {similarComponents.length > 0 && (
               <section
                 ref={similarSectionRef}
                 aria-label="Similar components"
-                className="relative z-30 w-full border-t border-border bg-background"
+                className="relative z-30 w-full border-t border-border bg-background [contain:layout_style]"
               >
-                <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 pt-6 pb-14">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {similarComponents.map((sim, idx) => {
-                      const variants = variantsByTemplate?.[sim.id] || [];
-                      const variantsCount = variants.length || 1;
-                      const checkpointsCount = variants.reduce(
-                        (acc, v) => acc + (v.checkpoints?.length || 0),
-                        0
-                      );
-                      const isRecent = (recentComponentIds || []).includes(sim.id);
+                <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 pt-6 pb-14 min-h-[320px]">
+                  {shouldRenderSimilarGrid && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {similarComponents.map((sim) => {
+                        const variants = variantsByTemplate?.[sim.id] || [];
+                        const variantsCount = variants.length || 1;
+                        const checkpointsCount = variants.reduce(
+                          (acc, v) => acc + (v.checkpoints?.length || 0),
+                          0
+                        );
+                        const isRecent = (recentComponentIds || []).includes(sim.id);
 
-                      return (
-                        <ComponentCard
-                          key={sim.id}
-                          component={sim}
-                          variantsCount={variantsCount}
-                          checkpointsCount={checkpointsCount}
-                          isRecent={isRecent}
-                          priority={idx < 4}
-                          onTagClick={onSelectTag}
-                          onPreview={handleNavigateComponent}
-                          onOpenStudio={handleOpenSimilarInStudio}
-                        />
-                      );
-                    })}
-                  </div>
+                        return (
+                          <ComponentCard
+                            key={sim.id}
+                            component={sim}
+                            variantsCount={variantsCount}
+                            checkpointsCount={checkpointsCount}
+                            isRecent={isRecent}
+                            priority={false}
+                            onTagClick={onSelectTag}
+                            onPreview={handleNavigateComponent}
+                            onOpenStudio={handleOpenSimilarInStudio}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </section>
             )}

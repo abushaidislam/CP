@@ -428,6 +428,11 @@ export function ComponentHub({
     );
   }, [componentsBeforeTypeFilter, selectedType, resolvedTaxonomyById]);
 
+  const orderedComponentIds = useMemo(
+    () => filteredComponents.map((c) => c.id),
+    [filteredComponents]
+  );
+
   useEffect(() => {
     setVisibleComponentCount(COMPONENTS_PER_BATCH);
   }, [
@@ -488,7 +493,8 @@ export function ComponentHub({
 
   const handleDelete = useCallback(
     async (id: string) => {
-      const compName = userComponents?.[id]?.name || "Component";
+      const compName =
+        useStudioStore.getState().userComponents?.[id]?.name || "Component";
       try {
         const result = await deleteUserComponent(id, { awaitServer: true });
         if (result && result.success === false) {
@@ -509,7 +515,7 @@ export function ComponentHub({
         return { success: false, error: message };
       }
     },
-    [deleteUserComponent, userComponents]
+    [deleteUserComponent]
   );
 
   const handleSelectQuickView = useCallback((view: QuickViewType) => {
@@ -532,6 +538,14 @@ export function ComponentHub({
     setSelectedTag((prev) => (prev === normalized ? null : normalized));
     setSelectedLegacyCategory(null);
   }, []);
+
+  const handleQuickPreviewSelectTag = useCallback(
+    (tag: string) => {
+      handleSelectTag(tag);
+      setQuickPreviewComponentId(null);
+    },
+    [handleSelectTag, setQuickPreviewComponentId]
+  );
 
   const handleResetFilters = useCallback(() => {
     setSearchQuery("");
@@ -842,12 +856,9 @@ export function ComponentHub({
       {isEditComponentDialogOpen && <EditComponentDialog />}
       {Boolean(quickPreviewComponentId) && (
         <QuickPreviewModal
-          orderedComponentIds={filteredComponents.map((c) => c.id)}
+          orderedComponentIds={orderedComponentIds}
           onOpenStudio={handleOpenStudio}
-          onSelectTag={(tag) => {
-            handleSelectTag(tag);
-            setQuickPreviewComponentId(null);
-          }}
+          onSelectTag={handleQuickPreviewSelectTag}
         />
       )}
       <KeyboardShortcutsDialog open={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />
