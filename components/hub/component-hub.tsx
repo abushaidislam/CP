@@ -55,6 +55,7 @@ import {
   normalizeTags,
   type ComponentType,
 } from "@/lib/registry/taxonomy";
+import { getTagIcon } from "@/lib/registry/tag-icons";
 
 export type QuickViewType = "All" | "Newest" | "Recent Work";
 export type CategoryType =
@@ -753,24 +754,28 @@ export function ComponentHub({
               })}
             </div>
 
-            {selectedTag && (
-              <div className="flex items-center gap-1.5">
-                <span className="font-sans text-xs text-muted-foreground">
-                  Tag:
-                </span>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setSelectedTag(null)}
-                  aria-label={`Remove tag filter ${selectedTag}`}
-                  className="h-7 rounded-md px-2 font-sans text-xs gap-1"
-                >
-                  <span>{selectedTag}</span>
-                  <X className="size-3" aria-hidden="true" />
-                </Button>
-              </div>
-            )}
+            {selectedTag && (() => {
+              const SelectedTagIcon = getTagIcon(selectedTag);
+              return (
+                <div className="flex items-center gap-1.5">
+                  <span className="font-sans text-xs text-muted-foreground">
+                    Tag:
+                  </span>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setSelectedTag(null)}
+                    aria-label={`Remove tag filter ${selectedTag}`}
+                    className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
+                  >
+                    <SelectedTagIcon className="size-3 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    <span>{selectedTag}</span>
+                    <X className="size-3" aria-hidden="true" />
+                  </Button>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Screen-reader live region announcing filter/search result count */}

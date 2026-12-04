@@ -59,31 +59,33 @@ describe("ThumbnailSelectionDialog (Capture Studio)", () => {
 
     // Header
     expect(html).toContain("Capture Studio");
-    expect(html).toContain("Frame your component for a clean export");
+    expect(html).toContain("Drag frame to crop");
 
-    // Streamlined single-row toolbar
+    // Streamlined single-row toolbar (unified Crop + Position without mode toggle)
     expect(html).toContain("4:3 Card");
     expect(html).toContain("16:9 Wide");
     expect(html).toContain("1:1 Square");
     expect(html).toContain("Free");
-    expect(html).toContain("Crop");
-    expect(html).toContain("Position");
+    expect(html).toContain("Center");
     expect(html).toContain("Reset frame");
+    expect(html).not.toContain(">Position<");
 
-    // Live Canvas + Floating Zoom controls
+    // Live Canvas + Floating Zoom controls & interaction hint
     expect(html).toContain("LIVE CANVAS");
     expect(html).toContain("100%");
     expect(html).toContain('aria-label="Zoom out"');
     expect(html).toContain('aria-label="Zoom in"');
     expect(html).toContain('aria-label="Fit full preview"');
+    expect(html).toContain("Inside: move crop");
+    expect(html).toContain("pan image");
 
     // Right Sidebar Export Preview & Controls
     expect(html).toContain("EXPORT PREVIEW");
     expect(html).toContain("Format");
     expect(html).toContain("Dimensions");
     expect(html).toContain("Scale");
+    expect(html).toContain("Padding");
     expect(html).toContain("Background");
-    expect(html).toContain("Transparent");
     expect(html).toContain("Aspect ratio is preserved on export.");
 
     // Footer actions

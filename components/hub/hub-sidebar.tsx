@@ -39,9 +39,9 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
-  Tag,
   X,
 } from "lucide-react";
+import { getTagIcon } from "@/lib/registry/tag-icons";
 import type { QuickViewType } from "./component-hub";
 
 export interface TagCountItem {
@@ -117,9 +117,9 @@ export function HubSidebar({
 
   return (
     <Sidebar collapsible="icon" className="font-sans">
-      <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3">
-        <div className="flex items-center gap-2.5 overflow-hidden">
-          <AppLogo size="md" priority className="shrink-0" />
+      <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-2">
+        <div className="flex items-center gap-1.5 overflow-hidden group-data-[collapsible=icon]:justify-center">
+          <AppLogo size="md" priority className="size-8 shrink-0" />
           <div className="flex min-w-0 items-center gap-2 group-data-[collapsible=icon]:hidden">
             <span className="truncate font-sans text-sm font-semibold tracking-tight text-sidebar-foreground">
               Comp
@@ -252,6 +252,7 @@ export function HubSidebar({
             <SidebarMenu>
               {visibleTags.map((item) => {
                 const isActive = selectedTag === item.tag;
+                const TagIcon = getTagIcon(item.tag);
 
                 return (
                   <SidebarMenuItem key={item.tag}>
@@ -262,7 +263,7 @@ export function HubSidebar({
                       aria-pressed={isActive}
                       className="font-sans"
                     >
-                      <Tag className="size-3.5 shrink-0" strokeWidth={1.65} aria-hidden="true" />
+                      <TagIcon className="size-3.5 shrink-0" strokeWidth={1.65} aria-hidden="true" />
                       <span className="truncate font-sans">{item.tag}</span>
                       <Badge
                         variant={isActive ? "default" : "secondary"}

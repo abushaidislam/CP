@@ -18,12 +18,37 @@ const themeInitScript = String.raw`
         }
       }
     }
-    if (theme === "light") {
+    var resolvedTheme = theme === "light" ? "light" : "dark";
+    if (resolvedTheme === "light") {
       root.classList.remove("dark");
       root.style.colorScheme = "light";
     } else {
       root.classList.add("dark");
       root.style.colorScheme = "dark";
+    }
+    var head = document.head;
+    if (head) {
+      var svgHref = resolvedTheme === "light" ? "/brand/favicon-light.svg" : "/brand/favicon-dark.svg";
+      var pngHref = resolvedTheme === "light" ? "/brand/favicon-light-32.png" : "/brand/favicon-dark-32.png";
+      var svgLink = document.querySelector('link[data-app-favicon="true"]');
+      if (!svgLink) {
+        svgLink = document.createElement("link");
+        svgLink.setAttribute("data-app-favicon", "true");
+        svgLink.setAttribute("rel", "icon");
+        svgLink.setAttribute("type", "image/svg+xml");
+        head.appendChild(svgLink);
+      }
+      svgLink.setAttribute("href", svgHref);
+      var pngLink = document.querySelector('link[data-app-favicon-png="true"]');
+      if (!pngLink) {
+        pngLink = document.createElement("link");
+        pngLink.setAttribute("data-app-favicon-png", "true");
+        pngLink.setAttribute("rel", "icon");
+        pngLink.setAttribute("type", "image/png");
+        pngLink.setAttribute("sizes", "32x32");
+        head.appendChild(pngLink);
+      }
+      pngLink.setAttribute("href", pngHref);
     }
   } catch (_) {}
 `;
@@ -54,15 +79,56 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
+      {
+        url: "/brand/favicon-light.svg",
+        type: "image/svg+xml",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/brand/favicon-dark.svg",
+        type: "image/svg+xml",
+        media: "(prefers-color-scheme: dark)",
+      },
+      {
+        url: "/brand/favicon-light-32.png",
+        sizes: "32x32",
+        type: "image/png",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/brand/favicon-dark-32.png",
+        sizes: "32x32",
+        type: "image/png",
+        media: "(prefers-color-scheme: dark)",
+      },
+      {
+        url: "/brand/favicon-light-16.png",
+        sizes: "16x16",
+        type: "image/png",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/brand/favicon-dark-16.png",
+        sizes: "16x16",
+        type: "image/png",
+        media: "(prefers-color-scheme: dark)",
+      },
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/brand/favicon-16.png", sizes: "16x16", type: "image/png" },
-      { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/brand/app-icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/brand/app-icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     shortcut: ["/favicon.ico"],
     apple: [
-      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+      {
+        url: "/brand/apple-touch-icon-light.png",
+        sizes: "180x180",
+        type: "image/png",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/brand/apple-touch-icon-dark.png",
+        sizes: "180x180",
+        type: "image/png",
+        media: "(prefers-color-scheme: dark)",
+      },
     ],
   },
   openGraph: {

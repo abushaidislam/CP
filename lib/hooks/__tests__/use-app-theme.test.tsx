@@ -12,6 +12,8 @@ describe("useAppTheme", () => {
   let styleMap = new Map<string, string>();
   let storageMap = new Map<string, string>();
   let metaContent = "#050506";
+  let svgFaviconHref = "/brand/favicon-dark.svg";
+  let pngFaviconHref = "/brand/favicon-dark-32.png";
   let startViewTransitionCalls = 0;
 
   beforeEach(() => {
@@ -19,6 +21,8 @@ describe("useAppTheme", () => {
     styleMap = new Map<string, string>();
     storageMap = new Map<string, string>();
     metaContent = "#050506";
+    svgFaviconHref = "/brand/favicon-dark.svg";
+    pngFaviconHref = "/brand/favicon-dark-32.png";
     startViewTransitionCalls = 0;
 
     useStudioStore.setState({ appTheme: "dark" });
@@ -49,14 +53,30 @@ describe("useAppTheme", () => {
           setProperty: (k: string, v: string) => styleMap.set(k, v),
         },
       },
-      querySelector: (selector: string) =>
-        selector === 'meta[name="theme-color"]'
-          ? {
-              setAttribute: (_name: string, value: string) => {
-                metaContent = value;
-              },
-            }
-          : null,
+      querySelector: (selector: string) => {
+        if (selector === 'meta[name="theme-color"]') {
+          return {
+            setAttribute: (_name: string, value: string) => {
+              metaContent = value;
+            },
+          };
+        }
+        if (selector === 'link[data-app-favicon="true"]') {
+          return {
+            setAttribute: (_name: string, value: string) => {
+              svgFaviconHref = value;
+            },
+          };
+        }
+        if (selector === 'link[data-app-favicon-png="true"]') {
+          return {
+            setAttribute: (_name: string, value: string) => {
+              pngFaviconHref = value;
+            },
+          };
+        }
+        return null;
+      },
       startViewTransition: () => {
         startViewTransitionCalls += 1;
       },
@@ -87,6 +107,8 @@ describe("useAppTheme", () => {
     expect(classSet.has("theme-switching")).toBe(false);
     expect(storageMap.get("cp-app-theme")).toBe("light");
     expect(metaContent).toBe("#ffffff");
+    expect(svgFaviconHref).toBe("/brand/favicon-light.svg");
+    expect(pngFaviconHref).toBe("/brand/favicon-light-32.png");
     expect(styleMap.has("--vt-x")).toBe(false);
     expect(styleMap.has("--vt-y")).toBe(false);
     expect(styleMap.has("--vt-r")).toBe(false);
@@ -104,6 +126,8 @@ describe("useAppTheme", () => {
     latestApi!.setThemeWithTransition("light");
     expect(useStudioStore.getState().appTheme).toBe("light");
     expect(classSet.has("dark")).toBe(false);
+    expect(svgFaviconHref).toBe("/brand/favicon-light.svg");
+    expect(pngFaviconHref).toBe("/brand/favicon-light-32.png");
 
     latestApi!.setThemeWithTransition("dark");
 
@@ -113,5 +137,7 @@ describe("useAppTheme", () => {
     expect(classSet.has("theme-switching")).toBe(false);
     expect(storageMap.get("cp-app-theme")).toBe("dark");
     expect(metaContent).toBe("#0a0a0a");
+    expect(svgFaviconHref).toBe("/brand/favicon-dark.svg");
+    expect(pngFaviconHref).toBe("/brand/favicon-dark-32.png");
   });
 });

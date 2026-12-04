@@ -31,7 +31,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
@@ -40,38 +39,40 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
-  clampImageTransform,
-  clampZoom,
+  clampFreeImageTransform,
+  clampFreeZoom,
   computeDefaultCropRect,
-  computeDraggedCropRect,
-  computeOutputDimensions,
+  computeFreeFrameExportMapping,
   DEFAULT_IMAGE_TRANSFORM,
+  FREE_MIN_ZOOM,
   isPointInsideCropRect,
-  mapTransformedCropToNatural,
   MAX_THUMBNAIL_HEIGHT,
   MAX_THUMBNAIL_WIDTH,
   MAX_ZOOM,
   MIN_CROP_SIZE,
-  MIN_ZOOM,
   moveCropRect,
-  panImageTransform,
+  panFreeImageTransform,
+  resizeCropFromHandle,
+  snapCropToCenter,
+  snapPanToCenter,
   ZOOM_STEP,
-  zoomTransformAtPoint,
+  zoomFreeTransformAtPoint,
   type CropAspectPreset,
   type CropPoint,
   type CropRect,
+  type CropResizeHandle,
   type ImageTransform,
 } from "@/lib/sandbox/thumbnail-crop";
 import { cn } from "@/lib/utils";
 
-type InteractionMode = "crop" | "pan";
 type ExportFormat = "png" | "webp" | "jpeg";
 type ExportScale = "1" | "2";
-type CornerHandle = "nw" | "ne" | "sw" | "se";
+type ExportPadding = "0" | "16" | "32" | "48";
+type BackgroundMode = "auto" | "transparent" | "dark" | "light";
 
 type DragState =
-  | { mode: "draw"; anchor: CropPoint }
   | { mode: "move"; startPoint: CropPoint; initialRect: CropRect }
+  | { mode: "resize"; handle: CropResizeHandle; startPoint: CropPoint; initialRect: CropRect }
   | { mode: "pan"; startPoint: CropPoint; initialTransform: ImageTransform };
 
 export interface ThumbnailSelectionDialogProps {
@@ -99,7 +100,7 @@ const FORMAT_META: Record<
 };
 
 const CORNER_HANDLES: Array<{
-  id: CornerHandle;
+  id: CropResizeHandle;
   positionClass: string;
   cursorClass: string;
 }> = [
@@ -109,6 +110,75 @@ const CORNER_HANDLES: Array<{
   { id: "se", positionClass: "bottom-0 right-0", cursorClass: "cursor-nwse-resize" },
 ];
 
+const EDGE_HANDLES: Array<{
+  id: CropResizeHandle;
+  positionClass: string;
+  barClass: string;
+  cursorClass: string;
+}> = [
+  {
+    id: "n",
+    positionClass: "top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 h-4 w-10",
+    barClass: "h-[3px] w-5 rounded-full",
+    cursorClass: "cursor-ns-resize",
+  },
+  {
+    id: "s",
+    positionClass: "bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 h-4 w-10",
+    barClass: "h-[3px] w-5 rounded-full",
+    cursorClass: "cursor-ns-resize",
+  },
+  {
+    id: "w",
+    positionClass: "left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-10",
+    barClass: "w-[3px] h-5 rounded-full",
+    cursorClass: "cursor-ew-resize",
+  },
+  {
+    id: "e",
+    positionClass: "right-0 top-1/2 translate-x-1/2 -translate-y-1/2 w-4 h-10",
+    barClass: "w-[3px] h-5 rounded-full",
+    cursorClass: "cursor-ew-resize",
+  },
+];
+
+function sampleImageEdgeColor(img: HTMLImageElement): string {
+  try {
+    const probe = document.createElement("canvas");
+    probe.width = 16;
+    probe.height = 16;
+    const ctx = probe.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return "#09090b";
+    ctx.drawImage(img, 0, 0, 16, 16);
+    const data = ctx.getImageData(0, 0, 16, 16).data;
+    const coords = [
+      [0, 0],
+      [15, 0],
+      [0, 15],
+      [15, 15],
+      [8, 0],
+      [8, 15],
+    ];
+    let rSum = 0;
+    let gSum = 0;
+    let bSum = 0;
+    let count = 0;
+    for (const [x, y] of coords) {
+      const idx = (y * 16 + x) * 4;
+      if (data[idx + 3] >= 128) {
+        rSum += data[idx];
+        gSum += data[idx + 1];
+        bSum += data[idx + 2];
+        count++;
+      }
+    }
+    if (count === 0) return "#09090b";
+    return `rgb(${Math.round(rSum / count)}, ${Math.round(gSum / count)}, ${Math.round(bSum / count)})`;
+  } catch {
+    return "#09090b";
+  }
+}
+
 export function ThumbnailSelectionDialog({
   image,
   fileNameBase = "component",
@@ -116,6 +186,7 @@ export function ThumbnailSelectionDialog({
   onOpenChange,
   onConfirm,
 }: ThumbnailSelectionDialogProps) {
+  const viewportRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -123,14 +194,17 @@ export function ThumbnailSelectionDialog({
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [aspectPreset, setAspectPreset] = useState<CropAspectPreset>("4:3");
-  const [interactionMode, setInteractionMode] = useState<InteractionMode>("crop");
   const [exportFormat, setExportFormat] = useState<ExportFormat>("png");
   const [exportScale, setExportScale] = useState<ExportScale>("1");
-  const [transparentBg, setTransparentBg] = useState<boolean>(true);
+  const [exportPadding, setExportPadding] = useState<ExportPadding>("0");
+  const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>("auto");
+  const [autoBgColor, setAutoBgColor] = useState<string>("#09090b");
   const [spacePressed, setSpacePressed] = useState(false);
   const [transform, setTransform] = useState<ImageTransform>(DEFAULT_IMAGE_TRANSFORM);
   const [selection, setSelection] = useState<CropRect | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [activeDragKind, setActiveDragKind] = useState<DragState["mode"] | null>(null);
+  const [snapGuides, setSnapGuides] = useState<{ x: boolean; y: boolean }>({ x: false, y: false });
   const [hoveredInside, setHoveredInside] = useState(false);
   const [exportFeedback, setExportFeedback] = useState<"copied" | "downloaded" | null>(null);
   const [imageMetrics, setImageMetrics] = useState<{
@@ -152,6 +226,7 @@ export function ThumbnailSelectionDialog({
         naturalHeight: img.naturalHeight,
       };
       setImageMetrics(nextMetrics);
+      setAutoBgColor(sampleImageEdgeColor(img));
 
       const activePreset = presetOverride ?? aspectPreset;
       setSelection(
@@ -169,6 +244,8 @@ export function ThumbnailSelectionDialog({
   useEffect(() => {
     dragRef.current = null;
     setIsDragging(false);
+    setActiveDragKind(null);
+    setSnapGuides({ x: false, y: false });
     setHoveredInside(false);
     setExportFeedback(null);
     setTransform(DEFAULT_IMAGE_TRANSFORM);
@@ -181,10 +258,10 @@ export function ThumbnailSelectionDialog({
       setSelection(null);
       setImageMetrics(null);
       setAspectPreset("4:3");
-      setInteractionMode("crop");
       setExportFormat("png");
       setExportScale("1");
-      setTransparentBg(true);
+      setExportPadding("0");
+      setBackgroundMode("auto");
     }
   }, [open, image]);
 
@@ -205,12 +282,11 @@ export function ThumbnailSelectionDialog({
     };
   }, []);
 
-  // Hold Space to temporarily pan the image
+  // Keyboard shortcuts: Space to force-pan, Arrows to nudge crop/image, +/- to zoom, 0 to reset view
   useEffect(() => {
     if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== "Space") return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -223,8 +299,53 @@ export function ThumbnailSelectionDialog({
       ) {
         return;
       }
-      event.preventDefault();
-      setSpacePressed(true);
+
+      if (event.code === "Space") {
+        event.preventDefault();
+        setSpacePressed(true);
+        return;
+      }
+
+      const img = imageRef.current;
+      const boundsW = img?.clientWidth || imageMetrics?.displayWidth || 0;
+      const boundsH = img?.clientHeight || imageMetrics?.displayHeight || 0;
+      if (boundsW <= 0 || boundsH <= 0) return;
+
+      const step = event.shiftKey ? 10 : 1;
+      if (
+        event.key === "ArrowLeft" ||
+        event.key === "ArrowRight" ||
+        event.key === "ArrowUp" ||
+        event.key === "ArrowDown"
+      ) {
+        event.preventDefault();
+        const dx =
+          event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
+        const dy =
+          event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
+
+        if (event.altKey) {
+          setTransform((cur) => panFreeImageTransform(cur, dx, dy, boundsW, boundsH));
+        } else {
+          setSelection((cur) => (cur ? moveCropRect(cur, dx, dy, boundsW, boundsH) : cur));
+        }
+        return;
+      }
+
+      if (event.key === "=" || event.key === "+") {
+        event.preventDefault();
+        setTransform((cur) =>
+          zoomFreeTransformAtPoint(cur, cur.zoom + ZOOM_STEP, boundsW, boundsH)
+        );
+      } else if (event.key === "-") {
+        event.preventDefault();
+        setTransform((cur) =>
+          zoomFreeTransformAtPoint(cur, cur.zoom - ZOOM_STEP, boundsW, boundsH)
+        );
+      } else if (event.key === "0") {
+        event.preventDefault();
+        setTransform(DEFAULT_IMAGE_TRANSFORM);
+      }
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
@@ -243,7 +364,7 @@ export function ThumbnailSelectionDialog({
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", handleBlur);
     };
-  }, [open]);
+  }, [open, imageMetrics]);
 
   // Keep display metrics accurate if dialog/window resizes while open
   useEffect(() => {
@@ -268,7 +389,7 @@ export function ThumbnailSelectionDialog({
             naturalHeight: el.naturalHeight,
           };
           setTransform((cur) =>
-            clampImageTransform(cur, next.displayWidth, next.displayHeight)
+            clampFreeImageTransform(cur, next.displayWidth, next.displayHeight)
           );
           setSelection((cur) => {
             if (!cur || !prev || prev.displayWidth <= 0 || prev.displayHeight <= 0) {
@@ -295,27 +416,28 @@ export function ThumbnailSelectionDialog({
     return () => observer.disconnect();
   }, [open, image, aspectPreset]);
 
-  // Smooth mouse-wheel / trackpad zoom anchored at pointer position
+  // Smooth mouse-wheel / trackpad zoom across the entire Live Canvas viewport anchored at pointer
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!open || !stage) return;
+    const viewport = viewportRef.current;
+    if (!open || !viewport) return;
 
     const handleWheel = (event: WheelEvent) => {
       const img = imageRef.current;
-      if (!img || img.clientWidth <= 0 || img.clientHeight <= 0) return;
+      const stage = stageRef.current;
+      if (!img || !stage || img.clientWidth <= 0 || img.clientHeight <= 0) return;
 
       event.preventDefault();
-      const rect = stage.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
       const focalPoint: CropPoint = {
-        x: Math.max(0, Math.min(rect.width, event.clientX - rect.left)),
-        y: Math.max(0, Math.min(rect.height, event.clientY - rect.top)),
+        x: Math.max(0, Math.min(stageRect.width, event.clientX - stageRect.left)),
+        y: Math.max(0, Math.min(stageRect.height, event.clientY - stageRect.top)),
       };
 
-      const multiplier = Math.exp(-event.deltaY * 0.002);
+      const multiplier = Math.exp(-event.deltaY * 0.0022);
       setTransform((cur) =>
-        zoomTransformAtPoint(
+        zoomFreeTransformAtPoint(
           cur,
-          clampZoom(cur.zoom * multiplier),
+          clampFreeZoom(cur.zoom * multiplier),
           img.clientWidth,
           img.clientHeight,
           focalPoint
@@ -323,73 +445,75 @@ export function ThumbnailSelectionDialog({
       );
     };
 
-    stage.addEventListener("wheel", handleWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", handleWheel);
+    viewport.addEventListener("wheel", handleWheel, { passive: false });
+    return () => viewport.removeEventListener("wheel", handleWheel);
   }, [open, image]);
 
-  const effectivePanMode = interactionMode === "pan" || spacePressed;
   const formatMeta = FORMAT_META[exportFormat];
-  const effectiveTransparent = transparentBg && formatMeta.supportsAlpha;
   const scaleFactor = Number(exportScale) || 1;
+  const paddingPx = Number(exportPadding) || 0;
 
-  const pointFromStageEvent = (event: React.PointerEvent<HTMLElement>): CropPoint => {
+  const resolvedBackgroundFill: string | null = useMemo(() => {
+    if (backgroundMode === "transparent" && formatMeta.supportsAlpha) {
+      return null;
+    }
+    if (backgroundMode === "light") return "#ffffff";
+    if (backgroundMode === "dark") return "#09090b";
+    // "auto" or JPEG fallback
+    return autoBgColor || "#09090b";
+  }, [backgroundMode, formatMeta.supportsAlpha, autoBgColor]);
+
+  const pointInStage = (clientX: number, clientY: number): CropPoint => {
     const stage = stageRef.current;
-    const rect = stage
-      ? stage.getBoundingClientRect()
-      : event.currentTarget.getBoundingClientRect();
+    if (!stage) return { x: 0, y: 0 };
+    const rect = stage.getBoundingClientRect();
     return {
-      x: Math.max(0, Math.min(rect.width, event.clientX - rect.left)),
-      y: Math.max(0, Math.min(rect.height, event.clientY - rect.top)),
+      x: clientX - rect.left,
+      y: clientY - rect.top,
     };
   };
 
-  const handleCornerPointerDown = (
-    corner: CornerHandle,
+  const handleResizeHandlePointerDown = (
+    handle: CropResizeHandle,
     event: React.PointerEvent<HTMLDivElement>
   ) => {
-    if (event.button !== 0 || effectivePanMode || !selection) return;
-    const stage = stageRef.current;
-    if (!stage) return;
+    if (event.button !== 0 || spacePressed || !selection) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
 
     event.stopPropagation();
-    stage.setPointerCapture(event.pointerId);
+    viewport.setPointerCapture(event.pointerId);
 
-    const anchor: CropPoint =
-      corner === "nw"
-        ? { x: selection.left + selection.width, y: selection.top + selection.height }
-        : corner === "ne"
-          ? { x: selection.left, y: selection.top + selection.height }
-          : corner === "sw"
-            ? { x: selection.left + selection.width, y: selection.top }
-            : { x: selection.left, y: selection.top };
-
+    const startPoint = pointInStage(event.clientX, event.clientY);
     dragRef.current = {
-      mode: "draw",
-      anchor,
+      mode: "resize",
+      handle,
+      startPoint,
+      initialRect: selection,
     };
     setIsDragging(true);
+    setActiveDragKind("resize");
   };
 
-  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+  // Unified Pointer Handling on the entire Live Canvas viewport:
+  // - Inside crop frame (without Space) -> Move crop frame (with magnetic center snap)
+  // - Outside crop frame OR Space held OR middle-click -> Freely pan/reposition image!
+  const handleViewportPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("button,[role='button'],[data-floating-control='true']")) {
+      return;
+    }
     const isMiddleClick = event.button === 1;
     if (event.button !== 0 && !isMiddleClick) return;
     const img = imageRef.current;
     if (!img || img.clientWidth <= 0 || img.clientHeight <= 0) return;
 
     event.currentTarget.setPointerCapture(event.pointerId);
-    const point = pointFromStageEvent(event);
-
-    if (effectivePanMode || isMiddleClick) {
-      dragRef.current = {
-        mode: "pan",
-        startPoint: point,
-        initialTransform: transform,
-      };
-      setIsDragging(true);
-      return;
-    }
+    const point = pointInStage(event.clientX, event.clientY);
 
     if (
+      !spacePressed &&
+      !isMiddleClick &&
       selection &&
       selection.width >= MIN_CROP_SIZE &&
       selection.height >= MIN_CROP_SIZE &&
@@ -400,18 +524,20 @@ export function ThumbnailSelectionDialog({
         startPoint: point,
         initialRect: selection,
       };
+      setActiveDragKind("move");
     } else {
       dragRef.current = {
-        mode: "draw",
-        anchor: point,
+        mode: "pan",
+        startPoint: point,
+        initialTransform: transform,
       };
-      setSelection({ left: point.x, top: point.y, width: 0, height: 0 });
+      setActiveDragKind("pan");
     }
     setIsDragging(true);
   };
 
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const point = pointFromStageEvent(event);
+  const handleViewportPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const point = pointInStage(event.clientX, event.clientY);
     const activeDrag = dragRef.current;
 
     if (!activeDrag) {
@@ -420,46 +546,67 @@ export function ThumbnailSelectionDialog({
     }
 
     const img = imageRef.current;
-    const boundsW = img?.clientWidth || event.currentTarget.clientWidth;
-    const boundsH = img?.clientHeight || event.currentTarget.clientHeight;
+    const boundsW = img?.clientWidth || imageMetrics?.displayWidth || 0;
+    const boundsH = img?.clientHeight || imageMetrics?.displayHeight || 0;
     if (boundsW <= 0 || boundsH <= 0) return;
 
+    const dx = point.x - activeDrag.startPoint.x;
+    const dy = point.y - activeDrag.startPoint.y;
+
     if (activeDrag.mode === "pan") {
-      const next = panImageTransform(
+      const rawPan = panFreeImageTransform(
         activeDrag.initialTransform,
-        point.x - activeDrag.startPoint.x,
-        point.y - activeDrag.startPoint.y,
+        dx,
+        dy,
         boundsW,
         boundsH
       );
-      setTransform(next);
+      if (event.altKey) {
+        setTransform(rawPan);
+        setSnapGuides({ x: false, y: false });
+      } else {
+        const snapped = snapPanToCenter(rawPan);
+        setTransform(snapped.transform);
+        setSnapGuides({ x: snapped.snappedX, y: snapped.snappedY });
+      }
     } else if (activeDrag.mode === "move") {
-      const next = moveCropRect(
+      const moved = moveCropRect(activeDrag.initialRect, dx, dy, boundsW, boundsH);
+      if (event.altKey) {
+        setSelection(moved);
+        setSnapGuides({ x: false, y: false });
+      } else {
+        const snapped = snapCropToCenter(moved, boundsW, boundsH);
+        setSelection(snapped.rect);
+        setSnapGuides({ x: snapped.snappedX, y: snapped.snappedY });
+      }
+    } else if (activeDrag.mode === "resize") {
+      // Holding Shift temporarily flips between locked preset and free resize
+      const effectivePreset: CropAspectPreset = event.shiftKey
+        ? aspectPreset === "free"
+          ? "4:3"
+          : "free"
+        : aspectPreset;
+      const resized = resizeCropFromHandle(
         activeDrag.initialRect,
-        point.x - activeDrag.startPoint.x,
-        point.y - activeDrag.startPoint.y,
-        boundsW,
-        boundsH
-      );
-      setSelection(next);
-    } else {
-      const next = computeDraggedCropRect(
-        activeDrag.anchor,
-        point,
+        activeDrag.handle,
+        dx,
+        dy,
         boundsW,
         boundsH,
-        aspectPreset
+        effectivePreset
       );
-      setSelection(next);
+      setSelection(resized);
+      setSnapGuides({ x: false, y: false });
     }
   };
 
   const finishDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    const activeDrag = dragRef.current;
-    if (!activeDrag) return;
+    if (!dragRef.current) return;
 
     dragRef.current = null;
     setIsDragging(false);
+    setActiveDragKind(null);
+    setSnapGuides({ x: false, y: false });
 
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       try {
@@ -467,18 +614,6 @@ export function ThumbnailSelectionDialog({
       } catch {
         // Ignore if capture was already released
       }
-    }
-
-    // Restore default crop if the user made a tiny accidental click
-    if (activeDrag.mode === "draw") {
-      setSelection((cur) => {
-        if (cur && cur.width >= MIN_CROP_SIZE && cur.height >= MIN_CROP_SIZE) {
-          return cur;
-        }
-        const img = imageRef.current;
-        if (!img || img.clientWidth <= 0 || img.clientHeight <= 0) return null;
-        return computeDefaultCropRect(img.clientWidth, img.clientHeight, aspectPreset);
-      });
     }
   };
 
@@ -488,8 +623,21 @@ export function ThumbnailSelectionDialog({
     syncImageMetrics(preset);
   };
 
+  const handleCenterAll = () => {
+    const img = imageRef.current;
+    setTransform((cur) => ({ ...cur, panX: 0, panY: 0 }));
+    if (img && img.clientWidth > 0 && img.clientHeight > 0 && selection) {
+      setSelection({
+        ...selection,
+        left: (img.clientWidth - selection.width) / 2,
+        top: (img.clientHeight - selection.height) / 2,
+      });
+    }
+  };
+
   const handleResetFrame = () => {
     setTransform(DEFAULT_IMAGE_TRANSFORM);
+    setExportPadding("0");
     syncImageMetrics(aspectPreset);
   };
 
@@ -504,17 +652,17 @@ export function ThumbnailSelectionDialog({
     const stageW = img?.clientWidth || imageMetrics?.displayWidth || 0;
     const stageH = img?.clientHeight || imageMetrics?.displayHeight || 0;
     if (stageW <= 0 || stageH <= 0) {
-      setTransform((cur) => ({ ...cur, zoom: clampZoom(nextZoom) }));
+      setTransform((cur) => ({ ...cur, zoom: clampFreeZoom(nextZoom) }));
       return;
     }
-    setTransform((cur) => zoomTransformAtPoint(cur, nextZoom, stageW, stageH));
+    setTransform((cur) => zoomFreeTransformAtPoint(cur, nextZoom, stageW, stageH));
   };
 
   const handleZoomOut = () => applyZoomLevel(transform.zoom - ZOOM_STEP);
   const handleZoomIn = () => applyZoomLevel(transform.zoom + ZOOM_STEP);
   const handleResetZoom = () => setTransform(DEFAULT_IMAGE_TRANSFORM);
 
-  const exportInfo = useMemo(() => {
+  const exportMapping = useMemo(() => {
     if (
       !selection ||
       !imageMetrics ||
@@ -524,89 +672,102 @@ export function ThumbnailSelectionDialog({
       return null;
     }
 
-    const sourceCrop = mapTransformedCropToNatural(
+    return computeFreeFrameExportMapping(
       selection,
       imageMetrics.displayWidth,
       imageMetrics.displayHeight,
       imageMetrics.naturalWidth,
       imageMetrics.naturalHeight,
-      transform
-    );
-    if (!sourceCrop) return null;
-
-    const output = computeOutputDimensions(
-      sourceCrop.width,
-      sourceCrop.height,
+      transform,
       MAX_THUMBNAIL_WIDTH * scaleFactor,
-      MAX_THUMBNAIL_HEIGHT * scaleFactor
+      MAX_THUMBNAIL_HEIGHT * scaleFactor,
+      paddingPx * scaleFactor
     );
-    return { sourceCrop, output };
-  }, [selection, imageMetrics, transform, scaleFactor]);
+  }, [selection, imageMetrics, transform, scaleFactor, paddingPx]);
 
-  // Keep miniature Export Preview canvas synchronized with active selection & background setting
+  // Keep miniature Export Preview canvas 100% WYSIWYG with live frame, pan, zoom, padding & background
   useEffect(() => {
     const canvas = previewCanvasRef.current;
     const img = imageRef.current;
-    if (!canvas || !img || !exportInfo || !open) return;
+    if (!canvas || !img || !exportMapping || !open) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const targetW = 320;
-    const targetH = 240;
-    canvas.width = targetW;
-    canvas.height = targetH;
+    const previewW = 320;
+    const previewH = 240;
+    canvas.width = previewW;
+    canvas.height = previewH;
+    ctx.clearRect(0, 0, previewW, previewH);
 
-    ctx.clearRect(0, 0, targetW, targetH);
+    // Letterbox the exported output aspect ratio cleanly inside the 4:3 preview slot
+    const outW = exportMapping.outputWidth;
+    const outH = exportMapping.outputHeight;
+    const fitScale = Math.min(previewW / outW, previewH / outH);
+    const frameW = outW * fitScale;
+    const frameH = outH * fitScale;
+    const frameX = (previewW - frameW) / 2;
+    const frameY = (previewH - frameH) / 2;
 
-    if (!effectiveTransparent) {
-      ctx.fillStyle = "#09090b";
-      ctx.fillRect(0, 0, targetW, targetH);
+    if (resolvedBackgroundFill) {
+      ctx.fillStyle = resolvedBackgroundFill;
+      ctx.fillRect(frameX, frameY, frameW, frameH);
     }
 
-    const { width: sw, height: sh, left: sx, top: sy } = exportInfo.sourceCrop;
-    const fitScale = Math.min(targetW / sw, targetH / sh);
-    const drawW = sw * fitScale;
-    const drawH = sh * fitScale;
-    const drawX = (targetW - drawW) / 2;
-    const drawY = (targetH - drawH) / 2;
-
+    const { sourceRect, destRect } = exportMapping;
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, sx, sy, sw, sh, drawX, drawY, drawW, drawH);
-  }, [exportInfo, open, image, effectiveTransparent]);
+    ctx.drawImage(
+      img,
+      sourceRect.left,
+      sourceRect.top,
+      sourceRect.width,
+      sourceRect.height,
+      frameX + destRect.left * fitScale,
+      frameY + destRect.top * fitScale,
+      destRect.width * fitScale,
+      destRect.height * fitScale
+    );
+  }, [exportMapping, open, image, resolvedBackgroundFill]);
 
   const renderCroppedDataUrl = (formatOverride?: ExportFormat): string | null => {
     const img = imageRef.current;
-    if (!img || !selection) return null;
+    if (!img || !selection || !imageMetrics) return null;
     if (selection.width < MIN_CROP_SIZE || selection.height < MIN_CROP_SIZE) return null;
 
-    const sourceCrop = mapTransformedCropToNatural(
+    const mapping = computeFreeFrameExportMapping(
       selection,
       img.clientWidth,
       img.clientHeight,
       img.naturalWidth,
       img.naturalHeight,
-      transform
+      transform,
+      MAX_THUMBNAIL_WIDTH * scaleFactor,
+      MAX_THUMBNAIL_HEIGHT * scaleFactor,
+      paddingPx * scaleFactor
     );
-    if (!sourceCrop) return null;
+    if (!mapping) return null;
 
     const activeFormat = formatOverride ?? exportFormat;
     const meta = FORMAT_META[activeFormat];
-    const output = computeOutputDimensions(
-      sourceCrop.width,
-      sourceCrop.height,
-      MAX_THUMBNAIL_WIDTH * scaleFactor,
-      MAX_THUMBNAIL_HEIGHT * scaleFactor
-    );
+
     const canvas = document.createElement("canvas");
-    canvas.width = output.width;
-    canvas.height = output.height;
+    canvas.width = mapping.outputWidth;
+    canvas.height = mapping.outputHeight;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    if (!transparentBg || !meta.supportsAlpha) {
-      ctx.fillStyle = "#09090b";
+    const fill =
+      backgroundMode === "transparent" && meta.supportsAlpha
+        ? null
+        : backgroundMode === "light"
+          ? "#ffffff"
+          : backgroundMode === "dark"
+            ? "#09090b"
+            : autoBgColor || "#09090b";
+
+    if (fill) {
+      ctx.fillStyle = fill;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
@@ -614,14 +775,14 @@ export function ThumbnailSelectionDialog({
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(
       img,
-      sourceCrop.left,
-      sourceCrop.top,
-      sourceCrop.width,
-      sourceCrop.height,
-      0,
-      0,
-      canvas.width,
-      canvas.height
+      mapping.sourceRect.left,
+      mapping.sourceRect.top,
+      mapping.sourceRect.width,
+      mapping.sourceRect.height,
+      mapping.destRect.left,
+      mapping.destRect.top,
+      mapping.destRect.width,
+      mapping.destRect.height
     );
     return meta.mime === "image/png"
       ? canvas.toDataURL("image/png")
@@ -655,7 +816,6 @@ export function ThumbnailSelectionDialog({
   };
 
   const handleCopyImage = async () => {
-    // ClipboardItem reliably accepts image/png across browsers
     const dataUrl = renderCroppedDataUrl("png");
     if (!dataUrl || typeof window === "undefined" || !navigator.clipboard) return;
     try {
@@ -684,11 +844,14 @@ export function ThumbnailSelectionDialog({
     onOpenChange(false);
   };
 
-  const hasValidSelection = Boolean(exportInfo);
+  const hasValidSelection = Boolean(exportMapping);
   const zoomPercent = Math.round(transform.zoom * 100);
-  const isDefaultZoom = transform.zoom === DEFAULT_IMAGE_TRANSFORM.zoom;
-  const dimensionLabel = exportInfo
-    ? `${exportInfo.output.width} × ${exportInfo.output.height}`
+  const isDefaultView =
+    transform.zoom === DEFAULT_IMAGE_TRANSFORM.zoom &&
+    transform.panX === 0 &&
+    transform.panY === 0;
+  const dimensionLabel = exportMapping
+    ? `${exportMapping.outputWidth} × ${exportMapping.outputHeight}`
     : "—";
 
   return (
@@ -714,74 +877,85 @@ export function ThumbnailSelectionDialog({
                   </Badge>
                 </div>
                 <DialogDescription className="text-xs text-muted-foreground font-sans">
-                  Frame your component for a clean export
+                  Drag frame to crop &amp; resize, drag outside or scroll to pan &amp; zoom freely
                 </DialogDescription>
               </div>
             </div>
           </DialogHeader>
 
-          {/* 2. Streamlined Single-Row Toolbar */}
+          {/* 2. Ultra-Clean Unified Single-Row Toolbar (No Crop/Position Mode Toggle Needed) */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border/70 bg-muted/15 px-5 py-2.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Tabs value={aspectPreset} onValueChange={handleAspectChange}>
-                <TabsList className="h-9 rounded-lg border border-border/80 bg-background/80 p-1 gap-0.5">
-                  {ASPECT_OPTIONS.map((opt) => (
-                    <TabsTrigger
-                      key={opt.value}
-                      value={opt.value}
-                      className="h-7 rounded-md px-3 text-xs font-sans font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:shadow-none"
-                    >
-                      {opt.label}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-
-              <Separator
-                orientation="vertical"
-                className="hidden sm:block h-5 bg-border/80"
-              />
-
-              <Tabs
-                value={interactionMode}
-                onValueChange={(value) => setInteractionMode(value as InteractionMode)}
-              >
-                <TabsList className="h-9 rounded-lg border border-border/80 bg-background/80 p-1 gap-0.5">
+            <Tabs value={aspectPreset} onValueChange={handleAspectChange}>
+              <TabsList className="h-9 rounded-lg border border-border/80 bg-background/80 p-1 gap-0.5">
+                {ASPECT_OPTIONS.map((opt) => (
                   <TabsTrigger
-                    value="crop"
-                    className="h-7 rounded-md px-3 text-xs font-sans font-medium gap-1.5 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    key={opt.value}
+                    value={opt.value}
+                    className="h-7 rounded-md px-3 text-xs font-sans font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:shadow-none"
                   >
-                    <Crop className="size-3.5" aria-hidden="true" />
-                    Crop
+                    {opt.label}
                   </TabsTrigger>
-                  <TabsTrigger
-                    value="pan"
-                    className="h-7 rounded-md px-3 text-xs font-sans font-medium gap-1.5 data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                ))}
+              </TabsList>
+            </Tabs>
+
+            <div className="flex items-center gap-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCenterAll}
+                    className="h-9 rounded-lg border-border/80 bg-background/70 px-3 text-xs font-sans font-medium gap-1.5 hover:bg-muted/60"
                   >
                     <LocateFixed className="size-3.5" aria-hidden="true" />
-                    Position
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </div>
+                    Center
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="font-sans text-xs">
+                  Center component and crop frame
+                </TooltipContent>
+              </Tooltip>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleResetFrame}
-              className="h-9 rounded-lg border-border/80 bg-background/70 px-3.5 text-xs font-sans font-medium gap-1.5 hover:bg-muted/60"
-            >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
-              Reset frame
-            </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleResetFrame}
+                className="h-9 rounded-lg border-border/80 bg-background/70 px-3.5 text-xs font-sans font-medium gap-1.5 hover:bg-muted/60"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+                Reset frame
+              </Button>
+            </div>
           </div>
 
-          {/* 3. Main Split Workspace: Dot-Grid Live Canvas + Export Preview Sidebar */}
+          {/* 3. Main Split Workspace: Unified Free Dot-Grid Live Canvas + Export Preview Sidebar */}
           {image && (
             <div className="p-5 flex flex-col lg:flex-row gap-4 items-stretch">
-              {/* Interactive Canvas Stage */}
-              <div className="relative flex-1 min-w-0 min-h-[340px] lg:min-h-[420px] max-h-[54vh] rounded-xl border border-border/80 bg-muted/40 dark:bg-[#070709] bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_14%,transparent)_1px,transparent_1px)] [background-size:16px_16px] overflow-hidden flex items-center justify-center p-6">
+              {/* Interactive Unified Canvas Viewport */}
+              <div
+                ref={viewportRef}
+                onPointerDown={handleViewportPointerDown}
+                onPointerMove={handleViewportPointerMove}
+                onPointerUp={finishDrag}
+                onPointerCancel={finishDrag}
+                onPointerLeave={() => {
+                  if (!dragRef.current) setHoveredInside(false);
+                }}
+                onDoubleClick={handleCenterAll}
+                className={cn(
+                  "relative flex-1 min-w-0 min-h-[340px] lg:min-h-[420px] max-h-[54vh] rounded-xl border border-border/80 bg-muted/40 dark:bg-[#070709] bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_14%,transparent)_1px,transparent_1px)] [background-size:16px_16px] overflow-hidden flex items-center justify-center p-6 touch-none select-none",
+                  spacePressed || activeDragKind === "pan"
+                    ? isDragging
+                      ? "cursor-grabbing"
+                      : "cursor-grab"
+                    : hoveredInside || activeDragKind === "move"
+                      ? "cursor-move"
+                      : "cursor-grab"
+                )}
+              >
                 {/* Floating Top-Left Stage Eyebrow */}
                 <div className="pointer-events-none absolute top-3 left-3 z-20 flex items-center rounded-md border border-border/70 bg-background/85 px-2.5 py-1 backdrop-blur-md">
                   <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -790,7 +964,10 @@ export function ThumbnailSelectionDialog({
                 </div>
 
                 {/* Floating Top-Right Zoom & Fit Controls */}
-                <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
+                <div
+                  data-floating-control="true"
+                  className="absolute top-3 right-3 z-20 flex items-center gap-1.5"
+                >
                   <div className="flex items-center rounded-lg border border-border/80 bg-background/90 p-0.5 backdrop-blur-md shadow-xs">
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -799,7 +976,7 @@ export function ThumbnailSelectionDialog({
                           variant="ghost"
                           size="icon-sm"
                           onClick={handleZoomOut}
-                          disabled={transform.zoom <= MIN_ZOOM}
+                          disabled={transform.zoom <= FREE_MIN_ZOOM}
                           aria-label="Zoom out"
                           className="size-7 rounded-md text-muted-foreground hover:text-foreground"
                         >
@@ -807,7 +984,7 @@ export function ThumbnailSelectionDialog({
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" className="font-sans text-xs">
-                        Zoom out
+                        Zoom out (−)
                       </TooltipContent>
                     </Tooltip>
 
@@ -818,7 +995,7 @@ export function ThumbnailSelectionDialog({
                           variant="ghost"
                           size="sm"
                           onClick={handleResetZoom}
-                          disabled={isDefaultZoom && transform.panX === 0 && transform.panY === 0}
+                          disabled={isDefaultView}
                           aria-label="Reset zoom to 100%"
                           className="h-7 min-w-[46px] px-1.5 rounded-md font-sans text-xs font-medium tabular-nums text-foreground hover:bg-muted/70 disabled:opacity-100"
                         >
@@ -826,7 +1003,7 @@ export function ThumbnailSelectionDialog({
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" className="font-sans text-xs">
-                        Click to reset zoom (100%)
+                        Reset zoom &amp; position (0)
                       </TooltipContent>
                     </Tooltip>
 
@@ -845,7 +1022,7 @@ export function ThumbnailSelectionDialog({
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" className="font-sans text-xs">
-                        Zoom in
+                        Zoom in (+)
                       </TooltipContent>
                     </Tooltip>
                   </div>
@@ -864,31 +1041,15 @@ export function ThumbnailSelectionDialog({
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom" className="font-sans text-xs">
-                      Fit full preview
+                      Fit full preview (Free)
                     </TooltipContent>
                   </Tooltip>
                 </div>
 
-                {/* Interactive Image + Crop Frame */}
+                {/* Stage Wrapper */}
                 <div
                   ref={stageRef}
-                  onPointerDown={handlePointerDown}
-                  onPointerMove={handlePointerMove}
-                  onPointerUp={finishDrag}
-                  onPointerCancel={finishDrag}
-                  onPointerLeave={() => {
-                    if (!dragRef.current) setHoveredInside(false);
-                  }}
-                  className={cn(
-                    "relative mx-auto w-fit max-w-full overflow-hidden touch-none select-none rounded-md",
-                    effectivePanMode
-                      ? isDragging && dragRef.current?.mode === "pan"
-                        ? "cursor-grabbing"
-                        : "cursor-grab"
-                      : hoveredInside || (isDragging && dragRef.current?.mode === "move")
-                        ? "cursor-move"
-                        : "cursor-crosshair"
-                  )}
+                  className="relative mx-auto w-fit max-w-full overflow-hidden rounded-md"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -901,12 +1062,20 @@ export function ThumbnailSelectionDialog({
                       transform: `translate(${transform.panX}px, ${transform.panY}px) scale(${transform.zoom})`,
                       transformOrigin: "center center",
                     }}
-                    className="block h-auto max-h-[44vh] max-w-full object-contain will-change-transform"
+                    className="block h-auto max-h-[44vh] max-w-full object-contain will-change-transform pointer-events-none"
                   />
+
+                  {/* Magnetic Center Snap Guides */}
+                  {isDragging && snapGuides.x && (
+                    <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-sky-400/90 shadow-[0_0_6px_rgba(56,189,248,0.65)] z-10" />
+                  )}
+                  {isDragging && snapGuides.y && (
+                    <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-sky-400/90 shadow-[0_0_6px_rgba(56,189,248,0.65)] z-10" />
+                  )}
 
                   {selection && selection.width > 0 && selection.height > 0 && (
                     <div
-                      className="pointer-events-none absolute border-[1.5px] border-white/95 shadow-[0_0_0_9999px_rgba(0,0,0,0.62)] transition-none"
+                      className="pointer-events-none absolute border-[1.5px] border-white/95 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] transition-none z-10"
                       style={{
                         left: selection.left,
                         top: selection.top,
@@ -914,23 +1083,23 @@ export function ThumbnailSelectionDialog({
                         height: selection.height,
                       }}
                     >
-                      {/* Rule-of-thirds composition guides while dragging */}
+                      {/* Rule-of-thirds composition guides while dragging/resizing */}
                       {isDragging && (
                         <>
-                          <div className="absolute inset-y-0 left-1/3 w-px bg-white/35" />
-                          <div className="absolute inset-y-0 left-2/3 w-px bg-white/35" />
-                          <div className="absolute inset-x-0 top-1/3 h-px bg-white/35" />
-                          <div className="absolute inset-x-0 top-2/3 h-px bg-white/35" />
+                          <div className="absolute inset-y-0 left-1/3 w-px bg-white/30" />
+                          <div className="absolute inset-y-0 left-2/3 w-px bg-white/30" />
+                          <div className="absolute inset-x-0 top-1/3 h-px bg-white/30" />
+                          <div className="absolute inset-x-0 top-2/3 h-px bg-white/30" />
                         </>
                       )}
 
-                      {/* Crisp draggable square corner handles */}
-                      {!effectivePanMode &&
+                      {/* 4 Corner Resize Handles */}
+                      {!spacePressed &&
                         CORNER_HANDLES.map((handle) => (
                           <div
                             key={handle.id}
                             role="presentation"
-                            onPointerDown={(e) => handleCornerPointerDown(handle.id, e)}
+                            onPointerDown={(e) => handleResizeHandlePointerDown(handle.id, e)}
                             className={cn(
                               "pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex size-5 items-center justify-center",
                               handle.positionClass,
@@ -940,8 +1109,43 @@ export function ThumbnailSelectionDialog({
                             <span className="size-2.5 rounded-[1px] bg-white shadow-sm ring-1 ring-black/40" />
                           </div>
                         ))}
+
+                      {/* 4 Side Edge Resize Handles */}
+                      {!spacePressed &&
+                        EDGE_HANDLES.map((handle) => (
+                          <div
+                            key={handle.id}
+                            role="presentation"
+                            onPointerDown={(e) => handleResizeHandlePointerDown(handle.id, e)}
+                            className={cn(
+                              "pointer-events-auto absolute flex items-center justify-center group",
+                              handle.positionClass,
+                              handle.cursorClass
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "bg-white/90 shadow-xs ring-1 ring-black/35 transition-transform duration-150 group-hover:scale-110",
+                                handle.barClass
+                              )}
+                            />
+                          </div>
+                        ))}
                     </div>
                   )}
+                </div>
+
+                {/* Subtle Bottom-Left Direct Manipulation Hint */}
+                <div className="pointer-events-none absolute bottom-3 left-3 z-20 hidden sm:flex items-center gap-1.5 rounded-md border border-border/60 bg-background/80 px-2.5 py-1 text-[11px] text-muted-foreground backdrop-blur-md font-sans">
+                  <span>Inside: move crop</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Outside /</span>
+                  <kbd className="rounded border border-border/80 bg-muted px-1 py-0.5 font-mono text-[9px] text-foreground leading-none">
+                    Space
+                  </kbd>
+                  <span>: pan image</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Scroll: zoom</span>
                 </div>
               </div>
 
@@ -952,13 +1156,13 @@ export function ThumbnailSelectionDialog({
                     EXPORT PREVIEW
                   </span>
 
-                  {/* Live Export Preview Stage */}
+                  {/* Live WYSIWYG Export Preview Stage */}
                   <div
                     className={cn(
                       "relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-border/80 flex items-center justify-center",
-                      effectiveTransparent
+                      !resolvedBackgroundFill
                         ? "bg-muted/50 dark:bg-[#0b0b0e] bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_12%,transparent)_1px,transparent_1px)] [background-size:10px_10px]"
-                        : "bg-[#09090b]"
+                        : "bg-muted/30"
                     )}
                   >
                     <canvas
@@ -977,7 +1181,7 @@ export function ThumbnailSelectionDialog({
                   {/* Export Properties */}
                   <div className="flex flex-col divide-y divide-border/50 pt-1 text-xs font-sans">
                     {/* Format */}
-                    <div className="flex items-center justify-between gap-2 py-2.5">
+                    <div className="flex items-center justify-between gap-2 py-2">
                       <span className="text-muted-foreground">Format</span>
                       <Select
                         value={exportFormat}
@@ -1005,7 +1209,7 @@ export function ThumbnailSelectionDialog({
                     </div>
 
                     {/* Dimensions */}
-                    <div className="flex items-center justify-between gap-2 py-2.5">
+                    <div className="flex items-center justify-between gap-2 py-2">
                       <span className="text-muted-foreground">Dimensions</span>
                       <span className="font-sans text-xs font-medium tabular-nums text-foreground">
                         {dimensionLabel}
@@ -1013,7 +1217,7 @@ export function ThumbnailSelectionDialog({
                     </div>
 
                     {/* Scale */}
-                    <div className="flex items-center justify-between gap-2 py-2.5">
+                    <div className="flex items-center justify-between gap-2 py-2">
                       <span className="text-muted-foreground">Scale</span>
                       <Select
                         value={exportScale}
@@ -1037,20 +1241,85 @@ export function ThumbnailSelectionDialog({
                       </Select>
                     </div>
 
-                    {/* Background */}
-                    <div className="flex items-center justify-between gap-2 py-2.5">
+                    {/* Frame Padding */}
+                    <div className="flex items-center justify-between gap-2 py-2">
+                      <span className="text-muted-foreground">Padding</span>
+                      <Select
+                        value={exportPadding}
+                        onValueChange={(value) => setExportPadding(value as ExportPadding)}
+                      >
+                        <SelectTrigger
+                          size="sm"
+                          aria-label="Frame padding"
+                          className="h-7 w-auto gap-1.5 border-0 bg-transparent px-1.5 text-xs font-sans font-medium tabular-nums text-foreground shadow-none hover:bg-muted/60 focus-visible:ring-1"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent align="end" className="font-sans text-xs min-w-[96px]">
+                          <SelectItem value="0" className="text-xs font-sans tabular-nums">
+                            0 px
+                          </SelectItem>
+                          <SelectItem value="16" className="text-xs font-sans tabular-nums">
+                            16 px
+                          </SelectItem>
+                          <SelectItem value="32" className="text-xs font-sans tabular-nums">
+                            32 px
+                          </SelectItem>
+                          <SelectItem value="48" className="text-xs font-sans tabular-nums">
+                            48 px
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Background Fill */}
+                    <div className="flex items-center justify-between gap-2 py-2">
                       <span className="text-muted-foreground">Background</span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-medium text-foreground">
-                          {effectiveTransparent ? "Transparent" : "Solid"}
-                        </span>
-                        <Switch
-                          checked={effectiveTransparent}
-                          disabled={!formatMeta.supportsAlpha}
-                          onCheckedChange={setTransparentBg}
-                          aria-label="Toggle transparent background"
-                        />
-                      </div>
+                      <Select
+                        value={
+                          backgroundMode === "transparent" && !formatMeta.supportsAlpha
+                            ? "auto"
+                            : backgroundMode
+                        }
+                        onValueChange={(value) => setBackgroundMode(value as BackgroundMode)}
+                      >
+                        <SelectTrigger
+                          size="sm"
+                          aria-label="Export background"
+                          className="h-7 w-auto gap-1.5 border-0 bg-transparent px-1.5 text-xs font-sans font-medium text-foreground shadow-none hover:bg-muted/60 focus-visible:ring-1"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "size-3 rounded-[3px] border border-border/80 shrink-0",
+                              !resolvedBackgroundFill &&
+                                "bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_28%,transparent)_1px,transparent_1px)] [background-size:4px_4px]"
+                            )}
+                            style={
+                              resolvedBackgroundFill
+                                ? { backgroundColor: resolvedBackgroundFill }
+                                : undefined
+                            }
+                          />
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent align="end" className="font-sans text-xs min-w-[128px]">
+                          <SelectItem value="auto" className="text-xs font-sans">
+                            Auto match
+                          </SelectItem>
+                          {formatMeta.supportsAlpha && (
+                            <SelectItem value="transparent" className="text-xs font-sans">
+                              Transparent
+                            </SelectItem>
+                          )}
+                          <SelectItem value="dark" className="text-xs font-sans">
+                            Dark
+                          </SelectItem>
+                          <SelectItem value="light" className="text-xs font-sans">
+                            Light
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
                 </div>
