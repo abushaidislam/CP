@@ -1308,9 +1308,9 @@ export function QuickPreviewModal({
             </DialogHeader>
 
             {/* 2. FIRST FOLD: Centered Hero Preview Stage + Flanking Carousel Peeks + Bottom Action Bar */}
-            <div className="min-h-[calc(100dvh-3rem)] w-full flex flex-col items-center justify-between pt-2 pb-5 relative">
+            <div className="min-h-[calc(100dvh-3rem)] w-full flex flex-col items-center justify-between pt-1 pb-3.5 relative">
               {/* Center Stage Row with Flanking Carousel Navigation & Adjacent Peeking Cards */}
-              <div className="relative w-full flex-1 min-h-0 flex items-center justify-center px-3 sm:px-6 lg:px-20 xl:px-24 2xl:px-32 py-1">
+              <div className="relative w-full flex-1 min-h-0 flex items-center justify-center px-3 sm:px-5 lg:px-14 xl:px-20 2xl:px-24 py-1">
                 {/* Left Peeking Adjacent Component Card (lg+ screens, matching ComponentCard rounded-xl inset framing) */}
                 {prevComponent && (
                   <Button
@@ -1318,7 +1318,7 @@ export function QuickPreviewModal({
                     onClick={() => handleNavigateComponent(prevComponent.id)}
                     aria-label={`Preview previous component: ${prevComponent.name}`}
                     title={`Previous: ${prevComponent.name}`}
-                    className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(380px,64dvh,640px)] w-[56px] xl:w-[72px] 2xl:w-[92px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
+                    className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
                   >
                     <div className="w-full h-full rounded-r-lg border border-l-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
                       {prevPreviewSrc ? (
@@ -1339,7 +1339,7 @@ export function QuickPreviewModal({
                 )}
 
                 {/* Left Carousel Chevron */}
-                <div className="hidden md:flex items-center justify-center w-9 lg:w-11 shrink-0 mr-1.5 lg:mr-3">
+                <div className="hidden md:flex items-center justify-center w-8 lg:w-10 shrink-0 mr-1.5 lg:mr-2.5">
                   {prevComponent && (
                     <Button
                       variant="outline"
@@ -1354,8 +1354,8 @@ export function QuickPreviewModal({
                   )}
                 </div>
 
-                {/* Dominant Center Stage Frame (Matches ComponentCard rounded-xl & crisp border-border) */}
-                <div className="w-full max-w-[1120px] h-[clamp(420px,69dvh,680px)] flex flex-col min-w-0">
+                {/* Dominant Center Stage Frame (Expansive viewport-adaptive footprint matching ComponentCard rounded-xl) */}
+                <div className="w-full max-w-[1280px] h-[clamp(460px,calc(100dvh-9.75rem),860px)] flex flex-col min-w-0">
                   {/* PREVIEW STAGE */}
                   <TabsContent
                     value="preview"
@@ -1719,7 +1719,7 @@ export function QuickPreviewModal({
                 </div>
 
                 {/* Right Carousel Chevron */}
-                <div className="hidden md:flex items-center justify-center w-9 lg:w-11 shrink-0 ml-1.5 lg:ml-3">
+                <div className="hidden md:flex items-center justify-center w-8 lg:w-10 shrink-0 ml-1.5 lg:ml-2.5">
                   {nextComponent && (
                     <Button
                       variant="outline"
@@ -1741,7 +1741,7 @@ export function QuickPreviewModal({
                     onClick={() => handleNavigateComponent(nextComponent.id)}
                     aria-label={`Preview next component: ${nextComponent.name}`}
                     title={`Next: ${nextComponent.name}`}
-                    className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(380px,64dvh,640px)] w-[56px] xl:w-[72px] 2xl:w-[92px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
+                    className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
                   >
                     <div className="w-full h-full rounded-l-lg border border-r-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
                       {nextPreviewSrc ? (
@@ -1763,7 +1763,7 @@ export function QuickPreviewModal({
               </div>
 
               {/* 3. CENTERED BOTTOM ACTION BAR (Official shadcn Button + rounded-md rhythm) */}
-              <div className="w-full max-w-3xl px-4 flex flex-col items-center gap-2 pt-3 shrink-0 z-20">
+              <div className="w-full max-w-3xl px-4 flex flex-col items-center gap-1.5 pt-2 shrink-0 z-20">
                 {/* Mobile-only mode switcher */}
                 <div className="flex md:hidden items-center justify-center">
                   <TabsList className="h-8 rounded-md border border-border bg-muted/60 p-0.5">
