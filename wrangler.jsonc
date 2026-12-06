@@ -12,5 +12,11 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  "routes": [
+    {
+      "pattern": "cp.flinkeo.online",
+      "custom_domain": true
+    }
+  ]
 }
