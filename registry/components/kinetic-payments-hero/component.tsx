@@ -27,8 +27,6 @@ export interface KineticPaymentsHeroProps
   brandName?: string;
   /** Supporting editorial copy displayed in the bottom-left corner. */
   subtitle?: string;
-  /** Enables continuous subtle floating & portal rail motion on token tiles. */
-  animateTokens?: boolean;
   /** Enables pointer-reactive magnetic parallax tilt on floating tiles. */
   interactiveTilt?: boolean;
   /** Controlled or initial active navigation tab. */
@@ -43,11 +41,6 @@ interface TokenBadgeProps {
   label: string;
   hint?: string;
   rotation: number;
-  floatX?: number;
-  floatY: number;
-  floatDuration: number;
-  floatDelay?: number;
-  animateTokens: boolean;
   reducedMotion: boolean;
   interactive?: boolean;
   onClick?: () => void;
@@ -60,11 +53,6 @@ function TokenBadge({
   label,
   hint,
   rotation,
-  floatX = 0,
-  floatY,
-  floatDuration,
-  floatDelay = 0,
-  animateTokens,
   reducedMotion,
   interactive = false,
   onClick,
@@ -73,7 +61,6 @@ function TokenBadge({
   children,
 }: TokenBadgeProps) {
   const [hovered, setHovered] = useState(false);
-  const shouldFloat = animateTokens && !reducedMotion;
 
   const sharedClasses = cn(
     "relative flex items-center justify-center rounded-[15px] sm:rounded-[18px] md:rounded-[21px]",
@@ -87,26 +74,14 @@ function TokenBadge({
 
   const motionProps = {
     initial: false as const,
-    animate: shouldFloat
-      ? {
-          x: [0, floatX, 0],
-          y: [0, -floatY, 0],
-          rotate: [rotation, rotation + (floatY >= 0 ? 1.4 : -1.4), rotation],
-        }
-      : { x: 0, y: 0, rotate: rotation },
-    transition: shouldFloat
-      ? {
-          duration: floatDuration,
-          delay: floatDelay,
-          repeat: Infinity,
-          ease: "easeInOut" as const,
-        }
-      : { duration: 0.25 },
+    animate: { rotate: rotation },
+    transition: { type: "spring" as const, stiffness: 360, damping: 28 },
     whileHover: reducedMotion
       ? undefined
       : {
-          scale: 1.08,
-          rotate: rotation * 0.4,
+          y: -4,
+          scale: 1.06,
+          rotate: rotation * 0.45,
           transition: { type: "spring" as const, stiffness: 380, damping: 24 },
         },
     whileTap:
@@ -452,7 +427,6 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
       theme = "auto",
       brandName = "Veltro",
       subtitle = "A faster, lower-cost way to move and settle global digital payments in real time.",
-      animateTokens = true,
       interactiveTilt = true,
       defaultActiveNav = "personal",
       onWaitlistSubmit,
@@ -803,10 +777,6 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     <TokenBadge
                       label="Instant Stable"
                       rotation={21}
-                      floatX={3}
-                      floatY={7}
-                      floatDuration={4.6}
-                      animateTokens={animateTokens}
                       reducedMotion={reducedMotion}
                     >
                       <EmeraldStableEmblem />
@@ -825,11 +795,6 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     <TokenBadge
                       label="Digital Dollar"
                       rotation={-19}
-                      floatX={2}
-                      floatY={6}
-                      floatDuration={4.1}
-                      floatDelay={0.35}
-                      animateTokens={animateTokens}
                       reducedMotion={reducedMotion}
                     >
                       <CobaltDollarEmblem />
@@ -855,32 +820,15 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                       className="pointer-events-none absolute inset-y-0 w-24 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/25 to-transparent z-20"
                     />
 
-                    {/* Token 3 (Sinking Slate Prism travelling into the dark well) */}
-                    <motion.div
-                      initial={false}
-                      animate={
-                        animateTokens && !reducedMotion
-                          ? {
-                              x: [-6, 10, -6],
-                              y: [-10, 12, -10],
-                              opacity: [0.98, 0.72, 0.98],
-                            }
-                          : { x: 0, y: 0, opacity: 1 }
-                      }
-                      transition={
-                        animateTokens && !reducedMotion
-                          ? { duration: 4.8, repeat: Infinity, ease: "easeInOut" }
-                          : { duration: 0.25 }
-                      }
-                      className="absolute right-[16px] -bottom-[10px] sm:right-[20px] sm:-bottom-[12px] md:right-[24px] md:-bottom-[14px] z-10"
-                    >
+                    {/* Token 3 (Recessed Slate Prism seated cleanly inside the dark well) */}
+                    <div className="absolute right-[16px] -bottom-[10px] sm:right-[20px] sm:-bottom-[12px] md:right-[24px] md:-bottom-[14px] z-10">
                       <div
                         style={{ transform: "rotate(22deg)" }}
                         className="flex h-12 w-12 sm:h-14 sm:w-14 md:h-[68px] md:w-[68px] items-center justify-center rounded-[14px] sm:rounded-[17px] md:rounded-[20px] bg-gradient-to-b from-zinc-100 to-zinc-400/90 shadow-lg"
                       >
                         <SlatePrismEmblem />
                       </div>
-                    </motion.div>
+                    </div>
 
                     {/* Inner ambient tunnel depth vignette */}
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/80 to-transparent z-10" />
@@ -908,9 +856,6 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     label={leftFiat.label}
                     hint="Click to swap"
                     rotation={0}
-                    floatY={4}
-                    floatDuration={5.2}
-                    animateTokens={animateTokens}
                     reducedMotion={reducedMotion}
                     interactive
                     onClick={() => {
@@ -953,10 +898,6 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     label={rightFiat.label}
                     hint="Click to swap"
                     rotation={0}
-                    floatY={-4}
-                    floatDuration={5.4}
-                    floatDelay={0.6}
-                    animateTokens={animateTokens}
                     reducedMotion={reducedMotion}
                     interactive
                     onClick={() => {
@@ -1010,32 +951,15 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                       className="pointer-events-none absolute inset-y-0 w-24 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/25 to-transparent z-20"
                     />
 
-                    {/* Token 4 (Emerging Crimson Rail gliding out of upper-left of bottom well) */}
-                    <motion.div
-                      initial={false}
-                      animate={
-                        animateTokens && !reducedMotion
-                          ? {
-                              x: [-4, 10, -4],
-                              y: [-10, 10, -10],
-                              opacity: [0.78, 1, 0.78],
-                            }
-                          : { x: 0, y: 0, opacity: 1 }
-                      }
-                      transition={
-                        animateTokens && !reducedMotion
-                          ? { duration: 4.5, repeat: Infinity, ease: "easeInOut" }
-                          : { duration: 0.25 }
-                      }
-                      className="absolute left-[14px] -top-[14px] sm:left-[18px] sm:-top-[16px] md:left-[24px] md:-top-[18px] z-10"
-                    >
+                    {/* Token 4 (Recessed Crimson Rail seated cleanly inside upper-left of bottom well) */}
+                    <div className="absolute left-[14px] -top-[14px] sm:left-[18px] sm:-top-[16px] md:left-[24px] md:-top-[18px] z-10">
                       <div
                         style={{ transform: "rotate(-18deg)" }}
                         className="flex h-12 w-12 sm:h-14 sm:w-14 md:h-[68px] md:w-[68px] items-center justify-center rounded-[14px] sm:rounded-[17px] md:rounded-[20px] bg-gradient-to-b from-zinc-200 to-zinc-300 shadow-lg"
                       >
                         <CrimsonRailEmblem />
                       </div>
-                    </motion.div>
+                    </div>
 
                     {/* Inner top tunnel depth shadow */}
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-7 bg-gradient-to-b from-black/75 to-transparent z-10" />
@@ -1053,11 +977,6 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     <TokenBadge
                       label="Fast Layer"
                       rotation={-11}
-                      floatX={-2}
-                      floatY={-6}
-                      floatDuration={4.4}
-                      floatDelay={0.2}
-                      animateTokens={animateTokens}
                       reducedMotion={reducedMotion}
                     >
                       <CeruleanHorizonEmblem gradId={horizonGradId} />
@@ -1076,11 +995,6 @@ const KineticPaymentsHero = React.forwardRef<HTMLElement, KineticPaymentsHeroPro
                     <TokenBadge
                       label="Cross-Chain Vault"
                       rotation={16}
-                      floatX={-3}
-                      floatY={-7}
-                      floatDuration={4.9}
-                      floatDelay={0.5}
-                      animateTokens={animateTokens}
                       reducedMotion={reducedMotion}
                     >
                       <IndigoVaultEmblem />

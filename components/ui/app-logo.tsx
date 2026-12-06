@@ -1,22 +1,33 @@
+"use client";
+
 import React from "react";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
+import {
+  BentoMorphLogo,
+  type BentoMorphLogoTheme,
+  type BentoMorphLogoTrigger,
+} from "@/components/ui/bento-morph-logo";
 
 const SIZE_CONFIG = {
-  xs: { px: 20, boxClass: "size-5" },
-  sm: { px: 24, boxClass: "size-6" },
-  md: { px: 28, boxClass: "size-7" },
-  lg: { px: 36, boxClass: "size-9" },
-  xl: { px: 48, boxClass: "size-12" },
+  xs: { markPx: 18, tilePx: 20, boxClass: "size-5" },
+  sm: { markPx: 20, tilePx: 24, boxClass: "size-6" },
+  md: { markPx: 22, tilePx: 28, boxClass: "size-7" },
+  lg: { markPx: 30, tilePx: 36, boxClass: "size-9" },
+  xl: { markPx: 40, tilePx: 48, boxClass: "size-12" },
 } as const;
 
 export interface AppLogoProps {
   size?: keyof typeof SIZE_CONFIG;
   /**
-   * "mark" renders the transparent brand mark cutout with natural shadows.
-   * "tile" renders the icon on a framed tile with subtle depth.
+   * "mark" renders the frameless animated 5-tile Bento mark.
+   * "tile" renders the Bento mark inside a framed architectural tile.
    */
   variant?: "mark" | "tile";
+  /** Motion trigger mode (defaults to "hover" for interactive CP monogram morph). */
+  trigger?: BentoMorphLogoTrigger;
+  /** Theme adaptation mode (defaults to "auto" to match Day/Dark theme). */
+  theme?: BentoMorphLogoTheme;
+  /** Kept for backward compatibility with previous static image callers. */
   priority?: boolean;
   className?: string;
 }
@@ -24,32 +35,21 @@ export interface AppLogoProps {
 export function AppLogo({
   size = "md",
   variant = "mark",
-  priority = false,
+  trigger = "hover",
+  theme = "auto",
   className,
 }: AppLogoProps) {
-  const { px, boxClass } = SIZE_CONFIG[size];
-  const src =
-    variant === "tile" ? "/brand/app-icon-512.png" : "/brand/logo-mark.png";
+  const { markPx, tilePx, boxClass } = SIZE_CONFIG[size];
+  const resolvedPx = variant === "tile" ? tilePx : markPx;
 
   return (
-    <span
-      className={cn(
-        "relative inline-flex shrink-0 items-center justify-center select-none",
-        boxClass,
-        variant === "tile" &&
-          "bg-card border border-border shadow-2xs rounded-md overflow-hidden p-0.5",
-        className
-      )}
-    >
-      <Image
-        src={src}
-        alt="Component Studio"
-        width={px * 2}
-        height={px * 2}
-        priority={priority}
-        referrerPolicy="no-referrer"
-        className="size-full object-contain"
-      />
-    </span>
+    <BentoMorphLogo
+      size={resolvedPx}
+      trigger={trigger}
+      theme={theme}
+      showFrame={variant === "tile"}
+      ariaLabel="Component Studio"
+      className={cn(boxClass, "shrink-0 justify-center", className)}
+    />
   );
 }

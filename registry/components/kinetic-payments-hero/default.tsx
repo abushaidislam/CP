@@ -8,7 +8,6 @@ const settings = {
   brandName: "Veltro",
   subtitle:
     "A faster, lower-cost way to move and settle global digital payments in real time.",
-  animateTokens: true,
   interactiveTilt: true,
 };
 
@@ -40,7 +39,6 @@ export default function KineticPaymentsHeroDemo(
         theme={theme}
         brandName={brandName}
         subtitle={subtitle}
-        animateTokens={Boolean(config.animateTokens)}
         interactiveTilt={Boolean(config.interactiveTilt)}
       />
     </div>

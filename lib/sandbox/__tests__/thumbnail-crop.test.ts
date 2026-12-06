@@ -244,3 +244,93 @@ describe("thumbnail-crop zoom and pan helpers", () => {
     ).toBeNull();
   });
 });
+
+describe("free-canvas framing, 8-handle resize, snapping, and WYSIWYG export", () => {
+  it("allows unconstrained free panning at 1x and zoomed-out scales", async () => {
+    const { computeFreePanBounds, panFreeImageTransform, clampFreeZoom, FREE_MIN_ZOOM } =
+      await import("../thumbnail-crop");
+
+    expect(clampFreeZoom(0.1)).toBe(FREE_MIN_ZOOM);
+    const boundsAt1x = computeFreePanBounds(400, 300, 1);
+    expect(boundsAt1x.maxPanX).toBeGreaterThan(200);
+    expect(boundsAt1x.maxPanY).toBeGreaterThan(150);
+
+    const pannedAt1x = panFreeImageTransform({ zoom: 1, panX: 0, panY: 0 }, 120, -80, 400, 300);
+    expect(pannedAt1x).toEqual({ zoom: 1, panX: 120, panY: -80 });
+  });
+
+  it("resizes crop rectangles from corner and side edge handles in both free and aspect-locked modes", async () => {
+    const { resizeCropFromHandle } = await import("../thumbnail-crop");
+    const start = { left: 100, top: 100, width: 200, height: 150 };
+
+    // Free east edge resize expands only width
+    const freeEast = resizeCropFromHandle(start, "e", 50, 0, 500, 400, "free");
+    expect(freeEast).toEqual({ left: 100, top: 100, width: 250, height: 150 });
+
+    // Free north edge resize moves top upward and grows height
+    const freeNorth = resizeCropFromHandle(start, "n", 0, -40, 500, 400, "free");
+    expect(freeNorth).toEqual({ left: 100, top: 60, width: 200, height: 190 });
+
+    // Aspect-locked 4:3 east edge resize preserves 4:3 ratio
+    const lockedEast = resizeCropFromHandle(start, "e", 40, 0, 500, 400, "4:3");
+    expect(lockedEast.width).toBeCloseTo(240, 5);
+    expect(lockedEast.height).toBeCloseTo(180, 5);
+
+    // Aspect-locked 1:1 SE corner resize preserves 1:1 ratio
+    const square = { left: 100, top: 100, width: 100, height: 100 };
+    const lockedCorner = resizeCropFromHandle(square, "se", 60, 20, 500, 400, "1:1");
+    expect(lockedCorner.width / lockedCorner.height).toBeCloseTo(1, 5);
+    expect(lockedCorner.width).toBeGreaterThan(100);
+  });
+
+  it("magnetically snaps crop frame and image pan to center within threshold", async () => {
+    const { snapCropToCenter, snapPanToCenter } = await import("../thumbnail-crop");
+
+    const cropSnap = snapCropToCenter({ left: 103, top: 72, width: 200, height: 150 }, 400, 300, 6);
+    expect(cropSnap.snappedX).toBe(true);
+    expect(cropSnap.snappedY).toBe(true);
+    expect(cropSnap.rect.left).toBe(100);
+    expect(cropSnap.rect.top).toBe(75);
+
+    const panSnap = snapPanToCenter({ zoom: 1, panX: -4, panY: 25 }, 6);
+    expect(panSnap.snappedX).toBe(true);
+    expect(panSnap.snappedY).toBe(false);
+    expect(panSnap.transform).toEqual({ zoom: 1, panX: 0, panY: 25 });
+  });
+
+  it("computes WYSIWYG export mapping preserving zoomed-out breathing room and padding inset", async () => {
+    const { computeFreeFrameExportMapping } = await import("../thumbnail-crop");
+
+    // 0.5x zoomed-out centered image inside full 400x300 crop -> dest occupies center 50% of 800x600 output
+    const zoomedOut = computeFreeFrameExportMapping(
+      { left: 0, top: 0, width: 400, height: 300 },
+      400,
+      300,
+      1200,
+      900,
+      { zoom: 0.5, panX: 0, panY: 0 },
+      800,
+      600,
+      0
+    );
+    expect(zoomedOut).not.toBeNull();
+    expect(zoomedOut?.outputWidth).toBe(800);
+    expect(zoomedOut?.outputHeight).toBe(600);
+    expect(zoomedOut?.destRect).toEqual({ left: 200, top: 150, width: 400, height: 300 });
+
+    // 1x full frame with 32px padding inset
+    const padded = computeFreeFrameExportMapping(
+      { left: 0, top: 0, width: 400, height: 300 },
+      400,
+      300,
+      1200,
+      900,
+      DEFAULT_IMAGE_TRANSFORM,
+      800,
+      600,
+      32
+    );
+    expect(padded?.destRect).toEqual({ left: 32, top: 32, width: 736, height: 536 });
+  });
+});
+

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { toast } from "sonner";
 import {
   useStudioStore,
   PreviewTheme,
@@ -33,12 +34,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogClose,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   DropdownMenu,
@@ -61,9 +64,12 @@ import {
   SlidersHorizontal,
   ChevronsRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Sparkles,
   Bookmark,
   Link2,
+  MoreVertical,
   Plus,
   Trash2,
   X,
@@ -73,6 +79,7 @@ import {
 export interface QuickPreviewModalProps {
   onOpenStudio?: (componentId: string) => void;
   onSelectTag?: (tag: string) => void;
+  orderedComponentIds?: string[];
   defaultTab?: "preview" | "code" | "history";
   defaultCodeFile?: StudioFileName;
 }
@@ -114,9 +121,91 @@ function formatOptionLabel(opt: string): string {
   return opt.charAt(0).toUpperCase() + opt.slice(1);
 }
 
+function getUsablePreviewSrc(item?: UserComponent | null): string | undefined {
+  if (!item) return undefined;
+  const candidate = item.previewImage;
+  if (
+    candidate &&
+    candidate !== "./preview.png" &&
+    !candidate.startsWith("./") &&
+    candidate !== DEFAULT_TEMPLATE_PREVIEWS["blank"]
+  ) {
+    return candidate;
+  }
+  const fallback = DEFAULT_TEMPLATE_PREVIEWS[item.id];
+  if (fallback && fallback !== DEFAULT_TEMPLATE_PREVIEWS["blank"]) {
+    return fallback;
+  }
+  return undefined;
+}
+
+function getComponentMonogram(name: string): string {
+  const parts = name
+    .trim()
+    .split(/[\s-_]+/)
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return name.trim().slice(0, 2).toUpperCase() || "UI";
+}
+
+// Lightweight module-level LRU cache for compiled sandbox HTML so revisiting
+// components via prev/next carousel skips synchronous Sucrase transpilation.
+const MAX_COMPILED_HTML_CACHE = 24;
+const compiledHtmlCache = new Map<
+  string,
+  { compiledHtml: string; compileError: string | null }
+>();
+
+function getCachedSandboxCompile(
+  cacheKey: string,
+  componentCode: string,
+  demoCode: string,
+  cssCode: string,
+  dependencies: string[],
+  theme: PreviewTheme
+): { compiledHtml: string; compileError: string | null } {
+  const cached = compiledHtmlCache.get(cacheKey);
+  if (cached) {
+    // Refresh LRU order
+    compiledHtmlCache.delete(cacheKey);
+    compiledHtmlCache.set(cacheKey, cached);
+    return cached;
+  }
+
+  let result: { compiledHtml: string; compileError: string | null };
+  try {
+    const res = compileSandboxHtml(
+      componentCode,
+      demoCode,
+      cssCode,
+      dependencies,
+      theme === "dark" ? "dark" : "light",
+      theme
+    );
+    result = { compiledHtml: res.html, compileError: res.error };
+  } catch (err) {
+    result = {
+      compiledHtml: "",
+      compileError: err instanceof Error ? err.message : String(err),
+    };
+  }
+
+  compiledHtmlCache.set(cacheKey, result);
+  if (compiledHtmlCache.size > MAX_COMPILED_HTML_CACHE) {
+    const oldestKey = compiledHtmlCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      compiledHtmlCache.delete(oldestKey);
+    }
+  }
+  return result;
+}
+
 export function QuickPreviewModal({
   onOpenStudio,
   onSelectTag,
+  orderedComponentIds,
   defaultTab = "preview",
   defaultCodeFile = "component.tsx",
 }: QuickPreviewModalProps) {
@@ -152,13 +241,19 @@ export function QuickPreviewModal({
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
   const [copiedCli, setCopiedCli] = useState<boolean>(false);
   const [copiedFloatingCode, setCopiedFloatingCode] = useState<boolean>(false);
-  const [isSaved, setIsSaved] = useState<boolean>(false);
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [isIframeLoading, setIsIframeLoading] = useState<boolean>(true);
   const [previewHydrationStage, setPreviewHydrationStage] = useState<
     "compiling" | "hydrating-deps" | "mounting"
   >("compiling");
-  const [showControls, setShowControls] = useState<boolean>(true);
+  const [showControls, setShowControls] = useState<boolean>(false);
   const [controlOverrides, setControlOverrides] = useState<Record<string, DemoControlValue>>({});
+  const [isHeaderScrolled, setIsHeaderScrolled] = useState<boolean>(false);
+  const [hasVisitedPreview, setHasVisitedPreview] = useState<boolean>(
+    defaultTab === "preview"
+  );
+  const [shouldRenderSimilarGrid, setShouldRenderSimilarGrid] = useState<boolean>(false);
+
   const quickIframeRef = useRef<HTMLIFrameElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const similarSectionRef = useRef<HTMLDivElement | null>(null);
@@ -180,7 +275,16 @@ export function QuickPreviewModal({
 
   useEffect(() => {
     setActiveTab(defaultTab);
+    if (defaultTab === "preview") {
+      setHasVisitedPreview(true);
+    }
   }, [defaultTab]);
+
+  useEffect(() => {
+    if (activeTab === "preview") {
+      setHasVisitedPreview(true);
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     setSelectedCodeFile(defaultCodeFile);
@@ -195,14 +299,66 @@ export function QuickPreviewModal({
     );
   }, [quickPreviewComponentId, userComponents]);
 
+  const isWaitingForFiles = Boolean(
+    component &&
+      component.filesLoaded === false &&
+      !component.files?.["component.tsx"]?.trim()
+  );
+
   // Lazily hydrate full source files when opening Quick Preview on a summary-only repo component
   useEffect(() => {
-    if (!quickPreviewComponentId) return;
-    const target = userComponents?.[quickPreviewComponentId];
-    if (target && (target.filesLoaded === false || !target.files?.["component.tsx"])) {
-      void ensureComponentFilesLoaded(quickPreviewComponentId);
+    if (!quickPreviewComponentId || !isWaitingForFiles) return;
+    void ensureComponentFilesLoaded(quickPreviewComponentId);
+  }, [quickPreviewComponentId, isWaitingForFiles, ensureComponentFilesLoaded]);
+
+  const allBrowsableComponents = useMemo((): UserComponent[] => {
+    const existingList = Object.values(userComponents || {});
+    if (existingList.length > 0) {
+      if (orderedComponentIds && orderedComponentIds.length > 0) {
+        const byId = new Map(existingList.map((item) => [item.id, item]));
+        const ordered: UserComponent[] = [];
+        for (const id of orderedComponentIds) {
+          const found = byId.get(id);
+          if (found) {
+            ordered.push(found);
+            byId.delete(id);
+          }
+        }
+        for (const remaining of byId.values()) {
+          ordered.push(remaining);
+        }
+        return ordered;
+      }
+      return [...existingList].sort(
+        (a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)
+      );
     }
-  }, [quickPreviewComponentId, userComponents, ensureComponentFilesLoaded]);
+    return DEFAULT_TEMPLATES.map((t) => ({
+      ...t,
+      isBuiltIn: true,
+      createdAt: 1700000000000,
+      updatedAt: 1700000000000,
+      previewImage: DEFAULT_TEMPLATE_PREVIEWS[t.id],
+    }));
+  }, [userComponents, orderedComponentIds]);
+
+  const { prevComponent, nextComponent } = useMemo(() => {
+    if (!component || allBrowsableComponents.length <= 1) {
+      return { prevComponent: null as UserComponent | null, nextComponent: null as UserComponent | null };
+    }
+    const idx = allBrowsableComponents.findIndex((item) => item.id === component.id);
+    if (idx === -1) {
+      return {
+        prevComponent: null as UserComponent | null,
+        nextComponent: allBrowsableComponents[0] || null,
+      };
+    }
+    return {
+      prevComponent: idx > 0 ? allBrowsableComponents[idx - 1] : null,
+      nextComponent:
+        idx < allBrowsableComponents.length - 1 ? allBrowsableComponents[idx + 1] : null,
+    };
+  }, [component, allBrowsableComponents]);
 
   const resolvedType = useMemo(() => {
     if (!component) return "UI" as const;
@@ -233,22 +389,8 @@ export function QuickPreviewModal({
 
   const similarComponents = useMemo((): UserComponent[] => {
     if (!component) return [];
-    const existingList = Object.values(userComponents || {});
-    const fallbackTemplates: UserComponent[] =
-      existingList.length > 0
-        ? []
-        : DEFAULT_TEMPLATES.map((t) => ({
-            ...t,
-            isBuiltIn: true,
-            createdAt: 1700000000000,
-            updatedAt: 1700000000000,
-            previewImage: DEFAULT_TEMPLATE_PREVIEWS[t.id],
-          }));
-
-    const allItems: UserComponent[] = [
-      ...existingList,
-      ...fallbackTemplates,
-    ].filter((item) => item.id !== component.id);
+    const allItems = allBrowsableComponents.filter((item) => item.id !== component.id);
+    if (allItems.length === 0) return [];
 
     const activeTagSet = new Set(resolvedTags);
     const scored = allItems.map((item) => {
@@ -281,40 +423,107 @@ export function QuickPreviewModal({
 
     scored.sort((a, b) => b.score - a.score);
     return scored.map((entry) => entry.item).slice(0, 16);
-  }, [component, userComponents, resolvedType, resolvedTags]);
+  }, [component, allBrowsableComponents, resolvedType, resolvedTags]);
 
-  const handleOpenStudio = () => {
+  const handleNavigateComponent = useCallback(
+    (nextId: string) => {
+      setQuickPreviewComponentId(nextId);
+      setIsHeaderScrolled(false);
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [setQuickPreviewComponentId]
+  );
+
+  // Idle prefetch adjacent prev/next component source files so carousel switching has zero network wait
+  useEffect(() => {
+    if (!quickPreviewComponentId || isWaitingForFiles) return;
+    const targets: string[] = [];
+    if (
+      nextComponent &&
+      (nextComponent.filesLoaded === false || !nextComponent.files?.["component.tsx"]?.trim())
+    ) {
+      targets.push(nextComponent.id);
+    }
+    if (
+      prevComponent &&
+      (prevComponent.filesLoaded === false || !prevComponent.files?.["component.tsx"]?.trim())
+    ) {
+      targets.push(prevComponent.id);
+    }
+    if (targets.length === 0) return;
+
+    const timer = setTimeout(() => {
+      for (const id of targets) {
+        void ensureComponentFilesLoaded(id);
+      }
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [
+    quickPreviewComponentId,
+    isWaitingForFiles,
+    prevComponent,
+    nextComponent,
+    ensureComponentFilesLoaded,
+  ]);
+
+  // Keyboard carousel navigation (ArrowLeft / ArrowRight) when not typing inside inputs
+  useEffect(() => {
+    if (!quickPreviewComponentId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "ArrowLeft" && prevComponent) {
+        e.preventDefault();
+        handleNavigateComponent(prevComponent.id);
+      } else if (e.key === "ArrowRight" && nextComponent) {
+        e.preventDefault();
+        handleNavigateComponent(nextComponent.id);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [quickPreviewComponentId, prevComponent, nextComponent, handleNavigateComponent]);
+
+  const handleOpenStudio = useCallback(() => {
     if (!component) return;
     loadComponent(component.id);
     setQuickPreviewComponentId(null);
     if (onOpenStudio) {
       onOpenStudio(component.id);
     }
-  };
+  }, [component, loadComponent, setQuickPreviewComponentId, onOpenStudio]);
 
-  const handleSelectSimilarComponent = (nextId: string) => {
-    setQuickPreviewComponentId(nextId);
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
+  const handleOpenSimilarInStudio = useCallback(
+    (targetId: string) => {
+      loadComponent(targetId);
+      setQuickPreviewComponentId(null);
+      if (onOpenStudio) {
+        onOpenStudio(targetId);
+      }
+    },
+    [loadComponent, setQuickPreviewComponentId, onOpenStudio]
+  );
 
-  const handleOpenSimilarInStudio = (targetId: string) => {
-    loadComponent(targetId);
-    setQuickPreviewComponentId(null);
-    if (onOpenStudio) {
-      onOpenStudio(targetId);
-    }
-  };
-
-  const handleScrollToSimilar = () => {
+  const handleScrollToSimilar = useCallback(() => {
+    setShouldRenderSimilarGrid(true);
     if (similarSectionRef.current) {
       similarSectionRef.current.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
     }
-  };
+  }, []);
 
   const copyText = async (text: string): Promise<boolean> => {
     try {
@@ -343,6 +552,7 @@ export function QuickPreviewModal({
     const code = resolveComponentFile(selectedCodeFile);
     await copyText(code);
     setCopiedCode(true);
+    toast.success(`Copied ${selectedCodeFile}`);
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setCopiedCode(false), 2000);
   };
@@ -357,6 +567,7 @@ export function QuickPreviewModal({
     const cli = `npx shadcn@latest add ${cliSlug}`;
     await copyText(cli);
     setCopiedCli(true);
+    toast.success("Copied shadcn CLI command");
     if (cliTimerRef.current) clearTimeout(cliTimerRef.current);
     cliTimerRef.current = setTimeout(() => setCopiedCli(false), 2000);
   };
@@ -383,10 +594,10 @@ export function QuickPreviewModal({
     setControlOverrides({});
     controlOverridesRef.current = {};
     setStageThemeSelect("auto");
-    setShowControls(
-      parsedDemoControls.status === "active" && parsedDemoControls.controls.length > 0
-    );
-  }, [component?.id, parsedDemoControls.status, parsedDemoControls.controls.length]);
+    setShowControls(false);
+    setIsHeaderScrolled(false);
+    setShouldRenderSimilarGrid(false);
+  }, [component?.id]);
 
   const effectiveControlValues = useMemo(() => {
     return {
@@ -445,6 +656,7 @@ export function QuickPreviewModal({
         : compCode || demoSourceForControls;
     await copyText(payload);
     setCopiedFloatingCode(true);
+    toast.success(hasTuned ? "Copied tuned component code" : "Copied component code");
     if (floatingCopyTimerRef.current) clearTimeout(floatingCopyTimerRef.current);
     floatingCopyTimerRef.current = setTimeout(() => setCopiedFloatingCode(false), 2000);
   };
@@ -453,29 +665,30 @@ export function QuickPreviewModal({
     const baked = bakeSettingsIntoDemoCode(demoSourceForControls, controlOverrides);
     await copyText(baked);
     setCopiedFloatingCode(true);
+    toast.success("Copied default.tsx with controls");
     if (floatingCopyTimerRef.current) clearTimeout(floatingCopyTimerRef.current);
     floatingCopyTimerRef.current = setTimeout(() => setCopiedFloatingCode(false), 2000);
   };
 
   const { compiledHtml, compileError } = useMemo(() => {
-    if (!component) return { compiledHtml: "", compileError: null };
-    try {
-      const res = compileSandboxHtml(
-        component.files["component.tsx"] || "",
-        demoSourceForControls,
-        component.files["index.css"] || "",
-        component.dependencies || [],
-        previewThemeRef.current === "dark" ? "dark" : "light",
-        previewThemeRef.current
-      );
-      return { compiledHtml: res.html, compileError: res.error };
-    } catch (err) {
-      return {
-        compiledHtml: "",
-        compileError: err instanceof Error ? err.message : String(err),
-      };
+    if (!component || isWaitingForFiles) {
+      return { compiledHtml: "", compileError: null };
     }
-  }, [component, demoSourceForControls]);
+    const compCode = component.files?.["component.tsx"] || "";
+    const cssCode = component.files?.["index.css"] || "";
+    const deps = component.dependencies || [];
+    const theme = previewThemeRef.current;
+    const cacheKey = `${component.id}|${component.updatedAt || 0}|${theme}|${deps.join(",")}|${compCode.length}:${demoSourceForControls.length}:${cssCode.length}|${compCode}\0${demoSourceForControls}\0${cssCode}`;
+
+    return getCachedSandboxCompile(
+      cacheKey,
+      compCode,
+      demoSourceForControls,
+      cssCode,
+      deps,
+      theme
+    );
+  }, [component, demoSourceForControls, isWaitingForFiles]);
 
   useEffect(() => {
     if (!quickIframeRef.current?.contentWindow) return;
@@ -508,10 +721,34 @@ export function QuickPreviewModal({
 
   const isOpen = Boolean(quickPreviewComponentId && component);
 
+  // Defer mounting the below-the-fold Similar Components grid until the user scrolls near it,
+  // avoiding 16 concurrent IndexedDB cache lookups + image decodes during iframe boot.
+  useEffect(() => {
+    if (!isOpen || shouldRenderSimilarGrid || similarComponents.length === 0) return;
+    const target = similarSectionRef.current;
+    const root = scrollContainerRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") {
+      setShouldRenderSimilarGrid(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldRenderSimilarGrid(true);
+          observer.disconnect();
+        }
+      },
+      { root, rootMargin: "280px 0px" }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [isOpen, shouldRenderSimilarGrid, similarComponents.length, component?.id]);
+
   useEffect(() => {
     if (!isOpen) return;
     setIsIframeLoading(true);
     setPreviewHydrationStage("compiling");
+    if (isWaitingForFiles) return;
     const advanceTimer = setTimeout(() => {
       setPreviewHydrationStage((prev) =>
         prev === "compiling" ? "hydrating-deps" : prev
@@ -556,7 +793,7 @@ export function QuickPreviewModal({
       clearTimeout(advanceTimer);
       clearTimeout(timer);
     };
-  }, [isOpen, component?.id, reloadKey]);
+  }, [isOpen, component?.id, reloadKey, isWaitingForFiles]);
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
@@ -567,6 +804,32 @@ export function QuickPreviewModal({
   if (!isOpen || !component) {
     return null;
   }
+
+  const isSaved = Boolean(savedIds[component.id]);
+  const hasInteractiveControls =
+    parsedDemoControls.status === "active" && parsedDemoControls.controls.length > 0;
+  const prevPreviewSrc = getUsablePreviewSrc(prevComponent);
+  const nextPreviewSrc = getUsablePreviewSrc(nextComponent);
+
+  const handleToggleSave = () => {
+    const nextSaved = !isSaved;
+    setSavedIds((prev) => ({ ...prev, [component.id]: nextSaved }));
+    toast.success(nextSaved ? `Saved "${component.name}"` : `Removed "${component.name}" from saved`);
+  };
+
+  const handleToggleTheme = () => {
+    const nextTheme: PreviewTheme = previewTheme === "dark" ? "light" : "dark";
+    setPreviewTheme(nextTheme);
+    setStageThemeSelect(nextTheme);
+    if (hasNativeThemeControl) {
+      const nativeThemeCtrl = parsedDemoControls.controls.find(
+        (c) => c.key.toLowerCase() === "theme"
+      );
+      if (nativeThemeCtrl) {
+        handleQuickControlChange(nativeThemeCtrl.key, nextTheme);
+      }
+    }
+  };
 
   const renderFloatingControlRow = (ctrl: DemoControlDefinition) => {
     const currentValue =
@@ -922,680 +1185,83 @@ export function QuickPreviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-6xl h-[90vh] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-lg border border-border bg-background shadow-lg">
-        {/* 1. PINNED VIEWPORT TOP BAR: Top-Left Component Identity & Top-Right Action Icons */}
-        <DialogHeader className="studio-glass-header w-full px-4 py-4 pr-12 shrink-0 z-20 border-b border-border">
-          <div className="sr-only">
-            <Badge variant="eyebrow" className="rounded-md">
-              21ST QUICK PREVIEW
-            </Badge>
-            <DialogDescription>
-              {`Updated ${formatRelativeTime(component.updatedAt)}`}
-            </DialogDescription>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 w-full min-w-0">
-            {/* Top-Left Corner of Screen: Creator Avatar + Title + Type */}
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              <div className="size-6 rounded-md border border-border bg-card flex items-center justify-center text-[11px] font-semibold text-foreground shrink-0">
-                {component.name.charAt(0).toUpperCase()}
-              </div>
-              <DialogTitle className="font-sans font-semibold text-sm tracking-tight text-foreground truncate min-w-0">
-                {component.name}
-              </DialogTitle>
-              <Badge variant="secondary" className="rounded-md font-sans text-[11px] shrink-0">
-                {resolvedType}
-              </Badge>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="size-6 rounded-md shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted"
-                onClick={() => {
-                  useStudioStore
-                    .getState()
-                    .setEditComponentDialogOpen(true, component.id);
-                }}
-                title="Edit component details, type & tags"
-                aria-label="Edit component details"
-              >
-                <Pencil className="size-3" />
-              </Button>
-            </div>
-
-            {/* Top-Right Corner of Screen (aligned next to Dialog Close X at top-4 right-4): Utility Action Icons */}
-            <div className="flex items-center gap-1 shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-7 px-2.5 rounded-md border-border/80 bg-background/80 gap-1.5 font-sans text-xs"
-                onClick={handleOpenStudio}
-              >
-                <ExternalLink className="size-3.5" />
-                <span className="hidden sm:inline">Open in Studio</span>
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="size-7 rounded-md border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
-                onClick={handleCopyCli}
-                title="Copy npx shadcn CLI command"
-              >
-                {copiedCli ? (
-                  <Check className="size-3.5 text-emerald-500" />
-                ) : (
-                  <Link2 className="size-3.5" />
-                )}
-                <span className="sr-only">Copy CLI link</span>
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="size-7 rounded-md border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
-                onClick={() => {
-                  const nextTheme: PreviewTheme =
-                    previewTheme === "dark" ? "light" : "dark";
-                  setPreviewTheme(nextTheme);
-                  setStageThemeSelect(nextTheme);
-                  if (hasNativeThemeControl) {
-                    const nativeThemeCtrl = parsedDemoControls.controls.find(
-                      (c) => c.key.toLowerCase() === "theme"
-                    );
-                    if (nativeThemeCtrl) {
-                      handleQuickControlChange(nativeThemeCtrl.key, nextTheme);
-                    }
-                  }
-                }}
-                title={
-                  previewTheme === "dark"
-                    ? "Switch component preview to Light Mode"
-                    : "Switch component preview to Dark Mode"
-                }
-              >
-                {previewTheme === "dark" ? (
-                  <Sun className="size-3.5 text-amber-500" />
-                ) : (
-                  <Moon className="size-3.5 text-sky-400" />
-                )}
-                <span className="sr-only">
-                  {previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
-                </span>
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="size-7 rounded-md border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
-                onClick={() => {
-                  setReloadKey((k) => k + 1);
-                  setIsIframeLoading(true);
-                }}
-                title="Reset Preview"
-              >
-                <RotateCcw className="size-3.5" />
-                <span className="sr-only">Reset Preview</span>
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="size-7 rounded-md border border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
-                onClick={() => setIsSaved((v) => !v)}
-                title={isSaved ? "Saved" : "Save component"}
-              >
-                <Bookmark
-                  className={cn(
-                    "size-3.5",
-                    isSaved && "fill-current text-foreground"
-                  )}
-                />
-                <span className="sr-only">Bookmark</span>
-              </Button>
-            </div>
-          </div>
-
-          {resolvedTags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 mt-2 pl-8">
-              {resolvedTags.slice(0, MAX_TAGS_PER_COMPONENT).map((tag) =>
-                onSelectTag ? (
-                  <Button
-                    key={tag}
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onSelectTag(tag)}
-                    aria-label={`Filter by tag ${tag}`}
-                    className="h-auto p-0 rounded-md hover:bg-transparent"
-                  >
-                    <Badge
-                      variant="outline"
-                      className="rounded-md font-sans text-[10px] px-1.5 py-0 h-5 text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
-                    >
-                      {tag}
-                    </Badge>
-                  </Button>
-                ) : (
-                  <Badge
-                    key={tag}
-                    variant="outline"
-                    className="rounded-md font-sans text-[10px] px-1.5 py-0 h-5 text-muted-foreground"
-                  >
-                    {tag}
-                  </Badge>
-                )
-              )}
-            </div>
-          )}
-        </DialogHeader>
-
-        {/* SCROLLABLE VIEWPORT BODY: First Screen (Preview Stage + Bottom Bar) + Below-the-Fold 4-Column Similar Components Grid */}
-        <div
-          ref={scrollContainerRef}
-          className="flex-1 w-full overflow-y-auto overflow-x-hidden flex flex-col"
+      <DialogContent
+        hideCloseButton
+        overlayClassName="bg-background/90 data-[state=open]:duration-150 data-[state=closed]:duration-100"
+        className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:duration-150 data-[state=closed]:duration-100"
+      >
+        <Tabs
+          value={activeTab}
+          onValueChange={(val) =>
+            setActiveTab(val as "preview" | "code" | "history")
+          }
+          className="flex-1 min-h-0 flex flex-col w-full"
         >
-          {/* FIRST FOLD: Standalone Center Preview Stage + Bottom Floating Action Bar */}
-          <Tabs
-            value={activeTab}
-            onValueChange={(val) =>
-              setActiveTab(val as "preview" | "code" | "history")
-            }
-            className="min-h-[calc(100vh-3.75rem)] shrink-0 flex flex-col items-center justify-between w-full px-4 sm:px-10 md:px-16 pb-4 pt-2 gap-3"
+          {/* Single Scrollable Full-Viewport Lightbox Container */}
+          <div
+            ref={scrollContainerRef}
+            onScroll={(e) => {
+              const nextScrolled = e.currentTarget.scrollTop > 12;
+              setIsHeaderScrolled((prev) =>
+                prev === nextScrolled ? prev : nextScrolled
+              );
+            }}
+            className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden relative overscroll-contain"
           >
-            {/* Standalone Center Stage Card + Side-by-Side Controls */}
-            <div className="w-full max-w-5xl flex-1 min-h-[420px] max-h-[660px] flex flex-col justify-center mx-auto my-auto">
-              {/* PREVIEW STAGE */}
-              <TabsContent
-                value="preview"
-                className="w-full h-full flex flex-col gap-2 m-0"
-              >
-                {compileError && (
-                  <div
-                    role="alert"
-                    className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive font-sans flex items-center justify-between gap-2 shrink-0"
-                  >
-                    <span>Preview compilation error: {compileError}</span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="rounded-md gap-1.5 font-sans h-8 text-xs shrink-0"
-                      onClick={() => {
-                        setReloadKey((k) => k + 1);
-                        setIsIframeLoading(true);
-                      }}
-                    >
-                      <RotateCcw className="size-3.5" />
-                      <span>Retry Preview</span>
-                    </Button>
-                  </div>
-                )}
+            {/* 1. STICKY TOP BAR (Matches StudioHeader h-12 & shadcn token rhythm; opaque surface avoids GPU blur over iframe) */}
+            <DialogHeader
+              className={cn(
+                "sticky top-0 z-40 h-12 w-full px-3 sm:px-4 pr-3 sm:pr-4 flex flex-row items-center justify-between gap-3 shrink-0 transition-[background-color,border-color] duration-150",
+                isHeaderScrolled
+                  ? "bg-background/98 border-b border-border"
+                  : "bg-background border-b border-transparent"
+              )}
+            >
+              <div className="sr-only">
+                <Badge variant="eyebrow" className="rounded-sm">
+                  21ST QUICK PREVIEW
+                </Badge>
+                <DialogDescription>
+                  {`Updated ${formatRelativeTime(component.updatedAt)}`}
+                </DialogDescription>
+              </div>
 
-                <div className="w-full flex-1 min-h-[420px] flex flex-col lg:flex-row items-stretch gap-3 overflow-hidden">
-                  {/* Left: Standalone Preview Stage Box (Never covered by Controls) */}
-                  <div
-                    className={cn(
-                      "relative flex-1 min-w-0 h-full min-h-[380px] rounded-lg border border-border shadow-sm overflow-hidden transition-colors duration-200 bg-background"
-                    )}
-                  >
-                    {isIframeLoading && !compileError && (
-                      <div
-                        role="status"
-                        aria-live="polite"
-                        aria-busy="true"
-                        className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/90 gap-3 font-sans select-none pointer-events-none p-6"
-                      >
-                        <div className="w-full max-w-sm rounded-lg border border-border bg-card p-4 shadow-sm flex flex-col gap-3">
-                          <div className="flex items-center justify-between gap-2">
-                            <Badge variant="eyebrow" className="rounded-sm">
-                              SANDBOX HYDRATION
-                            </Badge>
-                            <span className="font-sans text-[11px] text-muted-foreground tabular-nums">
-                              {previewHydrationStage === "compiling"
-                                ? "35%"
-                                : previewHydrationStage === "hydrating-deps"
-                                ? "68%"
-                                : "92%"}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2.5">
-                            <Loader2 className="size-4 animate-spin text-primary shrink-0" />
-                            <span className="font-sans text-xs font-medium text-foreground">
-                              {previewHydrationStage === "compiling"
-                                ? "Initializing sandbox environment..."
-                                : previewHydrationStage === "hydrating-deps"
-                                ? "Hydrating sandbox ESM dependencies..."
-                                : "Rendering live component preview..."}
-                            </span>
-                          </div>
-                          <div
-                            aria-hidden="true"
-                            className="grid grid-cols-3 gap-1 h-1 w-full"
-                          >
-                            <div className="h-full bg-primary animate-shimmer" />
-                            <div
-                              className={
-                                previewHydrationStage === "compiling"
-                                  ? "h-full bg-muted"
-                                  : "h-full bg-primary animate-shimmer"
-                              }
-                            />
-                            <div
-                              className={
-                                previewHydrationStage === "mounting"
-                                  ? "h-full bg-primary animate-shimmer"
-                                  : "h-full bg-muted"
-                              }
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <iframe
-                      ref={quickIframeRef}
-                      key={`${component.id}-${reloadKey}`}
-                      title={`${component.name} Preview`}
-                      srcDoc={compiledHtml}
-                      sandbox="allow-scripts allow-modals allow-popups"
-                      className="w-full h-full border-0"
-                    />
-
-                    {/* Collapsed Controls Trigger (Top-Right inside Preview Stage when Controls panel is closed) */}
-                    {!showControls && (
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setShowControls(true)}
-                        aria-label="Open controls"
-                        title="Show Controls"
-                        className="absolute top-3 right-3 z-20 size-9 rounded-md border-border bg-card/95 text-muted-foreground hover:bg-muted hover:text-foreground backdrop-blur-xs shadow-vercel-floating"
-                      >
-                        <SlidersHorizontal className="size-4" />
-                      </Button>
-                    )}
-                  </div>
-
-                  {/* Right: Separate Side-by-Side Controls Container (Does not overlap or hide the preview) */}
-                  {showControls && (
-                    <aside
-                      aria-label="Component Controls"
-                      className="w-full lg:w-72 shrink-0 h-full rounded-md border border-border bg-card shadow-sm flex flex-col overflow-hidden select-none"
-                    >
-                      <div className="studio-toolbar-surface flex h-10 shrink-0 items-center justify-between border-b border-border px-3.5">
-                        <span className="text-xs font-semibold tracking-tight text-foreground">
-                          Controls
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => setShowControls(false)}
-                          aria-label="Collapse controls"
-                          title="Collapse controls"
-                          className="size-7 rounded-md text-muted-foreground hover:text-foreground"
-                        >
-                          <ChevronsRight className="size-4" />
-                        </Button>
-                      </div>
-
-                      <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
-                        {parsedDemoControls.controls.map((ctrl) =>
-                          renderFloatingControlRow(ctrl)
-                        )}
-
-                        {!hasNativeThemeControl && (
-                          <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/35 px-3 py-1.5 transition-colors hover:bg-muted/55">
-                            <span className="text-xs font-medium text-foreground truncate">
-                              Theme
-                            </span>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-6 px-2 rounded-md text-xs font-semibold text-foreground hover:bg-muted gap-1"
-                                >
-                                  <span>{formatOptionLabel(stageThemeSelect)}</span>
-                                  <ChevronDown className="size-3.5 text-muted-foreground" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="end"
-                                className="w-36 rounded-md border-border bg-popover text-popover-foreground font-sans"
-                              >
-                                {(["auto", "dark", "light"] as const).map((opt) => (
-                                  <DropdownMenuItem
-                                    key={opt}
-                                    onClick={() => {
-                                      setStageThemeSelect(opt);
-                                      setPreviewTheme(opt === "light" ? "light" : "dark");
-                                    }}
-                                    className="flex items-center justify-between rounded-md text-xs cursor-pointer"
-                                  >
-                                    <span>{formatOptionLabel(opt)}</span>
-                                    {stageThemeSelect === opt && (
-                                      <Check className="size-3.5 text-primary" />
-                                    )}
-                                  </DropdownMenuItem>
-                                ))}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-2.5 pt-2 border-t border-border bg-muted/20 mt-auto shrink-0">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={handleQuickResetAll}
-                          className="w-full h-8 rounded-md text-muted-foreground hover:text-foreground text-xs font-medium gap-1.5"
-                        >
-                          <RotateCcw className="size-3.5" />
-                          <span>Reset all</span>
-                        </Button>
-                      </div>
-                    </aside>
-                  )}
+              {/* Top-Left: Subtle Monogram + Component Title + Type Badge */}
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <div className="size-7 rounded-md border border-border bg-card text-foreground flex items-center justify-center text-[11px] font-semibold tracking-tight shrink-0 select-none">
+                  {getComponentMonogram(component.name)}
                 </div>
-              </TabsContent>
-
-              {/* CODE STAGE */}
-              <TabsContent
-                value="code"
-                className="w-full h-full flex flex-col gap-3 m-0 rounded-md border border-border bg-card p-5 shadow-sm overflow-hidden"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
-                  <Tabs
-                    value={selectedCodeFile}
-                    onValueChange={(val) =>
-                      setSelectedCodeFile(val as StudioFileName)
-                    }
-                    className="w-auto"
-                  >
-                    <TabsList className="font-sans h-8 rounded-md border border-border bg-muted/50 p-0.5">
-                      <TabsTrigger
-                        value="component.tsx"
-                        className="rounded-md font-sans text-xs"
-                      >
-                        component.tsx
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value="default.tsx"
-                        className="rounded-md font-sans text-xs"
-                      >
-                        default.tsx
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value="index.css"
-                        className="rounded-md font-sans text-xs"
-                      >
-                        index.css
-                      </TabsTrigger>
-                    </TabsList>
-                  </Tabs>
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="rounded-md gap-1.5 font-sans text-xs h-8"
-                    onClick={handleCopyCode}
-                  >
-                    {copiedCode ? (
-                      <Check className="size-3.5 text-emerald-500" />
-                    ) : (
-                      <Copy className="size-3.5" />
-                    )}
-                    <span>{copiedCode ? "Copied" : "Copy Code"}</span>
-                  </Button>
-                </div>
-
-                <div className="flex items-center justify-between bg-muted/60 px-3 py-2 rounded-md font-mono text-xs border border-border shrink-0">
-                  <span className="truncate select-all">{`npx shadcn@latest add ${cliSlug}`}</span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7 rounded-md shrink-0 text-muted-foreground hover:text-foreground"
-                    aria-label="Copy CLI command"
-                    onClick={handleCopyCli}
-                  >
-                    {copiedCli ? (
-                      <Check className="size-3.5 text-emerald-500" />
-                    ) : (
-                      <Copy className="size-3.5" />
-                    )}
-                  </Button>
-                  <span className="sr-only" role="status" aria-live="polite">
-                    {copiedCode
-                      ? `${selectedCodeFile} copied to clipboard`
-                      : copiedCli
-                      ? "CLI command copied to clipboard"
-                      : ""}
-                  </span>
-                </div>
-
-                <div className="relative flex-1 min-h-0 rounded-md border border-border bg-muted/30 overflow-hidden">
-                  <div className="h-full max-h-[420px] overflow-auto p-4">
-                    <pre className="font-mono text-xs leading-relaxed">
-                      <code>
-                        {codeLines.map((line: string, idx: number) => (
-                          <div key={idx} className="flex">
-                            <span className="w-8 shrink-0 select-none pr-3 text-right text-muted-foreground/40 text-[11px] font-mono">
-                              {idx + 1}
-                            </span>
-                            <span className="font-mono whitespace-pre text-foreground flex-1">
-                              {line || " "}
-                            </span>
-                          </div>
-                        ))}
-                      </code>
-                    </pre>
-                  </div>
-                </div>
-              </TabsContent>
-
-              {/* HISTORY STAGE */}
-              <TabsContent
-                value="history"
-                className="w-full h-full flex flex-col gap-3 m-0 rounded-md border border-border bg-card p-5 shadow-sm overflow-y-auto"
-              >
-                {componentVariants.length === 0 ? (
-                  <div className="flex flex-1 flex-col items-center justify-center p-8 text-center border border-dashed border-border rounded-md bg-muted/20">
-                    <History className="size-8 text-muted-foreground/60 mb-2" />
-                    <h4 className="font-sans font-medium text-sm text-foreground">
-                      No History Recorded
-                    </h4>
-                    <p className="font-sans text-xs text-muted-foreground mt-1 max-w-sm">
-                      No checkpoints or variants have been saved for this component yet. Open it in
-                      Studio to save version snapshots.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-border text-xs text-muted-foreground font-sans">
-                      <span>
-                        {`${componentVariants.length} ${componentVariants.length === 1 ? "Variant" : "Variants"} • ${totalCheckpoints} ${totalCheckpoints === 1 ? "Checkpoint" : "Checkpoints"} saved`}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-3">
-                      {componentVariants.map((variant, idx) => {
-                        const isActive = activeVariantByTemplate?.[component.id]
-                          ? variant.id === activeVariantByTemplate[component.id]
-                          : idx === 0;
-                        return (
-                          <div
-                            key={variant.id}
-                            className="rounded-md border border-border bg-background p-4 flex flex-col gap-3"
-                          >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <h4 className="font-sans font-semibold text-sm text-foreground">
-                                  {variant.name}
-                                </h4>
-                                {isActive && (
-                                  <Badge variant="secondary" className="rounded-md font-sans text-[10px]">
-                                    Active
-                                  </Badge>
-                                )}
-                              </div>
-                              <Badge variant="outline" className="rounded-md font-sans text-xs">
-                                {`${variant.checkpoints?.length || 0} ${variant.checkpoints?.length === 1 ? "checkpoint" : "checkpoints"}`}
-                              </Badge>
-                            </div>
-                            <span className="font-sans text-xs text-muted-foreground">
-                              {`Created ${formatDate(variant.createdAt)}`}
-                            </span>
-                            {variant.checkpoints && variant.checkpoints.length > 0 && (
-                              <div className="flex flex-col gap-2 mt-1 border-t border-border/50 pt-3">
-                                <div className="text-[11px] font-sans font-medium uppercase tracking-wider text-muted-foreground">
-                                  Checkpoints
-                                </div>
-                                <div className="flex flex-col gap-2">
-                                  {variant.checkpoints.map((cp) => (
-                                    <div
-                                      key={cp.id}
-                                      className="flex flex-col sm:flex-row sm:items-center justify-between rounded-md bg-muted/40 px-3 py-2 text-xs gap-1 border border-border/60"
-                                    >
-                                      <div className="flex items-center gap-2">
-                                        <span className="font-sans font-medium text-foreground">
-                                          {cp.name}
-                                        </span>
-                                        {cp.description && (
-                                          <span className="font-sans text-muted-foreground text-[11px] truncate max-w-xs">
-                                            {`— ${cp.description}`}
-                                          </span>
-                                        )}
-                                      </div>
-                                      <span className="font-sans text-muted-foreground text-[11px]">
-                                        {formatDate(cp.createdAt || cp.timestamp)}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </TabsContent>
-            </div>
-
-            {/* Bottom Floating Action Bar (Remix · Save · Copy code | v · Preview/Code/History · See similar v) */}
-            <div className="w-full max-w-5xl flex flex-col items-center gap-2.5 shrink-0">
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleOpenStudio}
-                  className="h-8 px-3 rounded-md border border-transparent hover:border-border bg-background/60 hover:bg-card gap-1.5 text-xs font-medium"
+                <DialogTitle className="font-sans font-semibold text-sm tracking-tight text-foreground truncate min-w-0">
+                  {component.name}
+                </DialogTitle>
+                <Badge
+                  variant="secondary"
+                  className="hidden sm:inline-flex rounded-md font-sans text-[10px] h-5 px-1.5 shrink-0"
                 >
-                  <Sparkles className="size-3.5" />
-                  <span>Remix</span>
-                </Button>
+                  {resolvedType}
+                </Badge>
+              </div>
 
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setIsSaved((v) => !v)}
-                  className="h-8 px-3 rounded-md border border-transparent hover:border-border bg-background/60 hover:bg-card gap-1.5 text-xs font-medium"
-                >
-                  <Bookmark
-                    className={cn(
-                      "size-3.5",
-                      isSaved && "fill-current text-foreground"
-                    )}
-                  />
-                  <span>{isSaved ? "Saved" : "Save"}</span>
-                </Button>
-
-                {/* Split Primary "Copy code | v" Button */}
-                <div className="inline-flex items-center rounded-md border border-border overflow-hidden shadow-lg">
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={handleFloatingCopyPrimary}
-                    className="h-8 pl-3.5 pr-3 rounded-md text-xs font-medium gap-1.5 border-0"
-                  >
-                    {copiedFloatingCode ? (
-                      <Check className="size-3.5" />
-                    ) : (
-                      <Copy className="size-3.5" />
-                    )}
-                    <span>{copiedFloatingCode ? "Copied" : "Copy code"}</span>
-                  </Button>
-
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="default"
-                        size="sm"
-                        aria-label="More copy options"
-                        className="h-8 px-2 rounded-md border-l border-primary-foreground/20"
-                      >
-                        <ChevronDown className="size-3.5" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="end"
-                      className="w-56 rounded-md border-border bg-popover text-popover-foreground font-sans"
-                    >
-                      <DropdownMenuItem
-                        onClick={async () => {
-                          await copyText(resolveComponentFile("component.tsx"));
-                          setCopiedFloatingCode(true);
-                        }}
-                        className="rounded-md text-xs cursor-pointer gap-2"
-                      >
-                        <Copy className="size-3.5 text-muted-foreground" />
-                        <span>Copy component.tsx</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={handleCopyBakedDemo}
-                        className="rounded-md text-xs cursor-pointer gap-2"
-                      >
-                        <SlidersHorizontal className="size-3.5 text-muted-foreground" />
-                        <span>Copy default.tsx (baked controls)</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={handleCopyCli}
-                        className="rounded-md text-xs cursor-pointer gap-2"
-                      >
-                        <Link2 className="size-3.5 text-muted-foreground" />
-                        <span>Copy npx shadcn CLI</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onClick={() => setActiveTab("code")}
-                        className="rounded-md text-xs cursor-pointer gap-2"
-                      >
-                        <Code2 className="size-3.5 text-muted-foreground" />
-                        <span>Inspect source files</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-
-                {/* Preview / Code / History Switcher */}
-                <TabsList className="font-sans h-8 w-fit rounded-md border border-border bg-card/90 p-0.5">
+              {/* Top-Center: Official shadcn TabsList Switcher */}
+              <div className="hidden md:flex items-center justify-center shrink-0">
+                <TabsList className="h-8 rounded-md border border-border bg-muted/60 p-0.5">
                   <TabsTrigger
                     value="preview"
-                    className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
+                    className="h-7 px-2.5 text-xs gap-1.5"
                   >
                     <Eye className="size-3.5" />
                     <span>Preview</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="code"
-                    className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
+                    className="h-7 px-2.5 text-xs gap-1.5"
                   >
                     <Code2 className="size-3.5" />
                     <span>Code</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="history"
-                    className="rounded-md gap-1.5 font-sans text-xs h-7 px-2.5"
+                    className="h-7 px-2.5 text-xs gap-1.5"
                   >
                     <History className="size-3.5" />
                     <span>History</span>
@@ -1603,56 +1269,835 @@ export function QuickPreviewModal({
                 </TabsList>
               </div>
 
-              {/* "See similar v" Button — Smooth-scrolls down to the 4-Column Connected ComponentCard Grid below */}
-              {similarComponents.length > 0 && (
+              {/* Top-Right: Official Studio Icon Strip with Separator */}
+              <div className="flex items-center justify-end gap-1 shrink-0 flex-1">
                 <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleScrollToSimilar}
-                  className="h-7 px-3.5 rounded-md border-border bg-card/90 text-xs font-medium gap-1.5"
+                  variant="ghost"
+                  size="icon"
+                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  onClick={handleOpenStudio}
+                  title="Open in Studio"
+                  aria-label="Open in Studio"
                 >
-                  <span>See similar</span>
-                  <ChevronDown className="size-3.5 text-muted-foreground" />
+                  <ExternalLink className="size-3.5" />
+                  <span className="sr-only">Open in Studio</span>
                 </Button>
-              )}
-            </div>
-          </Tabs>
 
-          {/* SECOND FOLD (BELOW THE PREVIEW): 21st.dev Connected 4-Column Visual Component Cards Grid */}
-          {similarComponents.length > 0 && (
-            <section
-              ref={similarSectionRef}
-              aria-label="Similar components"
-              className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 pt-6 pb-16 shrink-0"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {similarComponents.map((sim, idx) => {
-                    const variants = variantsByTemplate?.[sim.id] || [];
-                    const variantsCount = variants.length || 1;
-                    const checkpointsCount = variants.reduce(
-                      (acc, v) => acc + (v.checkpoints?.length || 0),
-                      0
-                    );
-                    const isRecent = (recentComponentIds || []).includes(sim.id);
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  onClick={handleCopyCli}
+                  title="Copy npx shadcn CLI command"
+                  aria-label="Copy CLI link"
+                >
+                  {copiedCli ? (
+                    <Check className="size-3.5 text-emerald-500" />
+                  ) : (
+                    <Link2 className="size-3.5" />
+                  )}
+                  <span className="sr-only">Copy CLI link</span>
+                </Button>
 
-                    return (
-                      <ComponentCard
-                        key={sim.id}
-                        component={sim}
-                        variantsCount={variantsCount}
-                        checkpointsCount={checkpointsCount}
-                        isRecent={isRecent}
-                        priority={idx < 4}
-                        onTagClick={onSelectTag}
-                        onPreview={handleSelectSimilarComponent}
-                        onOpenStudio={handleOpenSimilarInStudio}
-                      />
-                    );
-                  })}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  onClick={handleToggleTheme}
+                  title={
+                    previewTheme === "dark"
+                      ? "Switch component preview to Light Mode"
+                      : "Switch component preview to Dark Mode"
+                  }
+                  aria-label={previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
+                >
+                  {previewTheme === "dark" ? (
+                    <Sun className="size-3.5" />
+                  ) : (
+                    <Moon className="size-3.5" />
+                  )}
+                  <span className="sr-only">
+                    {previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
+                  </span>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  onClick={() => {
+                    setReloadKey((k) => k + 1);
+                    setIsIframeLoading(true);
+                  }}
+                  title="Reset Preview"
+                  aria-label="Reset Preview"
+                >
+                  <RotateCcw className="size-3.5" />
+                  <span className="sr-only">Reset Preview</span>
+                </Button>
+
+                {activeTab === "preview" && (
+                  <Button
+                    variant={showControls ? "secondary" : "ghost"}
+                    size="icon"
+                    className={cn(
+                      "studio-icon-btn relative size-8 rounded-md",
+                      showControls
+                        ? "border border-border text-foreground"
+                        : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                    )}
+                    onClick={() => setShowControls((v) => !v)}
+                    title={showControls ? "Hide Controls" : "Show Controls"}
+                    aria-label={showControls ? "Hide Controls" : "Show Controls"}
+                    aria-pressed={showControls}
+                  >
+                    <SlidersHorizontal className="size-3.5" />
+                    {hasInteractiveControls && !showControls && (
+                      <Badge
+                        variant="secondary"
+                        className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-sm px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
+                      >
+                        {parsedDemoControls.controls.length}
+                      </Badge>
+                    )}
+                  </Button>
+                )}
+
+                <Separator orientation="vertical" className="h-4 mx-0.5" />
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      title="More options"
+                      aria-label="More options"
+                    >
+                      <MoreVertical className="size-3.5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-52 rounded-md border-border bg-popover text-popover-foreground font-sans"
+                  >
+                    <DropdownMenuItem
+                      onClick={() => {
+                        useStudioStore
+                          .getState()
+                          .setEditComponentDialogOpen(true, component.id);
+                      }}
+                      className="rounded-md text-xs cursor-pointer gap-2"
+                    >
+                      <Pencil className="size-3.5 text-muted-foreground" />
+                      <span>Edit component details</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={handleOpenStudio}
+                      className="rounded-md text-xs cursor-pointer gap-2"
+                    >
+                      <ExternalLink className="size-3.5 text-muted-foreground" />
+                      <span>Open in Studio</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => setActiveTab("preview")}
+                      className="rounded-md text-xs cursor-pointer gap-2"
+                    >
+                      <Eye className="size-3.5 text-muted-foreground" />
+                      <span>Preview</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setActiveTab("code")}
+                      className="rounded-md text-xs cursor-pointer gap-2"
+                    >
+                      <Code2 className="size-3.5 text-muted-foreground" />
+                      <span>Inspect source code</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setActiveTab("history")}
+                      className="rounded-md text-xs cursor-pointer gap-2"
+                    >
+                      <History className="size-3.5 text-muted-foreground" />
+                      <span>Version history</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <DialogClose asChild>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    title="Close"
+                    aria-label="Close preview"
+                  >
+                    <X className="size-3.5" />
+                  </Button>
+                </DialogClose>
               </div>
-            </section>
-          )}
-        </div>
+            </DialogHeader>
+
+            {/* 2. FIRST FOLD: Centered Hero Preview Stage + Flanking Carousel Peeks + Bottom Action Bar */}
+            <div className="min-h-[calc(100dvh-3rem)] w-full flex flex-col items-center justify-between pt-1 pb-3.5 relative">
+              {/* Center Stage Row with Flanking Carousel Navigation & Adjacent Peeking Cards */}
+              <div className="relative w-full flex-1 min-h-0 flex items-center justify-center px-3 sm:px-5 lg:px-14 xl:px-20 2xl:px-24 py-1">
+                {/* Left Peeking Adjacent Component Card (lg+ screens, matching ComponentCard rounded-xl inset framing) */}
+                {prevComponent && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => handleNavigateComponent(prevComponent.id)}
+                    aria-label={`Preview previous component: ${prevComponent.name}`}
+                    title={`Previous: ${prevComponent.name}`}
+                    className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
+                  >
+                    <div className="w-full h-full rounded-r-lg border border-l-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
+                      {prevPreviewSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={prevPreviewSrc}
+                          alt={prevComponent.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover object-right pointer-events-none select-none"
+                        />
+                      ) : (
+                        <span className="text-[11px] font-medium text-muted-foreground truncate px-1">
+                          {getComponentMonogram(prevComponent.name)}
+                        </span>
+                      )}
+                    </div>
+                  </Button>
+                )}
+
+                {/* Left Carousel Chevron */}
+                <div className="hidden md:flex items-center justify-center w-8 lg:w-10 shrink-0 mr-1.5 lg:mr-2.5">
+                  {prevComponent && (
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => handleNavigateComponent(prevComponent.id)}
+                      aria-label={`Previous component: ${prevComponent.name}`}
+                      title={`Previous: ${prevComponent.name}`}
+                      className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
+                    >
+                      <ChevronLeft className="size-4" />
+                    </Button>
+                  )}
+                </div>
+
+                {/* Dominant Center Stage Frame (Expansive viewport-adaptive footprint matching ComponentCard rounded-xl) */}
+                <div className="w-full max-w-[1280px] h-[clamp(460px,calc(100dvh-9.75rem),860px)] flex flex-col min-w-0 [contain:layout_style]">
+                  {/* PREVIEW STAGE (forceMount keeps live iframe warm when toggling Preview <-> Code <-> History) */}
+                  <TabsContent
+                    value="preview"
+                    forceMount
+                    className="w-full h-full flex flex-col gap-2 m-0 min-h-0 data-[state=inactive]:hidden"
+                  >
+                    {compileError && (
+                      <div
+                        role="alert"
+                        className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive font-sans flex items-center justify-between gap-2 shrink-0"
+                      >
+                        <span className="truncate">
+                          Preview compilation error: {compileError}
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="rounded-md gap-1.5 font-sans h-7 text-xs shrink-0"
+                          onClick={() => {
+                            setReloadKey((k) => k + 1);
+                            setIsIframeLoading(true);
+                          }}
+                        >
+                          <RotateCcw className="size-3.5" />
+                          <span>Retry Preview</span>
+                        </Button>
+                      </div>
+                    )}
+
+                    <div className="w-full flex-1 min-h-0 flex flex-col lg:flex-row items-stretch rounded-xl border border-border bg-card overflow-hidden">
+                      {/* Live Interactive Sandbox Iframe */}
+                      <div className="relative flex-1 min-w-0 h-full overflow-hidden bg-background">
+                        {isIframeLoading && !compileError && (
+                          <div
+                            role="status"
+                            aria-live="polite"
+                            aria-busy="true"
+                            className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/90 gap-3 font-sans select-none pointer-events-none p-6"
+                          >
+                            <div className="w-full max-w-sm rounded-lg border border-border bg-card p-4 shadow-sm flex flex-col gap-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <Badge variant="eyebrow" className="rounded-sm">
+                                  SANDBOX HYDRATION
+                                </Badge>
+                                <span className="font-sans text-[11px] text-muted-foreground tabular-nums">
+                                  {previewHydrationStage === "compiling"
+                                    ? "35%"
+                                    : previewHydrationStage === "hydrating-deps"
+                                    ? "68%"
+                                    : "92%"}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2.5">
+                                <Loader2 className="size-4 animate-spin text-primary shrink-0" />
+                                <span className="font-sans text-xs font-medium text-foreground">
+                                  {previewHydrationStage === "compiling"
+                                    ? "Initializing sandbox environment..."
+                                    : previewHydrationStage === "hydrating-deps"
+                                    ? "Hydrating sandbox ESM dependencies..."
+                                    : "Rendering live component preview..."}
+                                </span>
+                              </div>
+                              <div
+                                aria-hidden="true"
+                                className="grid grid-cols-3 gap-1 h-1 w-full"
+                              >
+                                <div className="h-full bg-primary animate-shimmer" />
+                                <div
+                                  className={
+                                    previewHydrationStage === "compiling"
+                                      ? "h-full bg-muted"
+                                      : "h-full bg-primary animate-shimmer"
+                                  }
+                                />
+                                <div
+                                  className={
+                                    previewHydrationStage === "mounting"
+                                      ? "h-full bg-primary animate-shimmer"
+                                      : "h-full bg-muted"
+                                  }
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {hasVisitedPreview && !isWaitingForFiles && (
+                          <iframe
+                            ref={quickIframeRef}
+                            key={`${component.id}-${reloadKey}`}
+                            title={`${component.name} Preview`}
+                            srcDoc={compiledHtml}
+                            sandbox="allow-scripts allow-modals allow-popups"
+                            className="w-full h-full border-0"
+                          />
+                        )}
+                      </div>
+
+                      {/* Optional Side-by-Side Controls Drawer inside the Stage Frame */}
+                      {showControls && (
+                        <aside
+                          aria-label="Component Controls"
+                          className="w-full lg:w-72 shrink-0 h-56 lg:h-full border-t lg:border-t-0 lg:border-l border-border bg-card flex flex-col overflow-hidden select-none"
+                        >
+                          <div className="studio-toolbar-surface flex h-10 shrink-0 items-center justify-between border-b border-border px-3.5">
+                            <span className="text-xs font-semibold tracking-tight text-foreground">
+                              Controls
+                            </span>
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              onClick={() => setShowControls(false)}
+                              aria-label="Collapse controls"
+                              title="Collapse controls"
+                              className="size-7 rounded-md text-muted-foreground hover:text-foreground"
+                            >
+                              <ChevronsRight className="size-4" />
+                            </Button>
+                          </div>
+
+                          <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
+                            {parsedDemoControls.controls.map((ctrl) =>
+                              renderFloatingControlRow(ctrl)
+                            )}
+
+                            {!hasNativeThemeControl && (
+                              <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/35 px-3 py-1.5 transition-colors hover:bg-muted/55">
+                                <span className="text-xs font-medium text-foreground truncate">
+                                  Theme
+                                </span>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      className="h-6 px-2 rounded-md text-xs font-semibold text-foreground hover:bg-muted gap-1"
+                                    >
+                                      <span>{formatOptionLabel(stageThemeSelect)}</span>
+                                      <ChevronDown className="size-3.5 text-muted-foreground" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent
+                                    align="end"
+                                    className="w-36 rounded-md border-border bg-popover text-popover-foreground font-sans"
+                                  >
+                                    {(["auto", "dark", "light"] as const).map((opt) => (
+                                      <DropdownMenuItem
+                                        key={opt}
+                                        onClick={() => {
+                                          setStageThemeSelect(opt);
+                                          setPreviewTheme(opt === "light" ? "light" : "dark");
+                                        }}
+                                        className="flex items-center justify-between rounded-md text-xs cursor-pointer"
+                                      >
+                                        <span>{formatOptionLabel(opt)}</span>
+                                        {stageThemeSelect === opt && (
+                                          <Check className="size-3.5 text-primary" />
+                                        )}
+                                      </DropdownMenuItem>
+                                    ))}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="p-2.5 pt-2 border-t border-border bg-muted/20 mt-auto shrink-0">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={handleQuickResetAll}
+                              className="w-full h-8 rounded-md text-muted-foreground hover:text-foreground text-xs font-medium gap-1.5"
+                            >
+                              <RotateCcw className="size-3.5" />
+                              <span>Reset all</span>
+                            </Button>
+                          </div>
+                        </aside>
+                      )}
+                    </div>
+                  </TabsContent>
+
+                  {/* CODE STAGE (Identical Centered Stage Frame) */}
+                  <TabsContent
+                    value="code"
+                    className="w-full h-full flex flex-col gap-3 m-0 rounded-xl border border-border bg-card p-4 sm:p-5 overflow-hidden"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                      <Tabs
+                        value={selectedCodeFile}
+                        onValueChange={(val) =>
+                          setSelectedCodeFile(val as StudioFileName)
+                        }
+                        className="w-auto"
+                      >
+                        <TabsList className="font-sans h-8 rounded-md border border-border bg-muted/50 p-0.5">
+                          <TabsTrigger
+                            value="component.tsx"
+                            className="rounded-md font-sans text-xs"
+                          >
+                            component.tsx
+                          </TabsTrigger>
+                          <TabsTrigger
+                            value="default.tsx"
+                            className="rounded-md font-sans text-xs"
+                          >
+                            default.tsx
+                          </TabsTrigger>
+                          <TabsTrigger
+                            value="index.css"
+                            className="rounded-md font-sans text-xs"
+                          >
+                            index.css
+                          </TabsTrigger>
+                        </TabsList>
+                      </Tabs>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="rounded-md gap-1.5 font-sans text-xs h-8"
+                        onClick={handleCopyCode}
+                      >
+                        {copiedCode ? (
+                          <Check className="size-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="size-3.5" />
+                        )}
+                        <span>{copiedCode ? "Copied" : "Copy Code"}</span>
+                      </Button>
+                    </div>
+
+                    <div className="flex items-center justify-between bg-muted/60 px-3 py-2 rounded-md font-mono text-xs border border-border shrink-0">
+                      <span className="truncate select-all">{`npx shadcn@latest add ${cliSlug}`}</span>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 rounded-md shrink-0 text-muted-foreground hover:text-foreground"
+                        aria-label="Copy CLI command"
+                        onClick={handleCopyCli}
+                      >
+                        {copiedCli ? (
+                          <Check className="size-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="size-3.5" />
+                        )}
+                      </Button>
+                      <span className="sr-only" role="status" aria-live="polite">
+                        {copiedCode
+                          ? `${selectedCodeFile} copied to clipboard`
+                          : copiedCli
+                          ? "CLI command copied to clipboard"
+                          : ""}
+                      </span>
+                    </div>
+
+                    <div className="relative flex-1 min-h-0 rounded-lg border border-border bg-muted/30 overflow-hidden">
+                      <div className="h-full overflow-auto p-4">
+                        <pre className="font-mono text-xs leading-relaxed">
+                          <code>
+                            {codeLines.map((line: string, idx: number) => (
+                              <div key={idx} className="flex">
+                                <span className="w-8 shrink-0 select-none pr-3 text-right text-muted-foreground/40 text-[11px] font-mono tabular-nums">
+                                  {idx + 1}
+                                </span>
+                                <span className="font-mono whitespace-pre text-foreground flex-1">
+                                  {line || " "}
+                                </span>
+                              </div>
+                            ))}
+                          </code>
+                        </pre>
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  {/* HISTORY STAGE (Identical Centered Stage Frame) */}
+                  <TabsContent
+                    value="history"
+                    className="w-full h-full flex flex-col gap-3 m-0 rounded-xl border border-border bg-card p-4 sm:p-5 overflow-y-auto"
+                  >
+                    {componentVariants.length === 0 ? (
+                      <div className="flex flex-1 flex-col items-center justify-center p-8 text-center border border-dashed border-border rounded-lg bg-muted/20">
+                        <History className="size-8 text-muted-foreground/60 mb-2" />
+                        <h4 className="font-sans font-medium text-sm text-foreground">
+                          No History Recorded
+                        </h4>
+                        <p className="font-sans text-xs text-muted-foreground mt-1 max-w-sm">
+                          No checkpoints or variants have been saved for this component yet. Open it in
+                          Studio to save version snapshots.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-center justify-between pb-2 border-b border-border text-xs text-muted-foreground font-sans">
+                          <span>
+                            {`${componentVariants.length} ${componentVariants.length === 1 ? "Variant" : "Variants"} · ${totalCheckpoints} ${totalCheckpoints === 1 ? "Checkpoint" : "Checkpoints"} saved`}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-3">
+                          {componentVariants.map((variant, idx) => {
+                            const isActive = activeVariantByTemplate?.[component.id]
+                              ? variant.id === activeVariantByTemplate[component.id]
+                              : idx === 0;
+                            return (
+                              <div
+                                key={variant.id}
+                                className="rounded-lg border border-border bg-background p-4 flex flex-col gap-3"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <h4 className="font-sans font-semibold text-sm text-foreground">
+                                      {variant.name}
+                                    </h4>
+                                    {isActive && (
+                                      <Badge variant="secondary" className="rounded-md font-sans text-[10px]">
+                                        Active
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  <Badge variant="outline" className="rounded-md font-sans text-xs tabular-nums">
+                                    {`${variant.checkpoints?.length || 0} ${variant.checkpoints?.length === 1 ? "checkpoint" : "checkpoints"}`}
+                                  </Badge>
+                                </div>
+                                <span className="font-sans text-xs text-muted-foreground">
+                                  {`Created ${formatDate(variant.createdAt)}`}
+                                </span>
+                                {variant.checkpoints && variant.checkpoints.length > 0 && (
+                                  <div className="flex flex-col gap-2 mt-1 border-t border-border/50 pt-3">
+                                    <div className="text-[11px] font-sans font-medium uppercase tracking-wider text-muted-foreground">
+                                      Checkpoints
+                                    </div>
+                                    <div className="flex flex-col gap-2">
+                                      {variant.checkpoints.map((cp) => (
+                                        <div
+                                          key={cp.id}
+                                          className="flex flex-col sm:flex-row sm:items-center justify-between rounded-md bg-muted/40 px-3 py-2 text-xs gap-1 border border-border/60"
+                                        >
+                                          <div className="flex items-center gap-2">
+                                            <span className="font-sans font-medium text-foreground">
+                                              {cp.name}
+                                            </span>
+                                            {cp.description && (
+                                              <span className="font-sans text-muted-foreground text-[11px] truncate max-w-xs">
+                                                {`— ${cp.description}`}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <span className="font-sans text-muted-foreground text-[11px]">
+                                            {formatDate(cp.createdAt || cp.timestamp)}
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </TabsContent>
+                </div>
+
+                {/* Right Carousel Chevron */}
+                <div className="hidden md:flex items-center justify-center w-8 lg:w-10 shrink-0 ml-1.5 lg:ml-2.5">
+                  {nextComponent && (
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => handleNavigateComponent(nextComponent.id)}
+                      aria-label={`Next component: ${nextComponent.name}`}
+                      title={`Next: ${nextComponent.name}`}
+                      className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
+                    >
+                      <ChevronRight className="size-4" />
+                    </Button>
+                  )}
+                </div>
+
+                {/* Right Peeking Adjacent Component Card (lg+ screens, matching ComponentCard rounded-xl inset framing) */}
+                {nextComponent && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => handleNavigateComponent(nextComponent.id)}
+                    aria-label={`Preview next component: ${nextComponent.name}`}
+                    title={`Next: ${nextComponent.name}`}
+                    className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
+                  >
+                    <div className="w-full h-full rounded-l-lg border border-r-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
+                      {nextPreviewSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={nextPreviewSrc}
+                          alt={nextComponent.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover object-left pointer-events-none select-none"
+                        />
+                      ) : (
+                        <span className="text-[11px] font-medium text-muted-foreground truncate px-1">
+                          {getComponentMonogram(nextComponent.name)}
+                        </span>
+                      )}
+                    </div>
+                  </Button>
+                )}
+              </div>
+
+              {/* 3. CENTERED BOTTOM ACTION BAR (Official shadcn Button + rounded-md rhythm) */}
+              <div className="w-full max-w-3xl px-4 flex flex-col items-center gap-1.5 pt-2 shrink-0 z-20">
+                {/* Mobile-only mode switcher */}
+                <div className="flex md:hidden items-center justify-center">
+                  <TabsList className="h-8 rounded-md border border-border bg-muted/60 p-0.5">
+                    <TabsTrigger
+                      value="preview"
+                      className="h-7 px-2.5 text-xs gap-1.5"
+                    >
+                      <Eye className="size-3.5" />
+                      <span>Preview</span>
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="code"
+                      className="h-7 px-2.5 text-xs gap-1.5"
+                    >
+                      <Code2 className="size-3.5" />
+                      <span>Code</span>
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="history"
+                      className="h-7 px-2.5 text-xs gap-1.5"
+                    >
+                      <History className="size-3.5" />
+                      <span>History</span>
+                    </TabsTrigger>
+                  </TabsList>
+                </div>
+
+                {/* Primary Centered Action Cluster: Remix · Save · Copy code | v */}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="default"
+                    onClick={handleOpenStudio}
+                    className="h-8 px-3 rounded-md border-border bg-card/80 hover:bg-muted text-xs font-medium gap-1.5"
+                  >
+                    <Sparkles className="size-3.5" />
+                    <span>Remix</span>
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="default"
+                    onClick={handleToggleSave}
+                    className="h-8 px-3 rounded-md border-border bg-card/80 hover:bg-muted text-xs font-medium gap-1.5"
+                  >
+                    <Bookmark
+                      className={cn(
+                        "size-3.5",
+                        isSaved && "fill-current text-foreground"
+                      )}
+                    />
+                    <span>{isSaved ? "Saved" : "Save"}</span>
+                  </Button>
+
+                  {/* Split Primary "Copy code | v" Button (Official shadcn h-8 rounded-md) */}
+                  <div className="inline-flex items-center rounded-md overflow-hidden">
+                    <Button
+                      variant="default"
+                      size="default"
+                      onClick={handleFloatingCopyPrimary}
+                      className="h-8 pl-3.5 pr-3 rounded-none rounded-l-md text-xs font-medium gap-1.5"
+                    >
+                      {copiedFloatingCode ? (
+                        <Check className="size-3.5" />
+                      ) : (
+                        <Copy className="size-3.5" />
+                      )}
+                      <span>{copiedFloatingCode ? "Copied" : "Copy code"}</span>
+                    </Button>
+
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="default"
+                          size="default"
+                          aria-label="More copy options"
+                          className="h-8 px-2 rounded-none rounded-r-md border-l border-primary-foreground/20"
+                        >
+                          <ChevronDown className="size-3.5" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-56 rounded-md border-border bg-popover text-popover-foreground font-sans"
+                      >
+                        <DropdownMenuItem
+                          onClick={async () => {
+                            await copyText(resolveComponentFile("component.tsx"));
+                            setCopiedFloatingCode(true);
+                            toast.success("Copied component.tsx");
+                          }}
+                          className="rounded-md text-xs cursor-pointer gap-2"
+                        >
+                          <Copy className="size-3.5 text-muted-foreground" />
+                          <span>Copy component.tsx</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={handleCopyBakedDemo}
+                          className="rounded-md text-xs cursor-pointer gap-2"
+                        >
+                          <SlidersHorizontal className="size-3.5 text-muted-foreground" />
+                          <span>Copy default.tsx (baked controls)</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={handleCopyCli}
+                          className="rounded-md text-xs cursor-pointer gap-2"
+                        >
+                          <Link2 className="size-3.5 text-muted-foreground" />
+                          <span>Copy npx shadcn CLI</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={() => setActiveTab("code")}
+                          className="rounded-md text-xs cursor-pointer gap-2"
+                        >
+                          <Code2 className="size-3.5 text-muted-foreground" />
+                          <span>Inspect source files</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+
+                {/* Centered "See similar v" Scroll Trigger (Clean shadcn ghost button) */}
+                {similarComponents.length > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleScrollToSimilar}
+                    className="h-7 px-3 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 gap-1"
+                  >
+                    <span>See similar</span>
+                    <ChevronDown className="size-3.5" />
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Screen-reader accessible tag filters (kept visually clean to match 21st.dev) */}
+            {resolvedTags.length > 0 && (
+              <div className="sr-only" aria-label="Component tags">
+                {resolvedTags.slice(0, MAX_TAGS_PER_COMPONENT).map((tag) =>
+                  onSelectTag ? (
+                    <Button
+                      key={tag}
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onSelectTag(tag)}
+                      aria-label={`Filter by tag ${tag}`}
+                    >
+                      {tag}
+                    </Button>
+                  ) : (
+                    <span key={tag}>{tag}</span>
+                  )
+                )}
+              </div>
+            )}
+
+            {/* 4. SECOND FOLD (BELOW THE FOLD): Edge-to-Edge 4-Column Similar Components Grid (lazily mounted on scroll) */}
+            {similarComponents.length > 0 && (
+              <section
+                ref={similarSectionRef}
+                aria-label="Similar components"
+                className="relative z-30 w-full border-t border-border bg-background [contain:layout_style]"
+              >
+                <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 pt-6 pb-14 min-h-[320px]">
+                  {shouldRenderSimilarGrid && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {similarComponents.map((sim) => {
+                        const variants = variantsByTemplate?.[sim.id] || [];
+                        const variantsCount = variants.length || 1;
+                        const checkpointsCount = variants.reduce(
+                          (acc, v) => acc + (v.checkpoints?.length || 0),
+                          0
+                        );
+                        const isRecent = (recentComponentIds || []).includes(sim.id);
+
+                        return (
+                          <ComponentCard
+                            key={sim.id}
+                            component={sim}
+                            variantsCount={variantsCount}
+                            checkpointsCount={checkpointsCount}
+                            isRecent={isRecent}
+                            priority={false}
+                            onTagClick={onSelectTag}
+                            onPreview={handleNavigateComponent}
+                            onOpenStudio={handleOpenSimilarInStudio}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+          </div>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

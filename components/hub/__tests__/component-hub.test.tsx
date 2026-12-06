@@ -511,11 +511,12 @@ describe("ComponentCard & ComponentHub", () => {
       expect(useStudioStore.getState().isCreateComponentDialogOpen).toBe(true);
     });
 
-    it("should render unified sticky top bar without KPI card clutter or redundant stacked bars", () => {
+    it("should render unified sticky top bar with a single clean search bar and no KPI clutter", () => {
       const html = renderToString(<ComponentHub />);
 
       expect(html).toContain("All Components");
-      expect(html).toContain("Quick Jump");
+      expect(html).toContain("⌘K");
+      expect(html).not.toContain("Quick Jump");
       expect(html).not.toContain("Total Components");
       expect(html).not.toContain("Saved Checkpoints");
     });
@@ -523,7 +524,7 @@ describe("ComponentCard & ComponentHub", () => {
     it("should render Search, Dynamic Tag-wise Sidebar, and Type Filter Bar with counts", () => {
       const html = renderToString(<ComponentHub />);
 
-      expect(html).toContain("Search components by name, type, or tags...");
+      expect(html).toContain("Search components...");
       // Quick views at top of sidebar
       expect(html).toContain("Views");
       expect(html).toContain("All");

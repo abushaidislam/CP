@@ -1,8 +1,189 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-03T09:57:45.300Z",
-  "totalComponents": 126,
+  "updatedAt": "2026-12-04T12:47:11.044Z",
+  "totalComponents": 131,
   "components": [
+    {
+      "id": "bento-morph-logo",
+      "slug": "bento-morph-logo",
+      "name": "Bento Morph Logo",
+      "description": "Machined shadcn/ui 5-tile bento brand logo that seamlessly spring-morphs its exact 5 blocks into a modular geometric C and P monogram on hover, with native Tailwind light/dark/auto theming, tile-clipped specular sheen, true transparent bowl counter, and 60fps orbital pulse mode.",
+      "category": "Effects",
+      "componentType": "UI",
+      "tags": [
+        "logo",
+        "bento",
+        "morph",
+        "hover",
+        "framer-motion"
+      ],
+      "version": "v3",
+      "isBuiltIn": false,
+      "updatedAt": 1796388418184,
+      "lastRepoSyncAt": 1796388430546,
+      "path": "registry/components/bento-morph-logo",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "kinetic-payments-hero",
+      "slug": "kinetic-payments-hero",
+      "name": "KineticPaymentsHero",
+      "description": "Editorial fintech hero featuring monumental display typography, recessed 3D capsule payment portals, floating currency and network token tiles with pointer parallax, an interactive paper-plane micro-interaction, and a floating pill navbar with waitlist capture.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "icons"
+      ],
+      "version": "v4",
+      "isBuiltIn": false,
+      "updatedAt": 1796373470076,
+      "lastRepoSyncAt": 1796373486333,
+      "path": "registry/components/kinetic-payments-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1794914807480-pm3um",
+      "slug": "leather-wallet-widget",
+      "name": "LeatherWalletWidget",
+      "description": "Tactile pebbled leather wallet widget with interactive stacked payment cards, concave thumb notch, and dual-tone balance display.",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "interactive",
+        "badge",
+        "card",
+        "accessible"
+      ],
+      "version": "v7",
+      "isBuiltIn": false,
+      "updatedAt": 1796373407726,
+      "lastRepoSyncAt": 1796373425182,
+      "path": "registry/components/leather-wallet-widget",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "monochrome-mega-navbar",
+      "slug": "monochrome-mega-navbar",
+      "name": "MonochromeMegaNavbar",
+      "description": "Minimalist monochrome SaaS navigation bar featuring a kinetic split-facet logo with specular sheen and right-click brand kit, gliding layoutId nav pill, seamless 3-column mega-menu with an interactive Swiss 20x20 dot-matrix poster card, and cursor-tracked specular hairline.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "navbar",
+        "dropdown",
+        "framer-motion",
+        "responsive"
+      ],
+      "version": "v10",
+      "isBuiltIn": false,
+      "updatedAt": 1796331908280,
+      "lastRepoSyncAt": 1796331922536,
+      "path": "registry/components/monochrome-mega-navbar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "skyline-freelance-hero",
+      "slug": "skyline-freelance-hero",
+      "name": "SkylineFreelanceHero",
+      "description": "Atmospheric SaaS hero section with a sky-and-clouds backdrop, a scroll-morphing sticky frosted-glass pill navbar, dual pill CTAs, an elevated glass-bezel dashboard image showcase, and an infinite monochrome partner marquee.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "saas",
+        "navbar"
+      ],
+      "version": "v12",
+      "isBuiltIn": false,
+      "updatedAt": 1796309719327,
+      "lastRepoSyncAt": 1796309733578,
+      "path": "registry/components/skyline-freelance-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "split-flap-display",
+      "slug": "split-flap-display",
+      "name": "SplitFlapDisplay",
+      "description": "Mechanical split-flap display with 3D folding digit animation, stacked flap deck depth, cylindrical chrome side hinges, and an optional brushed-aluminum housing backdrop.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "clock",
+        "3d",
+        "animation",
+        "retro",
+        "tactile"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1796299298049,
+      "lastRepoSyncAt": 1796299310087,
+      "path": "registry/components/split-flap-display",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
     {
       "id": "orbital-date-dial",
       "slug": "orbital-date-dial",
@@ -17,39 +198,11 @@
         "tactile",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796291854058,
-      "lastRepoSyncAt": 1796291864689,
+      "updatedAt": 1796299175770,
+      "lastRepoSyncAt": 1796299186742,
       "path": "registry/components/orbital-date-dial",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
-      "id": "weather-mode-pill",
-      "slug": "weather-mode-pill",
-      "name": "WeatherModePill",
-      "description": "A tactile, beveled segmented weather mode pill switcher with a spring-gliding frosted circular puck, subtle atmospheric rim refraction, custom monoline weather icons, and full keyboard radiogroup accessibility.",
-      "category": "Widgets",
-      "componentType": "UI",
-      "tags": [
-        "widget",
-        "framer-motion",
-        "animation",
-        "badge",
-        "weather"
-      ],
-      "isBuiltIn": false,
-      "updatedAt": 1796280593875,
-      "lastRepoSyncAt": 1796280604759,
-      "path": "registry/components/weather-mode-pill",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -75,9 +228,10 @@
         "animation",
         "icons"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796278529392,
-      "lastRepoSyncAt": 1796278542081,
+      "updatedAt": 1796284135771,
+      "lastRepoSyncAt": 1796284147911,
       "path": "registry/components/task-workspace-hero",
       "files": [
         "component.tsx",
@@ -89,6 +243,64 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "editorial-poster-grid",
+      "slug": "editorial-poster-grid",
+      "name": "Editorial Poster Grid",
+      "description": "A 3x2 Swiss editorial brand poster grid featuring vermilion-and-charcoal surfaces, 20x20 dot-matrix clusters, fluted glass and gallery plinth compositions, and subtle pointer-reactive eye tracking.",
+      "category": "Block",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "swiss-design",
+        "poster",
+        "editorial",
+        "dot-matrix"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1796282130731,
+      "lastRepoSyncAt": 1796282146513,
+      "path": "registry/components/editorial-poster-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "weather-mode-pill",
+      "slug": "weather-mode-pill",
+      "name": "WeatherModePill",
+      "description": "A tactile, beveled segmented weather mode pill switcher with a spring-gliding frosted circular puck, subtle atmospheric rim refraction, custom monoline weather icons, and full keyboard radiogroup accessibility.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "badge",
+        "weather"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1796280593875,
+      "lastRepoSyncAt": 1796280604759,
+      "path": "registry/components/weather-mode-pill",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "index.css",
+        "manifest.json",
+        "preview.png"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -105,6 +317,7 @@
         "tailwind",
         "gradient"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796278503261,
       "lastRepoSyncAt": 1796278514050,
@@ -136,6 +349,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796237615455,
       "lastRepoSyncAt": 1796237625743,
@@ -168,6 +382,7 @@
         "hover",
         "gradient"
       ],
+      "version": "v5",
       "isBuiltIn": false,
       "updatedAt": 1796237539765,
       "lastRepoSyncAt": 1796237550020,
@@ -197,6 +412,7 @@
         "tailwind",
         "3d"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1796237495370,
       "lastRepoSyncAt": 1796237506067,
@@ -226,40 +442,11 @@
         "animation",
         "icons"
       ],
+      "version": "v4",
       "isBuiltIn": false,
       "updatedAt": 1796236651984,
       "lastRepoSyncAt": 1796236664005,
       "path": "registry/components/train-window-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "kinetic-payments-hero",
-      "slug": "kinetic-payments-hero",
-      "name": "KineticPaymentsHero",
-      "description": "Editorial fintech hero featuring monumental display typography, recessed 3D capsule payment portals, floating currency and network token tiles with pointer parallax, an interactive paper-plane micro-interaction, and a floating pill navbar with waitlist capture.",
-      "category": "Hero",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "icons"
-      ],
-      "isBuiltIn": false,
-      "updatedAt": 1796230344468,
-      "lastRepoSyncAt": 1796230355175,
-      "path": "registry/components/kinetic-payments-hero",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -286,6 +473,7 @@
         "icons",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796229617619,
       "lastRepoSyncAt": 1796229628548,
@@ -316,6 +504,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796227538659,
       "lastRepoSyncAt": 1796227548809,
@@ -346,6 +535,7 @@
         "gradient",
         "3d"
       ],
+      "version": "v4",
       "isBuiltIn": false,
       "updatedAt": 1796227522059,
       "lastRepoSyncAt": 1796227532656,
@@ -375,6 +565,7 @@
         "animation",
         "icons"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1796209832609,
       "lastRepoSyncAt": 1796209844229,
@@ -405,6 +596,7 @@
         "animation",
         "hover"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1796209820107,
       "lastRepoSyncAt": 1796209831352,
@@ -434,6 +626,7 @@
         "canvas",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796208393164,
       "lastRepoSyncAt": 1796208404221,
@@ -461,6 +654,7 @@
         "icons",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796206980034,
       "lastRepoSyncAt": 1796206992235,
@@ -491,6 +685,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796206634351,
       "lastRepoSyncAt": 1796206646016,
@@ -521,6 +716,7 @@
         "tailwind",
         "spotlight"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796197962911,
       "lastRepoSyncAt": 1796197973355,
@@ -552,6 +748,7 @@
         "tailwind",
         "spotlight"
       ],
+      "version": "v4",
       "isBuiltIn": false,
       "updatedAt": 1796197944284,
       "lastRepoSyncAt": 1796197954485,
@@ -583,6 +780,7 @@
         "hover",
         "gradient"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1796149594054,
       "lastRepoSyncAt": 1796149604109,
@@ -612,6 +810,7 @@
         "hover",
         "gradient"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796148512140,
       "lastRepoSyncAt": 1796148522728,
@@ -641,6 +840,7 @@
         "icons",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796148490386,
       "lastRepoSyncAt": 1796148500966,
@@ -671,6 +871,7 @@
         "tailwind",
         "hover"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1796148465146,
       "lastRepoSyncAt": 1796148477023,
@@ -700,6 +901,7 @@
         "animation",
         "icons"
       ],
+      "version": "v5",
       "isBuiltIn": false,
       "updatedAt": 1796147099348,
       "lastRepoSyncAt": 1796147111990,
@@ -730,6 +932,7 @@
         "animation",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796146048155,
       "lastRepoSyncAt": 1796146058145,
@@ -759,6 +962,7 @@
         "tailwind",
         "gradient"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796103217019,
       "lastRepoSyncAt": 1796103217019,
@@ -787,6 +991,7 @@
         "icons",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796100705290,
       "lastRepoSyncAt": 1796100715140,
@@ -817,6 +1022,7 @@
         "tailwind",
         "hover"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1796100695817,
       "lastRepoSyncAt": 1796100705867,
@@ -846,6 +1052,7 @@
         "gradient",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796100546879,
       "lastRepoSyncAt": 1796100555869,
@@ -875,6 +1082,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796100363756,
       "lastRepoSyncAt": 1796100363756,
@@ -904,6 +1112,7 @@
         "carousel",
         "badge"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795971958807,
       "lastRepoSyncAt": 1795971967616,
@@ -931,6 +1140,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795968905776,
       "lastRepoSyncAt": 1795968914261,
@@ -961,6 +1171,7 @@
         "gradient",
         "3d"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795968558442,
       "lastRepoSyncAt": 1795968567277,
@@ -990,6 +1201,7 @@
         "animation",
         "icons"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795968324782,
       "lastRepoSyncAt": 1795968336605,
@@ -1020,6 +1232,7 @@
         "hover",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795968294314,
       "lastRepoSyncAt": 1795968302819,
@@ -1050,6 +1263,7 @@
         "icons",
         "hover"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795968268301,
       "lastRepoSyncAt": 1795968278041,
@@ -1080,6 +1294,7 @@
         "canvas",
         "kinetic"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795966616610,
       "lastRepoSyncAt": 1795966628833,
@@ -1107,6 +1322,7 @@
         "animation",
         "icons"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795965635100,
       "lastRepoSyncAt": 1795965644535,
@@ -1137,6 +1353,7 @@
         "tailwind",
         "hover"
       ],
+      "version": "v7",
       "isBuiltIn": false,
       "updatedAt": 1795965598524,
       "lastRepoSyncAt": 1795965610409,
@@ -1166,6 +1383,7 @@
         "tailwind",
         "glow"
       ],
+      "version": "v4",
       "isBuiltIn": false,
       "updatedAt": 1795965171476,
       "lastRepoSyncAt": 1795965186901,
@@ -1195,6 +1413,7 @@
         "tailwind",
         "glow"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795965133426,
       "lastRepoSyncAt": 1795965142104,
@@ -1224,6 +1443,7 @@
         "canvas",
         "interactive"
       ],
+      "version": "v4",
       "isBuiltIn": false,
       "updatedAt": 1795951543652,
       "lastRepoSyncAt": 1795951553566,
@@ -1251,6 +1471,7 @@
         "shimmer",
         "canvas"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795884959809,
       "lastRepoSyncAt": 1795884968065,
@@ -1280,6 +1501,7 @@
         "interactive",
         "badge"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1795883974931,
       "lastRepoSyncAt": 1795883989936,
@@ -1309,6 +1531,7 @@
         "tailwind",
         "hover"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795878753965,
       "lastRepoSyncAt": 1795878761582,
@@ -1338,6 +1561,7 @@
         "animation",
         "icons"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1795877796302,
       "lastRepoSyncAt": 1795877803821,
@@ -1368,6 +1592,7 @@
         "animation",
         "3d"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795877482818,
       "lastRepoSyncAt": 1795877489610,
@@ -1397,6 +1622,7 @@
         "tailwind",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795876786666,
       "lastRepoSyncAt": 1795880031301,
@@ -1426,6 +1652,7 @@
         "framer-motion",
         "animation"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795875941115,
       "lastRepoSyncAt": 1795875941201,
@@ -1460,6 +1687,7 @@
         "tailwind",
         "hover"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1795875869664,
       "lastRepoSyncAt": 1795875869752,
@@ -1489,6 +1717,7 @@
         "tailwind",
         "interactive"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795874697762,
       "lastRepoSyncAt": 1795874704901,
@@ -1520,6 +1749,7 @@
         "spotlight",
         "canvas"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795600729575,
       "lastRepoSyncAt": 1795600734604,
@@ -1547,6 +1777,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1795589350023,
       "lastRepoSyncAt": 1795589356666,
@@ -1577,6 +1808,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795589311184,
       "lastRepoSyncAt": 1795589317448,
@@ -1607,6 +1839,7 @@
         "3d",
         "abushaid"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795588095769,
       "lastRepoSyncAt": 1795588100695,
@@ -1636,6 +1869,7 @@
         "hover",
         "spotlight"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795474408478,
       "lastRepoSyncAt": 1795474413253,
@@ -1665,6 +1899,7 @@
         "button",
         "accessible"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795459657674,
       "lastRepoSyncAt": 1795459662878,
@@ -1692,6 +1927,7 @@
         "hover",
         "glow"
       ],
+      "version": "v4",
       "isBuiltIn": false,
       "updatedAt": 1795441670631,
       "lastRepoSyncAt": 1795441676740,
@@ -1721,6 +1957,7 @@
         "icons",
         "hover"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795335103144,
       "lastRepoSyncAt": 1795335109638,
@@ -1751,6 +1988,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795288487748,
       "lastRepoSyncAt": 1795288495756,
@@ -1781,6 +2019,7 @@
         "icons",
         "glow"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1795287631216,
       "lastRepoSyncAt": 1795287636316,
@@ -1811,6 +2050,7 @@
         "icons",
         "hover"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795286049337,
       "lastRepoSyncAt": 1795286053653,
@@ -1841,6 +2081,7 @@
         "icons",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795283159737,
       "lastRepoSyncAt": 1795283164167,
@@ -1871,6 +2112,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795282818071,
       "lastRepoSyncAt": 1795282823545,
@@ -1901,6 +2143,7 @@
         "icons",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795281762012,
       "lastRepoSyncAt": 1795281771990,
@@ -1933,6 +2176,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795280903993,
       "lastRepoSyncAt": 1795280907133,
@@ -1963,6 +2207,7 @@
         "tailwind",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795280019106,
       "lastRepoSyncAt": 1795280023381,
@@ -1992,6 +2237,7 @@
         "animation",
         "icons"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1795279606304,
       "lastRepoSyncAt": 1795279616118,
@@ -2022,6 +2268,7 @@
         "gradient",
         "bento"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795273460508,
       "lastRepoSyncAt": 1795278351733,
@@ -2049,6 +2296,7 @@
         "cta",
         "tailwind"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795271708877,
       "lastRepoSyncAt": 1795271711399,
@@ -2076,6 +2324,7 @@
         "hover",
         "glow"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1795271695112,
       "lastRepoSyncAt": 1795271699737,
@@ -2105,6 +2354,7 @@
         "tailwind",
         "3d"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1795271682919,
       "lastRepoSyncAt": 1795271686670,
@@ -2135,6 +2385,7 @@
         "icons",
         "glow"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1795271669130,
       "lastRepoSyncAt": 1795271672262,
@@ -2165,6 +2416,7 @@
         "spotlight",
         "canvas"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795200050427,
       "lastRepoSyncAt": 1795200054589,
@@ -2192,6 +2444,7 @@
         "canvas",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795198947899,
       "lastRepoSyncAt": 1795198952305,
@@ -2219,6 +2472,7 @@
         "gradient",
         "3d"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795191980472,
       "lastRepoSyncAt": 1795191985025,
@@ -2246,6 +2500,7 @@
         "gradient",
         "parallax"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795152489754,
       "lastRepoSyncAt": 1795152492800,
@@ -2272,6 +2527,7 @@
         "interactive",
         "analytics"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795152397919,
       "lastRepoSyncAt": 1795152400982,
@@ -2298,6 +2554,7 @@
         "handheld",
         "clock"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1795100773965,
       "lastRepoSyncAt": 1795100786801,
@@ -2325,6 +2582,7 @@
         "interactive",
         "badge"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795090685233,
       "lastRepoSyncAt": 1795090696235,
@@ -2352,6 +2610,7 @@
         "tailwind",
         "gradient"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795087951250,
       "lastRepoSyncAt": 1795087962490,
@@ -2384,6 +2643,7 @@
         "tailwind",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795085055153,
       "lastRepoSyncAt": 1795085064718,
@@ -2415,6 +2675,7 @@
         "hover",
         "badge"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795077776767,
       "lastRepoSyncAt": 1795077786586,
@@ -2442,6 +2703,7 @@
         "tailwind",
         "shimmer"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795076861413,
       "lastRepoSyncAt": 1795076870964,
@@ -2469,6 +2731,7 @@
         "glassmorphism",
         "carousel"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795071957163,
       "lastRepoSyncAt": 1795071968917,
@@ -2496,6 +2759,7 @@
         "hover",
         "glow"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1795071225001,
       "lastRepoSyncAt": 1795071235622,
@@ -2523,6 +2787,7 @@
         "gradient",
         "glassmorphism"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794994109822,
       "lastRepoSyncAt": 1794994120980,
@@ -2550,6 +2815,7 @@
         "text",
         "scroll"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794991657697,
       "lastRepoSyncAt": 1794991668883,
@@ -2577,6 +2843,7 @@
         "gradient",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794985587522,
       "lastRepoSyncAt": 1794985596945,
@@ -2604,6 +2871,7 @@
         "hover",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794936097649,
       "lastRepoSyncAt": 1794936109089,
@@ -2633,6 +2901,7 @@
         "tailwind",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794934914168,
       "lastRepoSyncAt": 1794935062388,
@@ -2660,6 +2929,7 @@
         "card",
         "hero"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794929302919,
       "lastRepoSyncAt": 1794929312022,
@@ -2687,6 +2957,7 @@
         "interactive",
         "card"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794928473522,
       "lastRepoSyncAt": 1794928483637,
@@ -2714,37 +2985,11 @@
         "hover",
         "badge"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794927178528,
       "lastRepoSyncAt": 1794927187467,
       "path": "registry/components/pill-pagination",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "comp-1794914807480-pm3um",
-      "slug": "leather-wallet-widget",
-      "name": "LeatherWalletWidget",
-      "description": "",
-      "category": "Custom",
-      "componentType": "UI",
-      "tags": [
-        "framer-motion",
-        "interactive",
-        "badge",
-        "card",
-        "accessible"
-      ],
-      "isBuiltIn": false,
-      "updatedAt": 1794915670444,
-      "lastRepoSyncAt": 1794915679452,
-      "path": "registry/components/leather-wallet-widget",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -2768,6 +3013,7 @@
         "badge",
         "card"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794913072109,
       "lastRepoSyncAt": 1794913081661,
@@ -2795,6 +3041,7 @@
         "glow",
         "gradient"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794912633039,
       "lastRepoSyncAt": 1794912643137,
@@ -2823,6 +3070,7 @@
         "svg",
         "unlimiteddesignhero"
       ],
+      "version": "v4",
       "isBuiltIn": false,
       "updatedAt": 1794834850194,
       "lastRepoSyncAt": 1794834863194,
@@ -2850,6 +3098,7 @@
         "badge",
         "card"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794752922464,
       "lastRepoSyncAt": 1794752954368,
@@ -2877,6 +3126,7 @@
         "gradient",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794727448637,
       "lastRepoSyncAt": 1794727460825,
@@ -2904,6 +3154,7 @@
         "svg",
         "emotionwheel"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1794725172405,
       "lastRepoSyncAt": 1794725292800,
@@ -2933,6 +3184,7 @@
         "canvas",
         "dropdown"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794724244304,
       "lastRepoSyncAt": 1794724395624,
@@ -2959,6 +3211,7 @@
         "dropdown",
         "form"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794674134550,
       "lastRepoSyncAt": 1794678641680,
@@ -2986,6 +3239,7 @@
         "interactive",
         "badge"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794668114655,
       "lastRepoSyncAt": 1794678918558,
@@ -3013,6 +3267,7 @@
         "hover",
         "glow"
       ],
+      "version": "v5",
       "isBuiltIn": false,
       "updatedAt": 1794666731864,
       "lastRepoSyncAt": 1794678849696,
@@ -3040,6 +3295,7 @@
         "accessible",
         "svg"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794634754434,
       "lastRepoSyncAt": 1794678949691,
@@ -3067,6 +3323,7 @@
         "interactive",
         "carousel"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794630292381,
       "lastRepoSyncAt": 1794678952161,
@@ -3094,6 +3351,7 @@
         "badge",
         "card"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794597450398,
       "lastRepoSyncAt": 1794678960784,
@@ -3121,6 +3379,7 @@
         "gradient",
         "bento"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1794568755188,
       "lastRepoSyncAt": 1794678956430,
@@ -3148,6 +3407,7 @@
         "accessible",
         "svg"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794564626210,
       "lastRepoSyncAt": 1794678963972,
@@ -3175,6 +3435,7 @@
         "interactive",
         "badge"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794307285226,
       "lastRepoSyncAt": 1794678990433,
@@ -3202,6 +3463,7 @@
         "canvas",
         "dropdown"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794064126760,
       "lastRepoSyncAt": 1794678967909,
@@ -3229,6 +3491,7 @@
         "svg",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1794053952246,
       "lastRepoSyncAt": 1794678987563,
@@ -3256,6 +3519,7 @@
         "interactive",
         "button"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1793545398910,
       "lastRepoSyncAt": 1794678976257,
@@ -3283,6 +3547,7 @@
         "open",
         "page"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1793525937887,
       "lastRepoSyncAt": 1794678972818,
@@ -3310,6 +3575,7 @@
         "glow",
         "gradient"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1793456829841,
       "lastRepoSyncAt": 1794678869031,
@@ -3337,6 +3603,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1793110115803,
       "lastRepoSyncAt": 1794678861106,
@@ -3369,6 +3636,7 @@
         "hover",
         "interactive"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1793101738221,
       "lastRepoSyncAt": 1794678857543,
@@ -3396,6 +3664,7 @@
         "hover",
         "gradient"
       ],
+      "version": "v2",
       "isBuiltIn": false,
       "updatedAt": 1792854754899,
       "lastRepoSyncAt": 1794678857543,
@@ -3422,6 +3691,7 @@
         "svg",
         "verified"
       ],
+      "version": "v5",
       "isBuiltIn": false,
       "updatedAt": 1792678771756,
       "lastRepoSyncAt": 1794678853148,
@@ -3449,6 +3719,7 @@
         "interactive",
         "hero"
       ],
+      "version": "v3",
       "isBuiltIn": false,
       "updatedAt": 1792523167172,
       "lastRepoSyncAt": 1794678846406,
@@ -3479,6 +3750,7 @@
         "animation",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": true,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
@@ -3507,6 +3779,7 @@
         "animation",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": true,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
@@ -3533,6 +3806,7 @@
         "gradient",
         "glassmorphism"
       ],
+      "version": "v1",
       "isBuiltIn": true,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
@@ -3561,6 +3835,7 @@
         "icons",
         "hover"
       ],
+      "version": "v1",
       "isBuiltIn": true,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
@@ -3590,6 +3865,7 @@
         "icons",
         "tailwind"
       ],
+      "version": "v1",
       "isBuiltIn": true,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,

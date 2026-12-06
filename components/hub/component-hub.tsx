@@ -55,6 +55,7 @@ import {
   normalizeTags,
   type ComponentType,
 } from "@/lib/registry/taxonomy";
+import { getTagIcon } from "@/lib/registry/tag-icons";
 
 export type QuickViewType = "All" | "Newest" | "Recent Work";
 export type CategoryType =
@@ -427,6 +428,11 @@ export function ComponentHub({
     );
   }, [componentsBeforeTypeFilter, selectedType, resolvedTaxonomyById]);
 
+  const orderedComponentIds = useMemo(
+    () => filteredComponents.map((c) => c.id),
+    [filteredComponents]
+  );
+
   useEffect(() => {
     setVisibleComponentCount(COMPONENTS_PER_BATCH);
   }, [
@@ -487,7 +493,8 @@ export function ComponentHub({
 
   const handleDelete = useCallback(
     async (id: string) => {
-      const compName = userComponents?.[id]?.name || "Component";
+      const compName =
+        useStudioStore.getState().userComponents?.[id]?.name || "Component";
       try {
         const result = await deleteUserComponent(id, { awaitServer: true });
         if (result && result.success === false) {
@@ -508,7 +515,7 @@ export function ComponentHub({
         return { success: false, error: message };
       }
     },
-    [deleteUserComponent, userComponents]
+    [deleteUserComponent]
   );
 
   const handleSelectQuickView = useCallback((view: QuickViewType) => {
@@ -531,6 +538,14 @@ export function ComponentHub({
     setSelectedTag((prev) => (prev === normalized ? null : normalized));
     setSelectedLegacyCategory(null);
   }, []);
+
+  const handleQuickPreviewSelectTag = useCallback(
+    (tag: string) => {
+      handleSelectTag(tag);
+      setQuickPreviewComponentId(null);
+    },
+    [handleSelectTag, setQuickPreviewComponentId]
+  );
 
   const handleResetFilters = useCallback(() => {
     setSearchQuery("");
@@ -644,7 +659,7 @@ export function ComponentHub({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
-            <div className="relative w-28 xs:w-40 sm:w-64 lg:w-72">
+            <div className="relative w-40 xs:w-48 sm:w-64 lg:w-72">
               <Search
                 aria-hidden="true"
                 className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none"
@@ -653,10 +668,10 @@ export function ComponentHub({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search components by name, type, or tags"
-                placeholder="Search components by name, type, or tags..."
-                className="pl-8 pr-7 sm:pr-8 rounded-md font-sans text-xs h-8 bg-background border-border"
+                placeholder="Search components..."
+                className="pl-8 pr-11 rounded-md font-sans text-xs h-8 bg-background border-border"
               />
-              {searchQuery.trim().length > 0 && (
+              {searchQuery.trim().length > 0 ? (
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -666,29 +681,25 @@ export function ComponentHub({
                 >
                   <X className="size-3.5" aria-hidden="true" />
                 </Button>
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsCommandPaletteOpen(true)}
+                      aria-label="Open Command Palette (Ctrl+K)"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-6 px-1.5 rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted/80"
+                    >
+                      <kbd className="font-mono text-[10px] leading-none">⌘K</kbd>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="font-sans text-xs">
+                    Command Palette &amp; shadcn CLI Search (⌘K / Ctrl+K)
+                  </TooltipContent>
+                </Tooltip>
               )}
             </div>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsCommandPaletteOpen(true)}
-                  className="h-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground font-sans text-xs gap-1.5 px-2 sm:px-2.5 shrink-0"
-                  aria-label="Open Command Palette (Ctrl+K)"
-                >
-                  <Search className="size-3.5 md:hidden" aria-hidden="true" />
-                  <span className="hidden md:inline">Quick Jump</span>
-                  <kbd className="hidden sm:inline-block font-mono text-[10px] bg-muted px-1 py-0.5 rounded border border-border/60">
-                    ⌘K
-                  </kbd>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="font-sans text-xs">
-                Command Palette &amp; shadcn CLI Search (⌘K / Ctrl+K)
-              </TooltipContent>
-            </Tooltip>
 
             <SoundToggle className="hidden sm:inline-flex bg-card/70" iconClassName="size-3.5" />
 
@@ -757,24 +768,28 @@ export function ComponentHub({
               })}
             </div>
 
-            {selectedTag && (
-              <div className="flex items-center gap-1.5">
-                <span className="font-sans text-xs text-muted-foreground">
-                  Tag:
-                </span>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setSelectedTag(null)}
-                  aria-label={`Remove tag filter ${selectedTag}`}
-                  className="h-7 rounded-md px-2 font-sans text-xs gap-1"
-                >
-                  <span>{selectedTag}</span>
-                  <X className="size-3" aria-hidden="true" />
-                </Button>
-              </div>
-            )}
+            {selectedTag && (() => {
+              const SelectedTagIcon = getTagIcon(selectedTag);
+              return (
+                <div className="flex items-center gap-1.5">
+                  <span className="font-sans text-xs text-muted-foreground">
+                    Tag:
+                  </span>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setSelectedTag(null)}
+                    aria-label={`Remove tag filter ${selectedTag}`}
+                    className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
+                  >
+                    <SelectedTagIcon className="size-3 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    <span>{selectedTag}</span>
+                    <X className="size-3" aria-hidden="true" />
+                  </Button>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Screen-reader live region announcing filter/search result count */}
@@ -841,11 +856,9 @@ export function ComponentHub({
       {isEditComponentDialogOpen && <EditComponentDialog />}
       {Boolean(quickPreviewComponentId) && (
         <QuickPreviewModal
+          orderedComponentIds={orderedComponentIds}
           onOpenStudio={handleOpenStudio}
-          onSelectTag={(tag) => {
-            handleSelectTag(tag);
-            setQuickPreviewComponentId(null);
-          }}
+          onSelectTag={handleQuickPreviewSelectTag}
         />
       )}
       <KeyboardShortcutsDialog open={isShortcutsOpen} onOpenChange={setIsShortcutsOpen} />

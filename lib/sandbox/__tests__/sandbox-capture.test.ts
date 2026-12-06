@@ -238,5 +238,77 @@ describe("Live Canvas Snapshot Capture Protocol (compileSandboxHtml)", () => {
     expect(result.html).toContain("offCanvas.height = outHeight;");
     expect(result.html).toContain("const scale = getCaptureScale(width);");
   });
+
+  it("should emit syntactically valid capture engine JavaScript with zero unescaped control chars", () => {
+    const result = compileSandboxHtml(
+      sampleComponent,
+      sampleDemo,
+      "",
+      ["react", "react-dom"]
+    );
+
+    expect(result.error).toBeNull();
+    const startIdx = result.html.indexOf("function getCaptureScale(width)");
+    const endIdx = result.html.indexOf("function runSimulatedHover(totalDuration)");
+    expect(startIdx).toBeGreaterThan(-1);
+    expect(endIdx).toBeGreaterThan(startIdx);
+
+    const captureEngineSource = result.html.slice(startIdx, endIdx);
+    // Must not contain raw ASCII backspace (\x08) from unescaped \b inside template literals
+    expect(captureEngineSource.includes("\x08")).toBe(false);
+    // Must parse cleanly as real JavaScript
+    expect(() => new Function(captureEngineSource)).not.toThrow();
+  });
+
+  it("should resolve live responsive @media queries and studio dark/light theme before HiDPI SVG scaling", () => {
+    const result = compileSandboxHtml(
+      sampleComponent,
+      sampleDemo,
+      "@media (min-width: 768px) { .card { color: oklch(0.7 0.15 240); } }",
+      ["react", "react-dom"],
+      "dark",
+      "dark"
+    );
+
+    expect(result.error).toBeNull();
+    expect(result.html).toContain("function serializeCssRuleList(rules)");
+    expect(result.html).toContain("window.matchMedia(cond).matches");
+    expect(result.html).toContain('document.documentElement.classList.contains("dark")');
+    expect(result.html).toContain("function rewriteRootSelectors(selectorText)");
+    expect(result.html).toContain('data-canvas-bg="\' + canvasBgAttr');
+    expect(result.html).toContain('data-fit-mode="\' + fitModeAttr');
+    expect(result.html).toContain('clonedRoot.style.width = width + "px";');
+    expect(result.html).toContain("const maxFrameHeight = Math.min(1600, Math.max(Math.round(vh), Math.round(width * 0.85)));");
+  });
+
+  it("should normalize modern CSS colors, snapshot CSS variables, and preserve lockstep DOM traversal & SVG fidelity", () => {
+    const result = compileSandboxHtml(
+      sampleComponent,
+      sampleDemo,
+      "",
+      ["react", "react-dom"]
+    );
+
+    expect(result.error).toBeNull();
+    // Modern color normalizer (oklch / oklab / color-mix -> rgb/rgba)
+    expect(result.html).toContain("function createColorNormalizer()");
+    expect(result.html).toContain("oklch|oklab|lch|lab|color-mix|light-dark|color");
+    expect(result.html).toContain("let rootVarsCss = \"\";");
+    expect(result.html).toContain("function escapeXmlAttr(str)");
+
+    // Deferred removal to preserve 1-to-1 lockstep child indices during traversal
+    expect(result.html).toContain("const nodesToRemove = [];");
+    expect(result.html).toContain("while (liveQueue.length > 0 && visited < 4000)");
+    expect(result.html).toContain("for (let i = 0; i < nodesToRemove.length; i++)");
+
+    // Deep inline SVG fidelity & two-pass filter rasterization + SVG-aware fallback
+    expect(result.html).toContain('cloneEl.setAttribute("xmlns", "http://www.w3.org/2000/svg");');
+    expect(result.html).toContain('cloneEl.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");');
+    expect(result.html).toContain('cloneEl.setAttribute("stop-color", normStop);');
+    expect(result.html).toContain('if (cs.fill.startsWith("url("))');
+    expect(result.html).toContain("function bakeSvgElementForStandalone(liveSvg, colorNorm)");
+    expect(result.html).toContain('const heavyFilters = clonedRoot.querySelectorAll("feTurbulence");');
+  });
 });
+
 

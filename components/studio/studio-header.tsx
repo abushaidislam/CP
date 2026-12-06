@@ -298,11 +298,9 @@ export function StudioHeader() {
           </TooltipContent>
         </Tooltip>
 
-        {/* Brand Mark */}
-        <AppLogo size="md" priority />
-
-        {/* Unified Logical Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1 sm:gap-1.5 text-xs font-sans min-w-0">
+        {/* Brand Mark & Unified Logical Breadcrumb Navigation */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-sans min-w-0">
+          <AppLogo size="sm" priority />
           <span className="font-semibold text-xs tracking-tight text-foreground hidden md:inline shrink-0">
             Comp
           </span>

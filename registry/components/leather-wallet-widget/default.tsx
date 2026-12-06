@@ -70,15 +70,43 @@ export default function LeatherWalletWidgetDemo(
   );
 
   return (
-    <div className="w-full min-h-[460px] flex items-center justify-center p-8 bg-[#F4F3EF] dark:bg-[#0A0A0B]">
-      <LeatherWalletWidget
-        cards={cards}
-        currencySymbol={config.currencySymbol || "$"}
-        balanceLabel={config.balanceLabel || "Total Balance"}
-        interactive={Boolean(config.interactive)}
-        showCents={Boolean(config.showCents)}
-        leatherFinish={leatherFinish}
+    <div className="relative flex min-h-[520px] w-full items-center justify-center overflow-hidden px-8 pt-16 pb-12 bg-gradient-to-br from-[#F8F6F1] via-[#EEEAE1] to-[#E4DFD4] dark:from-[#0C0D12] dark:via-[#08090D] dark:to-[#050507]">
+      {/* Light mode ambient studio spotlights */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 dark:hidden"
+        style={{
+          background:
+            "radial-gradient(60% 50% at 50% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 70%), radial-gradient(42% 40% at 24% 26%, rgba(99, 114, 232, 0.14) 0%, rgba(99, 114, 232, 0) 72%), radial-gradient(45% 42% at 78% 76%, rgba(212, 184, 146, 0.24) 0%, rgba(212, 184, 146, 0) 72%)",
+        }}
       />
+
+      {/* Dark mode atmospheric indigo & obsidian studio glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden dark:block"
+        style={{
+          background:
+            "radial-gradient(54% 46% at 50% 34%, rgba(99, 114, 232, 0.18) 0%, rgba(99, 114, 232, 0.04) 46%, rgba(0, 0, 0, 0) 75%), radial-gradient(42% 38% at 72% 68%, rgba(34, 140, 224, 0.11) 0%, rgba(34, 140, 224, 0) 72%), radial-gradient(48% 40% at 26% 72%, rgba(255, 255, 255, 0.045) 0%, rgba(0, 0, 0, 0) 70%)",
+        }}
+      />
+
+      {/* Soft grounded studio floor shadow beneath the wallet */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-10 h-12 w-[300px] rounded-full bg-black/15 blur-2xl dark:bg-black/70"
+      />
+
+      <div className="relative z-10">
+        <LeatherWalletWidget
+          cards={cards}
+          currencySymbol={config.currencySymbol || "$"}
+          balanceLabel={config.balanceLabel || "Total Balance"}
+          interactive={Boolean(config.interactive)}
+          showCents={Boolean(config.showCents)}
+          leatherFinish={leatherFinish}
+        />
+      </div>
     </div>
   );
 }
