@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,
   },
   output: "standalone",
+  transpilePackages: ["typescript"],
   experimental: {
     agentUpgrade: "security",
   },
