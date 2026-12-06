@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
-import { execFile } from "child_process";
 import { promisify } from "util";
 import type { ComponentVariant, StudioFiles, UserComponent } from "@/lib/store/studio-store";
 import {
@@ -35,7 +34,17 @@ import {
 
 export { toComponentSlug, type RepoComponentManifest, type RepoIndexEntry };
 
-const execFileAsync = promisify(execFile);
+async function execFileAsync(
+  file: string,
+  args: string[],
+  options: { cwd?: string; timeout?: number }
+) {
+  const { execFile } = await import("node:child_process");
+  if (typeof execFile !== "function") {
+    throw new Error("child_process.execFile is not available in this runtime.");
+  }
+  return promisify(execFile)(file, args, options);
+}
 
 let repoWriteQueue: Promise<unknown> = Promise.resolve();
 

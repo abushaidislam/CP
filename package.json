@@ -1,12 +1,15 @@
 {
   "name": "temp-app",
-  "version": "0.7.7",
+  "version": "0.7.8",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy",
     "mcp": "bun run scripts/mcp-server.ts",
     "version:patch": "bun run scripts/bump-version.ts patch",
     "version:minor": "bun run scripts/bump-version.ts minor",
@@ -17,6 +20,7 @@
     "@codemirror/lang-javascript": "^6.2.5",
     "@google/genai": "^2.30.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@opennextjs/cloudflare": "^1.20.20",
     "@radix-ui/react-avatar": "^1.3.1",
     "@radix-ui/react-collapsible": "^1.2.1",
     "@radix-ui/react-dialog": "^1.3.1",
@@ -59,7 +63,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.171.0"
   },
   "ignoreScripts": [
     "sharp",

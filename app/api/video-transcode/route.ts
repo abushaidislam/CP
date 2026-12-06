@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { writeFile, readFile, unlink, access } from "node:fs/promises";
 import { constants as fsConstants } from "node:fs";
@@ -17,7 +16,17 @@ import {
 
 export const runtime = "nodejs";
 
-const execFileAsync = promisify(execFile);
+async function execFileAsync(
+  file: string,
+  args: string[],
+  options: { timeout?: number; maxBuffer?: number }
+) {
+  const { execFile } = await import("node:child_process");
+  if (typeof execFile !== "function") {
+    throw new Error("child_process.execFile is not available in this runtime.");
+  }
+  return promisify(execFile)(file, args, options);
+}
 const MAX_UPLOAD_BYTES = 150 * 1024 * 1024; // 150 MB guard
 const MAX_CONCURRENT_TRANSCODES = 2;
 
