@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T13:38:29.540Z",
+  "updatedAt": "2026-12-07T13:39:59.773Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "fluted-aura-editorial-card",
-      "slug": "fluted-aura-editorial-card",
-      "name": "FlutedAuraEditorialCard",
-      "description": "Editorial 16:9 statement and metrics card pairing serif display typography and tabular KPI figures with a calibrated WebGL fluted-glass optical refraction aura, pointer-reactive light drift, and automatic light/dark theming.",
+      "id": "voice-studio-showcase",
+      "slug": "voice-studio-showcase",
+      "name": "VoiceStudioShowcase",
+      "description": "Interactive 3-column Voice AI feature showcase featuring Voice Cloning with an Original/Cloned spring toggle and circular progress ring, Voice Design with an inline 3D gradient orb, read-along indigo highlight sweep, and preset carousel, and a Pronunciation Dictionary with Web Speech and Web Audio phonetic previews.",
       "category": "Cards",
       "componentType": "UI",
       "tags": [
         "card",
-        "editorial",
-        "gradient",
-        "glassmorphism",
-        "framer-motion"
+        "framer-motion",
+        "animation",
+        "interactive",
+        "audio"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796650696690,
-      "lastRepoSyncAt": 1796650708727,
-      "path": "registry/components/fluted-aura-editorial-card",
+      "updatedAt": 1796650787159,
+      "lastRepoSyncAt": 1796650799273,
+      "path": "registry/components/voice-studio-showcase",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,7 +30,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     }
   ]
