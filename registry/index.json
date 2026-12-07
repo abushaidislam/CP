@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T13:49:20.816Z",
-  "totalComponents": 134,
+  "updatedAt": "2026-12-07T13:50:00.987Z",
+  "totalComponents": 135,
   "components": [
+    {
+      "id": "dot-matrix-editorial-triptych",
+      "slug": "dot-matrix-editorial-triptych",
+      "name": "DotMatrixEditorialTriptych",
+      "description": "Swiss-editorial 3-card dot-matrix showcase triptych combining custom 5x7 SVG dot-matrix typography, vermilion action accents, an interactive 3D dotted horizon dome canvas, and a procedural high-contrast monochrome halftone relief panel.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "card",
+        "editorial",
+        "dot-matrix",
+        "canvas",
+        "framer-motion"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796651400876,
+      "lastRepoSyncAt": 1796651400876,
+      "path": "registry/components/dot-matrix-editorial-triptych",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "voice-note-recorder",
       "slug": "voice-note-recorder",
@@ -17,6 +45,7 @@
         "interactive",
         "widget"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796651360564,
       "lastRepoSyncAt": 1796651360564,
@@ -3604,31 +3633,34 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
       "componentType": "UI",
       "tags": [
-        "badge",
-        "icons",
+        "card",
+        "framer-motion",
         "animation",
-        "gradient",
-        "glassmorphism"
+        "icons",
+        "tailwind"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
+      "path": "registry/components/spotlight-card",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "lucide-react"
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
       ]
     },
     {
@@ -3687,34 +3719,31 @@
       ]
     },
     {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
       "componentType": "UI",
       "tags": [
-        "card",
-        "framer-motion",
-        "animation",
+        "badge",
         "icons",
-        "tailwind"
+        "animation",
+        "gradient",
+        "glassmorphism"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/spotlight-card",
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
+        "lucide-react"
       ]
     }
   ]
