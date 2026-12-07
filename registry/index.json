@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T15:58:53.543Z",
+  "updatedAt": "2026-12-07T17:15:42.191Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "shadcn-task-card",
-      "slug": "shadcn-task-card",
-      "name": "ShadcnTaskCard",
-      "description": "Official shadcn/ui styled variant of the expandable task checklist card using pure semantic design tokens, crisp monochrome badges, Lucide iconography, tight typography, and restrained micro-animations.",
+      "id": "brand-value-cards",
+      "slug": "brand-value-cards",
+      "name": "BrandValueCards",
+      "description": "Minimalist 3-column agency feature showcase pairing a two-tone display heading with three tactile illustrated cards: a matte-obsidian dollar mark over concentric embossed ripples, a tilted sketchpad with a luminous calligraphic stroke and 3D stylus, and a halftone lightning medallion surrounded by multiplayer cursor-chat pills.",
       "category": "Cards",
-      "componentType": "UI",
+      "componentType": "Block",
       "tags": [
         "card",
-        "interactive",
+        "block",
         "framer-motion",
-        "tailwind",
-        "accessible"
+        "hover",
+        "svg"
       ],
-      "version": "v5",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796659119190,
-      "lastRepoSyncAt": 1796659132617,
-      "path": "registry/components/shadcn-task-card",
+      "updatedAt": 1796663729694,
+      "lastRepoSyncAt": 1796663741618,
+      "path": "registry/components/brand-value-cards",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,8 +30,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     }
   ]
