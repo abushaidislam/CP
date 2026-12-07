@@ -1,25 +1,55 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T13:54:19.823Z",
-  "totalComponents": 136,
+  "updatedAt": "2026-12-07T15:12:00.633Z",
+  "totalComponents": 137,
   "components": [
+    {
+      "id": "designer-portfolio-hero",
+      "slug": "designer-portfolio-hero",
+      "name": "DesignerPortfolioHero",
+      "description": "Minimalist editorial designer portfolio hero featuring a centered studio figure, geometric display typography, a 3-column career experience card grid with custom monochrome SVG marks, and a rounded architectural snapshots showcase.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "editorial",
+        "framer-motion",
+        "card"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796656319802,
+      "lastRepoSyncAt": 1796656319802,
+      "path": "registry/components/designer-portfolio-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json",
+        "index.css"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "kinetic-dot-mascot",
       "slug": "kinetic-dot-mascot",
       "name": "KineticDotMascot",
-      "description": "Choreographed ten-dot SVG brand mascot that orbits into a loading ring, morphs into a standing character, waves hello, coils into an anticipation crouch, and springs into a leaping brand mark at 60fps with zero dependencies, pose-morphing states, and adaptive light/dark theming.",
+      "description": "Full ten-dot kinetic loading system that transitions smoothly between a continuous orbital loading spinner, standing ready state, greeting wave, anticipation crouch, and celebratory leap with live phase labels, determinate/indeterminate progress tracking, card/inline/overlay layouts, and zero dependencies.",
       "category": "Effects",
       "componentType": "UI",
       "tags": [
+        "loader",
         "animation",
         "svg",
-        "logo",
         "morph",
         "interactive"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796651659373,
-      "lastRepoSyncAt": 1796651659373,
+      "updatedAt": 1796655653036,
+      "lastRepoSyncAt": 1796655665421,
       "path": "registry/components/kinetic-dot-mascot",
       "files": [
         "component.tsx",
