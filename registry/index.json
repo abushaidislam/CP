@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T17:07:04.259Z",
-  "totalComponents": 141,
+  "updatedAt": "2026-12-07T17:09:21.612Z",
+  "totalComponents": 142,
   "components": [
+    {
+      "id": "architectural-scroll-hero",
+      "slug": "architectural-scroll-hero",
+      "name": "ArchitecturalScrollHero",
+      "description": "Scroll-driven architectural editorial hero where a sticky header collapses into a compact SVG monogram, centered display typography fades out, and the center panel of a three-image triptych expands seamlessly to full-bleed before revealing an asymmetric two-column studio statement.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "scroll",
+        "editorial",
+        "framer-motion"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796663360340,
+      "lastRepoSyncAt": 1796663360340,
+      "path": "registry/components/architectural-scroll-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "brand-value-cards",
       "slug": "brand-value-cards",
@@ -17,6 +45,7 @@
         "hover",
         "svg"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796663223062,
       "lastRepoSyncAt": 1796663223062,
@@ -3771,65 +3800,6 @@
       ]
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "framer-motion",
-        "animation",
-        "icons",
-        "tailwind"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/spotlight-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
-    },
-    {
       "id": "metric-badge",
       "slug": "metric-badge",
       "name": "Live Status Radar Badge",
@@ -3911,6 +3881,65 @@
         "manifest.json"
       ],
       "dependencies": []
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/spotlight-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
     }
   ]
 }
