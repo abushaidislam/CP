@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T13:39:59.773Z",
+  "updatedAt": "2026-12-07T13:50:54.988Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "voice-studio-showcase",
-      "slug": "voice-studio-showcase",
-      "name": "VoiceStudioShowcase",
-      "description": "Interactive 3-column Voice AI feature showcase featuring Voice Cloning with an Original/Cloned spring toggle and circular progress ring, Voice Design with an inline 3D gradient orb, read-along indigo highlight sweep, and preset carousel, and a Pronunciation Dictionary with Web Speech and Web Audio phonetic previews.",
-      "category": "Cards",
+      "id": "voice-note-recorder",
+      "slug": "voice-note-recorder",
+      "name": "VoiceNoteRecorder",
+      "description": "Morphing voice note recorder pill with spring-expanding side controls, live 5-bar waveform, clockwise 3-o'clock perimeter progress stroke, blur-crossfade state transitions, and vertical rolling countdown playback.",
+      "category": "Widgets",
       "componentType": "UI",
       "tags": [
-        "card",
+        "audio",
         "framer-motion",
         "animation",
         "interactive",
-        "audio"
+        "widget"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796650787159,
-      "lastRepoSyncAt": 1796650799273,
-      "path": "registry/components/voice-studio-showcase",
+      "updatedAt": 1796651442386,
+      "lastRepoSyncAt": 1796651454448,
+      "path": "registry/components/voice-note-recorder",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,8 +30,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     }
   ]
