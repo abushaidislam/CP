@@ -1,8 +1,35 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T15:32:07.782Z",
-  "totalComponents": 140,
+  "updatedAt": "2026-12-07T17:07:04.259Z",
+  "totalComponents": 141,
   "components": [
+    {
+      "id": "brand-value-cards",
+      "slug": "brand-value-cards",
+      "name": "BrandValueCards",
+      "description": "Minimalist 3-column agency feature showcase pairing a two-tone display heading with three tactile illustrated cards: a matte-obsidian dollar mark over concentric embossed ripples, a tilted sketchpad with a luminous calligraphic stroke and 3D stylus, and a halftone lightning medallion surrounded by multiplayer cursor-chat pills.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "card",
+        "block",
+        "framer-motion",
+        "hover",
+        "svg"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796663223062,
+      "lastRepoSyncAt": 1796663223062,
+      "path": "registry/components/brand-value-cards",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "shadcn-task-card",
       "slug": "shadcn-task-card",
@@ -17,9 +44,10 @@
         "tailwind",
         "accessible"
       ],
+      "version": "v5",
       "isBuiltIn": false,
-      "updatedAt": 1796657526804,
-      "lastRepoSyncAt": 1796657526804,
+      "updatedAt": 1796659119190,
+      "lastRepoSyncAt": 1796659132617,
       "path": "registry/components/shadcn-task-card",
       "files": [
         "component.tsx",
@@ -3743,63 +3771,6 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -3856,6 +3827,63 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
