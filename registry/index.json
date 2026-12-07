@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T15:01:05.926Z",
+  "updatedAt": "2026-12-07T15:58:53.543Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "kinetic-dot-mascot",
-      "slug": "kinetic-dot-mascot",
-      "name": "KineticDotMascot",
-      "description": "Full ten-dot kinetic loading system that transitions smoothly between a continuous orbital loading spinner, standing ready state, greeting wave, anticipation crouch, and celebratory leap with live phase labels, determinate/indeterminate progress tracking, card/inline/overlay layouts, and zero dependencies.",
-      "category": "Effects",
+      "id": "shadcn-task-card",
+      "slug": "shadcn-task-card",
+      "name": "ShadcnTaskCard",
+      "description": "Official shadcn/ui styled variant of the expandable task checklist card using pure semantic design tokens, crisp monochrome badges, Lucide iconography, tight typography, and restrained micro-animations.",
+      "category": "Cards",
       "componentType": "UI",
       "tags": [
-        "loader",
-        "animation",
-        "svg",
-        "morph",
-        "interactive"
+        "card",
+        "interactive",
+        "framer-motion",
+        "tailwind",
+        "accessible"
       ],
-      "version": "v2",
+      "version": "v5",
       "isBuiltIn": false,
-      "updatedAt": 1796655653036,
-      "lastRepoSyncAt": 1796655665421,
-      "path": "registry/components/kinetic-dot-mascot",
+      "updatedAt": 1796659119190,
+      "lastRepoSyncAt": 1796659132617,
+      "path": "registry/components/shadcn-task-card",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -29,7 +29,10 @@
         "manifest.json",
         "preview.png"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     }
   ]
 }
