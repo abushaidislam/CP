@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T13:50:54.988Z",
+  "updatedAt": "2026-12-07T13:53:12.952Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "voice-note-recorder",
-      "slug": "voice-note-recorder",
-      "name": "VoiceNoteRecorder",
-      "description": "Morphing voice note recorder pill with spring-expanding side controls, live 5-bar waveform, clockwise 3-o'clock perimeter progress stroke, blur-crossfade state transitions, and vertical rolling countdown playback.",
+      "id": "weather-mode-pill",
+      "slug": "weather-mode-pill",
+      "name": "WeatherModePill",
+      "description": "A tactile, beveled segmented weather mode pill switcher with a spring-gliding frosted circular puck, subtle atmospheric rim refraction, custom monoline weather icons, and full keyboard radiogroup accessibility.",
       "category": "Widgets",
       "componentType": "UI",
       "tags": [
-        "audio",
+        "widget",
         "framer-motion",
         "animation",
-        "interactive",
-        "widget"
+        "badge",
+        "weather"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796651442386,
-      "lastRepoSyncAt": 1796651454448,
-      "path": "registry/components/voice-note-recorder",
+      "updatedAt": 1796651580625,
+      "lastRepoSyncAt": 1796651592430,
+      "path": "registry/components/weather-mode-pill",
       "files": [
         "component.tsx",
         "default.tsx",
