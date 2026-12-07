@@ -1,34 +1,59 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T13:50:00.987Z",
-  "totalComponents": 135,
+  "updatedAt": "2026-12-07T13:54:19.823Z",
+  "totalComponents": 136,
   "components": [
     {
-      "id": "dot-matrix-editorial-triptych",
-      "slug": "dot-matrix-editorial-triptych",
-      "name": "DotMatrixEditorialTriptych",
-      "description": "Swiss-editorial 3-card dot-matrix showcase triptych combining custom 5x7 SVG dot-matrix typography, vermilion action accents, an interactive 3D dotted horizon dome canvas, and a procedural high-contrast monochrome halftone relief panel.",
-      "category": "Cards",
-      "componentType": "Block",
+      "id": "kinetic-dot-mascot",
+      "slug": "kinetic-dot-mascot",
+      "name": "KineticDotMascot",
+      "description": "Choreographed ten-dot SVG brand mascot that orbits into a loading ring, morphs into a standing character, waves hello, coils into an anticipation crouch, and springs into a leaping brand mark at 60fps with zero dependencies, pose-morphing states, and adaptive light/dark theming.",
+      "category": "Effects",
+      "componentType": "UI",
       "tags": [
-        "card",
-        "editorial",
-        "dot-matrix",
-        "canvas",
-        "framer-motion"
+        "animation",
+        "svg",
+        "logo",
+        "morph",
+        "interactive"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1796651400876,
-      "lastRepoSyncAt": 1796651400876,
-      "path": "registry/components/dot-matrix-editorial-triptych",
+      "updatedAt": 1796651659373,
+      "lastRepoSyncAt": 1796651659373,
+      "path": "registry/components/kinetic-dot-mascot",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "weather-mode-pill",
+      "slug": "weather-mode-pill",
+      "name": "WeatherModePill",
+      "description": "A tactile, beveled segmented weather mode pill switcher with a spring-gliding frosted circular puck, subtle atmospheric rim refraction, custom monoline weather icons, and full keyboard radiogroup accessibility.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "widget",
+        "framer-motion",
+        "animation",
+        "badge",
+        "weather"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1796651580625,
+      "lastRepoSyncAt": 1796651592430,
+      "path": "registry/components/weather-mode-pill",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
@@ -47,8 +72,8 @@
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796651360564,
-      "lastRepoSyncAt": 1796651360564,
+      "updatedAt": 1796651442386,
+      "lastRepoSyncAt": 1796651454448,
       "path": "registry/components/voice-note-recorder",
       "files": [
         "component.tsx",
@@ -57,6 +82,35 @@
       ],
       "dependencies": [
         "framer-motion"
+      ]
+    },
+    {
+      "id": "dot-matrix-editorial-triptych",
+      "slug": "dot-matrix-editorial-triptych",
+      "name": "DotMatrixEditorialTriptych",
+      "description": "Swiss-editorial 3-card dot-matrix showcase triptych combining custom 5x7 SVG dot-matrix typography, vermilion action accents, an interactive 3D dotted horizon dome canvas, and a procedural high-contrast monochrome halftone relief panel.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "card",
+        "editorial",
+        "dot-matrix",
+        "canvas",
+        "framer-motion"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1796651400876,
+      "lastRepoSyncAt": 1796651400876,
+      "path": "registry/components/dot-matrix-editorial-triptych",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -400,34 +454,6 @@
         "manifest.json"
       ],
       "dependencies": []
-    },
-    {
-      "id": "weather-mode-pill",
-      "slug": "weather-mode-pill",
-      "name": "WeatherModePill",
-      "description": "A tactile, beveled segmented weather mode pill switcher with a spring-gliding frosted circular puck, subtle atmospheric rim refraction, custom monoline weather icons, and full keyboard radiogroup accessibility.",
-      "category": "Widgets",
-      "componentType": "UI",
-      "tags": [
-        "widget",
-        "framer-motion",
-        "animation",
-        "badge",
-        "weather"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1796280593875,
-      "lastRepoSyncAt": 1796280604759,
-      "path": "registry/components/weather-mode-pill",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
     },
     {
       "id": "weather-mode-toggle",
@@ -3605,6 +3631,63 @@
       ]
     },
     {
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -3688,63 +3771,6 @@
         "manifest.json"
       ],
       "dependencies": []
-    },
-    {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
     }
   ]
 }
