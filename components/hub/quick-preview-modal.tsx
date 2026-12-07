@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { toast } from "sonner";
+import { ToastCode, ToastDashed } from "@/lib/toast-format";
 import {
   useStudioStore,
   PreviewTheme,
@@ -552,7 +553,11 @@ export function QuickPreviewModal({
     const code = resolveComponentFile(selectedCodeFile);
     await copyText(code);
     setCopiedCode(true);
-    toast.success(`Copied ${selectedCodeFile}`);
+    toast.success(
+      <>
+        Copied <ToastCode>{selectedCodeFile}</ToastCode> to clipboard.
+      </>
+    );
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setCopiedCode(false), 2000);
   };
@@ -567,7 +572,11 @@ export function QuickPreviewModal({
     const cli = `npx shadcn@latest add ${cliSlug}`;
     await copyText(cli);
     setCopiedCli(true);
-    toast.success("Copied shadcn CLI command");
+    toast.success(
+      <>
+        Copied <ToastCode>shadcn CLI</ToastCode> command.
+      </>
+    );
     if (cliTimerRef.current) clearTimeout(cliTimerRef.current);
     cliTimerRef.current = setTimeout(() => setCopiedCli(false), 2000);
   };
@@ -656,7 +665,15 @@ export function QuickPreviewModal({
         : compCode || demoSourceForControls;
     await copyText(payload);
     setCopiedFloatingCode(true);
-    toast.success(hasTuned ? "Copied tuned component code" : "Copied component code");
+    toast.success(
+      hasTuned ? (
+        <>
+          Copied tuned component code with <ToastDashed>active props</ToastDashed>.
+        </>
+      ) : (
+        <>Copied component code to clipboard.</>
+      )
+    );
     if (floatingCopyTimerRef.current) clearTimeout(floatingCopyTimerRef.current);
     floatingCopyTimerRef.current = setTimeout(() => setCopiedFloatingCode(false), 2000);
   };
@@ -665,7 +682,11 @@ export function QuickPreviewModal({
     const baked = bakeSettingsIntoDemoCode(demoSourceForControls, controlOverrides);
     await copyText(baked);
     setCopiedFloatingCode(true);
-    toast.success("Copied default.tsx with controls");
+    toast.success(
+      <>
+        Copied <ToastCode>default.tsx</ToastCode> with settings controls.
+      </>
+    );
     if (floatingCopyTimerRef.current) clearTimeout(floatingCopyTimerRef.current);
     floatingCopyTimerRef.current = setTimeout(() => setCopiedFloatingCode(false), 2000);
   };
@@ -814,7 +835,17 @@ export function QuickPreviewModal({
   const handleToggleSave = () => {
     const nextSaved = !isSaved;
     setSavedIds((prev) => ({ ...prev, [component.id]: nextSaved }));
-    toast.success(nextSaved ? `Saved "${component.name}"` : `Removed "${component.name}" from saved`);
+    toast.success(
+      nextSaved ? (
+        <>
+          Saved <ToastCode>{component.name}</ToastCode> to bookmarks.
+        </>
+      ) : (
+        <>
+          Removed <ToastCode>{component.name}</ToastCode> from saved.
+        </>
+      )
+    );
   };
 
   const handleToggleTheme = () => {
@@ -1987,7 +2018,11 @@ export function QuickPreviewModal({
                           onClick={async () => {
                             await copyText(resolveComponentFile("component.tsx"));
                             setCopiedFloatingCode(true);
-                            toast.success("Copied component.tsx");
+                            toast.success(
+                              <>
+                                Copied <ToastCode>component.tsx</ToastCode> to clipboard.
+                              </>
+                            );
                           }}
                           className="rounded-md text-xs cursor-pointer gap-2"
                         >

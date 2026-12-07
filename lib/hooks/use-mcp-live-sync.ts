@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import {
+  formatMcpConflictToast,
+  formatMcpReloadError,
+  formatMcpReloadSuccess,
+  formatMcpSyncToast,
+} from "@/lib/toast-format";
 import { useStudioStore } from "@/lib/store/studio-store";
 import { getMcpActionSound, playStudioSound } from "@/lib/sound/studio-sounds";
 
@@ -78,8 +84,10 @@ export function useMcpLiveSync(activeSlug?: string) {
       if (cancelled) return;
       setLastSyncedEvent(event);
       playStudioSound(getMcpActionSound(event.action));
-      toast.info(event.message, {
+      const { title, description } = formatMcpSyncToast(event);
+      toast.info(title, {
         id: `mcp-sync-${event.slug}-${event.updatedAt}`,
+        description,
         duration: 4500,
       });
       if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
@@ -104,9 +112,10 @@ export function useMcpLiveSync(activeSlug?: string) {
       notifiedConflictKeyRef.current = conflictKey;
 
       playStudioSound("mcp-conflict");
-      toast.warning(`External MCP update available for "${newest.slug}"`, {
+      const conflictContent = formatMcpConflictToast(newest);
+      toast.warning(conflictContent.title, {
         id: `mcp-sync-conflict-${newest.slug}-${newest.updatedAt}`,
-        description: `${newest.message} Unsaved local edits were preserved.`,
+        description: conflictContent.description,
         duration: 12000,
         action: {
           label: "Reload",
@@ -118,7 +127,7 @@ export function useMcpLiveSync(activeSlug?: string) {
                 });
                 if (!reloaded) {
                   playStudioSound("error");
-                  toast.error(`Failed to reload "${newest.slug}" from server.`);
+                  toast.error(formatMcpReloadError(newest.slug));
                   return;
                 }
                 advanceCursor(newest.updatedAt);
@@ -129,13 +138,13 @@ export function useMcpLiveSync(activeSlug?: string) {
                   setLastSyncedEvent(null);
                 }, 4500);
                 playStudioSound(getMcpActionSound(newest.action));
-                toast.success(`Loaded MCP update for "${newest.slug}"`, {
+                toast.success(formatMcpReloadSuccess(newest), {
                   id: `mcp-sync-${newest.slug}-${newest.updatedAt}`,
                   duration: 4500,
                 });
               } catch {
                 playStudioSound("error");
-                toast.error(`Failed to reload "${newest.slug}" from server.`);
+                toast.error(formatMcpReloadError(newest.slug));
               }
             })();
           },

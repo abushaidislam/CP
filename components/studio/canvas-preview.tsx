@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
+import { ToastCode, ToastDashed } from "@/lib/toast-format";
 import { useShallow } from "zustand/react/shallow";
 import {
   useStudioStore,
@@ -331,7 +332,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
 
   const showQuickToast = useCallback(
     (
-      msg: string,
+      msg: React.ReactNode,
       options?: {
         variant?: "success" | "info";
         markCaptureSuccess?: boolean;
@@ -364,11 +365,20 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
       navigator.clipboard.writeText(baked).catch(() => {});
     }
     showQuickToast(
-      modifiedControlKeys.length > 0
-        ? `Copied default.tsx with ${modifiedControlKeys.length} tuned control${
-            modifiedControlKeys.length > 1 ? "s" : ""
-          }`
-        : "Copied default.tsx code"
+      modifiedControlKeys.length > 0 ? (
+        <>
+          Copied <ToastCode>default.tsx</ToastCode> with{" "}
+          <ToastDashed>
+            {modifiedControlKeys.length} tuned control
+            {modifiedControlKeys.length > 1 ? "s" : ""}
+          </ToastDashed>
+          .
+        </>
+      ) : (
+        <>
+          Copied <ToastCode>default.tsx</ToastCode> code.
+        </>
+      )
     );
   };
 
@@ -379,7 +389,11 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     updateFile("default.tsx", baked);
     setControlOverrides({});
     controlOverridesRef.current = {};
-    showQuickToast("Tuned controls baked into default.tsx");
+    showQuickToast(
+      <>
+        Tuned controls baked into <ToastCode>default.tsx</ToastCode>.
+      </>
+    );
   };
 
   const handleScaffoldControls = () => {
@@ -390,7 +404,12 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     updateFile("default.tsx", scaffolded);
     setControlOverrides({});
     controlOverridesRef.current = {};
-    showQuickToast("Scaffolded 21st.dev settings controls in default.tsx");
+    showQuickToast(
+      <>
+        Scaffolded <ToastCode>21st.dev</ToastCode> settings controls in{" "}
+        <ToastCode>default.tsx</ToastCode>.
+      </>
+    );
   };
 
   const handleFitModeChange = (nextFit: PreviewFitMode) => {
@@ -626,10 +645,15 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
               const staged = { id: targetId, image: dataUrl };
               pendingThumbnailRef.current = staged;
               setPendingThumbnail(staged);
-              showQuickToast("Select the area for your thumbnail", {
-                variant: "info",
-                durationMs: 2600,
-              });
+              showQuickToast(
+                <>
+                  Select the <ToastDashed>crop area</ToastDashed> for your thumbnail.
+                </>,
+                {
+                  variant: "info",
+                  durationMs: 2600,
+                }
+              );
               window.dispatchEvent(
                 new CustomEvent("studio:preview-captured", {
                   detail: {
@@ -680,11 +704,17 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
             }
 
             const message =
-              requestedAction === "both"
-                ? "Snapshot downloaded & copied"
-                : requestedAction === "download"
-                ? "Snapshot PNG downloaded"
-                : "Snapshot copied to clipboard";
+              requestedAction === "both" ? (
+                <>
+                  Snapshot <ToastCode>PNG</ToastCode> downloaded &amp; copied.
+                </>
+              ) : requestedAction === "download" ? (
+                <>
+                  Snapshot <ToastCode>PNG</ToastCode> downloaded.
+                </>
+              ) : (
+                <>Snapshot copied to clipboard.</>
+              );
             showQuickToast(message, {
               markCaptureSuccess: true,
               durationMs: 2600,
@@ -936,7 +966,9 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                 if (!active) return;
                 updateComponentPreview(active.id, croppedImage);
                 showQuickToast(
-                  "Thumbnail saved. Push to publish it with the component.",
+                  <>
+                    Thumbnail saved. <ToastDashed mono>PUSH</ToastDashed> to publish it with the component.
+                  </>,
                   { markCaptureSuccess: true, durationMs: 3000 }
                 );
                 window.dispatchEvent(

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { ToastCode, ToastDashed } from "@/lib/toast-format";
 import { useShallow } from "zustand/react/shallow";
 import { useStudioStore } from "@/lib/store/studio-store";
 import { compileSandboxHtml } from "@/lib/sandbox/sandbox-compiler";
@@ -370,7 +371,7 @@ export function VideoStudioWorkspace({
     clearParentCursorCanvas,
   ]);
 
-  const showExportToast = useCallback((msg: string) => {
+  const showExportToast = useCallback((msg: React.ReactNode) => {
     toast.success(msg, { duration: 3200 });
   }, []);
 
@@ -919,7 +920,13 @@ export function VideoStudioWorkspace({
     a.click();
     document.body.removeChild(a);
     showExportToast(
-      `Downloaded ${ext.toUpperCase()} (${recordingConfig.resolution} · ${recordingConfig.fps}fps)`
+      <>
+        Downloaded <ToastCode>{ext.toUpperCase()}</ToastCode> (
+        <ToastDashed mono>
+          {recordingConfig.resolution} · {recordingConfig.fps}fps
+        </ToastDashed>
+        ).
+      </>
     );
   };
 
@@ -936,7 +943,13 @@ export function VideoStudioWorkspace({
       a.click();
       document.body.removeChild(a);
       showExportToast(
-        `Downloaded MP4 (${recordingConfig.resolution} · ${recordingConfig.fps}fps)`
+        <>
+          Downloaded <ToastCode>MP4</ToastCode> (
+          <ToastDashed mono>
+            {recordingConfig.resolution} · {recordingConfig.fps}fps
+          </ToastDashed>
+          ).
+        </>
       );
       return;
     }
@@ -961,7 +974,10 @@ export function VideoStudioWorkspace({
       a.click();
       document.body.removeChild(a);
       showExportToast(
-        `Encoded & downloaded H.264 MP4 (${formatBytes(mp4Blob.size)})`
+        <>
+          Encoded &amp; downloaded <ToastCode>H.264 MP4</ToastCode> (
+          <ToastDashed mono>{formatBytes(mp4Blob.size)}</ToastDashed>).
+        </>
       );
     } catch {
       // Fallback: download the captured video stream directly so the user always gets their file

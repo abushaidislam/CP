@@ -10,6 +10,7 @@ import {
   type UserComponent,
 } from "@/lib/store/studio-store";
 import { toast } from "sonner";
+import { ToastCode } from "@/lib/toast-format";
 import { useSyncSecuritySession } from "@/lib/hooks/use-sync-security-session";
 import { ComponentCard } from "./component-card";
 import { CreateComponentDialog } from "./create-component-dialog";
@@ -499,10 +500,19 @@ export function ComponentHub({
         const result = await deleteUserComponent(id, { awaitServer: true });
         if (result && result.success === false) {
           playStudioSound("error");
-          toast.error(result.error || `Failed to delete "${compName}".`);
+          toast.error(
+            <>
+              Failed to delete <ToastCode>{compName}</ToastCode>.
+            </>,
+            result.error ? { description: result.error } : undefined
+          );
         } else {
           playStudioSound("delete");
-          toast.success(`Deleted "${compName}".`);
+          toast.success(
+            <>
+              Deleted <ToastCode>{compName}</ToastCode> from Component Hub.
+            </>
+          );
         }
         return result;
       } catch (err: unknown) {
@@ -511,7 +521,12 @@ export function ComponentHub({
             ? err.message
             : `Failed to delete "${compName}".`;
         playStudioSound("error");
-        toast.error(message);
+        toast.error(
+          <>
+            Failed to delete <ToastCode>{compName}</ToastCode>.
+          </>,
+          err instanceof Error && err.message ? { description: err.message } : undefined
+        );
         return { success: false, error: message };
       }
     },
