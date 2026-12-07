@@ -1,8 +1,33 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T15:12:00.633Z",
-  "totalComponents": 137,
+  "updatedAt": "2026-12-07T15:13:32.861Z",
+  "totalComponents": 138,
   "components": [
+    {
+      "id": "flip-clock",
+      "slug": "flip-clock",
+      "name": "FlipClock",
+      "description": "Classic dark mechanical flip clock with 3D perspective split-flap digit folding, dynamic cast shadows, bottom-left AM/PM indicator, and a compact bottom-aligned seconds tile.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "clock",
+        "3d",
+        "animation",
+        "retro",
+        "widget"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796656412157,
+      "lastRepoSyncAt": 1796656412157,
+      "path": "registry/components/flip-clock",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
     {
       "id": "designer-portfolio-hero",
       "slug": "designer-portfolio-hero",
@@ -17,6 +42,7 @@
         "framer-motion",
         "card"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796656319802,
       "lastRepoSyncAt": 1796656319802,
@@ -24,8 +50,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json",
-        "index.css"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
