@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T13:53:12.952Z",
+  "updatedAt": "2026-12-07T15:01:05.926Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "weather-mode-pill",
-      "slug": "weather-mode-pill",
-      "name": "WeatherModePill",
-      "description": "A tactile, beveled segmented weather mode pill switcher with a spring-gliding frosted circular puck, subtle atmospheric rim refraction, custom monoline weather icons, and full keyboard radiogroup accessibility.",
-      "category": "Widgets",
+      "id": "kinetic-dot-mascot",
+      "slug": "kinetic-dot-mascot",
+      "name": "KineticDotMascot",
+      "description": "Full ten-dot kinetic loading system that transitions smoothly between a continuous orbital loading spinner, standing ready state, greeting wave, anticipation crouch, and celebratory leap with live phase labels, determinate/indeterminate progress tracking, card/inline/overlay layouts, and zero dependencies.",
+      "category": "Effects",
       "componentType": "UI",
       "tags": [
-        "widget",
-        "framer-motion",
+        "loader",
         "animation",
-        "badge",
-        "weather"
+        "svg",
+        "morph",
+        "interactive"
       ],
-      "version": "v1",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796651580625,
-      "lastRepoSyncAt": 1796651592430,
-      "path": "registry/components/weather-mode-pill",
+      "updatedAt": 1796655653036,
+      "lastRepoSyncAt": 1796655665421,
+      "path": "registry/components/kinetic-dot-mascot",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -29,9 +29,7 @@
         "manifest.json",
         "preview.png"
       ],
-      "dependencies": [
-        "framer-motion"
-      ]
+      "dependencies": []
     }
   ]
 }
