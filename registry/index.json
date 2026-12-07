@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T13:36:08.642Z",
-  "totalComponents": 132,
+  "updatedAt": "2026-12-07T13:38:05.773Z",
+  "totalComponents": 133,
   "components": [
+    {
+      "id": "voice-studio-showcase",
+      "slug": "voice-studio-showcase",
+      "name": "VoiceStudioShowcase",
+      "description": "Interactive 3-column Voice AI feature showcase featuring Voice Cloning with an Original/Cloned spring toggle and circular progress ring, Voice Design with an inline 3D gradient orb, read-along indigo highlight sweep, and preset carousel, and a Pronunciation Dictionary with Web Speech and Web Audio phonetic previews.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "interactive",
+        "audio"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796650685342,
+      "lastRepoSyncAt": 1796650685342,
+      "path": "registry/components/voice-studio-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "fluted-aura-editorial-card",
       "slug": "fluted-aura-editorial-card",
@@ -17,6 +45,7 @@
         "glassmorphism",
         "framer-motion"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1796650568235,
       "lastRepoSyncAt": 1796650568235,
@@ -24,8 +53,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json",
-        "index.css"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -3520,37 +3548,6 @@
       ]
     },
     {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "framer-motion",
-        "animation",
-        "icons",
-        "tailwind"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/spotlight-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
-    },
-    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -3659,6 +3656,37 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/spotlight-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
       ]
     }
   ]
