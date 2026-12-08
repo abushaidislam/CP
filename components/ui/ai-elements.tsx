@@ -225,15 +225,23 @@ export function Reasoning({
           className="group/trigger flex w-full items-center justify-between gap-2 px-3 py-2 text-left bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer select-none"
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            {isStreaming ? (
-              <div className="flex size-5 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-primary">
+            <div
+              className="t-icon-swap shrink-0"
+              data-state={isStreaming ? "a" : "b"}
+            >
+              <span
+                className="t-icon flex size-5 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-primary"
+                data-icon="a"
+              >
                 <Loader2 className="size-3 animate-spin" />
-              </div>
-            ) : (
-              <div className="flex size-5 shrink-0 items-center justify-center rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">
+              </span>
+              <span
+                className="t-icon flex size-5 items-center justify-center rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
+                data-icon="b"
+              >
                 <CheckCircle2 className="size-3" />
-              </div>
-            )}
+              </span>
+            </div>
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
@@ -241,16 +249,18 @@ export function Reasoning({
                   {isStreaming ? "AI WORK PIPELINE" : "AI EXECUTION TRACE"}
                 </span>
                 <span className="text-border select-none">·</span>
-                <span
-                  className={cn(
-                    "text-xs font-semibold truncate font-sans",
-                    isStreaming ? "text-foreground animate-pulse" : "text-foreground"
-                  )}
-                >
-                  {isStreaming
-                    ? activeStep || currentRunningStep?.title || "Analyzing component..."
-                    : `Completed ${displaySteps.length} work step${displaySteps.length === 1 ? "" : "s"}`}
-                </span>
+                {isStreaming ? (
+                  <span
+                    className="t-shimmer text-xs font-semibold truncate font-sans"
+                    data-text={activeStep || currentRunningStep?.title || "Analyzing component..."}
+                  >
+                    {activeStep || currentRunningStep?.title || "Analyzing component..."}
+                  </span>
+                ) : (
+                  <span className="text-xs font-semibold truncate font-sans text-foreground">
+                    {`Completed ${displaySteps.length} work step${displaySteps.length === 1 ? "" : "s"}`}
+                  </span>
+                )}
               </div>
             </div>
           </div>

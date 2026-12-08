@@ -10,6 +10,7 @@ import { getCachedPreview } from "@/lib/cache/preview-cache";
 import { resolveComponentVersion } from "@/lib/registry/version";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import {
   Component,
   PanelTop,
@@ -221,37 +222,42 @@ function ComponentCardInner({
 
       {/* Inset Rounded Preview Canvas */}
       <div className="aspect-[4/3] w-full rounded-lg bg-background dark:bg-black/85 border border-border/60 dark:border-white/[0.06] relative overflow-hidden flex items-center justify-center">
-        {/* Subtle shimmer while network thumbnail is decoding */}
-        {hasValidPreviewImage && !isImageLoaded && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[5] bg-muted/40 animate-pulse"
-          />
-        )}
-
         {/* Keep the full captured composition visible in a consistent inset thumbnail frame */}
         {hasValidPreviewImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            ref={imgRef}
-            src={effectivePreviewImage}
-            alt={component.name}
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : "auto"}
-            decoding="async"
-            referrerPolicy="no-referrer"
-            onLoad={() => {
-              if (effectivePreviewImage) {
-                setLoadedPreviewSrc(effectivePreviewImage);
-              }
-            }}
-            onError={() => {
-              if (effectivePreviewImage) {
-                markPreviewFailed(effectivePreviewImage);
-              }
-            }}
-            className="relative z-10 w-full h-full object-contain pointer-events-none select-none opacity-100 transition-transform duration-300 group-hover:scale-[1.02]"
-          />
+          <div className={cn("t-skel size-full", isImageLoaded && "is-revealed")}>
+            <div
+              aria-hidden="true"
+              className={cn(
+                "t-skel-skeleton pointer-events-none",
+                !isImageLoaded && "is-pulsing"
+              )}
+            >
+              <div className="size-full animate-shimmer bg-muted/40" />
+            </div>
+            <div className="t-skel-content size-full">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                ref={imgRef}
+                src={effectivePreviewImage}
+                alt={component.name}
+                loading={priority ? "eager" : "lazy"}
+                fetchPriority={priority ? "high" : "auto"}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onLoad={() => {
+                  if (effectivePreviewImage) {
+                    setLoadedPreviewSrc(effectivePreviewImage);
+                  }
+                }}
+                onError={() => {
+                  if (effectivePreviewImage) {
+                    markPreviewFailed(effectivePreviewImage);
+                  }
+                }}
+                className="relative z-10 w-full h-full object-contain pointer-events-none select-none transition-transform duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] group-hover:scale-[1.02]"
+              />
+            </div>
+          </div>
         ) : (
           <div className="relative z-10 flex flex-col items-center justify-center gap-2 px-6 text-center select-none pointer-events-none">
             <div className="flex size-9 items-center justify-center rounded-md bg-card border border-border/80 text-muted-foreground">
