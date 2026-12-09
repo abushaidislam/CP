@@ -33,6 +33,14 @@ mock.module(import.meta.resolve("@/components/ui/dialog"), () => ({
   DialogClose: ({ children }: any) => <button type="button">{children}</button>,
 }));
 
+// Mock @/components/ui/tooltip for SSR-safe unit testing without DOM window
+mock.module(import.meta.resolve("@/components/ui/tooltip"), () => ({
+  TooltipProvider: ({ children }: any) => <>{children}</>,
+  Tooltip: ({ children }: any) => <>{children}</>,
+  TooltipTrigger: ({ children }: any) => <>{children}</>,
+  TooltipContent: ({ children }: any) => <span data-testid="tooltip-content">{children}</span>,
+}));
+
 // Mock @/components/ui/button to capture onClick handlers
 mock.module(import.meta.resolve("@/components/ui/button"), () => ({
   Button: ({ children, onClick, type, className, variant, size, asChild, ...props }: any) => {

@@ -47,6 +47,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { SandboxStepLoader } from "@/components/ui/sandbox-step-loader";
 import {
   DropdownMenu,
@@ -90,6 +96,39 @@ export interface QuickPreviewModalProps {
 }
 
 const formatDate = (t?: number | string) => formatRelativeTime(t);
+
+/**
+ * Shared shadcn-styled tooltip wrapper so interactive controls never fall back
+ * to unstyled native browser `title` popups.
+ */
+function StudioTooltip({
+  label,
+  shortcut,
+  side = "bottom",
+  children,
+}: {
+  label: React.ReactNode;
+  shortcut?: string;
+  side?: "top" | "right" | "bottom" | "left";
+  children: React.ReactElement;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent
+        side={side}
+        className="flex items-center gap-1.5 font-sans text-xs"
+      >
+        <span>{label}</span>
+        {shortcut && (
+          <kbd className="rounded border border-border/80 bg-muted/80 px-1 py-0.5 text-[10px] font-mono leading-none text-muted-foreground">
+            {shortcut}
+          </kbd>
+        )}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 const stageSlideVariants = {
   enter: (direction: number) => ({
@@ -1347,7 +1386,8 @@ export function QuickPreviewModal({
         overlayClassName="bg-background/90 data-[state=open]:duration-150 data-[state=closed]:duration-100"
         className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:duration-150 data-[state=closed]:duration-100"
       >
-        <Tabs
+        <TooltipProvider delayDuration={250}>
+          <Tabs
           value={activeTab}
           onValueChange={(val) =>
             setActiveTab(val as "preview" | "code" | "history")
@@ -1428,112 +1468,120 @@ export function QuickPreviewModal({
 
               {/* Top-Right: Official Studio Icon Strip with Separator */}
               <div className="flex items-center justify-end gap-1 shrink-0 flex-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                  onClick={handleOpenStudio}
-                  title="Open in Studio"
-                  aria-label="Open in Studio"
-                >
-                  <ExternalLink className="size-3.5" />
-                  <span className="sr-only">Open in Studio</span>
-                </Button>
+                <StudioTooltip label="Open in Studio">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                    onClick={handleOpenStudio}
+                    aria-label="Open in Studio"
+                  >
+                    <ExternalLink className="size-3.5" />
+                    <span className="sr-only">Open in Studio</span>
+                  </Button>
+                </StudioTooltip>
 
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                  onClick={handleCopyCli}
-                  title="Copy npx shadcn CLI command"
-                  aria-label="Copy CLI link"
-                >
-                  {copiedCli ? (
-                    <Check className="size-3.5 text-emerald-500" />
-                  ) : (
-                    <Link2 className="size-3.5" />
-                  )}
-                  <span className="sr-only">Copy CLI link</span>
-                </Button>
+                <StudioTooltip label="Copy npx shadcn CLI command">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                    onClick={handleCopyCli}
+                    aria-label="Copy CLI link"
+                  >
+                    {copiedCli ? (
+                      <Check className="size-3.5 text-emerald-500" />
+                    ) : (
+                      <Link2 className="size-3.5" />
+                    )}
+                    <span className="sr-only">Copy CLI link</span>
+                  </Button>
+                </StudioTooltip>
 
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                  onClick={handleToggleTheme}
-                  title={
+                <StudioTooltip
+                  label={
                     previewTheme === "dark"
-                      ? "Switch component preview to Light Mode"
-                      : "Switch component preview to Dark Mode"
+                      ? "Switch preview to Light Mode"
+                      : "Switch preview to Dark Mode"
                   }
-                  aria-label={previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
                 >
-                  {previewTheme === "dark" ? (
-                    <Sun className="size-3.5" />
-                  ) : (
-                    <Moon className="size-3.5" />
-                  )}
-                  <span className="sr-only">
-                    {previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
-                  </span>
-                </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                    onClick={handleToggleTheme}
+                    aria-label={previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
+                  >
+                    {previewTheme === "dark" ? (
+                      <Sun className="size-3.5" />
+                    ) : (
+                      <Moon className="size-3.5" />
+                    )}
+                    <span className="sr-only">
+                      {previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
+                    </span>
+                  </Button>
+                </StudioTooltip>
 
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                  onClick={() => {
-                    setReloadKey((k) => k + 1);
-                    setIsIframeLoading(true);
-                  }}
-                  title="Reset Preview"
-                  aria-label="Reset Preview"
-                >
-                  <RotateCcw className="size-3.5" />
-                  <span className="sr-only">Reset Preview</span>
-                </Button>
+                <StudioTooltip label="Reset Preview">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                    onClick={() => {
+                      setReloadKey((k) => k + 1);
+                      setIsIframeLoading(true);
+                    }}
+                    aria-label="Reset Preview"
+                  >
+                    <RotateCcw className="size-3.5" />
+                    <span className="sr-only">Reset Preview</span>
+                  </Button>
+                </StudioTooltip>
 
                 {activeTab === "preview" && (
-                  <Button
-                    variant={showControls ? "secondary" : "ghost"}
-                    size="icon"
-                    className={cn(
-                      "studio-icon-btn relative size-8 rounded-md",
-                      showControls
-                        ? "border border-border text-foreground"
-                        : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                    )}
-                    onClick={() => setShowControls((v) => !v)}
-                    title={showControls ? "Hide Controls" : "Show Controls"}
-                    aria-label={showControls ? "Hide Controls" : "Show Controls"}
-                    aria-pressed={showControls}
-                  >
-                    <SlidersHorizontal className="size-3.5" />
-                    {hasInteractiveControls && !showControls && (
-                      <Badge
-                        variant="secondary"
-                        className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-sm px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
-                      >
-                        {parsedDemoControls.controls.length}
-                      </Badge>
-                    )}
-                  </Button>
+                  <StudioTooltip label={showControls ? "Hide Controls" : "Show Controls"}>
+                    <Button
+                      variant={showControls ? "secondary" : "ghost"}
+                      size="icon"
+                      className={cn(
+                        "studio-icon-btn relative size-8 rounded-md",
+                        showControls
+                          ? "border border-border text-foreground"
+                          : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      )}
+                      onClick={() => setShowControls((v) => !v)}
+                      aria-label={showControls ? "Hide Controls" : "Show Controls"}
+                      aria-pressed={showControls}
+                    >
+                      <SlidersHorizontal className="size-3.5" />
+                      {hasInteractiveControls && !showControls && (
+                        <Badge
+                          variant="secondary"
+                          className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-sm px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
+                        >
+                          {parsedDemoControls.controls.length}
+                        </Badge>
+                      )}
+                    </Button>
+                  </StudioTooltip>
                 )}
 
                 <Separator orientation="vertical" className="h-4 mx-0.5" />
 
                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                      title="More options"
-                      aria-label="More options"
-                    >
-                      <MoreVertical className="size-3.5" />
-                    </Button>
-                  </DropdownMenuTrigger>
+                  <StudioTooltip label="More options">
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                        aria-label="More options"
+                      >
+                        <MoreVertical className="size-3.5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                  </StudioTooltip>
                   <DropdownMenuContent
                     align="end"
                     className="w-52 rounded-md border-border bg-popover text-popover-foreground font-sans"
@@ -1582,15 +1630,16 @@ export function QuickPreviewModal({
                 </DropdownMenu>
 
                 <DialogClose asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:bg-muted hover:text-foreground"
-                    title="Close"
-                    aria-label="Close preview"
-                  >
-                    <X className="size-3.5" />
-                  </Button>
+                  <StudioTooltip label="Close" shortcut="Esc">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      aria-label="Close preview"
+                    >
+                      <X className="size-3.5" />
+                    </Button>
+                  </StudioTooltip>
                 </DialogClose>
               </div>
             </DialogHeader>
@@ -1601,13 +1650,13 @@ export function QuickPreviewModal({
               <div className="relative w-full flex-1 min-h-0 flex items-center justify-center overflow-x-hidden px-3 sm:px-5 lg:px-14 xl:px-20 2xl:px-24 py-1">
                 {/* Left Peeking Adjacent Component Card (lg+ screens, matching ComponentCard rounded-xl inset framing) */}
                 {prevComponent && (
-                  <Button
-                    variant="ghost"
-                    onClick={() => handleNavigateComponent(prevComponent.id, -1)}
-                    aria-label={`Preview previous component: ${prevComponent.name}`}
-                    title={`Previous: ${prevComponent.name}`}
-                    className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
-                  >
+                  <StudioTooltip label={`Previous: ${prevComponent.name}`} shortcut="←" side="right">
+                    <Button
+                      variant="ghost"
+                      onClick={() => handleNavigateComponent(prevComponent.id, -1)}
+                      aria-label={`Preview previous component: ${prevComponent.name}`}
+                      className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
+                    >
                     <div className="w-full h-full rounded-r-lg border border-l-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
                       {prevPreviewSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -1623,22 +1672,24 @@ export function QuickPreviewModal({
                         </span>
                       )}
                     </div>
-                  </Button>
+                    </Button>
+                  </StudioTooltip>
                 )}
 
                 {/* Left Carousel Chevron */}
                 <div className="hidden md:flex items-center justify-center w-8 lg:w-10 shrink-0 mr-1.5 lg:mr-2.5">
                   {prevComponent && (
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleNavigateComponent(prevComponent.id, -1)}
-                      aria-label={`Previous component: ${prevComponent.name}`}
-                      title={`Previous: ${prevComponent.name}`}
-                      className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
-                    >
-                      <ChevronLeft className="size-4" />
-                    </Button>
+                    <StudioTooltip label={`Previous: ${prevComponent.name}`} shortcut="←" side="right">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleNavigateComponent(prevComponent.id, -1)}
+                        aria-label={`Previous component: ${prevComponent.name}`}
+                        className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
+                      >
+                        <ChevronLeft className="size-4" />
+                      </Button>
+                    </StudioTooltip>
                   )}
                 </div>
 
@@ -1756,16 +1807,17 @@ export function QuickPreviewModal({
                             <span className="text-xs font-semibold tracking-tight text-foreground">
                               Controls
                             </span>
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              onClick={() => setShowControls(false)}
-                              aria-label="Collapse controls"
-                              title="Collapse controls"
-                              className="size-7 rounded-md text-muted-foreground hover:text-foreground"
-                            >
-                              <ChevronsRight className="size-4" />
-                            </Button>
+                            <StudioTooltip label="Collapse controls" side="left">
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                onClick={() => setShowControls(false)}
+                                aria-label="Collapse controls"
+                                className="size-7 rounded-md text-muted-foreground hover:text-foreground"
+                              >
+                                <ChevronsRight className="size-4" />
+                              </Button>
+                            </StudioTooltip>
                           </div>
 
                           <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
@@ -2277,28 +2329,29 @@ export function QuickPreviewModal({
                 {/* Right Carousel Chevron */}
                 <div className="hidden md:flex items-center justify-center w-8 lg:w-10 shrink-0 ml-1.5 lg:ml-2.5">
                   {nextComponent && (
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleNavigateComponent(nextComponent.id, 1)}
-                      aria-label={`Next component: ${nextComponent.name}`}
-                      title={`Next: ${nextComponent.name}`}
-                      className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
-                    >
-                      <ChevronRight className="size-4" />
-                    </Button>
+                    <StudioTooltip label={`Next: ${nextComponent.name}`} shortcut="→" side="left">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleNavigateComponent(nextComponent.id, 1)}
+                        aria-label={`Next component: ${nextComponent.name}`}
+                        className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
+                      >
+                        <ChevronRight className="size-4" />
+                      </Button>
+                    </StudioTooltip>
                   )}
                 </div>
 
                 {/* Right Peeking Adjacent Component Card (lg+ screens, matching ComponentCard rounded-xl inset framing) */}
                 {nextComponent && (
-                  <Button
-                    variant="ghost"
-                    onClick={() => handleNavigateComponent(nextComponent.id, 1)}
-                    aria-label={`Preview next component: ${nextComponent.name}`}
-                    title={`Next: ${nextComponent.name}`}
-                    className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
-                  >
+                  <StudioTooltip label={`Next: ${nextComponent.name}`} shortcut="→" side="left">
+                    <Button
+                      variant="ghost"
+                      onClick={() => handleNavigateComponent(nextComponent.id, 1)}
+                      aria-label={`Preview next component: ${nextComponent.name}`}
+                      className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
+                    >
                     <div className="w-full h-full rounded-l-lg border border-r-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
                       {nextPreviewSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -2314,7 +2367,8 @@ export function QuickPreviewModal({
                         </span>
                       )}
                     </div>
-                  </Button>
+                    </Button>
+                  </StudioTooltip>
                 )}
               </div>
 
@@ -2524,6 +2578,7 @@ export function QuickPreviewModal({
             )}
           </div>
         </Tabs>
+        </TooltipProvider>
       </DialogContent>
     </Dialog>
   );
