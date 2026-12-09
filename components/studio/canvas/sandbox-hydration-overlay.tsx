@@ -55,7 +55,7 @@ export function SandboxHydrationOverlay({
       <div className="relative z-20 flex flex-col items-center gap-3">
         <SandboxStepLoader
           activeStep={activeStep}
-          variant="card"
+          variant="minimal"
           size="md"
         />
 

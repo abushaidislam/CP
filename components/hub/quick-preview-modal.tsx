@@ -1563,7 +1563,7 @@ export function QuickPreviewModal({
                                     ? 1
                                     : 2
                               }
-                              variant="card"
+                              variant="minimal"
                               size="md"
                             />
                           </div>
