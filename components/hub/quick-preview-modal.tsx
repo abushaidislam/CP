@@ -1635,18 +1635,19 @@ export function QuickPreviewModal({
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                <DialogClose asChild>
-                  <StudioTooltip label="Close" shortcut="Esc">
+                <StudioTooltip label="Close" shortcut="Esc">
+                  <DialogClose asChild>
                     <Button
                       variant="outline"
                       size="icon"
+                      onClick={() => setQuickPreviewComponentId(null)}
                       className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:bg-muted hover:text-foreground"
                       aria-label="Close preview"
                     >
                       <X className="size-3.5" />
                     </Button>
-                  </StudioTooltip>
-                </DialogClose>
+                  </DialogClose>
+                </StudioTooltip>
               </div>
             </DialogHeader>
 
