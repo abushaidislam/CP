@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T04:51:28.372Z",
+  "updatedAt": "2026-12-09T05:30:48.346Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "app-ecosystem-bento",
-      "slug": "app-ecosystem-bento",
-      "name": "AppEcosystemBento",
-      "description": "Asymmetric 3-card developer ecosystem bento grid featuring a staggered app-template showcase wall, a machined SDK chip streaming animated data pulses into a copyable code editor, and a hover-reactive developer-connect stage with spring chat-bubble swaps and a gliding collaborator cursor.",
+      "id": "workspace-bento-grid",
+      "slug": "workspace-bento-grid",
+      "name": "WorkspaceBentoGrid",
+      "description": "Asymmetric 4-card SaaS workspace bento grid featuring an auto-saving file marquee, live command search palette, interactive 3D dotted globe with glowing city markers, and a working date-filter calendar with synchronized hover CTA reveals.",
       "category": "Cards",
       "componentType": "Block",
       "tags": [
         "bento-grid",
-        "framer-motion",
-        "developer-tools",
-        "saas",
-        "interactive"
+        "globe",
+        "marquee",
+        "calendar",
+        "command-search"
       ],
-      "version": "v1",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796791875127,
-      "lastRepoSyncAt": 1796791887823,
-      "path": "registry/components/app-ecosystem-bento",
+      "updatedAt": 1796794234670,
+      "lastRepoSyncAt": 1796794247597,
+      "path": "registry/components/workspace-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
