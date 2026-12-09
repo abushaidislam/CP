@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useShallow } from "zustand/react/shallow";
+import { toast } from "sonner";
 import {
   useStudioStore,
   type PreviewTheme,
@@ -10,9 +11,28 @@ import {
 } from "@/lib/store/studio-store";
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
 import { compileSandboxHtml } from "@/lib/sandbox/sandbox-compiler";
+import {
+  parseDemoControls,
+  bakeSettingsIntoDemoCode,
+  type DemoControlValue,
+} from "@/lib/sandbox/demo-controls";
+import { DemoControlsPanel } from "@/components/studio/demo-controls-panel";
 import { SandboxStepLoader } from "@/components/ui/sandbox-step-loader";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  ArrowLeft,
+  Moon,
+  RotateCcw,
+  SlidersHorizontal,
+  Sun,
+} from "lucide-react";
 
 export interface StandalonePreviewClientProps {
   id: string;
@@ -21,8 +41,8 @@ export interface StandalonePreviewClientProps {
 }
 
 /**
- * Full-viewport standalone component preview rendered without modal or Studio
- * chrome, matching the clean new-tab preview pattern.
+ * Full-viewport standalone component preview with a minimal bottom-right
+ * floating pill for live component settings/controls, theme, and reset.
  */
 export function StandalonePreviewClient({
   id,
@@ -44,15 +64,27 @@ export function StandalonePreviewClient({
   const [hasCheckedServer, setHasCheckedServer] = useState<boolean>(
     Boolean(initialComponent)
   );
+  const [themeOverride, setThemeOverride] = useState<PreviewTheme | null>(
+    initialTheme ?? null
+  );
   const [reloadKey, setReloadKey] = useState<number>(0);
   const [isIframeLoading, setIsIframeLoading] = useState<boolean>(true);
   const [hydrationStage, setHydrationStage] = useState<
     "compiling" | "hydrating-deps" | "mounting"
   >("compiling");
+  const [showControls, setShowControls] = useState<boolean>(false);
+  const [controlOverrides, setControlOverrides] = useState<
+    Record<string, DemoControlValue>
+  >({});
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const controlOverridesRef = useRef<Record<string, DemoControlValue>>({});
+  controlOverridesRef.current = controlOverrides;
+
   const resolvedTheme: PreviewTheme =
-    initialTheme || globalPreviewTheme || "dark";
+    themeOverride || globalPreviewTheme || "dark";
+  const resolvedThemeRef = useRef<PreviewTheme>(resolvedTheme);
+  resolvedThemeRef.current = resolvedTheme;
 
   const component = useMemo<UserComponent | null>(() => {
     if (fetchedComponent) return fetchedComponent;
@@ -115,20 +147,116 @@ export function StandalonePreviewClient({
     };
   }, [id, needsFiles, ensureComponentFilesLoaded]);
 
+  const demoSource = useMemo(() => {
+    if (!component?.files) return "";
+    return component.files["default.tsx"] ?? component.files["demo.tsx"] ?? "";
+  }, [component]);
+
+  const parsedDemoControls = useMemo(
+    () => parseDemoControls(demoSource),
+    [demoSource]
+  );
+
+  const hasInteractiveControls =
+    parsedDemoControls.status === "active" &&
+    parsedDemoControls.controls.length > 0;
+
+  const effectiveControlValues = useMemo(
+    () => ({
+      ...parsedDemoControls.defaultValues,
+      ...controlOverrides,
+    }),
+    [parsedDemoControls.defaultValues, controlOverrides]
+  );
+
+  const pushDemoProps = (nextOverrides: Record<string, DemoControlValue>) => {
+    if (iframeRef.current?.contentWindow) {
+      iframeRef.current.contentWindow.postMessage(
+        { type: "SET_DEMO_PROPS", props: nextOverrides },
+        "*"
+      );
+    }
+  };
+
+  const handleControlChange = (key: string, value: DemoControlValue) => {
+    if (key.toLowerCase() === "theme" && typeof value === "string") {
+      if (value === "light" || value === "dark") {
+        setThemeOverride(value);
+      } else if (value === "auto") {
+        setThemeOverride("dark");
+      }
+    }
+    setControlOverrides((prev) => {
+      const next = { ...prev, [key]: value };
+      controlOverridesRef.current = next;
+      pushDemoProps(next);
+      return next;
+    });
+  };
+
+  const handleResetKey = (key: string) => {
+    setControlOverrides((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      controlOverridesRef.current = next;
+      pushDemoProps(next);
+      return next;
+    });
+  };
+
+  const handleResetAll = () => {
+    setControlOverrides({});
+    controlOverridesRef.current = {};
+    if (iframeRef.current?.contentWindow) {
+      iframeRef.current.contentWindow.postMessage(
+        { type: "RESET_DEMO_PROPS" },
+        "*"
+      );
+    }
+  };
+
+  const handleToggleTheme = () => {
+    const nextTheme: PreviewTheme = resolvedTheme === "dark" ? "light" : "dark";
+    setThemeOverride(nextTheme);
+    if (iframeRef.current?.contentWindow) {
+      iframeRef.current.contentWindow.postMessage(
+        { type: "SET_PREVIEW_THEME", theme: nextTheme },
+        "*"
+      );
+      iframeRef.current.contentWindow.postMessage(
+        { type: "SET_CANVAS_BG", canvasBg: nextTheme === "dark" ? "dark" : "light" },
+        "*"
+      );
+    }
+  };
+
+  const handleCopyBakedCode = async () => {
+    if (!demoSource) return;
+    const baked =
+      Object.keys(controlOverrides).length > 0
+        ? bakeSettingsIntoDemoCode(demoSource, controlOverrides)
+        : demoSource;
+    try {
+      await navigator.clipboard.writeText(baked);
+      toast.success("Copied tuned demo code to clipboard");
+    } catch {
+      toast.error("Failed to copy code");
+    }
+  };
+
   const { compiledHtml, compileError } = useMemo(() => {
     if (!component || needsFiles) {
       return { compiledHtml: "", compileError: null };
     }
     const files = component.files || {};
     const componentCode = files["component.tsx"] || "";
-    const demoCode = files["default.tsx"] ?? files["demo.tsx"] ?? "";
     const cssCode = files["index.css"] || "";
     const dependencies = component.dependencies || [];
 
     try {
       const res = compileSandboxHtml(
         componentCode,
-        demoCode,
+        demoSource,
         cssCode,
         dependencies,
         resolvedTheme === "dark" ? "dark" : "light",
@@ -141,7 +269,7 @@ export function StandalonePreviewClient({
         compileError: err instanceof Error ? err.message : String(err),
       };
     }
-  }, [component, needsFiles, resolvedTheme]);
+  }, [component, needsFiles, demoSource, resolvedTheme]);
 
   useEffect(() => {
     if (!compiledHtml) return;
@@ -162,23 +290,26 @@ export function StandalonePreviewClient({
         setIsIframeLoading(false);
         if (e.data?.type === "RENDER_SUCCESS" && iframeRef.current?.contentWindow) {
           iframeRef.current.contentWindow.postMessage(
-            { type: "SET_PREVIEW_THEME", theme: resolvedTheme },
+            { type: "SET_PREVIEW_THEME", theme: resolvedThemeRef.current },
             "*"
           );
           iframeRef.current.contentWindow.postMessage(
             {
               type: "SET_CANVAS_BG",
-              canvasBg: resolvedTheme === "dark" ? "dark" : "light",
+              canvasBg: resolvedThemeRef.current === "dark" ? "dark" : "light",
             },
             "*"
           );
+          if (Object.keys(controlOverridesRef.current).length > 0) {
+            pushDemoProps(controlOverridesRef.current);
+          }
         }
       }
     };
 
     window.addEventListener("message", handleMsg);
     return () => window.removeEventListener("message", handleMsg);
-  }, [compiledHtml, reloadKey, resolvedTheme]);
+  }, [compiledHtml, reloadKey]);
 
   if (!component && hasCheckedServer) {
     return (
@@ -232,45 +363,143 @@ export function StandalonePreviewClient({
   }
 
   return (
-    <main
-      className={
-        resolvedTheme === "light"
-          ? "fixed inset-0 w-screen h-dvh overflow-hidden bg-white"
-          : "fixed inset-0 w-screen h-dvh overflow-hidden bg-zinc-950"
-      }
-    >
-      {(needsFiles || isIframeLoading) && (
-        <div
-          aria-busy="true"
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/95 backdrop-blur-xs select-none pointer-events-none p-6"
-        >
-          <SandboxStepLoader
-            activeStep={
-              needsFiles || hydrationStage === "compiling"
-                ? 0
-                : hydrationStage === "hydrating-deps"
-                  ? 1
-                  : 2
-            }
-          />
-        </div>
-      )}
+    <TooltipProvider delayDuration={250}>
+      <main
+        className={
+          resolvedTheme === "light"
+            ? "fixed inset-0 w-screen h-dvh overflow-hidden bg-white font-sans"
+            : "fixed inset-0 w-screen h-dvh overflow-hidden bg-zinc-950 font-sans"
+        }
+      >
+        {(needsFiles || isIframeLoading) && (
+          <div
+            aria-busy="true"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/95 backdrop-blur-xs select-none pointer-events-none p-6"
+          >
+            <SandboxStepLoader
+              activeStep={
+                needsFiles || hydrationStage === "compiling"
+                  ? 0
+                  : hydrationStage === "hydrating-deps"
+                    ? 1
+                    : 2
+              }
+            />
+          </div>
+        )}
 
-      {!needsFiles && compiledHtml && (
-        <iframe
-          ref={iframeRef}
-          key={`${component?.id || id}-${reloadKey}`}
-          title={`${component?.name || id} Preview`}
-          srcDoc={compiledHtml}
-          onLoad={() => {
-            setHydrationStage((prev) =>
-              prev === "compiling" ? "hydrating-deps" : prev
-            );
-          }}
-          sandbox="allow-scripts allow-modals allow-popups"
-          className="w-full h-full border-0"
-        />
-      )}
-    </main>
+        {!needsFiles && compiledHtml && (
+          <iframe
+            ref={iframeRef}
+            key={`${component?.id || id}-${reloadKey}`}
+            title={`${component?.name || id} Preview`}
+            srcDoc={compiledHtml}
+            onLoad={() => {
+              setHydrationStage((prev) =>
+                prev === "compiling" ? "hydrating-deps" : prev
+              );
+            }}
+            sandbox="allow-scripts allow-modals allow-popups"
+            className="w-full h-full border-0"
+          />
+        )}
+
+        {/* Collapsible Floating Component Settings Drawer */}
+        {showControls && hasInteractiveControls && (
+          <aside
+            aria-label="Component Controls"
+            className="fixed bottom-16 right-4 z-30 w-[calc(100vw-2rem)] sm:w-80 max-h-[min(70dvh,540px)] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-2xl overflow-hidden flex flex-col"
+          >
+            <DemoControlsPanel
+              parsed={parsedDemoControls}
+              values={effectiveControlValues}
+              modifiedKeys={Object.keys(controlOverrides)}
+              onChangeValue={handleControlChange}
+              onResetKey={handleResetKey}
+              onResetAll={handleResetAll}
+              onCopyBakedCode={handleCopyBakedCode}
+              onClose={() => setShowControls(false)}
+              readOnly
+              className="h-full border-0 bg-transparent"
+            />
+          </aside>
+        )}
+
+        {/* Minimal Floating Bottom-Right Controls Pill */}
+        {!needsFiles && (
+          <div className="fixed bottom-4 right-4 z-30 flex items-center gap-1 rounded-full border border-border/80 bg-card/85 backdrop-blur-md p-1 shadow-lg">
+            {hasInteractiveControls && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={showControls ? "secondary" : "ghost"}
+                    size="icon"
+                    onClick={() => setShowControls((v) => !v)}
+                    aria-label={showControls ? "Hide Controls" : "Show Controls"}
+                    aria-pressed={showControls}
+                    className="relative size-8 rounded-full text-muted-foreground hover:text-foreground"
+                  >
+                    <SlidersHorizontal className="size-3.5" />
+                    {!showControls && (
+                      <Badge
+                        variant="secondary"
+                        className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-full px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
+                      >
+                        {parsedDemoControls.controls.length}
+                      </Badge>
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="font-sans text-xs">
+                  {showControls ? "Hide Controls" : "Controls"}
+                </TooltipContent>
+              </Tooltip>
+            )}
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleToggleTheme}
+                  aria-label={resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
+                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+                >
+                  {resolvedTheme === "dark" ? (
+                    <Sun className="size-3.5" />
+                  ) : (
+                    <Moon className="size-3.5" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="font-sans text-xs">
+                {resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    handleResetAll();
+                    setReloadKey((k) => k + 1);
+                    setIsIframeLoading(true);
+                  }}
+                  aria-label="Reset Preview"
+                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="size-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="font-sans text-xs">
+                Reset Preview
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        )}
+      </main>
+    </TooltipProvider>
   );
 }
