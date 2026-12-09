@@ -1,25 +1,54 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T05:47:37.462Z",
-  "totalComponents": 148,
+  "updatedAt": "2026-12-09T06:04:59.755Z",
+  "totalComponents": 149,
   "components": [
+    {
+      "id": "sortable-leaderboard-table",
+      "slug": "sortable-leaderboard-table",
+      "name": "SortableLeaderboardTable",
+      "description": "Interactive multi-column sortable sales leaderboard table with spring-animated row reordering, rotating sort-direction indicators, and Shift-click priority sorting.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "table",
+        "leaderboard",
+        "sorting",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796796299664,
+      "lastRepoSyncAt": 1796796299664,
+      "path": "registry/components/sortable-leaderboard-table",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "sandbox-step-loader",
       "slug": "sandbox-step-loader",
       "name": "Sandbox Step Loader",
-      "description": "Minimalist shadcn/ui sandbox loading spinner with smooth 3D flip-out and fade-out step transitions, monochrome progress bars, and full light/dark mode and reduced-motion support.",
+      "description": "Reusable shadcn/ui step loader featuring word-by-word Framer Motion flip-and-blur transitions, controlled and uncontrolled playback, vertical/horizontal layouts, custom icon slot, and full light/dark mode and reduced-motion accessibility.",
       "category": "Loaders",
       "componentType": "UI",
       "tags": [
         "loader",
         "animation",
         "framer-motion",
-        "icons",
-        "developer-tools"
+        "developer-tools",
+        "accessible"
       ],
+      "version": "v6",
       "isBuiltIn": false,
-      "updatedAt": 1796795257359,
-      "lastRepoSyncAt": 1796795257359,
+      "updatedAt": 1796796291408,
+      "lastRepoSyncAt": 1796796291408,
       "path": "registry/components/sandbox-step-loader",
       "files": [
         "component.tsx",
