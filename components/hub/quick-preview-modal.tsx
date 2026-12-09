@@ -87,6 +87,34 @@ export interface QuickPreviewModalProps {
 
 const formatDate = (t?: number | string) => formatRelativeTime(t);
 
+/**
+ * Normalizes checkpoint title/description for minimal timeline display by
+ * extracting the version badge and removing duplicate prefixes or summaries.
+ */
+function formatCheckpointDisplay(
+  rawName: string,
+  rawDescription: string | undefined,
+  fallbackIndex: number
+): { versionTag: string; title: string; subtitle: string | null } {
+  const trimmedName = (rawName || "").trim();
+  const versionMatch = trimmedName.match(/^(v\d+)\s*:\s*/i);
+  const versionTag = versionMatch ? versionMatch[1].toLowerCase() : `v${fallbackIndex}`;
+  const cleanedTitle = trimmedName.replace(/^(?:v\d+\s*:\s*)+/i, "").trim() || trimmedName;
+
+  const trimmedDesc = (rawDescription || "").trim();
+  const isDuplicateDesc =
+    !trimmedDesc ||
+    trimmedDesc === cleanedTitle ||
+    cleanedTitle.startsWith(trimmedDesc) ||
+    trimmedDesc.startsWith(cleanedTitle);
+
+  return {
+    versionTag,
+    title: cleanedTitle,
+    subtitle: isDuplicateDesc ? null : trimmedDesc,
+  };
+}
+
 function normalizeHexForColorInput(value: string): string {
   const trimmed = value.trim();
   if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed;
@@ -1779,83 +1807,134 @@ export function QuickPreviewModal({
                     </div>
                   </TabsContent>
 
-                  {/* HISTORY STAGE (Identical Centered Stage Frame) */}
+                  {/* HISTORY STAGE (Identical Centered Stage Frame with breathable inner column) */}
                   <TabsContent
                     value="history"
-                    className="w-full h-full flex flex-col gap-3 m-0 rounded-xl border border-border bg-card p-4 sm:p-5 overflow-y-auto"
+                    className="w-full h-full flex flex-col m-0 rounded-xl border border-border bg-card overflow-y-auto"
                   >
                     {componentVariants.length === 0 ? (
-                      <div className="flex flex-1 flex-col items-center justify-center p-8 text-center border border-dashed border-border rounded-lg bg-muted/20">
-                        <History className="size-8 text-muted-foreground/60 mb-2" />
-                        <h4 className="font-sans font-medium text-sm text-foreground">
-                          No History Recorded
-                        </h4>
-                        <p className="font-sans text-xs text-muted-foreground mt-1 max-w-sm">
-                          No checkpoints or variants have been saved for this component yet. Open it in
-                          Studio to save version snapshots.
-                        </p>
+                      <div className="w-full max-w-3xl mx-auto flex-1 flex flex-col items-center justify-center px-6 py-12 text-center">
+                        <div className="w-full rounded-xl border border-dashed border-border bg-muted/20 p-10 flex flex-col items-center justify-center">
+                          <History className="size-8 text-muted-foreground/60 mb-2.5" />
+                          <h4 className="font-sans font-medium text-sm text-foreground">
+                            No History Recorded
+                          </h4>
+                          <p className="font-sans text-xs text-muted-foreground mt-1 max-w-sm">
+                            No checkpoints or variants have been saved for this component yet. Open it in
+                            Studio to save version snapshots.
+                          </p>
+                        </div>
                       </div>
                     ) : (
-                      <div className="flex flex-col gap-3">
-                        <div className="flex items-center justify-between pb-2 border-b border-border text-xs text-muted-foreground font-sans">
+                      <div className="w-full max-w-3xl mx-auto px-5 py-6 sm:px-9 sm:py-8 flex flex-col gap-6">
+                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-border/70 text-xs text-muted-foreground font-sans">
                           <span>
                             {`${componentVariants.length} ${componentVariants.length === 1 ? "Variant" : "Variants"} · ${totalCheckpoints} ${totalCheckpoints === 1 ? "Checkpoint" : "Checkpoints"} saved`}
                           </span>
                         </div>
-                        <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-5">
                           {componentVariants.map((variant, idx) => {
                             const isActive = activeVariantByTemplate?.[component.id]
                               ? variant.id === activeVariantByTemplate[component.id]
                               : idx === 0;
+                            const checkpoints = variant.checkpoints ?? [];
                             return (
                               <div
                                 key={variant.id}
-                                className="rounded-lg border border-border bg-background p-4 flex flex-col gap-3"
+                                className="rounded-xl border border-border/80 bg-background/70 p-5 sm:p-6 flex flex-col gap-5"
                               >
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <h4 className="font-sans font-semibold text-sm text-foreground">
-                                      {variant.name}
-                                    </h4>
-                                    {isActive && (
-                                      <Badge variant="secondary" className="rounded-md font-sans text-[10px]">
-                                        Active
-                                      </Badge>
-                                    )}
+                                <div className="flex items-start justify-between gap-4">
+                                  <div className="flex flex-col gap-1 min-w-0">
+                                    <div className="flex items-center gap-2">
+                                      <h4 className="font-sans font-semibold text-sm text-foreground truncate">
+                                        {variant.name}
+                                      </h4>
+                                      {isActive && (
+                                        <Badge variant="secondary" className="rounded-md font-sans text-[10px] gap-1.5">
+                                          <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                                          Active
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    <span className="font-sans text-xs text-muted-foreground">
+                                      {`Created ${formatDate(variant.createdAt)}`}
+                                    </span>
                                   </div>
-                                  <Badge variant="outline" className="rounded-md font-sans text-xs tabular-nums">
-                                    {`${variant.checkpoints?.length || 0} ${variant.checkpoints?.length === 1 ? "checkpoint" : "checkpoints"}`}
+                                  <Badge variant="outline" className="rounded-md font-sans text-xs tabular-nums shrink-0">
+                                    {`${checkpoints.length} ${checkpoints.length === 1 ? "checkpoint" : "checkpoints"}`}
                                   </Badge>
                                 </div>
-                                <span className="font-sans text-xs text-muted-foreground">
-                                  {`Created ${formatDate(variant.createdAt)}`}
-                                </span>
-                                {variant.checkpoints && variant.checkpoints.length > 0 && (
-                                  <div className="flex flex-col gap-2 mt-1 border-t border-border/50 pt-3">
-                                    <div className="text-[11px] font-sans font-medium uppercase tracking-wider text-muted-foreground">
+
+                                {checkpoints.length > 0 && (
+                                  <div className="flex flex-col gap-3 border-t border-border/50 pt-4">
+                                    <div className="text-[10px] font-mono font-medium uppercase tracking-wider text-muted-foreground">
                                       Checkpoints
                                     </div>
-                                    <div className="flex flex-col gap-2">
-                                      {variant.checkpoints.map((cp) => (
-                                        <div
-                                          key={cp.id}
-                                          className="flex flex-col sm:flex-row sm:items-center justify-between rounded-md bg-muted/40 px-3 py-2 text-xs gap-1 border border-border/60"
-                                        >
-                                          <div className="flex items-center gap-2">
-                                            <span className="font-sans font-medium text-foreground">
-                                              {cp.name}
-                                            </span>
-                                            {cp.description && (
-                                              <span className="font-sans text-muted-foreground text-[11px] truncate max-w-xs">
-                                                {`— ${cp.description}`}
+                                    <div className="relative flex flex-col gap-1 pl-5">
+                                      {/* Subtle vertical timeline track */}
+                                      <div
+                                        aria-hidden="true"
+                                        className="absolute left-[7px] top-3 bottom-3 w-px bg-border/60"
+                                      />
+                                      {checkpoints.map((cp, cpIdx) => {
+                                        const isCurrent = isActive && cpIdx === 0;
+                                        const { versionTag, title, subtitle } = formatCheckpointDisplay(
+                                          cp.name,
+                                          cp.description,
+                                          checkpoints.length - cpIdx
+                                        );
+                                        return (
+                                          <div
+                                            key={cp.id}
+                                            className={`relative flex items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-xs transition-colors ${
+                                              isCurrent
+                                                ? "bg-muted/50 border border-border/80"
+                                                : "border border-transparent hover:bg-muted/30"
+                                            }`}
+                                          >
+                                            {/* Timeline node dot */}
+                                            <span
+                                              aria-hidden="true"
+                                              className={`absolute -left-[16px] top-1/2 -translate-y-1/2 size-2 rounded-full ring-4 ring-background ${
+                                                isCurrent ? "bg-foreground" : "bg-muted-foreground/40"
+                                              }`}
+                                            />
+                                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                              <Badge
+                                                variant="outline"
+                                                className="rounded-md font-mono text-[11px] px-1.5 py-0 h-5 shrink-0 text-muted-foreground"
+                                              >
+                                                {versionTag}
+                                              </Badge>
+                                              <span
+                                                title={title}
+                                                className="font-sans font-medium text-foreground truncate"
+                                              >
+                                                {title}
                                               </span>
-                                            )}
+                                              {isCurrent && (
+                                                <Badge
+                                                  variant="secondary"
+                                                  className="rounded-md font-sans text-[10px] shrink-0"
+                                                >
+                                                  Current
+                                                </Badge>
+                                              )}
+                                              {subtitle && (
+                                                <span
+                                                  title={subtitle}
+                                                  className="hidden sm:inline font-sans text-muted-foreground text-[11px] truncate max-w-[220px]"
+                                                >
+                                                  {`— ${subtitle}`}
+                                                </span>
+                                              )}
+                                            </div>
+                                            <span className="font-sans text-muted-foreground text-[11px] whitespace-nowrap shrink-0 tabular-nums">
+                                              {formatDate(cp.createdAt || cp.timestamp)}
+                                            </span>
                                           </div>
-                                          <span className="font-sans text-muted-foreground text-[11px]">
-                                            {formatDate(cp.createdAt || cp.timestamp)}
-                                          </span>
-                                        </div>
-                                      ))}
+                                        );
+                                      })}
                                     </div>
                                   </div>
                                 )}
