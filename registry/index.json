@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T04:20:13.635Z",
-  "totalComponents": 145,
+  "updatedAt": "2026-12-09T04:49:54.229Z",
+  "totalComponents": 146,
   "components": [
+    {
+      "id": "app-ecosystem-bento",
+      "slug": "app-ecosystem-bento",
+      "name": "AppEcosystemBento",
+      "description": "Asymmetric 3-card developer ecosystem bento grid featuring a staggered app-template showcase wall, a machined SDK chip streaming animated data pulses into a copyable code editor, and a hover-reactive developer-connect stage with spring chat-bubble swaps and a gliding collaborator cursor.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "framer-motion",
+        "developer-tools",
+        "saas",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796791792856,
+      "lastRepoSyncAt": 1796791792856,
+      "path": "registry/components/app-ecosystem-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "workspace-bento-grid",
       "slug": "workspace-bento-grid",
@@ -17,9 +45,10 @@
         "calendar",
         "command-search"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796790012082,
-      "lastRepoSyncAt": 1796790012082,
+      "updatedAt": 1796791075741,
+      "lastRepoSyncAt": 1796791088807,
       "path": "registry/components/workspace-bento-grid",
       "files": [
         "component.tsx",
@@ -3885,35 +3914,6 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
       "id": "metric-badge",
       "slug": "metric-badge",
       "name": "Live Status Radar Badge",
@@ -4025,6 +4025,35 @@
         "manifest.json"
       ],
       "dependencies": []
+    },
+    {
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     }
   ]
 }
