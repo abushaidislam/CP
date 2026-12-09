@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T16:14:09.361Z",
+  "updatedAt": "2026-12-09T16:14:21.459Z",
   "totalComponents": 1,
   "components": [
     {
@@ -19,8 +19,8 @@
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796832835677,
-      "lastRepoSyncAt": 1796832848833,
+      "updatedAt": 1796832846365,
+      "lastRepoSyncAt": 1796832860725,
       "path": "registry/components/ascii-spotlight-error",
       "files": [
         "component.tsx",
