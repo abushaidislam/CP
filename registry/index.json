@@ -1,13 +1,64 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T17:09:21.612Z",
-  "totalComponents": 142,
+  "updatedAt": "2026-12-09T03:02:39.106Z",
+  "totalComponents": 143,
   "components": [
+    {
+      "id": "stepped-gradient-card",
+      "slug": "stepped-gradient-card",
+      "name": "SteppedGradientCard",
+      "description": "Split-panel editorial speaker card pairing crisp monochrome typography and portrait attribution with a zero-dependency 60fps 10-band stepped gradient canvas that cycles seamlessly through Sky, Mint, Midnight Cobalt, and a center-outward Vivid Emerald burst alongside a contrast-inverting kinetic orbital emblem.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "gradient",
+        "editorial",
+        "animation",
+        "canvas"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796785357710,
+      "lastRepoSyncAt": 1796785357710,
+      "path": "registry/components/stepped-gradient-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "flip-clock",
+      "slug": "flip-clock",
+      "name": "FlipClock",
+      "description": "Classic dark mechanical flip clock with 3D perspective split-flap digit folding, dynamic cast shadows, bottom-left AM/PM indicator, and a compact bottom-aligned seconds tile.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "clock",
+        "3d",
+        "animation",
+        "retro",
+        "widget"
+      ],
+      "version": "v3",
+      "isBuiltIn": false,
+      "updatedAt": 1796715787917,
+      "lastRepoSyncAt": 1796715787917,
+      "path": "registry/components/flip-clock",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
     {
       "id": "architectural-scroll-hero",
       "slug": "architectural-scroll-hero",
       "name": "ArchitecturalScrollHero",
-      "description": "Scroll-driven architectural editorial hero where a sticky header collapses into a compact SVG monogram, centered display typography fades out, and the center panel of a three-image triptych expands seamlessly to full-bleed before revealing an asymmetric two-column studio statement.",
+      "description": "Scroll-driven architectural editorial hero with split-velocity headline motion, sticky monogram header morph, full-bleed triptych expansion with project caption hold, manifesto & impact metrics reveal, and a filterable Selected Works showcase.",
       "category": "Hero",
       "componentType": "Block",
       "tags": [
@@ -17,9 +68,10 @@
         "editorial",
         "framer-motion"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796663360340,
-      "lastRepoSyncAt": 1796663360340,
+      "updatedAt": 1796664013288,
+      "lastRepoSyncAt": 1796664013288,
       "path": "registry/components/architectural-scroll-hero",
       "files": [
         "component.tsx",
@@ -45,10 +97,10 @@
         "hover",
         "svg"
       ],
-      "version": "v1",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796663223062,
-      "lastRepoSyncAt": 1796663223062,
+      "updatedAt": 1796663729694,
+      "lastRepoSyncAt": 1796663741618,
       "path": "registry/components/brand-value-cards",
       "files": [
         "component.tsx",
@@ -144,32 +196,6 @@
         "framer-motion",
         "lucide-react"
       ]
-    },
-    {
-      "id": "flip-clock",
-      "slug": "flip-clock",
-      "name": "FlipClock",
-      "description": "Classic dark mechanical flip clock with 3D perspective split-flap digit folding, dynamic cast shadows, bottom-left AM/PM indicator, and a compact bottom-aligned seconds tile.",
-      "category": "Widgets",
-      "componentType": "UI",
-      "tags": [
-        "clock",
-        "3d",
-        "animation",
-        "retro",
-        "widget"
-      ],
-      "version": "v2",
-      "isBuiltIn": false,
-      "updatedAt": 1796656708738,
-      "lastRepoSyncAt": 1796656708738,
-      "path": "registry/components/flip-clock",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
     },
     {
       "id": "kinetic-dot-mascot",
@@ -3800,34 +3826,6 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "shimmer-button",
       "slug": "shimmer-button",
       "name": "Aurora Shimmer Button",
@@ -3883,34 +3881,6 @@
       "dependencies": []
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "spotlight-card",
       "slug": "spotlight-card",
       "name": "Interactive Spotlight Card",
@@ -3939,6 +3909,62 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
+      ]
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
       ]
     }
   ]
