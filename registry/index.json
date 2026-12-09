@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T06:04:59.755Z",
-  "totalComponents": 149,
+  "updatedAt": "2026-12-09T14:41:30.263Z",
+  "totalComponents": 150,
   "components": [
+    {
+      "id": "macos-magnification-dock",
+      "slug": "macos-magnification-dock",
+      "name": "MacosMagnificationDock",
+      "description": "Interactive macOS-style magnification dock with spring-driven cosine hover scaling, floating tooltips, unread badge counts, running app indicator dots, vertical click bounce, and a cross-fading status preview window.",
+      "category": "Navigation",
+      "componentType": "UI",
+      "tags": [
+        "navigation",
+        "dock",
+        "framer-motion",
+        "interactive",
+        "animation"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796827289906,
+      "lastRepoSyncAt": 1796827289906,
+      "path": "registry/components/macos-magnification-dock",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "sortable-leaderboard-table",
       "slug": "sortable-leaderboard-table",
@@ -17,9 +45,10 @@
         "sorting",
         "tailwind"
       ],
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1796796299664,
-      "lastRepoSyncAt": 1796796299664,
+      "updatedAt": 1796796932604,
+      "lastRepoSyncAt": 1796796932604,
       "path": "registry/components/sortable-leaderboard-table",
       "files": [
         "component.tsx",
@@ -4001,34 +4030,6 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "shimmer-button",
       "slug": "shimmer-button",
       "name": "Aurora Shimmer Button",
@@ -4107,6 +4108,34 @@
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
       "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
