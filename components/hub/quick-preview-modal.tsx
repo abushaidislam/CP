@@ -1468,16 +1468,22 @@ export function QuickPreviewModal({
 
               {/* Top-Right: Official Studio Icon Strip with Separator */}
               <div className="flex items-center justify-end gap-1 shrink-0 flex-1">
-                <StudioTooltip label="Open in Studio">
+                <StudioTooltip label="Open in new tab">
                   <Button
+                    asChild
                     variant="ghost"
                     size="icon"
                     className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                    onClick={handleOpenStudio}
-                    aria-label="Open in Studio"
                   >
-                    <ExternalLink className="size-3.5" />
-                    <span className="sr-only">Open in Studio</span>
+                    <a
+                      href={`/preview/${encodeURIComponent(component.id)}?theme=${previewTheme}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Open preview in new tab"
+                    >
+                      <ExternalLink className="size-3.5" />
+                      <span className="sr-only">Open in new tab</span>
+                    </a>
                   </Button>
                 </StudioTooltip>
 

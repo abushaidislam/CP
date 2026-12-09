@@ -71,6 +71,13 @@ mock.module(import.meta.resolve("@/components/ui/button"), () => ({
       }
     }
 
+    if (asChild && React.isValidElement(children)) {
+      return React.cloneElement(children as React.ReactElement<any>, {
+        className: [className, (children.props as any)?.className].filter(Boolean).join(" "),
+        ...props,
+      });
+    }
+
     return (
       <button type={type || "button"} onClick={onClick} className={className} {...props}>
         {children}
@@ -167,7 +174,8 @@ describe("QuickPreviewModal", () => {
     expect(html).toContain("21ST QUICK PREVIEW");
     expect(html).toContain("Test Interactive Card");
     expect(html).toContain("UI");
-    expect(html).toContain("Open in Studio");
+    expect(html).toContain("Open in new tab");
+    expect(html).toContain("Remix");
 
     // Auto-generated fallback tags (up to 5) when component.tags is not explicitly set
     expect(html).toContain("card");
@@ -184,14 +192,17 @@ describe("QuickPreviewModal", () => {
     expect(html).not.toContain("allow-same-origin");
   });
 
-  it("should handle 'Open in Studio' click and invoke loadComponent and onOpenStudio callback", () => {
+  it("should render standalone new-tab preview link and handle Remix (Open in Studio) click", () => {
     let openedId: string | null = null;
-    renderToString(<QuickPreviewModal onOpenStudio={(id) => { openedId = id; }} />);
+    const html = renderToString(<QuickPreviewModal onOpenStudio={(id) => { openedId = id; }} />);
 
-    const openBtn = buttonClickMap.get("Open in Studio");
-    expect(openBtn).toBeDefined();
+    expect(html).toContain('href="/preview/test-card?theme=dark"');
+    expect(html).toContain('target="_blank"');
 
-    openBtn!();
+    const remixBtn = buttonClickMap.get("Remix");
+    expect(remixBtn).toBeDefined();
+
+    remixBtn!();
 
     expect(openedId).toBe("test-card");
     expect(useStudioStore.getState().quickPreviewComponentId).toBeNull();
