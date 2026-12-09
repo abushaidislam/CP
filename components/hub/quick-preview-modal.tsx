@@ -77,6 +77,7 @@ import {
   Trash2,
   X,
   Pencil,
+  Package,
 } from "lucide-react";
 
 export interface QuickPreviewModalProps {
@@ -164,6 +165,22 @@ function computeCheckpointDiffStats(
   }
 
   return { totalAdded, totalRemoved, fileStats };
+}
+
+/**
+ * Computes added and removed npm dependencies between a checkpoint and its predecessor.
+ */
+function computeCheckpointDepChanges(
+  currDeps: string[] | undefined,
+  prevDeps: string[] | undefined
+): { addedDeps: string[]; removedDeps: string[] } {
+  const currSet = new Set((currDeps ?? []).filter(Boolean));
+  const prevSet = new Set((prevDeps ?? []).filter(Boolean));
+
+  const addedDeps = Array.from(currSet).filter((dep) => !prevSet.has(dep));
+  const removedDeps = prevDeps ? Array.from(prevSet).filter((dep) => !currSet.has(dep)) : [];
+
+  return { addedDeps, removedDeps };
 }
 
 function normalizeHexForColorInput(value: string): string {
@@ -336,6 +353,7 @@ export function QuickPreviewModal({
   const [shouldRenderSimilarGrid, setShouldRenderSimilarGrid] = useState<boolean>(false);
   const [selectedHistoryVariantId, setSelectedHistoryVariantId] = useState<string>("all");
   const [expandedCheckpointId, setExpandedCheckpointId] = useState<string | null>(null);
+  const [copiedCheckpointId, setCopiedCheckpointId] = useState<string | null>(null);
 
   const quickIframeRef = useRef<HTMLIFrameElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -347,12 +365,14 @@ export function QuickPreviewModal({
   const copyTimerRef = useRef<NodeJS.Timeout | null>(null);
   const cliTimerRef = useRef<NodeJS.Timeout | null>(null);
   const floatingCopyTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const checkpointCopyTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       if (cliTimerRef.current) clearTimeout(cliTimerRef.current);
       if (floatingCopyTimerRef.current) clearTimeout(floatingCopyTimerRef.current);
+      if (checkpointCopyTimerRef.current) clearTimeout(checkpointCopyTimerRef.current);
     };
   }, []);
 
@@ -2005,7 +2025,14 @@ export function QuickPreviewModal({
                                           );
                                           const { totalAdded, totalRemoved, fileStats } =
                                             computeCheckpointDiffStats(cp.files, prevCp?.files);
+                                          const { addedDeps, removedDeps } =
+                                            computeCheckpointDepChanges(cp.dependencies, prevCp?.dependencies);
                                           const hasDiffStats = totalAdded > 0 || totalRemoved > 0;
+                                          const hasDepChanges = addedDeps.length > 0 || removedDeps.length > 0;
+                                          const snapshotCode =
+                                            getSnapshotFileContent(cp.files, "component.tsx") ||
+                                            getSnapshotFileContent(cp.files, "default.tsx") ||
+                                            getSnapshotFileContent(cp.files, "index.css");
 
                                           return (
                                             <div
@@ -2094,27 +2121,94 @@ export function QuickPreviewModal({
                                                   <p className="font-sans text-xs text-muted-foreground leading-relaxed pt-2">
                                                     {subtitle ? `${title} — ${subtitle}` : title}
                                                   </p>
-                                                  {fileStats.length > 0 && (
+                                                  {hasDepChanges && (
                                                     <div className="flex flex-wrap items-center gap-1.5">
-                                                      {fileStats.map(({ fileName, added, removed }) => (
+                                                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground mr-0.5">
+                                                        <Package className="size-3" />
+                                                        Deps
+                                                      </span>
+                                                      {addedDeps.map((dep) => (
                                                         <Badge
-                                                          key={fileName}
+                                                          key={`add-${dep}`}
                                                           variant="outline"
-                                                          className="rounded-md font-mono text-[10px] px-1.5 py-0 h-5 text-muted-foreground gap-1.5"
+                                                          className="rounded-md font-mono text-[10px] px-1.5 py-0 h-5 border-emerald-500/30 text-emerald-500 dark:text-emerald-400"
                                                         >
-                                                          <span>{fileName}</span>
-                                                          {added > 0 && (
-                                                            <span className="text-emerald-500 dark:text-emerald-400 tabular-nums">
-                                                              {`+${added}`}
-                                                            </span>
-                                                          )}
-                                                          {removed > 0 && (
-                                                            <span className="text-rose-500 dark:text-rose-400 tabular-nums">
-                                                              {`-${removed}`}
-                                                            </span>
-                                                          )}
+                                                          {`+${dep}`}
                                                         </Badge>
                                                       ))}
+                                                      {removedDeps.map((dep) => (
+                                                        <Badge
+                                                          key={`rem-${dep}`}
+                                                          variant="outline"
+                                                          className="rounded-md font-mono text-[10px] px-1.5 py-0 h-5 border-rose-500/30 text-rose-500 dark:text-rose-400"
+                                                        >
+                                                          {`-${dep}`}
+                                                        </Badge>
+                                                      ))}
+                                                    </div>
+                                                  )}
+                                                  {(fileStats.length > 0 || snapshotCode) && (
+                                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                                      <div className="flex flex-wrap items-center gap-1.5">
+                                                        {fileStats.map(({ fileName, added, removed }) => (
+                                                          <Badge
+                                                            key={fileName}
+                                                            variant="outline"
+                                                            className="rounded-md font-mono text-[10px] px-1.5 py-0 h-5 text-muted-foreground gap-1.5"
+                                                          >
+                                                            <span>{fileName}</span>
+                                                            {added > 0 && (
+                                                              <span className="text-emerald-500 dark:text-emerald-400 tabular-nums">
+                                                                {`+${added}`}
+                                                              </span>
+                                                            )}
+                                                            {removed > 0 && (
+                                                              <span className="text-rose-500 dark:text-rose-400 tabular-nums">
+                                                                {`-${removed}`}
+                                                              </span>
+                                                            )}
+                                                          </Badge>
+                                                        ))}
+                                                      </div>
+                                                      {snapshotCode && (
+                                                        <Button
+                                                          variant="outline"
+                                                          size="sm"
+                                                          type="button"
+                                                          onClick={async () => {
+                                                            const ok = await copyText(snapshotCode);
+                                                            if (ok) {
+                                                              setCopiedCheckpointId(cp.id);
+                                                              toast.success(
+                                                                <ToastDashed>
+                                                                  <span>{`Copied ${versionTag} code to clipboard`}</span>
+                                                                </ToastDashed>
+                                                              );
+                                                              if (checkpointCopyTimerRef.current) {
+                                                                clearTimeout(checkpointCopyTimerRef.current);
+                                                              }
+                                                              checkpointCopyTimerRef.current = setTimeout(() => {
+                                                                setCopiedCheckpointId((prev) =>
+                                                                  prev === cp.id ? null : prev
+                                                                );
+                                                              }, 2000);
+                                                            }
+                                                          }}
+                                                          className="rounded-md gap-1.5 font-sans text-[11px] h-6 px-2 shrink-0"
+                                                        >
+                                                          {copiedCheckpointId === cp.id ? (
+                                                            <>
+                                                              <Check className="size-3 text-emerald-500" />
+                                                              <span>Copied</span>
+                                                            </>
+                                                          ) : (
+                                                            <>
+                                                              <Copy className="size-3" />
+                                                              <span>{`Copy ${versionTag}`}</span>
+                                                            </>
+                                                          )}
+                                                        </Button>
+                                                      )}
                                                     </div>
                                                   )}
                                                 </div>
