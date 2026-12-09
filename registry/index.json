@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T15:05:54.888Z",
+  "updatedAt": "2026-12-09T15:06:34.516Z",
   "totalComponents": 1,
   "components": [
     {
@@ -19,8 +19,8 @@
       ],
       "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1796828735351,
-      "lastRepoSyncAt": 1796828754092,
+      "updatedAt": 1796828781323,
+      "lastRepoSyncAt": 1796828794219,
       "path": "registry/components/sortable-leaderboard-table",
       "files": [
         "component.tsx",
