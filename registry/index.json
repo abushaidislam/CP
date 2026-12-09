@@ -1,38 +1,34 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T15:20:43.198Z",
+  "updatedAt": "2026-12-09T16:07:11.966Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "sortable-leaderboard-table",
-      "slug": "sortable-leaderboard-table",
-      "name": "SortableLeaderboardTable",
-      "description": "Interactive multi-column sortable sales leaderboard table with spring-animated row reordering, rolling KPI summary bar, live search, gliding region filter pills, and Shift-click priority sorting.",
-      "category": "Widgets",
-      "componentType": "UI",
+      "id": "ascii-spotlight-error",
+      "slug": "ascii-spotlight-error",
+      "name": "AsciiSpotlightError",
+      "description": "Minimal monochrome error state featuring a 60fps cursor-tracking ASCII spotlight beam radiating from a central prism beacon with smooth angular damping and light/dark theme support.",
+      "category": "Effects",
+      "componentType": "Effect",
       "tags": [
-        "framer-motion",
-        "table",
-        "leaderboard",
-        "sorting",
-        "tailwind"
+        "effect",
+        "tailwind",
+        "shimmer",
+        "spotlight",
+        "canvas"
       ],
-      "version": "v7",
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796829628392,
-      "lastRepoSyncAt": 1796829641895,
-      "path": "registry/components/sortable-leaderboard-table",
+      "updatedAt": 1796832418575,
+      "lastRepoSyncAt": 1796832431628,
+      "path": "registry/components/ascii-spotlight-error",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
+      "dependencies": []
     }
   ]
 }
