@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T04:49:54.229Z",
-  "totalComponents": 146,
+  "updatedAt": "2026-12-09T04:59:51.401Z",
+  "totalComponents": 147,
   "components": [
+    {
+      "id": "reading-workflow-bento",
+      "slug": "reading-workflow-bento",
+      "name": "ReadingWorkflowBento",
+      "description": "An editorial 'How it works' Bento grid showcase for reading and productivity apps featuring a gabled sync card, interactive weekly goal wheel, animated contextual reminders, auto-archive card, dual-row smart tag marquee, weekly habit bar chart, and celebration dots.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "framer-motion",
+        "editorial",
+        "interactive",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796792389837,
+      "lastRepoSyncAt": 1796792389837,
+      "path": "registry/components/reading-workflow-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "app-ecosystem-bento",
       "slug": "app-ecosystem-bento",
@@ -17,9 +45,10 @@
         "saas",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796791792856,
-      "lastRepoSyncAt": 1796791792856,
+      "updatedAt": 1796791875127,
+      "lastRepoSyncAt": 1796791887823,
       "path": "registry/components/app-ecosystem-bento",
       "files": [
         "component.tsx",
@@ -3914,34 +3943,6 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -4052,6 +4053,34 @@
       ],
       "dependencies": [
         "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
         "lucide-react"
       ]
     }
