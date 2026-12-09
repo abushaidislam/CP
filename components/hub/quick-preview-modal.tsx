@@ -283,6 +283,8 @@ export function QuickPreviewModal({
     defaultTab === "preview"
   );
   const [shouldRenderSimilarGrid, setShouldRenderSimilarGrid] = useState<boolean>(false);
+  const [selectedHistoryVariantId, setSelectedHistoryVariantId] = useState<string>("all");
+  const [expandedCheckpointId, setExpandedCheckpointId] = useState<string | null>(null);
 
   const quickIframeRef = useRef<HTMLIFrameElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -1827,120 +1829,228 @@ export function QuickPreviewModal({
                       </div>
                     ) : (
                       <div className="w-full max-w-3xl mx-auto px-5 py-6 sm:px-9 sm:py-8 flex flex-col gap-6">
-                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-border/70 text-xs text-muted-foreground font-sans">
-                          <span>
-                            {`${componentVariants.length} ${componentVariants.length === 1 ? "Variant" : "Variants"} · ${totalCheckpoints} ${totalCheckpoints === 1 ? "Checkpoint" : "Checkpoints"} saved`}
-                          </span>
+                        {/* Clean Stage Header */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border/70">
+                          <div className="flex flex-col gap-0.5">
+                            <h3 className="font-sans font-semibold text-sm text-foreground">
+                              Version History
+                            </h3>
+                            <span className="font-sans text-xs text-muted-foreground">
+                              {`${componentVariants.length} ${componentVariants.length === 1 ? "Variant" : "Variants"} · ${totalCheckpoints} ${totalCheckpoints === 1 ? "Checkpoint" : "Checkpoints"} saved`}
+                            </span>
+                          </div>
+                          {onOpenStudio && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                loadComponent(component.id);
+                                setQuickPreviewComponentId(null);
+                                onOpenStudio(component.id);
+                              }}
+                              className="rounded-md gap-1.5 font-sans text-xs h-7"
+                            >
+                              <ExternalLink className="size-3" />
+                              <span>Open in Studio</span>
+                            </Button>
+                          )}
                         </div>
-                        <div className="flex flex-col gap-5">
-                          {componentVariants.map((variant, idx) => {
-                            const isActive = activeVariantByTemplate?.[component.id]
-                              ? variant.id === activeVariantByTemplate[component.id]
-                              : idx === 0;
-                            const checkpoints = variant.checkpoints ?? [];
-                            return (
-                              <div
-                                key={variant.id}
-                                className="rounded-xl border border-border/80 bg-background/70 p-5 sm:p-6 flex flex-col gap-5"
-                              >
-                                <div className="flex items-start justify-between gap-4">
-                                  <div className="flex flex-col gap-1 min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <h4 className="font-sans font-semibold text-sm text-foreground truncate">
-                                        {variant.name}
-                                      </h4>
-                                      {isActive && (
-                                        <Badge variant="secondary" className="rounded-md font-sans text-[10px] gap-1.5">
-                                          <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                                          Active
-                                        </Badge>
-                                      )}
-                                    </div>
-                                    <span className="font-sans text-xs text-muted-foreground">
-                                      {`Created ${formatDate(variant.createdAt)}`}
-                                    </span>
-                                  </div>
-                                  <Badge variant="outline" className="rounded-md font-sans text-xs tabular-nums shrink-0">
-                                    {`${checkpoints.length} ${checkpoints.length === 1 ? "checkpoint" : "checkpoints"}`}
-                                  </Badge>
-                                </div>
 
-                                {checkpoints.length > 0 && (
-                                  <div className="flex flex-col gap-3 border-t border-border/50 pt-4">
-                                    <div className="text-[10px] font-mono font-medium uppercase tracking-wider text-muted-foreground">
-                                      Checkpoints
+                        {/* Variant Filter Pills (shown when multiple variants exist) */}
+                        {componentVariants.length > 1 && (
+                          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter variants">
+                            <Button
+                              variant={selectedHistoryVariantId === "all" ? "secondary" : "ghost"}
+                              size="sm"
+                              onClick={() => setSelectedHistoryVariantId("all")}
+                              className="rounded-md font-sans text-xs h-7 px-2.5"
+                            >
+                              All Variants
+                            </Button>
+                            {componentVariants.map((variant) => (
+                              <Button
+                                key={variant.id}
+                                variant={selectedHistoryVariantId === variant.id ? "secondary" : "ghost"}
+                                size="sm"
+                                onClick={() => setSelectedHistoryVariantId(variant.id)}
+                                className="rounded-md font-sans text-xs h-7 px-2.5 gap-1.5"
+                              >
+                                <span className="truncate max-w-[140px]">{variant.name}</span>
+                                <span className="text-[10px] text-muted-foreground tabular-nums">
+                                  {variant.checkpoints?.length || 0}
+                                </span>
+                              </Button>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex flex-col gap-5">
+                          {componentVariants
+                            .filter(
+                              (variant) =>
+                                selectedHistoryVariantId === "all" ||
+                                variant.id === selectedHistoryVariantId
+                            )
+                            .map((variant, idx) => {
+                              const isActive = activeVariantByTemplate?.[component.id]
+                                ? variant.id === activeVariantByTemplate[component.id]
+                                : idx === 0;
+                              // Sort newest-first so latest checkpoint (e.g. v10) appears at top as Current
+                              const checkpoints = [...(variant.checkpoints ?? [])]
+                                .map((cp, originalIdx) => ({ cp, originalIdx }))
+                                .sort((a, b) => {
+                                  const timeDiff = (b.cp.createdAt || 0) - (a.cp.createdAt || 0);
+                                  if (timeDiff !== 0) return timeDiff;
+                                  return b.originalIdx - a.originalIdx;
+                                })
+                                .map((entry) => entry.cp);
+
+                              return (
+                                <div
+                                  key={variant.id}
+                                  className="rounded-xl border border-border/80 bg-background/70 p-5 sm:p-6 flex flex-col gap-5"
+                                >
+                                  <div className="flex items-start justify-between gap-4">
+                                    <div className="flex flex-col gap-1 min-w-0">
+                                      <div className="flex items-center gap-2">
+                                        <h4 className="font-sans font-semibold text-sm text-foreground truncate">
+                                          {variant.name}
+                                        </h4>
+                                        {isActive && (
+                                          <Badge variant="secondary" className="rounded-md font-sans text-[10px] gap-1.5">
+                                            <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                                            Active
+                                          </Badge>
+                                        )}
+                                      </div>
+                                      <span className="font-sans text-xs text-muted-foreground">
+                                        {`Created ${formatDate(variant.createdAt)}`}
+                                      </span>
                                     </div>
-                                    <div className="relative flex flex-col gap-1 pl-5">
-                                      {/* Subtle vertical timeline track */}
-                                      <div
-                                        aria-hidden="true"
-                                        className="absolute left-[7px] top-3 bottom-3 w-px bg-border/60"
-                                      />
-                                      {checkpoints.map((cp, cpIdx) => {
-                                        const isCurrent = isActive && cpIdx === 0;
-                                        const { versionTag, title, subtitle } = formatCheckpointDisplay(
-                                          cp.name,
-                                          cp.description,
-                                          checkpoints.length - cpIdx
-                                        );
-                                        return (
-                                          <div
-                                            key={cp.id}
-                                            className={`relative flex items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-xs transition-colors ${
-                                              isCurrent
-                                                ? "bg-muted/50 border border-border/80"
-                                                : "border border-transparent hover:bg-muted/30"
-                                            }`}
-                                          >
-                                            {/* Timeline node dot */}
-                                            <span
-                                              aria-hidden="true"
-                                              className={`absolute -left-[16px] top-1/2 -translate-y-1/2 size-2 rounded-full ring-4 ring-background ${
-                                                isCurrent ? "bg-foreground" : "bg-muted-foreground/40"
+                                    <Badge variant="outline" className="rounded-md font-sans text-xs tabular-nums shrink-0">
+                                      {`${checkpoints.length} ${checkpoints.length === 1 ? "checkpoint" : "checkpoints"}`}
+                                    </Badge>
+                                  </div>
+
+                                  {checkpoints.length > 0 && (
+                                    <div className="flex flex-col gap-3 border-t border-border/50 pt-4">
+                                      <div className="text-[10px] font-mono font-medium uppercase tracking-wider text-muted-foreground">
+                                        Checkpoints
+                                      </div>
+                                      <div className="relative flex flex-col gap-1 pl-5">
+                                        {/* Subtle vertical timeline track */}
+                                        <div
+                                          aria-hidden="true"
+                                          className="absolute left-[7px] top-4 bottom-4 w-px bg-border/60"
+                                        />
+                                        {checkpoints.map((cp, cpIdx) => {
+                                          const isCurrent = isActive && cpIdx === 0;
+                                          const isExpanded = expandedCheckpointId === cp.id;
+                                          const { versionTag, title, subtitle } = formatCheckpointDisplay(
+                                            cp.name,
+                                            cp.description,
+                                            checkpoints.length - cpIdx
+                                          );
+                                          const snapshotFiles = cp.files
+                                            ? Object.entries(cp.files)
+                                                .filter(([, content]) => Boolean(content))
+                                                .map(([fileName]) => fileName)
+                                            : [];
+
+                                          return (
+                                            <div
+                                              key={cp.id}
+                                              className={`relative rounded-lg transition-colors ${
+                                                isCurrent || isExpanded
+                                                  ? "bg-muted/45 border border-border/80"
+                                                  : "border border-transparent hover:bg-muted/25"
                                               }`}
-                                            />
-                                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                              <Badge
-                                                variant="outline"
-                                                className="rounded-md font-mono text-[11px] px-1.5 py-0 h-5 shrink-0 text-muted-foreground"
-                                              >
-                                                {versionTag}
-                                              </Badge>
+                                            >
+                                              {/* Timeline node dot anchored to top row */}
                                               <span
-                                                title={title}
-                                                className="font-sans font-medium text-foreground truncate"
+                                                aria-hidden="true"
+                                                className={`absolute -left-[16px] top-[17px] size-2 rounded-full ring-4 ring-background ${
+                                                  isCurrent
+                                                    ? "bg-foreground"
+                                                    : isExpanded
+                                                      ? "bg-muted-foreground"
+                                                      : "bg-muted-foreground/40"
+                                                }`}
+                                              />
+                                              <Button
+                                                variant="ghost"
+                                                type="button"
+                                                aria-expanded={isExpanded}
+                                                onClick={() =>
+                                                  setExpandedCheckpointId(isExpanded ? null : cp.id)
+                                                }
+                                                className="w-full h-auto justify-between gap-3 px-3 py-2.5 text-xs font-normal hover:bg-transparent rounded-lg"
                                               >
-                                                {title}
-                                              </span>
-                                              {isCurrent && (
-                                                <Badge
-                                                  variant="secondary"
-                                                  className="rounded-md font-sans text-[10px] shrink-0"
-                                                >
-                                                  Current
-                                                </Badge>
-                                              )}
-                                              {subtitle && (
-                                                <span
-                                                  title={subtitle}
-                                                  className="hidden sm:inline font-sans text-muted-foreground text-[11px] truncate max-w-[220px]"
-                                                >
-                                                  {`— ${subtitle}`}
-                                                </span>
+                                                <div className="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                                                  <Badge
+                                                    variant="outline"
+                                                    className="rounded-md font-mono text-[11px] px-1.5 py-0 h-5 shrink-0 text-muted-foreground"
+                                                  >
+                                                    {versionTag}
+                                                  </Badge>
+                                                  <span className="font-sans font-medium text-foreground truncate">
+                                                    {title}
+                                                  </span>
+                                                  {isCurrent && (
+                                                    <Badge
+                                                      variant="secondary"
+                                                      className="rounded-md font-sans text-[10px] shrink-0"
+                                                    >
+                                                      Current
+                                                    </Badge>
+                                                  )}
+                                                  {subtitle && (
+                                                    <span className="hidden sm:inline font-sans text-muted-foreground text-[11px] truncate max-w-[240px]">
+                                                      {`— ${subtitle}`}
+                                                    </span>
+                                                  )}
+                                                </div>
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                  <span className="font-sans text-muted-foreground text-[11px] whitespace-nowrap tabular-nums">
+                                                    {formatDate(cp.createdAt || cp.timestamp)}
+                                                  </span>
+                                                  <ChevronDown
+                                                    className={`size-3.5 text-muted-foreground/70 transition-transform duration-150 ${
+                                                      isExpanded ? "rotate-180" : ""
+                                                    }`}
+                                                  />
+                                                </div>
+                                              </Button>
+
+                                              {isExpanded && (
+                                                <div className="px-3 pb-3 pt-0.5 pl-[3.25rem] flex flex-col gap-2.5 border-t border-border/40">
+                                                  <p className="font-sans text-xs text-muted-foreground leading-relaxed pt-2">
+                                                    {subtitle ? `${title} — ${subtitle}` : title}
+                                                  </p>
+                                                  {snapshotFiles.length > 0 && (
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                      {snapshotFiles.map((fileName) => (
+                                                        <Badge
+                                                          key={fileName}
+                                                          variant="outline"
+                                                          className="rounded-md font-mono text-[10px] px-1.5 py-0 h-5 text-muted-foreground"
+                                                        >
+                                                          {fileName}
+                                                        </Badge>
+                                                      ))}
+                                                    </div>
+                                                  )}
+                                                </div>
                                               )}
                                             </div>
-                                            <span className="font-sans text-muted-foreground text-[11px] whitespace-nowrap shrink-0 tabular-nums">
-                                              {formatDate(cp.createdAt || cp.timestamp)}
-                                            </span>
-                                          </div>
-                                        );
-                                      })}
+                                          );
+                                        })}
+                                      </div>
                                     </div>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
+                                  )}
+                                </div>
+                              );
+                            })}
                         </div>
                       </div>
                     )}
