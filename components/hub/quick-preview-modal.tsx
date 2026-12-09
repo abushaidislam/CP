@@ -8,9 +8,11 @@ import {
   useStudioStore,
   PreviewTheme,
   StudioFileName,
+  type StudioFiles,
   UserComponent,
   DEFAULT_TEMPLATE_PREVIEWS,
 } from "@/lib/store/studio-store";
+import { computeLineDiff } from "@/components/studio/version-diff-viewer";
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
 import { compileSandboxHtml } from "@/lib/sandbox/sandbox-compiler";
 import {
@@ -113,6 +115,55 @@ function formatCheckpointDisplay(
     title: cleanedTitle,
     subtitle: isDuplicateDesc ? null : trimmedDesc,
   };
+}
+
+const HISTORY_DIFF_FILES: readonly StudioFileName[] = [
+  "component.tsx",
+  "default.tsx",
+  "index.css",
+];
+
+function getSnapshotFileContent(
+  files: Partial<StudioFiles> | undefined,
+  fileName: StudioFileName
+): string {
+  if (!files) return "";
+  if (fileName === "default.tsx") {
+    return files["default.tsx"] || files["demo.tsx"] || "";
+  }
+  return files[fileName] || "";
+}
+
+/**
+ * Computes total and per-file line additions/deletions between a checkpoint
+ * and its preceding checkpoint snapshot.
+ */
+function computeCheckpointDiffStats(
+  currFiles: Partial<StudioFiles> | undefined,
+  prevFiles: Partial<StudioFiles> | undefined
+): {
+  totalAdded: number;
+  totalRemoved: number;
+  fileStats: Array<{ fileName: StudioFileName; added: number; removed: number }>;
+} {
+  let totalAdded = 0;
+  let totalRemoved = 0;
+  const fileStats: Array<{ fileName: StudioFileName; added: number; removed: number }> = [];
+
+  for (const fileName of HISTORY_DIFF_FILES) {
+    const oldCode = getSnapshotFileContent(prevFiles, fileName);
+    const newCode = getSnapshotFileContent(currFiles, fileName);
+    if (!oldCode && !newCode) continue;
+
+    const { addedCount, removedCount } = computeLineDiff(oldCode, newCode);
+    totalAdded += addedCount;
+    totalRemoved += removedCount;
+    if (addedCount > 0 || removedCount > 0 || newCode.length > 0) {
+      fileStats.push({ fileName, added: addedCount, removed: removedCount });
+    }
+  }
+
+  return { totalAdded, totalRemoved, fileStats };
 }
 
 function normalizeHexForColorInput(value: string): string {
@@ -1946,16 +1997,15 @@ export function QuickPreviewModal({
                                         {checkpoints.map((cp, cpIdx) => {
                                           const isCurrent = isActive && cpIdx === 0;
                                           const isExpanded = expandedCheckpointId === cp.id;
+                                          const prevCp = checkpoints[cpIdx + 1];
                                           const { versionTag, title, subtitle } = formatCheckpointDisplay(
                                             cp.name,
                                             cp.description,
                                             checkpoints.length - cpIdx
                                           );
-                                          const snapshotFiles = cp.files
-                                            ? Object.entries(cp.files)
-                                                .filter(([, content]) => Boolean(content))
-                                                .map(([fileName]) => fileName)
-                                            : [];
+                                          const { totalAdded, totalRemoved, fileStats } =
+                                            computeCheckpointDiffStats(cp.files, prevCp?.files);
+                                          const hasDiffStats = totalAdded > 0 || totalRemoved > 0;
 
                                           return (
                                             <div
@@ -2010,7 +2060,24 @@ export function QuickPreviewModal({
                                                     </span>
                                                   )}
                                                 </div>
-                                                <div className="flex items-center gap-2 shrink-0">
+                                                <div className="flex items-center gap-2.5 shrink-0">
+                                                  {hasDiffStats && (
+                                                    <span
+                                                      className="inline-flex items-center gap-1.5 font-mono text-[11px] tabular-nums whitespace-nowrap"
+                                                      title={`+${totalAdded} lines added, -${totalRemoved} lines removed`}
+                                                    >
+                                                      {totalAdded > 0 && (
+                                                        <span className="text-emerald-500 dark:text-emerald-400">
+                                                          {`+${totalAdded}`}
+                                                        </span>
+                                                      )}
+                                                      {totalRemoved > 0 && (
+                                                        <span className="text-rose-500 dark:text-rose-400">
+                                                          {`-${totalRemoved}`}
+                                                        </span>
+                                                      )}
+                                                    </span>
+                                                  )}
                                                   <span className="font-sans text-muted-foreground text-[11px] whitespace-nowrap tabular-nums">
                                                     {formatDate(cp.createdAt || cp.timestamp)}
                                                   </span>
@@ -2027,15 +2094,25 @@ export function QuickPreviewModal({
                                                   <p className="font-sans text-xs text-muted-foreground leading-relaxed pt-2">
                                                     {subtitle ? `${title} — ${subtitle}` : title}
                                                   </p>
-                                                  {snapshotFiles.length > 0 && (
+                                                  {fileStats.length > 0 && (
                                                     <div className="flex flex-wrap items-center gap-1.5">
-                                                      {snapshotFiles.map((fileName) => (
+                                                      {fileStats.map(({ fileName, added, removed }) => (
                                                         <Badge
                                                           key={fileName}
                                                           variant="outline"
-                                                          className="rounded-md font-mono text-[10px] px-1.5 py-0 h-5 text-muted-foreground"
+                                                          className="rounded-md font-mono text-[10px] px-1.5 py-0 h-5 text-muted-foreground gap-1.5"
                                                         >
-                                                          {fileName}
+                                                          <span>{fileName}</span>
+                                                          {added > 0 && (
+                                                            <span className="text-emerald-500 dark:text-emerald-400 tabular-nums">
+                                                              {`+${added}`}
+                                                            </span>
+                                                          )}
+                                                          {removed > 0 && (
+                                                            <span className="text-rose-500 dark:text-rose-400 tabular-nums">
+                                                              {`-${removed}`}
+                                                            </span>
+                                                          )}
                                                         </Badge>
                                                       ))}
                                                     </div>
