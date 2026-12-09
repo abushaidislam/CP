@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T03:56:28.511Z",
+  "updatedAt": "2026-12-09T04:38:09.597Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "protocol-bento-grid",
-      "slug": "protocol-bento-grid",
-      "name": "ProtocolBentoGrid",
-      "description": "Asymmetric 4x3 DeFi protocol feature bento grid with atmospheric prism gradients, bespoke geometric SVG artwork (isometric crystal, radial starburst, diamond lattice, coin emblem, and perspective wireframe), interactive pointer spotlights, and clickable leverage presets.",
+      "id": "workspace-bento-grid",
+      "slug": "workspace-bento-grid",
+      "name": "WorkspaceBentoGrid",
+      "description": "Asymmetric 4-card SaaS workspace bento grid featuring an auto-saving file marquee, live command search palette, interactive 3D dotted globe with glowing city markers, and a working date-filter calendar with synchronized hover CTA reveals.",
       "category": "Cards",
       "componentType": "Block",
       "tags": [
         "bento-grid",
-        "defi",
-        "framer-motion",
-        "dark-mode",
-        "tailwind"
+        "globe",
+        "marquee",
+        "calendar",
+        "command-search"
       ],
       "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796788574304,
-      "lastRepoSyncAt": 1796788587244,
-      "path": "registry/components/protocol-bento-grid",
+      "updatedAt": 1796791075741,
+      "lastRepoSyncAt": 1796791088807,
+      "path": "registry/components/workspace-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,7 +30,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     }
   ]
