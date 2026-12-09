@@ -2083,11 +2083,13 @@ export function compileSandboxHtml(
       // Catmull-Rom spline sampler for organic, human-like curved cursor motion
       const sampleSpline = (pts, tNorm) => {
         const n = pts.length;
+        if (n === 0) return { x: 0, y: 0, segIdx: 0, localT: 0 };
         if (n === 1) return { x: pts[0].x, y: pts[0].y, segIdx: 0, localT: 0 };
+        const clampedT = Math.max(0, Math.min(1, tNorm));
         const segCount = n - 1;
-        const scaled = tNorm * segCount;
-        const idx = Math.min(segCount - 1, Math.floor(scaled));
-        const u = scaled - idx;
+        const scaled = clampedT * segCount;
+        const idx = Math.max(0, Math.min(segCount - 1, Math.floor(scaled)));
+        const u = Math.max(0, Math.min(1, scaled - idx));
         const p0 = pts[Math.max(0, idx - 1)];
         const p1 = pts[idx];
         const p2 = pts[Math.min(n - 1, idx + 1)];
@@ -2182,8 +2184,8 @@ export function compileSandboxHtml(
       });
 
       const step = (now) => {
-        const elapsed = now - startTime;
-        const t = Math.min(1, elapsed / totalDuration);
+        const elapsed = Math.max(0, now - startTime);
+        const t = Math.max(0, Math.min(1, elapsed / totalDuration));
         const { x: currentX, y: currentY, segIdx, localT } = sampleSpline(waypoints, t);
         const vx = currentX - prevX;
         prevX = currentX;
