@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useShallow } from "zustand/react/shallow";
 import { toast } from "sonner";
 import { ToastCode, ToastDashed } from "@/lib/toast-format";
@@ -89,6 +90,24 @@ export interface QuickPreviewModalProps {
 }
 
 const formatDate = (t?: number | string) => formatRelativeTime(t);
+
+const stageSlideVariants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? 56 : -56,
+    opacity: 0,
+    scale: 0.985,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    scale: 1,
+  },
+  exit: (direction: number) => ({
+    x: direction > 0 ? -56 : 56,
+    opacity: 0,
+    scale: 0.985,
+  }),
+};
 
 /**
  * Normalizes checkpoint title/description for minimal timeline display by
@@ -354,6 +373,8 @@ export function QuickPreviewModal({
   const [selectedHistoryVariantId, setSelectedHistoryVariantId] = useState<string>("all");
   const [expandedCheckpointId, setExpandedCheckpointId] = useState<string | null>(null);
   const [copiedCheckpointId, setCopiedCheckpointId] = useState<string | null>(null);
+  const [navDirection, setNavDirection] = useState<1 | -1>(1);
+  const prefersReducedMotion = useReducedMotion();
 
   const quickIframeRef = useRef<HTMLIFrameElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -529,14 +550,18 @@ export function QuickPreviewModal({
   }, [component, allBrowsableComponents, resolvedType, resolvedTags]);
 
   const handleNavigateComponent = useCallback(
-    (nextId: string) => {
+    (nextId: string, directionHint?: 1 | -1) => {
+      const dir: 1 | -1 = directionHint ?? (nextId === prevComponent?.id ? -1 : 1);
+      setNavDirection(dir);
+      setExpandedCheckpointId(null);
+      setSelectedHistoryVariantId("all");
       setQuickPreviewComponentId(nextId);
       setIsHeaderScrolled(false);
       if (scrollContainerRef.current) {
         scrollContainerRef.current.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
-    [setQuickPreviewComponentId]
+    [prevComponent?.id, setQuickPreviewComponentId]
   );
 
   // Idle prefetch adjacent prev/next component source files so carousel switching has zero network wait
@@ -588,10 +613,10 @@ export function QuickPreviewModal({
       }
       if (e.key === "ArrowLeft" && prevComponent) {
         e.preventDefault();
-        handleNavigateComponent(prevComponent.id);
+        handleNavigateComponent(prevComponent.id, -1);
       } else if (e.key === "ArrowRight" && nextComponent) {
         e.preventDefault();
-        handleNavigateComponent(nextComponent.id);
+        handleNavigateComponent(nextComponent.id, 1);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -1573,12 +1598,12 @@ export function QuickPreviewModal({
             {/* 2. FIRST FOLD: Centered Hero Preview Stage + Flanking Carousel Peeks + Bottom Action Bar */}
             <div className="min-h-[calc(100dvh-3rem)] w-full flex flex-col items-center justify-between pt-1 pb-3.5 relative">
               {/* Center Stage Row with Flanking Carousel Navigation & Adjacent Peeking Cards */}
-              <div className="relative w-full flex-1 min-h-0 flex items-center justify-center px-3 sm:px-5 lg:px-14 xl:px-20 2xl:px-24 py-1">
+              <div className="relative w-full flex-1 min-h-0 flex items-center justify-center overflow-x-hidden px-3 sm:px-5 lg:px-14 xl:px-20 2xl:px-24 py-1">
                 {/* Left Peeking Adjacent Component Card (lg+ screens, matching ComponentCard rounded-xl inset framing) */}
                 {prevComponent && (
                   <Button
                     variant="ghost"
-                    onClick={() => handleNavigateComponent(prevComponent.id)}
+                    onClick={() => handleNavigateComponent(prevComponent.id, -1)}
                     aria-label={`Preview previous component: ${prevComponent.name}`}
                     title={`Previous: ${prevComponent.name}`}
                     className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
@@ -1607,7 +1632,7 @@ export function QuickPreviewModal({
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => handleNavigateComponent(prevComponent.id)}
+                      onClick={() => handleNavigateComponent(prevComponent.id, -1)}
                       aria-label={`Previous component: ${prevComponent.name}`}
                       title={`Previous: ${prevComponent.name}`}
                       className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -1618,7 +1643,26 @@ export function QuickPreviewModal({
                 </div>
 
                 {/* Dominant Center Stage Frame (Expansive viewport-adaptive footprint matching ComponentCard rounded-xl) */}
-                <div className="w-full max-w-[1280px] h-[clamp(460px,calc(100dvh-9.75rem),860px)] flex flex-col min-w-0 [contain:layout_style]">
+                <div className="relative w-full max-w-[1280px] h-[clamp(460px,calc(100dvh-9.75rem),860px)] min-w-0">
+                  <AnimatePresence mode="popLayout" initial={false} custom={navDirection}>
+                    <motion.div
+                      key={component.id}
+                      custom={navDirection}
+                      variants={prefersReducedMotion ? undefined : stageSlideVariants}
+                      initial={prefersReducedMotion ? false : "enter"}
+                      animate="center"
+                      exit={prefersReducedMotion ? undefined : "exit"}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : {
+                              x: { type: "spring", stiffness: 360, damping: 32, mass: 0.8 },
+                              opacity: { duration: 0.18 },
+                              scale: { duration: 0.22 },
+                            }
+                      }
+                      className="w-full h-full flex flex-col min-w-0 [contain:layout_style]"
+                    >
                   {/* PREVIEW STAGE (forceMount keeps live iframe warm when toggling Preview <-> Code <-> History) */}
                   <TabsContent
                     value="preview"
@@ -2226,6 +2270,8 @@ export function QuickPreviewModal({
                       </div>
                     )}
                   </TabsContent>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
                 {/* Right Carousel Chevron */}
@@ -2234,7 +2280,7 @@ export function QuickPreviewModal({
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => handleNavigateComponent(nextComponent.id)}
+                      onClick={() => handleNavigateComponent(nextComponent.id, 1)}
                       aria-label={`Next component: ${nextComponent.name}`}
                       title={`Next: ${nextComponent.name}`}
                       className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -2248,7 +2294,7 @@ export function QuickPreviewModal({
                 {nextComponent && (
                   <Button
                     variant="ghost"
-                    onClick={() => handleNavigateComponent(nextComponent.id)}
+                    onClick={() => handleNavigateComponent(nextComponent.id, 1)}
                     aria-label={`Preview next component: ${nextComponent.name}`}
                     title={`Next: ${nextComponent.name}`}
                     className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
