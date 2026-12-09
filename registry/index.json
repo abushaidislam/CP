@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-07T17:15:42.191Z",
+  "updatedAt": "2026-12-09T03:36:33.340Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "brand-value-cards",
-      "slug": "brand-value-cards",
-      "name": "BrandValueCards",
-      "description": "Minimalist 3-column agency feature showcase pairing a two-tone display heading with three tactile illustrated cards: a matte-obsidian dollar mark over concentric embossed ripples, a tilted sketchpad with a luminous calligraphic stroke and 3D stylus, and a halftone lightning medallion surrounded by multiplayer cursor-chat pills.",
-      "category": "Cards",
-      "componentType": "Block",
+      "id": "flip-clock",
+      "slug": "flip-clock",
+      "name": "FlipClock",
+      "description": "Classic dark mechanical flip clock with 3D perspective split-flap digit folding, dynamic cast shadows, bottom-left AM/PM indicator, and a compact bottom-aligned seconds tile.",
+      "category": "Widgets",
+      "componentType": "UI",
       "tags": [
-        "card",
-        "block",
-        "framer-motion",
-        "hover",
-        "svg"
+        "clock",
+        "3d",
+        "animation",
+        "retro",
+        "widget"
       ],
-      "version": "v2",
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1796663729694,
-      "lastRepoSyncAt": 1796663741618,
-      "path": "registry/components/brand-value-cards",
+      "updatedAt": 1796787379411,
+      "lastRepoSyncAt": 1796787392138,
+      "path": "registry/components/flip-clock",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -29,9 +29,7 @@
         "manifest.json",
         "preview.png"
       ],
-      "dependencies": [
-        "framer-motion"
-      ]
+      "dependencies": []
     }
   ]
 }
