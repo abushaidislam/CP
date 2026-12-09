@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T03:37:14.648Z",
+  "updatedAt": "2026-12-09T03:56:28.511Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "onboarding-task-card",
-      "slug": "onboarding-task-card",
-      "name": "OnboardingTaskCard",
-      "description": "Expandable nested-tray task checklist card with a segmented circular progress ring, inline status picker, hover-and-pin team member filtering, and a dynamic contextual footer supporting light and dark themes.",
+      "id": "protocol-bento-grid",
+      "slug": "protocol-bento-grid",
+      "name": "ProtocolBentoGrid",
+      "description": "Asymmetric 4x3 DeFi protocol feature bento grid with atmospheric prism gradients, bespoke geometric SVG artwork (isometric crystal, radial starburst, diamond lattice, coin emblem, and perspective wireframe), interactive pointer spotlights, and clickable leverage presets.",
       "category": "Cards",
-      "componentType": "UI",
+      "componentType": "Block",
       "tags": [
-        "card",
-        "interactive",
+        "bento-grid",
+        "defi",
         "framer-motion",
-        "widget",
-        "accessible"
+        "dark-mode",
+        "tailwind"
       ],
-      "version": "v1",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796787420935,
-      "lastRepoSyncAt": 1796787433677,
-      "path": "registry/components/onboarding-task-card",
+      "updatedAt": 1796788574304,
+      "lastRepoSyncAt": 1796788587244,
+      "path": "registry/components/protocol-bento-grid",
       "files": [
         "component.tsx",
         "default.tsx",
