@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T05:30:48.346Z",
+  "updatedAt": "2026-12-09T14:48:44.079Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "workspace-bento-grid",
-      "slug": "workspace-bento-grid",
-      "name": "WorkspaceBentoGrid",
-      "description": "Asymmetric 4-card SaaS workspace bento grid featuring an auto-saving file marquee, live command search palette, interactive 3D dotted globe with glowing city markers, and a working date-filter calendar with synchronized hover CTA reveals.",
-      "category": "Cards",
-      "componentType": "Block",
+      "id": "macos-magnification-dock",
+      "slug": "macos-magnification-dock",
+      "name": "MacosMagnificationDock",
+      "description": "Interactive macOS-style magnification dock with spring-driven cosine hover scaling, floating tooltips, unread badge counts, running app indicator dots, vertical click bounce, and a cross-fading status preview window.",
+      "category": "Navigation",
+      "componentType": "UI",
       "tags": [
-        "bento-grid",
-        "globe",
-        "marquee",
-        "calendar",
-        "command-search"
+        "navigation",
+        "dock",
+        "framer-motion",
+        "interactive",
+        "animation"
       ],
       "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796794234670,
-      "lastRepoSyncAt": 1796794247597,
-      "path": "registry/components/workspace-bento-grid",
+      "updatedAt": 1796827710590,
+      "lastRepoSyncAt": 1796827723209,
+      "path": "registry/components/macos-magnification-dock",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,8 +30,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     }
   ]
