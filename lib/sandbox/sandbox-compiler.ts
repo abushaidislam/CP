@@ -806,11 +806,6 @@ export function compileSandboxHtml(
       if (event.data && event.data.type === "TRIGGER_SIMULATED_HOVER") {
         runSimulatedHover(event.data.durationMs || 4000);
       }
-      if (event.data && event.data.type === "STOP_SIMULATED_HOVER") {
-        if (typeof window.__STUDIO_STOP_SIM_HOVER__ === "function") {
-          window.__STUDIO_STOP_SIM_HOVER__();
-        }
-      }
       if (event.data && event.data.type === "SET_DEMO_PROPS") {
         if (typeof window.__STUDIO_SET_DEMO_PROPS__ === "function") {
           window.__STUDIO_SET_DEMO_PROPS__(event.data.props || {});
@@ -1977,255 +1972,47 @@ export function compileSandboxHtml(
     }
 
     function runSimulatedHover(totalDuration) {
-      if (typeof window.__STUDIO_STOP_SIM_HOVER__ === "function") {
-        window.__STUDIO_STOP_SIM_HOVER__();
-      }
+      if (simulationTimer) clearInterval(simulationTimer);
       const root = document.getElementById("root");
       if (!root) return;
 
-      // Remove any leftover simulator overlays
-      ["__studio_sim_cursor__", "__studio_sim_ring__"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.remove();
-      });
+      const target = root.firstElementChild || root;
+      const rect = target.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
 
-      // Subtle translucent highlight ring for hovered interactive targets
-      const focusRing = document.createElement("div");
-      focusRing.id = "__studio_sim_ring__";
-      focusRing.setAttribute("aria-hidden", "true");
-      focusRing.style.cssText = [
-        "position:fixed",
-        "left:0",
-        "top:0",
-        "width:0",
-        "height:0",
-        "z-index:2147483645",
-        "pointer-events:none",
-        "border:1px solid rgba(56,189,248,0.45)",
-        "background:rgba(56,189,248,0.06)",
-        "box-shadow:0 0 0 1px rgba(56,189,248,0.12)",
-        "opacity:0",
-        "transition:opacity 140ms ease,transform 140ms cubic-bezier(0.22,1,0.36,1),width 140ms cubic-bezier(0.22,1,0.36,1),height 140ms cubic-bezier(0.22,1,0.36,1),border-radius 140ms ease",
-      ].join(";");
-      document.body.appendChild(focusRing);
+      let elapsed = 0;
+      const interval = 25;
 
-      // Screen-Studio-style virtual pointer cursor with velocity tilt, halo & action pill
-      const cursor = document.createElement("div");
-      cursor.id = "__studio_sim_cursor__";
-      cursor.setAttribute("aria-hidden", "true");
-      cursor.style.cssText = [
-        "position:fixed",
-        "left:0",
-        "top:0",
-        "z-index:2147483647",
-        "pointer-events:none",
-        "transform:translate3d(-100px,-100px,0)",
-        "transition:opacity 180ms ease",
-        "opacity:0",
-        "will-change:transform",
-      ].join(";");
-      cursor.innerHTML =
-        '<div style="position:absolute;left:-20px;top:-20px;width:44px;height:44px;border-radius:9999px;background:radial-gradient(circle,rgba(56,189,248,0.22) 0%,rgba(56,189,248,0) 70%);pointer-events:none;"></div>' +
-        '<div id="__studio_sim_ripple__" style="position:absolute;left:-10px;top:-10px;width:24px;height:24px;border-radius:9999px;border:2px solid rgba(56,189,248,0.9);opacity:0;transform:scale(0.4);transition:transform 320ms cubic-bezier(0.22,1,0.36,1),opacity 320ms ease-out;pointer-events:none;"></div>' +
-        '<div id="__studio_sim_arrow__" style="transform-origin:4px 3px;transition:transform 90ms ease-out;">' +
-        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 3px 8px rgba(0,0,0,0.48));"><path d="M5.5 3.21V20.8c0 .45.54.67.85.35l4.86-4.86a.5.5 0 0 1 .35-.15h6.87a.5.5 0 0 0 .35-.85L6.35 2.85a.5.5 0 0 0-.85.36Z" fill="#ffffff" stroke="#09090b" stroke-width="1.5"/></svg>' +
-        '</div>' +
-        '<div id="__studio_sim_pill__" style="position:absolute;left:18px;top:18px;padding:2px 7px;border-radius:9999px;background:rgba(9,9,11,0.86);border:1px solid rgba(255,255,255,0.14);color:#e4e4e7;font-family:ui-sans-serif,system-ui,sans-serif;font-size:10px;font-weight:500;line-height:14px;white-space:nowrap;backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(0,0,0,0.35);opacity:0;transition:opacity 140ms ease;"></div>';
-      document.body.appendChild(cursor);
+      simulationTimer = setInterval(() => {
+        elapsed += interval;
+        const progress = Math.min(1, elapsed / (totalDuration * 0.85));
+        const angle = progress * Math.PI * 4;
+        const currentX = centerX + Math.cos(angle) * (rect.width * 0.35);
+        const currentY = centerY + Math.sin(angle * 2) * (rect.height * 0.25);
 
-      // Discover visible interactive targets (including cursor-pointer / group cards)
-      const candidates = Array.from(
-        root.querySelectorAll('button, a, [role="button"], [role="tab"], [role="menuitem"], input, select, [data-interactive], [tabindex]:not([tabindex="-1"]), .cursor-pointer')
-      ).filter((el) => {
-        const r = el.getBoundingClientRect();
-        return r.width > 10 && r.height > 10 && r.width < window.innerWidth * 0.92;
-      });
+        const elemUnder = document.elementFromPoint(currentX, currentY) || target;
 
-      const waypoints = [];
-      if (candidates.length >= 2) {
-        const picked = candidates.slice(0, 7);
-        picked.forEach((el, idx) => {
-          const r = el.getBoundingClientRect();
-          waypoints.push({
-            x: r.left + r.width / 2,
-            y: r.top + r.height / 2,
-            shouldClick: idx === Math.floor(picked.length / 2),
-          });
-        });
-      } else {
-        let contentEl = root.firstElementChild || root;
-        while (
-          contentEl.children.length === 1 &&
-          contentEl.firstElementChild.getBoundingClientRect().height > 12
-        ) {
-          const parentRect = contentEl.getBoundingClientRect();
-          const childRect = contentEl.firstElementChild.getBoundingClientRect();
-          if (childRect.width < parentRect.width * 0.92 || childRect.height < parentRect.height * 0.92) {
-            contentEl = contentEl.firstElementChild;
-          } else {
-            break;
-          }
-        }
-        const rect = contentEl.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const rx = Math.max(48, rect.width * 0.36);
-        const ry = Math.max(28, rect.height * 0.24);
-        waypoints.push(
-          { x: cx - rx, y: cy + ry * 0.2, shouldClick: false },
-          { x: cx - rx * 0.4, y: cy - ry * 0.55, shouldClick: false },
-          { x: cx, y: cy, shouldClick: true },
-          { x: cx + rx * 0.45, y: cy + ry * 0.5, shouldClick: false },
-          { x: cx + rx, y: cy - ry * 0.15, shouldClick: false }
-        );
-      }
+        elemUnder.dispatchEvent(new MouseEvent("mousemove", {
+          bubbles: true,
+          cancelable: true,
+          clientX: currentX,
+          clientY: currentY,
+        }));
 
-      // Catmull-Rom spline sampler for organic, human-like curved cursor motion
-      const sampleSpline = (pts, tNorm) => {
-        const n = pts.length;
-        if (n === 0) return { x: 0, y: 0, segIdx: 0, localT: 0 };
-        if (n === 1) return { x: pts[0].x, y: pts[0].y, segIdx: 0, localT: 0 };
-        const clampedT = Math.max(0, Math.min(1, tNorm));
-        const segCount = n - 1;
-        const scaled = clampedT * segCount;
-        const idx = Math.max(0, Math.min(segCount - 1, Math.floor(scaled)));
-        const u = Math.max(0, Math.min(1, scaled - idx));
-        const p0 = pts[Math.max(0, idx - 1)];
-        const p1 = pts[idx];
-        const p2 = pts[Math.min(n - 1, idx + 1)];
-        const p3 = pts[Math.min(n - 1, idx + 2)];
-        const u2 = u * u;
-        const u3 = u2 * u;
-        const interp = (a, b, c, d) =>
-          0.5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
-        return { x: interp(p0.x, p1.x, p2.x, p3.x), y: interp(p0.y, p1.y, p2.y, p3.y), segIdx: idx, localT: u };
-      };
-
-      let lastElem = null;
-      let prevX = waypoints[0].x;
-      const clickedSet = new Set();
-      const startTime = performance.now();
-
-      const dispatchPointerAndMouse = (el, type, x, y, bubbles) => {
-        if (!el) return;
-        const common = { bubbles: Boolean(bubbles), cancelable: true, clientX: x, clientY: y, view: window };
-        try {
-          if (typeof PointerEvent !== "undefined") {
-            el.dispatchEvent(new PointerEvent(type.replace("mouse", "pointer"), { ...common, pointerId: 1, pointerType: "mouse", isPrimary: true }));
-          }
-        } catch (_) {}
-        el.dispatchEvent(new MouseEvent(type, common));
-      };
-
-      const updateFocusRing = (el) => {
-        const interactive = el && el.closest ? el.closest('button, a, [role="button"], [role="tab"], [role="menuitem"], input, select, [data-interactive]') : null;
-        const pill = document.getElementById("__studio_sim_pill__");
-        if (!interactive || interactive === root) {
-          focusRing.style.opacity = "0";
-          if (pill) pill.style.opacity = "0";
-          return;
-        }
-        const r = interactive.getBoundingClientRect();
-        const cs = window.getComputedStyle(interactive);
-        focusRing.style.transform = "translate3d(" + r.left.toFixed(1) + "px," + r.top.toFixed(1) + "px,0)";
-        focusRing.style.width = r.width.toFixed(1) + "px";
-        focusRing.style.height = r.height.toFixed(1) + "px";
-        focusRing.style.borderRadius = cs.borderRadius || "6px";
-        focusRing.style.opacity = "1";
-        if (pill) {
-          const label = (interactive.getAttribute("aria-label") || interactive.textContent || interactive.tagName.toLowerCase()).trim().slice(0, 22);
-          pill.textContent = label || "Interact";
-          pill.style.opacity = "1";
-        }
-      };
-
-      const triggerClickFX = () => {
-        const ripple = document.getElementById("__studio_sim_ripple__");
-        const arrow = document.getElementById("__studio_sim_arrow__");
-        const pill = document.getElementById("__studio_sim_pill__");
-        if (arrow) {
-          arrow.style.transform = "scale(0.84)";
-          setTimeout(() => { if (arrow) arrow.style.transform = "scale(1)"; }, 130);
-        }
-        if (pill) pill.textContent = "Click";
-        if (ripple) {
-          ripple.style.opacity = "1";
-          ripple.style.transform = "scale(0.4)";
-          requestAnimationFrame(() => {
-            ripple.style.opacity = "0";
-            ripple.style.transform = "scale(2)";
-          });
-        }
-      };
-
-      const cleanup = () => {
-        if (simulationTimer) {
-          cancelAnimationFrame(simulationTimer);
-          simulationTimer = null;
-        }
-        if (lastElem) {
-          dispatchPointerAndMouse(lastElem, "mouseout", -100, -100, true);
-          dispatchPointerAndMouse(lastElem, "mouseleave", -100, -100, false);
-          lastElem = null;
-        }
-        focusRing.style.opacity = "0";
-        cursor.style.opacity = "0";
-        setTimeout(() => {
-          focusRing.remove();
-          cursor.remove();
-        }, 200);
-        window.__STUDIO_STOP_SIM_HOVER__ = null;
-      };
-
-      window.__STUDIO_STOP_SIM_HOVER__ = cleanup;
-
-      requestAnimationFrame(() => {
-        cursor.style.opacity = "1";
-      });
-
-      const step = (now) => {
-        const elapsed = Math.max(0, now - startTime);
-        const t = Math.max(0, Math.min(1, elapsed / totalDuration));
-        const { x: currentX, y: currentY, segIdx, localT } = sampleSpline(waypoints, t);
-        const vx = currentX - prevX;
-        prevX = currentX;
-        const tilt = Math.max(-10, Math.min(10, vx * 0.65));
-
-        cursor.style.transform =
-          "translate3d(" + currentX.toFixed(1) + "px," + currentY.toFixed(1) + "px,0) rotate(" + tilt.toFixed(1) + "deg)";
-
-        const elemUnder = document.elementFromPoint(currentX, currentY) || root;
-
-        if (elemUnder !== lastElem) {
-          if (lastElem) {
-            dispatchPointerAndMouse(lastElem, "mouseout", currentX, currentY, true);
-            dispatchPointerAndMouse(lastElem, "mouseleave", currentX, currentY, false);
-          }
-          dispatchPointerAndMouse(elemUnder, "mouseover", currentX, currentY, true);
-          dispatchPointerAndMouse(elemUnder, "mouseenter", currentX, currentY, false);
-          lastElem = elemUnder;
-          updateFocusRing(elemUnder);
+        if (Math.abs(progress - 0.5) < 0.02) {
+          elemUnder.dispatchEvent(new MouseEvent("click", {
+            bubbles: true,
+            cancelable: true,
+            clientX: currentX,
+            clientY: currentY,
+          }));
         }
 
-        dispatchPointerAndMouse(elemUnder, "mousemove", currentX, currentY, true);
-
-        const targetWp = waypoints[Math.min(waypoints.length - 1, segIdx + 1)];
-        if (targetWp && targetWp.shouldClick && localT > 0.85 && !clickedSet.has(segIdx + 1)) {
-          clickedSet.add(segIdx + 1);
-          triggerClickFX();
-          dispatchPointerAndMouse(elemUnder, "mousedown", currentX, currentY, true);
-          dispatchPointerAndMouse(elemUnder, "mouseup", currentX, currentY, true);
-          elemUnder.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: currentX, clientY: currentY, view: window }));
+        if (elapsed >= totalDuration) {
+          clearInterval(simulationTimer);
         }
-
-        if (elapsed < totalDuration) {
-          simulationTimer = requestAnimationFrame(step);
-        } else {
-          cleanup();
-        }
-      };
-
-      simulationTimer = requestAnimationFrame(step);
+      }, interval);
     }
   </script>
   ${isVideoStudio ? `<script>${buildVideoStudioRuntimeScript()}</script>` : ""}

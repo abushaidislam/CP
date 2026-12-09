@@ -830,29 +830,18 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     }
   };
 
-  const simTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const triggerTestSimulation = () => {
-    if (!iframeRef.current?.contentWindow) return;
-    if (isSimulatingHover) {
-      if (simTimerRef.current) clearTimeout(simTimerRef.current);
-      setIsSimulatingHover(false);
+    if (iframeRef.current && iframeRef.current.contentWindow) {
+      setIsSimulatingHover(true);
       iframeRef.current.contentWindow.postMessage(
-        { type: "STOP_SIMULATED_HOVER" },
+        {
+          type: "TRIGGER_SIMULATED_HOVER",
+          durationMs: 4000,
+        },
         "*"
       );
-      return;
+      setTimeout(() => setIsSimulatingHover(false), 4200);
     }
-    setIsSimulatingHover(true);
-    iframeRef.current.contentWindow.postMessage(
-      {
-        type: "TRIGGER_SIMULATED_HOVER",
-        durationMs: 4000,
-      },
-      "*"
-    );
-    if (simTimerRef.current) clearTimeout(simTimerRef.current);
-    simTimerRef.current = setTimeout(() => setIsSimulatingHover(false), 4100);
   };
 
   const isFluidResponsive = viewport === "responsive" && draggedWidth === null;
