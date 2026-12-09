@@ -1,36 +1,37 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T14:48:44.079Z",
+  "updatedAt": "2026-12-09T15:05:54.888Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "macos-magnification-dock",
-      "slug": "macos-magnification-dock",
-      "name": "MacosMagnificationDock",
-      "description": "Interactive macOS-style magnification dock with spring-driven cosine hover scaling, floating tooltips, unread badge counts, running app indicator dots, vertical click bounce, and a cross-fading status preview window.",
-      "category": "Navigation",
+      "id": "sortable-leaderboard-table",
+      "slug": "sortable-leaderboard-table",
+      "name": "SortableLeaderboardTable",
+      "description": "Interactive multi-column sortable sales leaderboard table with spring-animated row reordering, rotating sort-direction indicators, and Shift-click priority sorting.",
+      "category": "Widgets",
       "componentType": "UI",
       "tags": [
-        "navigation",
-        "dock",
         "framer-motion",
-        "interactive",
-        "animation"
+        "table",
+        "leaderboard",
+        "sorting",
+        "tailwind"
       ],
-      "version": "v2",
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1796827710590,
-      "lastRepoSyncAt": 1796827723209,
-      "path": "registry/components/macos-magnification-dock",
+      "updatedAt": 1796828735351,
+      "lastRepoSyncAt": 1796828754092,
+      "path": "registry/components/sortable-leaderboard-table",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
-        "framer-motion"
+        "@tanstack/react-table",
+        "framer-motion",
+        "lucide-react"
       ]
     }
   ]
