@@ -1,32 +1,90 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T03:02:39.106Z",
-  "totalComponents": 143,
+  "updatedAt": "2026-12-09T03:43:45.476Z",
+  "totalComponents": 144,
   "components": [
     {
-      "id": "stepped-gradient-card",
-      "slug": "stepped-gradient-card",
-      "name": "SteppedGradientCard",
-      "description": "Split-panel editorial speaker card pairing crisp monochrome typography and portrait attribution with a zero-dependency 60fps 10-band stepped gradient canvas that cycles seamlessly through Sky, Mint, Midnight Cobalt, and a center-outward Vivid Emerald burst alongside a contrast-inverting kinetic orbital emblem.",
+      "id": "protocol-bento-grid",
+      "slug": "protocol-bento-grid",
+      "name": "ProtocolBentoGrid",
+      "description": "Asymmetric 4x3 DeFi protocol feature bento grid with atmospheric prism gradients, bespoke geometric SVG artwork (isometric crystal, radial starburst, diamond lattice, coin emblem, and perspective wireframe), interactive pointer spotlights, and clickable leverage presets.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "defi",
+        "framer-motion",
+        "dark-mode",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796787824210,
+      "lastRepoSyncAt": 1796787824210,
+      "path": "registry/components/protocol-bento-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "onboarding-task-card",
+      "slug": "onboarding-task-card",
+      "name": "OnboardingTaskCard",
+      "description": "Expandable nested-tray task checklist card with a segmented circular progress ring, inline status picker, hover-and-pin team member filtering, and a dynamic contextual footer supporting light and dark themes.",
       "category": "Cards",
       "componentType": "UI",
       "tags": [
         "card",
+        "interactive",
+        "framer-motion",
+        "widget",
+        "accessible"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1796787420935,
+      "lastRepoSyncAt": 1796787433677,
+      "path": "registry/components/onboarding-task-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "stepped-gradient-card",
+      "slug": "stepped-gradient-card",
+      "name": "SteppedGradientCard",
+      "description": "Full-width editorial Expert Shorts section block combining a compact header, spring-gliding Auto/Sky/Mint/Midnight preset switcher, and a tight 2x2 grid of WebGL GLSL perceptual Oklab stepped-gradient cards with staggered phases and contrast-inverting orbital emblems.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "block",
+        "card",
         "gradient",
         "editorial",
-        "animation",
-        "canvas"
+        "framer-motion"
       ],
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1796785357710,
-      "lastRepoSyncAt": 1796785357710,
+      "updatedAt": 1796787396734,
+      "lastRepoSyncAt": 1796787410177,
       "path": "registry/components/stepped-gradient-card",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion"
+      ]
     },
     {
       "id": "flip-clock",
@@ -44,8 +102,8 @@
       ],
       "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1796715787917,
-      "lastRepoSyncAt": 1796715787917,
+      "updatedAt": 1796787379411,
+      "lastRepoSyncAt": 1796787392138,
       "path": "registry/components/flip-clock",
       "files": [
         "component.tsx",
@@ -138,34 +196,6 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
-      ]
-    },
-    {
-      "id": "onboarding-task-card",
-      "slug": "onboarding-task-card",
-      "name": "OnboardingTaskCard",
-      "description": "Expandable nested-tray task checklist card with a segmented circular progress ring, inline status picker, hover-and-pin team member filtering, and a dynamic contextual footer supporting light and dark themes.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "interactive",
-        "framer-motion",
-        "widget",
-        "accessible"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1796657161559,
-      "lastRepoSyncAt": 1796657161559,
-      "path": "registry/components/onboarding-task-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion"
       ]
     },
     {
@@ -3826,61 +3856,6 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
       "id": "spotlight-card",
       "slug": "spotlight-card",
       "name": "Interactive Spotlight Card",
@@ -3910,6 +3885,32 @@
         "clsx",
         "tailwind-merge"
       ]
+    },
+    {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
     },
     {
       "id": "aurora-ambient-hero",
@@ -3964,6 +3965,35 @@
         "manifest.json"
       ],
       "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
         "lucide-react"
       ]
     }
