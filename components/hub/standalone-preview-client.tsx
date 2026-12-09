@@ -420,7 +420,7 @@ export function StandalonePreviewClient({
               onCopyBakedCode={handleCopyBakedCode}
               onClose={() => setShowControls(false)}
               readOnly
-              className="h-full border-0 bg-transparent"
+              className="flex-1 min-h-0 h-auto w-full shrink border-0 bg-transparent"
             />
           </aside>
         )}

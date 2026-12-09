@@ -216,7 +216,7 @@ export function DemoControlsPanel({
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
         {parsed.status === "active" ? (
           <div className="divide-y divide-border/70">
             {parsed.controls.map((ctrl) => {
