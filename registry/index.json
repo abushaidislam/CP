@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T03:36:33.340Z",
+  "updatedAt": "2026-12-09T03:36:50.720Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "flip-clock",
-      "slug": "flip-clock",
-      "name": "FlipClock",
-      "description": "Classic dark mechanical flip clock with 3D perspective split-flap digit folding, dynamic cast shadows, bottom-left AM/PM indicator, and a compact bottom-aligned seconds tile.",
-      "category": "Widgets",
-      "componentType": "UI",
+      "id": "stepped-gradient-card",
+      "slug": "stepped-gradient-card",
+      "name": "SteppedGradientCard",
+      "description": "Full-width editorial Expert Shorts section block combining a compact header, spring-gliding Auto/Sky/Mint/Midnight preset switcher, and a tight 2x2 grid of WebGL GLSL perceptual Oklab stepped-gradient cards with staggered phases and contrast-inverting orbital emblems.",
+      "category": "Cards",
+      "componentType": "Block",
       "tags": [
-        "clock",
-        "3d",
-        "animation",
-        "retro",
-        "widget"
+        "block",
+        "card",
+        "gradient",
+        "editorial",
+        "framer-motion"
       ],
       "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1796787379411,
-      "lastRepoSyncAt": 1796787392138,
-      "path": "registry/components/flip-clock",
+      "updatedAt": 1796787396734,
+      "lastRepoSyncAt": 1796787410177,
+      "path": "registry/components/stepped-gradient-card",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -29,7 +29,9 @@
         "manifest.json",
         "preview.png"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion"
+      ]
     }
   ]
 }
