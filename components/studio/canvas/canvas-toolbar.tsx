@@ -278,19 +278,24 @@ export function CanvasToolbar({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              variant="outline"
+              variant={isSimulatingHover ? "secondary" : "outline"}
               size="icon-sm"
               onClick={onTriggerTestSimulation}
-              disabled={isSimulatingHover}
-              aria-label="Simulate pointer hover"
-              className="studio-icon-btn hidden @[640px]:inline-flex size-7 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+              aria-label={isSimulatingHover ? "Stop pointer simulation" : "Simulate pointer hover"}
+              aria-pressed={isSimulatingHover}
+              className={cn(
+                "studio-icon-btn hidden @[640px]:inline-flex size-7 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground",
+                isSimulatingHover && "text-primary border-primary/50 bg-primary/10"
+              )}
             >
-              <MousePointerClick className="size-3.5" />
+              <MousePointerClick className={cn("size-3.5", isSimulatingHover && "animate-pulse")} />
               <span className="sr-only">Simulate</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="font-sans text-xs">
-            Simulate pointer hover &amp; interactions inside sandbox
+            {isSimulatingHover
+              ? "Click to stop pointer simulation"
+              : "Simulate pointer hover & interactions inside sandbox"}
           </TooltipContent>
         </Tooltip>
 
