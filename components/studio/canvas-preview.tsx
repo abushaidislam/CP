@@ -517,40 +517,16 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
       setHydrationStage("compiling");
       setRuntimePackages([]);
 
-      const compileAdvanceTimer = setTimeout(() => {
-        setHydrationStage((prev) =>
-          prev === "compiling" ? "hydrating-deps" : prev
-        );
-      }, 90);
-
       const slowTimer = setTimeout(() => {
         setIsHydrationSlow(true);
-      }, 2200);
-
-      const safetyTimer = setTimeout(() => {
-        renderedColdSignatureRef.current = coldSignature;
-        setHydrationStage("ready");
-        setIsSandboxLoading(false);
-        setIsHydrationSlow(false);
-      }, 4800);
+      }, 4500);
 
       return () => {
-        clearTimeout(compileAdvanceTimer);
         clearTimeout(slowTimer);
-        clearTimeout(safetyTimer);
       };
     } else {
       setHydrationMode("warm");
       setHydrationStage("hydrating-deps");
-
-      const warmSafetyTimer = setTimeout(() => {
-        setHydrationStage("ready");
-        setIsSandboxLoading(false);
-      }, 2000);
-
-      return () => {
-        clearTimeout(warmSafetyTimer);
-      };
     }
   }, [html, reloadKey, coldSignature, error]);
 

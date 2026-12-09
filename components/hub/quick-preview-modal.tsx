@@ -244,6 +244,7 @@ export function QuickPreviewModal({
   const [copiedFloatingCode, setCopiedFloatingCode] = useState<boolean>(false);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [isIframeLoading, setIsIframeLoading] = useState<boolean>(true);
+  const [isPreviewSlow, setIsPreviewSlow] = useState<boolean>(false);
   const [previewHydrationStage, setPreviewHydrationStage] = useState<
     "compiling" | "hydrating-deps" | "mounting"
   >("compiling");
@@ -768,13 +769,12 @@ export function QuickPreviewModal({
   useEffect(() => {
     if (!isOpen) return;
     setIsIframeLoading(true);
+    setIsPreviewSlow(false);
     setPreviewHydrationStage("compiling");
     if (isWaitingForFiles) return;
-    const advanceTimer = setTimeout(() => {
-      setPreviewHydrationStage((prev) =>
-        prev === "compiling" ? "hydrating-deps" : prev
-      );
-    }, 90);
+    const slowTimer = setTimeout(() => {
+      setIsPreviewSlow(true);
+    }, 4500);
     const handleMsg = (e: MessageEvent) => {
       if (quickIframeRef.current && e.source !== quickIframeRef.current.contentWindow) {
         return;
@@ -786,7 +786,9 @@ export function QuickPreviewModal({
         setPreviewHydrationStage(e.data.stage);
       }
       if (e.data?.type === "RENDER_SUCCESS" || e.data?.type === "RUNTIME_ERROR") {
+        clearTimeout(slowTimer);
         setIsIframeLoading(false);
+        setIsPreviewSlow(false);
         if (e.data?.type === "RENDER_SUCCESS") {
           if (quickIframeRef.current?.contentWindow) {
             quickIframeRef.current.contentWindow.postMessage(
@@ -808,11 +810,9 @@ export function QuickPreviewModal({
       }
     };
     window.addEventListener("message", handleMsg);
-    const timer = setTimeout(() => setIsIframeLoading(false), 2500);
     return () => {
       window.removeEventListener("message", handleMsg);
-      clearTimeout(advanceTimer);
-      clearTimeout(timer);
+      clearTimeout(slowTimer);
     };
   }, [isOpen, component?.id, reloadKey, isWaitingForFiles]);
 
@@ -1553,7 +1553,7 @@ export function QuickPreviewModal({
                         {isIframeLoading && !compileError && (
                           <div
                             aria-busy="true"
-                            className="absolute inset-0 z-10 flex items-center justify-center bg-background/90 backdrop-blur-xs select-none pointer-events-none p-6"
+                            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/90 backdrop-blur-xs select-none pointer-events-none p-6"
                           >
                             <SandboxStepLoader
                               activeStep={
@@ -1566,6 +1566,21 @@ export function QuickPreviewModal({
                               variant="minimal"
                               size="md"
                             />
+                            {isPreviewSlow && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="pointer-events-auto h-7 rounded-md font-sans text-xs gap-1.5"
+                                onClick={() => {
+                                  setReloadKey((k) => k + 1);
+                                  setIsIframeLoading(true);
+                                  setIsPreviewSlow(false);
+                                }}
+                              >
+                                <RotateCcw className="size-3" />
+                                <span>Retry Preview</span>
+                              </Button>
+                            )}
                           </div>
                         )}
 
@@ -1575,6 +1590,11 @@ export function QuickPreviewModal({
                             key={`${component.id}-${reloadKey}`}
                             title={`${component.name} Preview`}
                             srcDoc={compiledHtml}
+                            onLoad={() => {
+                              setPreviewHydrationStage((prev) =>
+                                prev === "compiling" ? "hydrating-deps" : prev
+                              );
+                            }}
                             sandbox="allow-scripts allow-modals allow-popups"
                             className="w-full h-full border-0"
                           />

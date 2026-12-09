@@ -743,10 +743,20 @@ export function compileSandboxHtml(
           React.useEffect(() => {
             const listener = (next) => setDemoProps(next);
             demoPropsListeners.add(listener);
-            window.__STUDIO_COMPONENT_MOUNTED__ = true;
-            window.dispatchEvent(new CustomEvent("__STUDIO_COMPONENT_MOUNTED__"));
-            notifyParent({ type: "RENDER_SUCCESS" });
+
+            let raf1 = 0;
+            let raf2 = 0;
+            raf1 = requestAnimationFrame(() => {
+              raf2 = requestAnimationFrame(() => {
+                window.__STUDIO_COMPONENT_MOUNTED__ = true;
+                window.dispatchEvent(new CustomEvent("__STUDIO_COMPONENT_MOUNTED__"));
+                notifyParent({ type: "RENDER_SUCCESS" });
+              });
+            });
+
             return () => {
+              cancelAnimationFrame(raf1);
+              cancelAnimationFrame(raf2);
               demoPropsListeners.delete(listener);
             };
           }, []);
@@ -782,7 +792,6 @@ export function compileSandboxHtml(
         }
 
         root.render(React.createElement(App));
-        notifyParent({ type: "RENDER_SUCCESS" });
       } catch (err) {
         renderErrorOverlay("Bootstrap Error", err.message);
       }
