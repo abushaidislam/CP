@@ -254,13 +254,14 @@ export function StandalonePreviewClient({
     const dependencies = component.dependencies || [];
 
     try {
+      const initialCompileTheme = resolvedThemeRef.current;
       const res = compileSandboxHtml(
         componentCode,
         demoSource,
         cssCode,
         dependencies,
-        resolvedTheme === "dark" ? "dark" : "light",
-        resolvedTheme
+        initialCompileTheme === "dark" ? "dark" : "light",
+        initialCompileTheme
       );
       return { compiledHtml: res.html, compileError: res.error };
     } catch (err) {
@@ -269,7 +270,7 @@ export function StandalonePreviewClient({
         compileError: err instanceof Error ? err.message : String(err),
       };
     }
-  }, [component, needsFiles, demoSource, resolvedTheme]);
+  }, [component, needsFiles, demoSource]);
 
   useEffect(() => {
     if (!compiledHtml) return;
