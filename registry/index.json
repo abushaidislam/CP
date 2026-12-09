@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T15:06:34.516Z",
+  "updatedAt": "2026-12-09T15:20:43.198Z",
   "totalComponents": 1,
   "components": [
     {
       "id": "sortable-leaderboard-table",
       "slug": "sortable-leaderboard-table",
       "name": "SortableLeaderboardTable",
-      "description": "Interactive multi-column sortable sales leaderboard table with spring-animated row reordering, rotating sort-direction indicators, and Shift-click priority sorting.",
+      "description": "Interactive multi-column sortable sales leaderboard table with spring-animated row reordering, rolling KPI summary bar, live search, gliding region filter pills, and Shift-click priority sorting.",
       "category": "Widgets",
       "componentType": "UI",
       "tags": [
@@ -17,19 +17,19 @@
         "sorting",
         "tailwind"
       ],
-      "version": "v4",
+      "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1796828781323,
-      "lastRepoSyncAt": 1796828794219,
+      "updatedAt": 1796829628392,
+      "lastRepoSyncAt": 1796829641895,
       "path": "registry/components/sortable-leaderboard-table",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
-        "@tanstack/react-table",
         "framer-motion",
         "lucide-react"
       ]

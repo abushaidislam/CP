@@ -12,6 +12,9 @@ const settings = {
   defaultSortKey: "revenue",
   defaultSortDirection: "desc",
   multiSort: true,
+  showSummary: true,
+  enableSearch: true,
+  enableRegionFilter: true,
   showAvatars: true,
   showRank: false,
 };
@@ -50,6 +53,9 @@ export function Demo(props: Partial<typeof settings>) {
         defaultSortKey={defaultSortKey}
         defaultSortDirection={defaultSortDirection}
         multiSort={Boolean(config.multiSort)}
+        showSummary={Boolean(config.showSummary)}
+        enableSearch={Boolean(config.enableSearch)}
+        enableRegionFilter={Boolean(config.enableRegionFilter)}
         showAvatars={Boolean(config.showAvatars)}
         showRank={Boolean(config.showRank)}
       />
