@@ -44,6 +44,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { SandboxStepLoader } from "@/components/ui/sandbox-step-loader";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -61,7 +62,6 @@ import {
   Eye,
   Code2,
   History,
-  Loader2,
   SlidersHorizontal,
   ChevronsRight,
   ChevronDown,
@@ -1552,55 +1552,20 @@ export function QuickPreviewModal({
                       <div className="relative flex-1 min-w-0 h-full overflow-hidden bg-background">
                         {isIframeLoading && !compileError && (
                           <div
-                            role="status"
-                            aria-live="polite"
                             aria-busy="true"
-                            className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/90 gap-3 font-sans select-none pointer-events-none p-6"
+                            className="absolute inset-0 z-10 flex items-center justify-center bg-background/90 backdrop-blur-xs select-none pointer-events-none p-6"
                           >
-                            <div className="w-full max-w-sm rounded-lg border border-border bg-card p-4 shadow-sm flex flex-col gap-3">
-                              <div className="flex items-center justify-between gap-2">
-                                <Badge variant="eyebrow" className="rounded-sm">
-                                  SANDBOX HYDRATION
-                                </Badge>
-                                <span className="font-sans text-[11px] text-muted-foreground tabular-nums">
-                                  {previewHydrationStage === "compiling"
-                                    ? "35%"
-                                    : previewHydrationStage === "hydrating-deps"
-                                    ? "68%"
-                                    : "92%"}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2.5">
-                                <Loader2 className="size-4 animate-spin text-primary shrink-0" />
-                                <span className="font-sans text-xs font-medium text-foreground">
-                                  {previewHydrationStage === "compiling"
-                                    ? "Initializing sandbox environment..."
-                                    : previewHydrationStage === "hydrating-deps"
-                                    ? "Hydrating sandbox ESM dependencies..."
-                                    : "Rendering live component preview..."}
-                                </span>
-                              </div>
-                              <div
-                                aria-hidden="true"
-                                className="grid grid-cols-3 gap-1 h-1 w-full"
-                              >
-                                <div className="h-full bg-primary animate-shimmer" />
-                                <div
-                                  className={
-                                    previewHydrationStage === "compiling"
-                                      ? "h-full bg-muted"
-                                      : "h-full bg-primary animate-shimmer"
-                                  }
-                                />
-                                <div
-                                  className={
-                                    previewHydrationStage === "mounting"
-                                      ? "h-full bg-primary animate-shimmer"
-                                      : "h-full bg-muted"
-                                  }
-                                />
-                              </div>
-                            </div>
+                            <SandboxStepLoader
+                              activeStep={
+                                previewHydrationStage === "compiling"
+                                  ? 0
+                                  : previewHydrationStage === "hydrating-deps"
+                                    ? 1
+                                    : 2
+                              }
+                              variant="card"
+                              size="md"
+                            />
                           </div>
                         )}
 
