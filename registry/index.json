@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T03:36:50.720Z",
+  "updatedAt": "2026-12-09T03:37:14.648Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "stepped-gradient-card",
-      "slug": "stepped-gradient-card",
-      "name": "SteppedGradientCard",
-      "description": "Full-width editorial Expert Shorts section block combining a compact header, spring-gliding Auto/Sky/Mint/Midnight preset switcher, and a tight 2x2 grid of WebGL GLSL perceptual Oklab stepped-gradient cards with staggered phases and contrast-inverting orbital emblems.",
+      "id": "onboarding-task-card",
+      "slug": "onboarding-task-card",
+      "name": "OnboardingTaskCard",
+      "description": "Expandable nested-tray task checklist card with a segmented circular progress ring, inline status picker, hover-and-pin team member filtering, and a dynamic contextual footer supporting light and dark themes.",
       "category": "Cards",
-      "componentType": "Block",
+      "componentType": "UI",
       "tags": [
-        "block",
         "card",
-        "gradient",
-        "editorial",
-        "framer-motion"
+        "interactive",
+        "framer-motion",
+        "widget",
+        "accessible"
       ],
-      "version": "v3",
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796787396734,
-      "lastRepoSyncAt": 1796787410177,
-      "path": "registry/components/stepped-gradient-card",
+      "updatedAt": 1796787420935,
+      "lastRepoSyncAt": 1796787433677,
+      "path": "registry/components/onboarding-task-card",
       "files": [
         "component.tsx",
         "default.tsx",
