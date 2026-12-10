@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-10T07:59:30.583Z",
+  "updatedAt": "2026-12-10T08:22:30.826Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "flight-path-toc",
-      "slug": "flight-path-toc",
-      "name": "FlightPathToc",
-      "description": "Interactive table of contents navigation component where an airplane indicator glides along a stepped hierarchical SVG flight path with solid visited trails, dashed upcoming segments, a luminous fading contrail, dynamic filled/hollow waypoint nodes, keyboard navigation, optional scroll-spy, and adaptive light/dark themes.",
+      "id": "morphing-create-menu",
+      "slug": "morphing-create-menu",
+      "name": "MorphingCreateMenu",
+      "description": "Machined morphing \"+ Create New\" pill button that spring-expands into a nested-tray 3x2 quick-create menu with 1px specular rims, zero-rerender pointer sheen, spring-gliding recessed tile highlights, staggered reveals, and obsidian/adaptive themes.",
       "category": "Navigation",
       "componentType": "UI",
       "tags": [
-        "navigation",
-        "table-of-contents",
-        "svg",
+        "morph",
+        "dropdown",
+        "framer-motion",
         "animation",
         "interactive"
       ],
-      "version": "v4",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796889556825,
-      "lastRepoSyncAt": 1796889569588,
-      "path": "registry/components/flight-path-toc",
+      "updatedAt": 1796890935975,
+      "lastRepoSyncAt": 1796890950147,
+      "path": "registry/components/morphing-create-menu",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,8 +30,7 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     }
   ]
