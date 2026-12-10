@@ -1,8 +1,35 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-10T07:36:17.424Z",
-  "totalComponents": 153,
+  "updatedAt": "2026-12-10T08:06:20.311Z",
+  "totalComponents": 154,
   "components": [
+    {
+      "id": "morphing-create-menu",
+      "slug": "morphing-create-menu",
+      "name": "MorphingCreateMenu",
+      "description": "Morphing \"+ Create New\" pill button that spring-expands into a nested-tray 3x2 quick-create action menu (Project, Tasks, Note, Goal, Milestone, Reminder) with smooth shared-element header glide, recessed tile hover states, keyboard grid navigation, and obsidian/adaptive themes.",
+      "category": "Navigation",
+      "componentType": "UI",
+      "tags": [
+        "morph",
+        "dropdown",
+        "framer-motion",
+        "animation",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796889980205,
+      "lastRepoSyncAt": 1796889980205,
+      "path": "registry/components/morphing-create-menu",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "flight-path-toc",
       "slug": "flight-path-toc",
@@ -17,9 +44,10 @@
         "animation",
         "interactive"
       ],
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1796888177307,
-      "lastRepoSyncAt": 1796888177307,
+      "updatedAt": 1796889556825,
+      "lastRepoSyncAt": 1796889569588,
       "path": "registry/components/flight-path-toc",
       "files": [
         "component.tsx",
@@ -27,7 +55,8 @@
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -44,10 +73,10 @@
         "interactive",
         "form"
       ],
-      "version": "v2",
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1796888122787,
-      "lastRepoSyncAt": 1796888122787,
+      "updatedAt": 1796888392469,
+      "lastRepoSyncAt": 1796888392469,
       "path": "registry/components/inline-duration-input",
       "files": [
         "component.tsx",
@@ -4120,30 +4149,33 @@
       ]
     },
     {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "hero",
-        "block",
+        "button",
         "framer-motion",
         "animation",
+        "icons",
         "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/ink-orbit-hero",
+      "path": "registry/components/shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     },
     {
       "id": "spotlight-card",
@@ -4177,35 +4209,6 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
       "id": "metric-badge",
       "slug": "metric-badge",
       "name": "Live Status Radar Badge",
@@ -4232,6 +4235,32 @@
       "dependencies": [
         "lucide-react"
       ]
+    },
+    {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
     },
     {
       "id": "aurora-ambient-hero",
