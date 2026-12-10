@@ -1,8 +1,35 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-10T07:30:57.013Z",
-  "totalComponents": 152,
+  "updatedAt": "2026-12-10T07:36:17.424Z",
+  "totalComponents": 153,
   "components": [
+    {
+      "id": "flight-path-toc",
+      "slug": "flight-path-toc",
+      "name": "FlightPathToc",
+      "description": "Interactive table of contents navigation component where an airplane indicator glides along a stepped hierarchical SVG flight path with solid visited trails, dashed upcoming segments, a luminous fading contrail, dynamic filled/hollow waypoint nodes, keyboard navigation, optional scroll-spy, and adaptive light/dark themes.",
+      "category": "Navigation",
+      "componentType": "UI",
+      "tags": [
+        "navigation",
+        "table-of-contents",
+        "svg",
+        "animation",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796888177307,
+      "lastRepoSyncAt": 1796888177307,
+      "path": "registry/components/flight-path-toc",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "inline-duration-input",
       "slug": "inline-duration-input",
@@ -17,9 +44,10 @@
         "interactive",
         "form"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796887856882,
-      "lastRepoSyncAt": 1796887856882,
+      "updatedAt": 1796888122787,
+      "lastRepoSyncAt": 1796888122787,
       "path": "registry/components/inline-duration-input",
       "files": [
         "component.tsx",
@@ -4092,62 +4120,6 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "ink-orbit-hero",
       "slug": "ink-orbit-hero",
       "name": "Ink Orbit 3D Hero",
@@ -4230,6 +4202,62 @@
       ],
       "dependencies": [
         "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
         "lucide-react"
       ]
     }
