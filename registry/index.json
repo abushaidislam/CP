@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-10T07:19:06.272Z",
+  "updatedAt": "2026-12-10T07:59:30.583Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "flexible-pricing-plans",
-      "slug": "flexible-pricing-plans",
-      "name": "FlexiblePricingPlans",
-      "description": "Three-column SaaS pricing block pairing a stacked Roman-numeral onboarding workflow with nested light Pro and featured dark Enterprise plan cards, animated Monthly/Yearly billing toggle, and full light/dark theme support.",
-      "category": "Pricing",
-      "componentType": "Block",
+      "id": "flight-path-toc",
+      "slug": "flight-path-toc",
+      "name": "FlightPathToc",
+      "description": "Interactive table of contents navigation component where an airplane indicator glides along a stepped hierarchical SVG flight path with solid visited trails, dashed upcoming segments, a luminous fading contrail, dynamic filled/hollow waypoint nodes, keyboard navigation, optional scroll-spy, and adaptive light/dark themes.",
+      "category": "Navigation",
+      "componentType": "UI",
       "tags": [
-        "pricing",
-        "saas",
-        "cards",
-        "interactive",
-        "framer-motion"
+        "navigation",
+        "table-of-contents",
+        "svg",
+        "animation",
+        "interactive"
       ],
-      "version": "v1",
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1796887133289,
-      "lastRepoSyncAt": 1796887145687,
-      "path": "registry/components/flexible-pricing-plans",
+      "updatedAt": 1796889556825,
+      "lastRepoSyncAt": 1796889569588,
+      "path": "registry/components/flight-path-toc",
       "files": [
         "component.tsx",
         "default.tsx",
