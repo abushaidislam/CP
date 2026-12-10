@@ -1,34 +1,38 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T16:14:21.459Z",
+  "updatedAt": "2026-12-10T07:19:06.272Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "ascii-spotlight-error",
-      "slug": "ascii-spotlight-error",
-      "name": "AsciiSpotlightError",
-      "description": "Minimal monochrome error state featuring a 60fps cursor-tracking ASCII spotlight beam radiating from a central prism beacon with smooth angular damping and light/dark theme support.",
-      "category": "Effects",
-      "componentType": "Effect",
+      "id": "flexible-pricing-plans",
+      "slug": "flexible-pricing-plans",
+      "name": "FlexiblePricingPlans",
+      "description": "Three-column SaaS pricing block pairing a stacked Roman-numeral onboarding workflow with nested light Pro and featured dark Enterprise plan cards, animated Monthly/Yearly billing toggle, and full light/dark theme support.",
+      "category": "Pricing",
+      "componentType": "Block",
       "tags": [
-        "effect",
-        "tailwind",
-        "shimmer",
-        "spotlight",
-        "canvas"
+        "pricing",
+        "saas",
+        "cards",
+        "interactive",
+        "framer-motion"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1796832846365,
-      "lastRepoSyncAt": 1796832860725,
-      "path": "registry/components/ascii-spotlight-error",
+      "updatedAt": 1796887133289,
+      "lastRepoSyncAt": 1796887145687,
+      "path": "registry/components/flexible-pricing-plans",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     }
   ]
 }
