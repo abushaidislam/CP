@@ -1,13 +1,39 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-10T08:06:20.311Z",
-  "totalComponents": 154,
+  "updatedAt": "2026-12-10T08:34:06.098Z",
+  "totalComponents": 155,
   "components": [
+    {
+      "id": "baseline-photo-marquee",
+      "slug": "baseline-photo-marquee",
+      "name": "BaselinePhotoMarquee",
+      "description": "Bottom-aligned editorial photo marquee where varied-size images glide seamlessly along a crisp 1px baseline without ever crossing below it, preserving exact equal spacing across every frame and loop seam.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "marquee",
+        "animation",
+        "tailwind",
+        "editorial",
+        "responsive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796891644784,
+      "lastRepoSyncAt": 1796891644784,
+      "path": "registry/components/baseline-photo-marquee",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json",
+        "index.css"
+      ],
+      "dependencies": []
+    },
     {
       "id": "morphing-create-menu",
       "slug": "morphing-create-menu",
       "name": "MorphingCreateMenu",
-      "description": "Morphing \"+ Create New\" pill button that spring-expands into a nested-tray 3x2 quick-create action menu (Project, Tasks, Note, Goal, Milestone, Reminder) with smooth shared-element header glide, recessed tile hover states, keyboard grid navigation, and obsidian/adaptive themes.",
+      "description": "Machined morphing \"+ Create New\" pill button that spring-expands into a nested-tray 3x2 quick-create menu with 1px specular rims, zero-rerender pointer sheen, spring-gliding recessed tile highlights, staggered reveals, and obsidian/adaptive themes.",
       "category": "Navigation",
       "componentType": "UI",
       "tags": [
@@ -17,9 +43,10 @@
         "animation",
         "interactive"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796889980205,
-      "lastRepoSyncAt": 1796889980205,
+      "updatedAt": 1796890935975,
+      "lastRepoSyncAt": 1796890950147,
       "path": "registry/components/morphing-create-menu",
       "files": [
         "component.tsx",
@@ -4149,35 +4176,6 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
       "id": "spotlight-card",
       "slug": "spotlight-card",
       "name": "Interactive Spotlight Card",
@@ -4287,6 +4285,35 @@
         "manifest.json"
       ],
       "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
         "lucide-react"
       ]
     }
