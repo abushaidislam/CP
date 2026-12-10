@@ -1,34 +1,33 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-10T06:51:32.895Z",
-  "totalComponents": 151,
+  "updatedAt": "2026-12-10T07:30:57.013Z",
+  "totalComponents": 152,
   "components": [
     {
-      "id": "flexible-pricing-plans",
-      "slug": "flexible-pricing-plans",
-      "name": "FlexiblePricingPlans",
-      "description": "Three-column SaaS pricing block pairing a stacked Roman-numeral onboarding workflow with nested light Pro and featured dark Enterprise plan cards, animated Monthly/Yearly billing toggle, and full light/dark theme support.",
-      "category": "Pricing",
-      "componentType": "Block",
+      "id": "inline-duration-input",
+      "slug": "inline-duration-input",
+      "name": "InlineDurationInput",
+      "description": "Minimalist inline duration input pill that spring-splits into separate Hours, Minutes, and Confirm segments with blur-scale icon crossfade, direct numeric editing, keyboard step/commit controls, and automatic light/dark shadcn/ui theming.",
+      "category": "Inputs",
+      "componentType": "UI",
       "tags": [
-        "pricing",
-        "saas",
-        "cards",
+        "input",
+        "framer-motion",
+        "animation",
         "interactive",
-        "framer-motion"
+        "form"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1796885492787,
-      "lastRepoSyncAt": 1796885492787,
-      "path": "registry/components/flexible-pricing-plans",
+      "updatedAt": 1796887856882,
+      "lastRepoSyncAt": 1796887856882,
+      "path": "registry/components/inline-duration-input",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
@@ -45,11 +44,40 @@
         "interactive",
         "saas"
       ],
-      "version": "v2",
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1796885404955,
-      "lastRepoSyncAt": 1796885404955,
+      "updatedAt": 1796887395723,
+      "lastRepoSyncAt": 1796887395723,
       "path": "registry/components/legal-bento-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "flexible-pricing-plans",
+      "slug": "flexible-pricing-plans",
+      "name": "FlexiblePricingPlans",
+      "description": "Three-column SaaS pricing block pairing a stacked Roman-numeral onboarding workflow with nested light Pro and featured dark Enterprise plan cards, animated Monthly/Yearly billing toggle, and full light/dark theme support.",
+      "category": "Pricing",
+      "componentType": "Block",
+      "tags": [
+        "pricing",
+        "saas",
+        "cards",
+        "interactive",
+        "framer-motion"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1796887133289,
+      "lastRepoSyncAt": 1796887145687,
+      "path": "registry/components/flexible-pricing-plans",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4064,6 +4092,62 @@
       ]
     },
     {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
       "id": "ink-orbit-hero",
       "slug": "ink-orbit-hero",
       "name": "Ink Orbit 3D Hero",
@@ -4146,62 +4230,6 @@
       ],
       "dependencies": [
         "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
         "lucide-react"
       ]
     }
