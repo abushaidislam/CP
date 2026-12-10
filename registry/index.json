@@ -1,26 +1,84 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-09T14:41:30.263Z",
-  "totalComponents": 150,
+  "updatedAt": "2026-12-10T06:51:32.895Z",
+  "totalComponents": 151,
   "components": [
     {
-      "id": "macos-magnification-dock",
-      "slug": "macos-magnification-dock",
-      "name": "MacosMagnificationDock",
-      "description": "Interactive macOS-style magnification dock with spring-driven cosine hover scaling, floating tooltips, unread badge counts, running app indicator dots, vertical click bounce, and a cross-fading status preview window.",
-      "category": "Navigation",
-      "componentType": "UI",
+      "id": "flexible-pricing-plans",
+      "slug": "flexible-pricing-plans",
+      "name": "FlexiblePricingPlans",
+      "description": "Three-column SaaS pricing block pairing a stacked Roman-numeral onboarding workflow with nested light Pro and featured dark Enterprise plan cards, animated Monthly/Yearly billing toggle, and full light/dark theme support.",
+      "category": "Pricing",
+      "componentType": "Block",
       "tags": [
-        "navigation",
-        "dock",
-        "framer-motion",
+        "pricing",
+        "saas",
+        "cards",
         "interactive",
-        "animation"
+        "framer-motion"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1796827289906,
-      "lastRepoSyncAt": 1796827289906,
-      "path": "registry/components/macos-magnification-dock",
+      "updatedAt": 1796885492787,
+      "lastRepoSyncAt": 1796885492787,
+      "path": "registry/components/flexible-pricing-plans",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1794928292961-lnv9u",
+      "slug": "legal-bento-showcase",
+      "name": "LegalBentoShowcase",
+      "description": "Asymmetric 5-card editorial bento showcase for AI legal and compliance research platforms, featuring an interactive citation stack, document category matrix, batch deal-room download panel, natural-language command overlay, and AI Q&A file drawer.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "editorial",
+        "framer-motion",
+        "interactive",
+        "saas"
+      ],
+      "version": "v2",
+      "isBuiltIn": false,
+      "updatedAt": 1796885404955,
+      "lastRepoSyncAt": 1796885404955,
+      "path": "registry/components/legal-bento-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "ascii-spotlight-error",
+      "slug": "ascii-spotlight-error",
+      "name": "AsciiSpotlightError",
+      "description": "Minimal monochrome error state featuring a 60fps cursor-tracking ASCII spotlight beam radiating from a central prism beacon with smooth angular damping and light/dark theme support.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "tailwind",
+        "shimmer",
+        "spotlight",
+        "canvas"
+      ],
+      "version": "v3",
+      "isBuiltIn": false,
+      "updatedAt": 1796833489850,
+      "lastRepoSyncAt": 1796833489850,
+      "path": "registry/components/ascii-spotlight-error",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -35,7 +93,7 @@
       "id": "sortable-leaderboard-table",
       "slug": "sortable-leaderboard-table",
       "name": "SortableLeaderboardTable",
-      "description": "Interactive multi-column sortable sales leaderboard table with spring-animated row reordering, rotating sort-direction indicators, and Shift-click priority sorting.",
+      "description": "Interactive multi-column sortable sales leaderboard table with spring-animated row reordering, inline SVG trend sparklines, expandable row detail drawers, one-click CSV export, Top-3 podium badges, rolling KPI summary bar, live search, and gliding region filter pills.",
       "category": "Widgets",
       "componentType": "UI",
       "tags": [
@@ -45,10 +103,10 @@
         "sorting",
         "tailwind"
       ],
-      "version": "v3",
+      "version": "v12",
       "isBuiltIn": false,
-      "updatedAt": 1796796932604,
-      "lastRepoSyncAt": 1796796932604,
+      "updatedAt": 1796831001023,
+      "lastRepoSyncAt": 1796831001023,
       "path": "registry/components/sortable-leaderboard-table",
       "files": [
         "component.tsx",
@@ -58,6 +116,34 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "macos-magnification-dock",
+      "slug": "macos-magnification-dock",
+      "name": "MacosMagnificationDock",
+      "description": "Interactive macOS-style magnification dock with spring-driven cosine hover scaling, floating tooltips, unread badge counts, running app indicator dots, vertical click bounce, and a cross-fading status preview window.",
+      "category": "Navigation",
+      "componentType": "UI",
+      "tags": [
+        "navigation",
+        "dock",
+        "framer-motion",
+        "interactive",
+        "animation"
+      ],
+      "version": "v3",
+      "isBuiltIn": false,
+      "updatedAt": 1796827952581,
+      "lastRepoSyncAt": 1796827952581,
+      "path": "registry/components/macos-magnification-dock",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -2162,32 +2248,6 @@
       ]
     },
     {
-      "id": "ascii-spotlight-error",
-      "slug": "ascii-spotlight-error",
-      "name": "AsciiSpotlightError",
-      "description": "Minimal monochrome error state featuring a 60fps cursor-tracking ASCII spotlight beam radiating from a central prism beacon with smooth angular damping and light/dark theme support.",
-      "category": "Effects",
-      "componentType": "Effect",
-      "tags": [
-        "effect",
-        "tailwind",
-        "shimmer",
-        "spotlight",
-        "canvas"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1795600729575,
-      "lastRepoSyncAt": 1795600734604,
-      "path": "registry/components/ascii-spotlight-error",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
       "id": "daily-ritual-checklist",
       "slug": "daily-ritual-checklist",
       "name": "DailyRitualChecklist",
@@ -3290,32 +3350,6 @@
       "dependencies": []
     },
     {
-      "id": "comp-1794928292961-lnv9u",
-      "slug": "legal-bento-showcase",
-      "name": "LegalBentoShowcase",
-      "description": "Asymmetric 5-card editorial bento showcase for AI legal and compliance research platforms, featuring an interactive document-action stack, staggered category grid, and natural-language download comman",
-      "category": "Custom",
-      "componentType": "UI",
-      "tags": [
-        "framer-motion",
-        "animation",
-        "bento",
-        "interactive",
-        "card"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1794928473522,
-      "lastRepoSyncAt": 1794928483637,
-      "path": "registry/components/legal-bento-showcase",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
       "id": "comp-1794923856828-2l2cs",
       "slug": "pill-pagination",
       "name": "PillPagination",
@@ -4030,33 +4064,30 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
       "tags": [
-        "button",
+        "hero",
+        "block",
         "framer-motion",
         "animation",
-        "icons",
         "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
+      "path": "registry/components/ink-orbit-hero",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
+      "dependencies": []
     },
     {
       "id": "spotlight-card",
@@ -4090,30 +4121,31 @@
       ]
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "hero",
-        "block",
-        "icons",
+        "button",
+        "framer-motion",
         "animation",
+        "icons",
         "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
+      "path": "registry/components/shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
+        "framer-motion",
         "lucide-react"
       ]
     },
@@ -4146,16 +4178,16 @@
       ]
     },
     {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
       "category": "Heroes",
       "componentType": "Block",
       "tags": [
         "hero",
         "block",
-        "framer-motion",
+        "icons",
         "animation",
         "hover"
       ],
@@ -4163,13 +4195,15 @@
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/ink-orbit-hero",
+      "path": "registry/components/aurora-ambient-hero",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "lucide-react"
+      ]
     }
   ]
 }
