@@ -1,8 +1,33 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T15:47:59.992Z",
-  "totalComponents": 159,
+  "updatedAt": "2026-12-11T15:58:09.449Z",
+  "totalComponents": 160,
   "components": [
+    {
+      "id": "chromatic-lens-countdown",
+      "slug": "chromatic-lens-countdown",
+      "name": "ChromaticLensCountdown",
+      "description": "WebGL-powered 3D chromatic glass lens countdown that refracts scrolling numerals through 7-band spectral dispersion, beat-synchronized focal zoom, concentric prismatic meniscus rings, pointer-reactive parallax tilt, and reduced-motion accessibility.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "canvas",
+        "animation",
+        "3d",
+        "glassmorphism"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797004688326,
+      "lastRepoSyncAt": 1797004688326,
+      "path": "registry/components/chromatic-lens-countdown",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
     {
       "id": "luminous-leaf-button",
       "slug": "luminous-leaf-button",
@@ -17,9 +42,10 @@
         "glow",
         "glassmorphism"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797004078629,
-      "lastRepoSyncAt": 1797004078629,
+      "updatedAt": 1797004634672,
+      "lastRepoSyncAt": 1797004649474,
       "path": "registry/components/luminous-leaf-button",
       "files": [
         "component.tsx",
