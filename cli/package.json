@@ -1,0 +1,19 @@
+{
+  "name": "cstudio-cli",
+  "version": "0.1.0",
+  "description": "Component Studio local CLI agent and 21st.dev publisher",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "cstudio": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --target node --format esm",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  }
+}
