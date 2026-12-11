@@ -178,6 +178,12 @@ export function buildTwentyFirstPublishArgs(options: {
   if (payload.librarySlug) {
     args.push("--to", payload.librarySlug);
   }
+  if (payload.componentRef) {
+    args.push("--component", payload.componentRef);
+  }
+  if (payload.websiteUrl) {
+    args.push("--website", payload.websiteUrl);
+  }
   if (payload.mode === "auto") {
     args.push("--auto");
   } else {
@@ -431,6 +437,46 @@ export async function runPublishJob(
     }
 
     const result = parseTwentyFirstOutput(stdout, stderr, exitCode);
+
+    if (
+      result.state === "published" &&
+      payload.submitToCatalog &&
+      payload.visibility === "published"
+    ) {
+      options.onStage?.(
+        "submitting",
+        `Submitting "${payload.slug}" to 21st.dev catalog for review...`
+      );
+      const submitArgs = ["submit", payload.slug];
+      if (options.apiKey) {
+        submitArgs.push("--api-key", options.apiKey);
+      }
+      try {
+        const submitProc = await spawnAndStream(
+          runner.command,
+          [...runner.prefixArgs, ...submitArgs],
+          workDir,
+          options.onLog,
+          60_000
+        );
+        if (submitProc.exitCode === 0) {
+          result.catalogSubmitted = true;
+          result.catalogMessage =
+            submitProc.stdout.trim() || "Submitted to 21st.dev catalog for featuring.";
+        } else {
+          result.catalogSubmitted = false;
+          result.catalogMessage =
+            submitProc.stderr.trim() ||
+            submitProc.stdout.trim() ||
+            `Catalog submit exited with code ${submitProc.exitCode}`;
+        }
+      } catch (err) {
+        result.catalogSubmitted = false;
+        result.catalogMessage =
+          err instanceof Error ? err.message : "Catalog submit failed";
+      }
+    }
+
     if (!usingCustomOut && !options.keepFiles) {
       try {
         fs.rmSync(workDir, { recursive: true, force: true });

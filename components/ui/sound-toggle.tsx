@@ -48,7 +48,7 @@ export function SoundToggle({ className, iconClassName }: SoundToggleProps) {
           aria-label={label}
           aria-pressed={effectiveEnabled}
           className={cn(
-            "studio-icon-btn size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground",
+            "size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground",
             className
           )}
         >

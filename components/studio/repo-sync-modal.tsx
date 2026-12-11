@@ -45,8 +45,11 @@ import {
 import {
   buildPublishDependencyMap,
   ensurePublishDescription,
+  normalizeComponentRef,
   normalizePublishTags,
+  normalizeWebsiteUrl,
   type CliPublishMode,
+  type CliPublishRegistry,
   type CliPublishResult,
 } from "@/lib/cli/publish-job";
 import type { ComponentVariant, StudioFiles, UserComponent } from "@/lib/store/types";
@@ -158,7 +161,11 @@ export function RepoSyncModal() {
 
   // cstudio Hybrid CLI Publish state
   const [publishMode, setPublishMode] = useState<CliPublishMode>("draft");
+  const [publishRegistry, setPublishRegistry] = useState<CliPublishRegistry>("ui");
+  const [submitToCatalog, setSubmitToCatalog] = useState(false);
   const [librarySlug, setLibrarySlug] = useState("");
+  const [componentRef, setComponentRef] = useState("");
+  const [websiteUrl, setWebsiteUrl] = useState("");
   const [daemonState, setDaemonState] = useState<DaemonConnectionState>("checking");
   const [hasLocal21stCli, setHasLocal21stCli] = useState<boolean | undefined>(undefined);
   const [pairingCode, setPairingCode] = useState("");
@@ -260,6 +267,10 @@ export function RepoSyncModal() {
     setCustomDescription("");
     setCustomTags("");
     setLibrarySlug("");
+    setComponentRef("");
+    setWebsiteUrl("");
+    setSubmitToCatalog(false);
+    setPublishRegistry("ui");
     setCommitMessage("");
     setActionResult(null);
     setBundleStatus(null);
@@ -317,21 +328,48 @@ export function RepoSyncModal() {
   const publishCommand = useMemo(() => {
     const safeName = escapeCliArg(publishName);
     const safeSlug = escapeCliArg(publishSlug);
-    const safeDescription = customDescription.trim()
-      ? escapeCliArg(customDescription.trim())
-      : "";
+    const resolvedDesc = ensurePublishDescription(
+      customDescription || activeComponent?.description,
+      publishName
+    );
+    const safeDescription = escapeCliArg(resolvedDesc);
     const safeTags = customTags.trim() ? escapeCliArg(customTags.trim()) : "";
-    const demoFlag = hasDemo ? ` --demo ${demoPath}` : "";
-    const descFlag = safeDescription ? ` --description "${safeDescription}"` : "";
-    const tagsFlag = safeTags ? ` --tags "${safeTags}"` : "";
+    const safeLib = librarySlug.trim() ? escapeCliArg(librarySlug.trim()) : "";
+    const normalizedCompRef = normalizeComponentRef(componentRef);
+    const normalizedWebsite = normalizeWebsiteUrl(websiteUrl);
+    const modeFlag = publishMode === "auto" ? "--auto" : "--prepare";
+    const shouldSubmitCatalog =
+      submitToCatalog && publishMode === "auto" && visibility === "published";
+
+    const flags: string[] = [];
+    if (hasDemo) flags.push(`--demo ${demoPath}`);
+    flags.push(`--name "${safeName}"`);
+    flags.push(`--slug "${safeSlug}"`);
+    flags.push(`--visibility ${visibility}`);
+    flags.push(`--registry ${publishRegistry}`);
+    flags.push(`--description "${safeDescription}"`);
+    if (safeTags) flags.push(`--tags "${safeTags}"`);
+    if (safeLib) flags.push(`--to "${safeLib}"`);
+    if (normalizedCompRef) flags.push(`--component ${normalizedCompRef}`);
+    if (normalizedWebsite) flags.push(`--website "${escapeCliArg(normalizedWebsite)}"`);
+    flags.push(modeFlag);
 
     if (cliFormat === "powershell") {
-      return `21st publish ${compPath}${hasDemo ? ` \`\n  --demo ${demoPath}` : ""} \`\n  --name "${safeName}" \`\n  --slug "${safeSlug}" \`\n  --visibility ${visibility}${descFlag ? ` \`\n  ${descFlag.trim()}` : ""}${tagsFlag ? ` \`\n  ${tagsFlag.trim()}` : ""}`;
+      const mainCmd = `21st publish ${compPath} \`\n  ${flags.join(" `\n  ")}`;
+      return shouldSubmitCatalog
+        ? `${mainCmd}; if ($LASTEXITCODE -eq 0) { 21st submit "${safeSlug}" }`
+        : mainCmd;
     }
     if (cliFormat === "bash") {
-      return `21st publish ${compPath}${hasDemo ? ` \\\n  --demo ${demoPath}` : ""} \\\n  --name "${safeName}" \\\n  --slug "${safeSlug}" \\\n  --visibility ${visibility}${descFlag ? ` \\\n  ${descFlag.trim()}` : ""}${tagsFlag ? ` \\\n  ${tagsFlag.trim()}` : ""}`;
+      const mainCmd = `21st publish ${compPath} \\\n  ${flags.join(" \\\n  ")}`;
+      return shouldSubmitCatalog
+        ? `${mainCmd} && \\\n  21st submit "${safeSlug}"`
+        : mainCmd;
     }
-    return `21st publish ${compPath}${demoFlag} --name "${safeName}" --slug "${safeSlug}" --visibility ${visibility}${descFlag}${tagsFlag}`;
+    const mainCmd = `21st publish ${compPath} ${flags.join(" ")}`;
+    return shouldSubmitCatalog
+      ? `${mainCmd} && 21st submit "${safeSlug}"`
+      : mainCmd;
   }, [
     compPath,
     demoPath,
@@ -339,7 +377,14 @@ export function RepoSyncModal() {
     publishName,
     publishSlug,
     customDescription,
+    activeComponent?.description,
     visibility,
+    publishRegistry,
+    publishMode,
+    submitToCatalog,
+    librarySlug,
+    componentRef,
+    websiteUrl,
     customTags,
     cliFormat,
   ]);
@@ -437,6 +482,18 @@ export function RepoSyncModal() {
       return;
     }
 
+    const normalizedCompRef = normalizeComponentRef(componentRef);
+    if (componentRef.trim() && !normalizedCompRef) {
+      setPublishError("Invalid Component ID. Use a positive number (e.g. 123) or component:123.");
+      return;
+    }
+
+    const normalizedWebsite = normalizeWebsiteUrl(websiteUrl);
+    if (websiteUrl.trim() && !normalizedWebsite) {
+      setPublishError("Invalid Website URL. Enter a full http:// or https:// URL.");
+      return;
+    }
+
     setIsPublishingCli(true);
     setPublishError(null);
     setPublishResult(null);
@@ -463,9 +520,15 @@ export function RepoSyncModal() {
       ),
       tags: resolvedTags,
       visibility,
-      registry: "ui" as const,
+      registry: publishRegistry,
       librarySlug: librarySlug.trim() || undefined,
       mode: publishMode,
+      submitToCatalog:
+        submitToCatalog &&
+        publishMode === "auto" &&
+        visibility === "published",
+      componentRef: normalizedCompRef,
+      websiteUrl: normalizedWebsite,
       componentCode: compCode,
       demoCode,
       cssCode: hasCss ? cssCode : "",
@@ -895,57 +958,39 @@ export function RepoSyncModal() {
 
   return (
     <Dialog open={isOpen} onOpenChange={setRepoSyncModalOpen}>
-      <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col border border-border bg-card p-0 gap-0 rounded-lg overflow-y-auto overflow-x-hidden font-sans">
-        {/* Architectural Header Bar (Fixed) */}
-        <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
-          <div className="flex items-center justify-between gap-2">
-            <Badge variant="eyebrow" className="rounded-sm font-sans">
-              REPO STORAGE &amp; EXPORT PIPELINE
-            </Badge>
+      <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col border border-border bg-card p-0 gap-0 rounded-xl overflow-hidden font-sans">
+        {/* Clean Minimal Header */}
+        <DialogHeader className="border-b border-border px-6 py-4 pr-12 shrink-0 bg-card">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <DialogTitle className="text-base font-semibold tracking-tight text-foreground font-sans text-balance">
+              Save, Export &amp; Publish
+            </DialogTitle>
             <div className="flex items-center gap-1.5">
               {repoGitInfo?.branch && (
                 <Badge
                   variant="outline"
-                  className="rounded-md text-[10px] py-0 px-1.5 font-sans text-muted-foreground border-border/80 bg-background gap-1"
+                  className="rounded-sm text-[11px] py-0 px-1.5 font-sans text-muted-foreground border-border/80 bg-muted/40 gap-1"
                 >
-                  <GitBranch className="size-2.5 text-primary" />
+                  <GitBranch className="size-3 text-muted-foreground" strokeWidth={1.5} />
                   <span>{repoGitInfo.branch}</span>
                 </Badge>
               )}
               <Badge
-                variant="secondary"
-                className={cn(
-                  "rounded-md text-[10px] py-0 px-1.5 font-sans font-medium",
-                  isActiveSavedInRepo
-                    ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
-                    : "bg-amber-500/15 text-amber-500 border border-amber-500/30"
-                )}
+                variant={isActiveSavedInRepo ? "success" : "warning"}
+                className="rounded-sm text-[11px] py-0 px-1.5 font-sans font-medium"
               >
-                {isActiveSavedInRepo
-                  ? "Saved in Project Repo"
-                  : "Unsaved Repo Changes"}
+                {isActiveSavedInRepo ? "Saved in Repo" : "Unsaved Changes"}
               </Badge>
             </div>
           </div>
-
-          <div className="flex items-start gap-3 mt-1.5">
-            <div className="flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shrink-0 mt-0.5">
-              <FolderGit2 className="size-4 text-primary" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-semibold tracking-tight text-foreground font-sans">
-                <span>Save to Project Repo, Export &amp; Publish</span>
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans">
-                Sync directly with{" "}
-                <span className="font-mono text-foreground break-all">
-                  {repoTargetDir}/
-                </span>
-                , download <span className="font-mono text-foreground">.tsx</span>{" "}
-                files, or publish via CLI from one unified workspace dialog.
-              </DialogDescription>
-            </div>
-          </div>
+          <DialogDescription className="text-xs text-muted-foreground mt-1 font-sans text-pretty">
+            Sync with{" "}
+            <span className="font-mono text-foreground break-all">
+              {repoTargetDir}/
+            </span>
+            , export <span className="font-mono text-foreground">.tsx</span>{" "}
+            files, or publish via CLI.
+          </DialogDescription>
         </DialogHeader>
 
         <Tabs
@@ -1046,8 +1091,16 @@ export function RepoSyncModal() {
               onVisibilityChange={setVisibility}
               publishMode={publishMode}
               onPublishModeChange={setPublishMode}
+              registry={publishRegistry}
+              onRegistryChange={setPublishRegistry}
+              submitToCatalog={submitToCatalog}
+              onSubmitToCatalogChange={setSubmitToCatalog}
               librarySlug={librarySlug}
               onLibrarySlugChange={setLibrarySlug}
+              componentRef={componentRef}
+              onComponentRefChange={setComponentRef}
+              websiteUrl={websiteUrl}
+              onWebsiteUrlChange={setWebsiteUrl}
               daemonState={daemonState}
               hasLocal21stCli={hasLocal21stCli}
               onRecheckDaemon={checkDaemonHealth}
@@ -1146,32 +1199,17 @@ export function RepoSyncModal() {
             </>
           ) : (
             <>
-              <div className="flex items-center gap-1.5">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleCopyFile("component.tsx", compCode)}
-                  className="rounded-md h-8 gap-1.5 text-xs font-sans"
-                >
-                  {copiedFileKey === "component.tsx" ? (
-                    <Check className="size-3 text-emerald-500" />
-                  ) : (
-                    <Code className="size-3 text-primary" />
-                  )}
-                  <span>Copy Component TSX</span>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  asChild
-                  className="rounded-md h-8 gap-1.5 text-xs font-sans text-muted-foreground hover:text-foreground"
-                >
-                  <a href="https://21st.dev" target="_blank" rel="noreferrer">
-                    <span>Visit 21st.dev</span>
-                    <ExternalLink className="size-3" />
-                  </a>
-                </Button>
-              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                asChild
+                className="rounded-md h-8 gap-1.5 text-xs font-sans text-muted-foreground hover:text-foreground"
+              >
+                <a href="https://21st.dev" target="_blank" rel="noreferrer">
+                  <span>Visit 21st.dev</span>
+                  <ExternalLink className="size-3" strokeWidth={1.5} />
+                </a>
+              </Button>
 
               <div className="flex items-center justify-end gap-2">
                 <Button
@@ -1199,17 +1237,17 @@ export function RepoSyncModal() {
                     </>
                   ) : daemonState === "connected" ? (
                     <>
-                      <Rocket className="size-3.5" />
+                      <Rocket className="size-3.5" strokeWidth={1.5} />
                       <span>
                         {publishMode === "auto"
                           ? "Publish to 21st.dev"
-                          : "Create Draft on 21st.dev"}
+                          : "Create Draft"}
                       </span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="size-3.5" />
-                      <span>Generate CLI Publish Command</span>
+                      <Sparkles className="size-3.5" strokeWidth={1.5} />
+                      <span>Generate Publish Command</span>
                     </>
                   )}
                 </Button>

@@ -5,7 +5,9 @@ import { GET } from "@/app/api/cli/publish-jobs/[token]/route";
 import {
   buildPublishDependencyMap,
   ensurePublishDescription,
+  normalizeComponentRef,
   normalizePublishTags,
+  normalizeWebsiteUrl,
 } from "@/lib/cli/publish-job";
 
 describe("lib/cli/publish-job helpers", () => {
@@ -33,6 +35,11 @@ describe("lib/cli/publish-job helpers", () => {
     expect(deps["lucide-react"]).toBe("^0.475.0");
     expect(deps.clsx).toBe("2.1.1");
     expect(deps.react).toBeUndefined();
+    expect(normalizeComponentRef("42")).toBe("component:42");
+    expect(normalizeComponentRef("component:99")).toBe("component:99");
+    expect(normalizeComponentRef("abc")).toBeUndefined();
+    expect(normalizeWebsiteUrl("https://cp.flinkeo.online")).toBe("https://cp.flinkeo.online/");
+    expect(normalizeWebsiteUrl("javascript:alert(1)")).toBeUndefined();
   });
 });
 
@@ -52,7 +59,11 @@ describe("/api/cli/publish-jobs single-use flow", () => {
         description: "Interactive magnetic button with spring physics.",
         tags: ["button", "animation"],
         visibility: "published",
+        registry: "blocks",
         mode: "auto",
+        submitToCatalog: true,
+        componentRef: "component:15",
+        websiteUrl: "https://cp.flinkeo.online",
         componentCode: "export function MagneticButton() { return <button />; }",
         demoCode: "",
       }),
@@ -76,11 +87,24 @@ describe("/api/cli/publish-jobs single-use flow", () => {
     expect(getRes1.status).toBe(200);
     const getBody1 = (await getRes1.json()) as {
       success: boolean;
-      job: { payload: { slug: string; tags: string[] } };
+      job: {
+        payload: {
+          slug: string;
+          tags: string[];
+          registry: string;
+          submitToCatalog: boolean;
+          componentRef?: string;
+          websiteUrl?: string;
+        };
+      };
     };
     expect(getBody1.success).toBe(true);
     expect(getBody1.job.payload.slug).toBe("magnetic-button");
     expect(getBody1.job.payload.tags).toEqual(["button", "animation"]);
+    expect(getBody1.job.payload.registry).toBe("blocks");
+    expect(getBody1.job.payload.submitToCatalog).toBe(true);
+    expect(getBody1.job.payload.componentRef).toBe("component:15");
+    expect(getBody1.job.payload.websiteUrl).toBe("https://cp.flinkeo.online");
 
     // Second consume attempt must return 404 (single-use)
     const getReq2 = new NextRequest(

@@ -83,7 +83,10 @@ describe("buildMinimalPackageJson & buildTwentyFirstPublishArgs", () => {
       tags: ["card", "glass"],
       visibility: "published",
       librarySlug: "acme-ui",
+      componentRef: "42",
+      websiteUrl: "https://example.com/glow",
       mode: "auto",
+      submitToCatalog: true,
       componentCode: "export function GlowCard() {}",
       demoCode: "export default function Demo() {}",
     });
@@ -103,6 +106,10 @@ describe("buildMinimalPackageJson & buildTwentyFirstPublishArgs", () => {
     expect(args).toContain("card,glass");
     expect(args).toContain("--to");
     expect(args).toContain("acme-ui");
+    expect(args).toContain("--component");
+    expect(args).toContain("component:42");
+    expect(args).toContain("--website");
+    expect(args).toContain("https://example.com/glow");
     expect(args).toContain("--demo");
     expect(args).toContain("/tmp/glow-card-demo.tsx");
 
@@ -181,6 +188,10 @@ describe("runPublishJob end-to-end with mock 21st CLI", () => {
 import fs from "node:fs";
 import path from "node:path";
 const args = process.argv.slice(2);
+if (args[0] === "submit") {
+  console.log(args[1] + ": pending review");
+  process.exit(0);
+}
 const compPath = args[1];
 const demoIdx = args.indexOf("--demo");
 const demoPath = demoIdx >= 0 ? args[demoIdx + 1] : null;
@@ -212,6 +223,7 @@ console.log(JSON.stringify({
         tags: ["badge", "pill"],
         visibility: "published",
         mode: "auto",
+        submitToCatalog: true,
         componentCode: "export function TestPill() { return <span />; }",
         demoCode: `import { TestPill } from "@/components/ui/component"; export default function Demo() { return <TestPill />; }`,
         dependencies: { "lucide-react": "^1.0.0" },
@@ -221,6 +233,8 @@ console.log(JSON.stringify({
       expect(result.state).toBe("published");
       expect(result.url).toBe("https://21st.dev/demo/test-pill");
       expect(result.installRef).toBe("demo/test-pill");
+      expect(result.catalogSubmitted).toBe(true);
+      expect(result.catalogMessage).toContain("test-pill: pending review");
       expect(cleanedUp).toBe(true);
       expect(fs.existsSync(workDir)).toBe(false);
     } finally {

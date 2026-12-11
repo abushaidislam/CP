@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 // package.json
 var package_default = {
   name: "cstudio-cli",
-  version: "0.1.2",
+  version: "0.2.0",
   description: "Component Studio local CLI agent and 21st.dev publisher",
   type: "module",
   private: true,
@@ -229,6 +229,12 @@ function buildTwentyFirstPublishArgs(options) {
   if (payload.librarySlug) {
     args.push("--to", payload.librarySlug);
   }
+  if (payload.componentRef) {
+    args.push("--component", payload.componentRef);
+  }
+  if (payload.websiteUrl) {
+    args.push("--website", payload.websiteUrl);
+  }
   if (payload.mode === "auto") {
     args.push("--auto");
   } else {
@@ -389,6 +395,26 @@ async function runPublishJob(payload, options = {}) {
       }
     }
     const result = parseTwentyFirstOutput(stdout, stderr, exitCode);
+    if (result.state === "published" && payload.submitToCatalog && payload.visibility === "published") {
+      options.onStage?.("submitting", `Submitting "${payload.slug}" to 21st.dev catalog for review...`);
+      const submitArgs = ["submit", payload.slug];
+      if (options.apiKey) {
+        submitArgs.push("--api-key", options.apiKey);
+      }
+      try {
+        const submitProc = await spawnAndStream(runner.command, [...runner.prefixArgs, ...submitArgs], workDir, options.onLog, 60000);
+        if (submitProc.exitCode === 0) {
+          result.catalogSubmitted = true;
+          result.catalogMessage = submitProc.stdout.trim() || "Submitted to 21st.dev catalog for featuring.";
+        } else {
+          result.catalogSubmitted = false;
+          result.catalogMessage = submitProc.stderr.trim() || submitProc.stdout.trim() || `Catalog submit exited with code ${submitProc.exitCode}`;
+        }
+      } catch (err) {
+        result.catalogSubmitted = false;
+        result.catalogMessage = err instanceof Error ? err.message : "Catalog submit failed";
+      }
+    }
     if (!usingCustomOut && !options.keepFiles) {
       try {
         fs2.rmSync(workDir, { recursive: true, force: true });
@@ -563,6 +589,27 @@ function validatePublishPayload(input) {
     librarySlug = cleanLib;
   }
   const mode = raw.mode === "auto" ? "auto" : "draft";
+  const submitToCatalog = raw.submitToCatalog === true;
+  let componentRef;
+  if (typeof raw.componentRef === "string" && raw.componentRef.trim()) {
+    const compMatch = /^(?:component:)?([1-9]\d*)$/i.exec(raw.componentRef.trim());
+    if (!compMatch) {
+      throw new Error("componentRef must be a positive integer or component:<id>.");
+    }
+    componentRef = `component:${compMatch[1]}`;
+  }
+  let websiteUrl;
+  if (typeof raw.websiteUrl === "string" && raw.websiteUrl.trim()) {
+    try {
+      const parsedUrl = new URL(raw.websiteUrl.trim());
+      if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+        throw new Error("invalid protocol");
+      }
+      websiteUrl = parsedUrl.toString();
+    } catch {
+      throw new Error("websiteUrl must be a valid http(s) URL.");
+    }
+  }
   const demoCode = typeof raw.demoCode === "string" ? raw.demoCode : "";
   const cssCode = typeof raw.cssCode === "string" ? raw.cssCode : "";
   const dependencies = {};
@@ -583,6 +630,9 @@ function validatePublishPayload(input) {
     registry,
     librarySlug,
     mode,
+    submitToCatalog,
+    componentRef,
+    websiteUrl,
     componentCode,
     demoCode,
     cssCode,
@@ -895,6 +945,11 @@ async function handlePublishCommand(args) {
   }
   if (result.installRef)
     console.log(`  Install ref: ${result.installRef}`);
+  if (result.catalogSubmitted === true) {
+    console.log(`  Catalog:     ${result.catalogMessage || "Submitted for featuring"}`);
+  } else if (result.catalogSubmitted === false && result.catalogMessage) {
+    console.log(`  Catalog:     Not submitted (${result.catalogMessage})`);
+  }
 }
 function handleListenCommand(args) {
   const { flags } = parseFlags(args);

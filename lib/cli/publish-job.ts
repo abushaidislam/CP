@@ -36,6 +36,18 @@ export const cliPublishJobPayloadSchema = z.object({
     .regex(/^[a-z0-9-]*$/, "Library slug must be lowercase alphanumeric with hyphens")
     .optional(),
   mode: cliPublishModeSchema.default("draft"),
+  submitToCatalog: z.boolean().default(false),
+  componentRef: z
+    .string()
+    .trim()
+    .regex(/^(?:component:)?[1-9]\d*$/, "Component ID must be a positive integer or component:<id>")
+    .optional(),
+  websiteUrl: z
+    .string()
+    .trim()
+    .url("Website URL must be a valid http(s) URL")
+    .refine((u) => /^https?:\/\//i.test(u), "Website URL must use http or https")
+    .optional(),
   componentCode: z.string().min(1).max(300_000),
   demoCode: z.string().max(200_000).default(""),
   cssCode: z.string().max(100_000).default(""),
@@ -59,8 +71,35 @@ export interface CliPublishResult {
   draftId?: string;
   componentId?: number;
   installRef?: string;
+  catalogSubmitted?: boolean;
+  catalogMessage?: string;
   message?: string;
   exitCode?: number;
+}
+
+/**
+ * Normalizes a component reference input ("42" or "component:42") into `component:<id>`.
+ */
+export function normalizeComponentRef(raw: string | undefined): string | undefined {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return undefined;
+  const match = /^(?:component:)?([1-9]\d*)$/i.exec(trimmed);
+  return match ? `component:${match[1]}` : undefined;
+}
+
+/**
+ * Normalizes an optional http(s) website URL.
+ */
+export function normalizeWebsiteUrl(raw: string | undefined): string | undefined {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return undefined;
+    return parsed.toString();
+  } catch {
+    return undefined;
+  }
 }
 
 /**

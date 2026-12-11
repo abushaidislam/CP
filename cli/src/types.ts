@@ -12,6 +12,9 @@ export interface CliPublishJobPayload {
   registry?: CliPublishRegistry;
   librarySlug?: string;
   mode: CliPublishMode;
+  submitToCatalog?: boolean;
+  componentRef?: string;
+  websiteUrl?: string;
   componentCode: string;
   demoCode: string;
   cssCode?: string;
@@ -33,6 +36,8 @@ export interface CliPublishResult {
   draftId?: string;
   componentId?: number;
   installRef?: string;
+  catalogSubmitted?: boolean;
+  catalogMessage?: string;
   message?: string;
   exitCode?: number;
 }
@@ -136,6 +141,30 @@ export function validatePublishPayload(input: unknown): CliPublishJobPayload {
   }
 
   const mode: CliPublishMode = raw.mode === "auto" ? "auto" : "draft";
+  const submitToCatalog = raw.submitToCatalog === true;
+
+  let componentRef: string | undefined;
+  if (typeof raw.componentRef === "string" && raw.componentRef.trim()) {
+    const compMatch = /^(?:component:)?([1-9]\d*)$/i.exec(raw.componentRef.trim());
+    if (!compMatch) {
+      throw new Error("componentRef must be a positive integer or component:<id>.");
+    }
+    componentRef = `component:${compMatch[1]}`;
+  }
+
+  let websiteUrl: string | undefined;
+  if (typeof raw.websiteUrl === "string" && raw.websiteUrl.trim()) {
+    try {
+      const parsedUrl = new URL(raw.websiteUrl.trim());
+      if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+        throw new Error("invalid protocol");
+      }
+      websiteUrl = parsedUrl.toString();
+    } catch {
+      throw new Error("websiteUrl must be a valid http(s) URL.");
+    }
+  }
+
   const demoCode = typeof raw.demoCode === "string" ? raw.demoCode : "";
   const cssCode = typeof raw.cssCode === "string" ? raw.cssCode : "";
 
@@ -169,6 +198,9 @@ export function validatePublishPayload(input: unknown): CliPublishJobPayload {
     registry,
     librarySlug,
     mode,
+    submitToCatalog,
+    componentRef,
+    websiteUrl,
     componentCode,
     demoCode,
     cssCode,

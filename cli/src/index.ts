@@ -160,6 +160,11 @@ async function handlePublishCommand(args: string[]): Promise<void> {
     console.log(`  Review URL:  ${result.reviewUrl}`);
   }
   if (result.installRef) console.log(`  Install ref: ${result.installRef}`);
+  if (result.catalogSubmitted === true) {
+    console.log(`  Catalog:     ${result.catalogMessage || "Submitted for featuring"}`);
+  } else if (result.catalogSubmitted === false && result.catalogMessage) {
+    console.log(`  Catalog:     Not submitted (${result.catalogMessage})`);
+  }
 }
 
 function handleListenCommand(args: string[]): void {

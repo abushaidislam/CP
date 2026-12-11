@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   AlertCircle,
   Check,
@@ -20,7 +21,11 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
-import type { CliPublishMode, CliPublishResult } from "@/lib/cli/publish-job";
+import type {
+  CliPublishMode,
+  CliPublishRegistry,
+  CliPublishResult,
+} from "@/lib/cli/publish-job";
 
 export type DaemonConnectionState =
   | "checking"
@@ -57,8 +62,16 @@ interface PublishExportTabProps {
   onVisibilityChange: (val: "published" | "private") => void;
   publishMode: CliPublishMode;
   onPublishModeChange: (val: CliPublishMode) => void;
+  registry: CliPublishRegistry;
+  onRegistryChange: (val: CliPublishRegistry) => void;
+  submitToCatalog: boolean;
+  onSubmitToCatalogChange: (val: boolean) => void;
   librarySlug: string;
   onLibrarySlugChange: (val: string) => void;
+  componentRef: string;
+  onComponentRefChange: (val: string) => void;
+  websiteUrl: string;
+  onWebsiteUrlChange: (val: string) => void;
   daemonState: DaemonConnectionState;
   hasLocal21stCli?: boolean;
   onRecheckDaemon: () => void;
@@ -99,8 +112,16 @@ export function PublishExportTab({
   onVisibilityChange,
   publishMode,
   onPublishModeChange,
+  registry,
+  onRegistryChange,
+  submitToCatalog,
+  onSubmitToCatalogChange,
   librarySlug,
   onLibrarySlugChange,
+  componentRef,
+  onComponentRefChange,
+  websiteUrl,
+  onWebsiteUrlChange,
   daemonState,
   hasLocal21stCli,
   onRecheckDaemon,
@@ -291,27 +312,120 @@ export function PublishExportTab({
                 onClick={() => onPublishModeChange("auto")}
                 className="rounded-none h-full text-[11px] font-sans px-2"
               >
-                Auto-Publish
+                Publish Now
               </Button>
             </div>
           </div>
 
           <div className="sm:col-span-7">
             <label
+              id="publish-registry-label"
+              className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider font-sans"
+            >
+              Registry Category (--registry)
+            </label>
+            <div
+              role="group"
+              aria-labelledby="publish-registry-label"
+              className="mt-1 grid grid-cols-4 gap-px bg-border border border-border h-8 font-sans"
+            >
+              {(["ui", "hooks", "blocks", "icons"] as const).map((reg) => (
+                <Button
+                  key={reg}
+                  variant={registry === reg ? "default" : "ghost"}
+                  size="sm"
+                  type="button"
+                  aria-pressed={registry === reg}
+                  onClick={() => onRegistryChange(reg)}
+                  className="rounded-none h-full text-[11px] font-sans px-1"
+                >
+                  {reg}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1 items-end">
+          <div className="sm:col-span-4">
+            <label
               htmlFor="publish-library-slug"
               className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider font-sans"
             >
-              Team / Library Slug (Optional --to)
+              Library Slug (--to)
             </label>
             <Input
               id="publish-library-slug"
               type="text"
               value={librarySlug}
               onChange={(e) => onLibrarySlugChange(e.target.value)}
-              placeholder="personal scope (leave blank) or team-library-slug"
+              placeholder="personal (blank) or team-slug"
               className="mt-1 h-8 text-xs rounded-none font-mono bg-card"
             />
           </div>
+
+          <div className="sm:col-span-4">
+            <label
+              htmlFor="publish-component-ref"
+              className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider font-sans"
+            >
+              Update Component (--component)
+            </label>
+            <Input
+              id="publish-component-ref"
+              type="text"
+              value={componentRef}
+              onChange={(e) => onComponentRefChange(e.target.value)}
+              placeholder="new (blank) or component:123"
+              className="mt-1 h-8 text-xs rounded-none font-mono bg-card"
+            />
+          </div>
+
+          <div className="sm:col-span-4">
+            <label
+              htmlFor="publish-website-url"
+              className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider font-sans"
+            >
+              Website URL (--website)
+            </label>
+            <Input
+              id="publish-website-url"
+              type="url"
+              value={websiteUrl}
+              onChange={(e) => onWebsiteUrlChange(e.target.value)}
+              placeholder="https://example.com"
+              className="mt-1 h-8 text-xs rounded-none font-mono bg-card"
+            />
+          </div>
+        </div>
+
+        {/* Submit to Catalog Toggle */}
+        <div className="rounded-none border border-border bg-card px-3 py-2 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <label
+              htmlFor="publish-submit-catalog"
+              className="text-xs font-medium text-foreground font-sans cursor-pointer"
+            >
+              Submit to 21st.dev catalog
+            </label>
+            <p className="text-[11px] text-muted-foreground font-sans">
+              {visibility === "private"
+                ? "Private components cannot be submitted to the public catalog."
+                : publishMode === "draft"
+                ? "Available in Publish Now mode (in Draft mode, toggle it on the 21st.dev review page)."
+                : "Automatically runs `21st submit` after publishing so it enters catalog featuring review."}
+            </p>
+          </div>
+          <Switch
+            id="publish-submit-catalog"
+            checked={
+              submitToCatalog &&
+              publishMode === "auto" &&
+              visibility === "published"
+            }
+            disabled={publishMode !== "auto" || visibility !== "published"}
+            onCheckedChange={onSubmitToCatalogChange}
+          />
         </div>
       </div>
 
@@ -598,6 +712,24 @@ export function PublishExportTab({
               <p className="text-xs text-muted-foreground font-sans">
                 {publishResult.message}
               </p>
+            ) : null}
+
+            {publishResult.catalogSubmitted !== undefined ? (
+              <div className="flex items-center gap-2 text-xs font-sans">
+                <Badge
+                  variant={publishResult.catalogSubmitted ? "secondary" : "outline"}
+                  className="text-[10px] font-sans"
+                >
+                  {publishResult.catalogSubmitted
+                    ? "Catalog Submitted"
+                    : "Catalog Not Submitted"}
+                </Badge>
+                {publishResult.catalogMessage ? (
+                  <span className="text-[11px] text-muted-foreground font-sans">
+                    {publishResult.catalogMessage}
+                  </span>
+                ) : null}
+              </div>
             ) : null}
 
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-sans">

@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-[var(--duration-quick)] ease-smooth-out active:not-disabled:scale-[0.96] cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-xs font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-[var(--duration-quick)] ease-smooth-out motion-safe:active:not-disabled:scale-[0.96] cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -23,9 +23,9 @@ const buttonVariants = cva(
         link:
           "text-primary underline-offset-4 hover:underline",
         pill:
-          "rounded-md bg-primary text-primary-foreground hover:bg-primary/90 px-4",
+          "rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-4",
         "pill-secondary":
-          "rounded-md border border-border bg-background text-foreground hover:bg-muted px-4",
+          "rounded-full border border-border bg-background text-foreground hover:bg-muted px-4",
       },
       size: {
         default: "h-8 px-3.5 [&_svg]:size-3.5",

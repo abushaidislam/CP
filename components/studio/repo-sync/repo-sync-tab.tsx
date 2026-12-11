@@ -126,17 +126,17 @@ export function RepoSyncTab({
   return (
     <div className="space-y-4">
       {/* 1. Auto-Save Toggle & Library Status Strip */}
-      <div className="flex items-center justify-between gap-4 rounded-none border border-border bg-background px-4 py-3">
+      <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/20 px-4 py-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-foreground font-sans">
               Auto-Save Edits to Project Repo
             </span>
             <Badge
-              variant="outline"
-              className="rounded-none text-[9px] py-0 px-1.5 font-sans text-emerald-500 border-emerald-500/30 bg-emerald-500/10"
+              variant="success"
+              className="rounded-sm text-[11px] py-0 px-1.5 font-sans tabular-nums"
             >
-              {savedRepoCount}/{allComponentsCount} synced in repo
+              {savedRepoCount}/{allComponentsCount} synced
             </Badge>
           </div>
           <p className="text-[11px] text-muted-foreground font-sans leading-relaxed">
@@ -158,7 +158,7 @@ export function RepoSyncTab({
       </div>
 
       {/* 2. Target Project Repository File Structure + Quick Copy/Download */}
-      <div className="rounded-none border border-border bg-background p-4 space-y-3">
+      <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground shrink-0">
@@ -177,7 +177,7 @@ export function RepoSyncTab({
             variant="outline"
             size="sm"
             onClick={onDownloadAllFiles}
-            className="rounded-none h-7 px-2.5 gap-1.5 text-[11px] font-sans shrink-0"
+            className="rounded-md h-7 px-2.5 gap-1.5 text-[11px] font-sans shrink-0"
           >
             {downloadedAll ? (
               <>
@@ -195,14 +195,14 @@ export function RepoSyncTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {/* component.tsx */}
-          <div className="flex items-center justify-between rounded-none border border-border/80 bg-card px-3 py-2">
+          <div className="flex items-center justify-between rounded-md border border-border/80 bg-background px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
-              <FileCode2 className="size-3.5 text-sky-500 shrink-0" />
+              <FileCode2 className="size-3.5 text-sky-500 shrink-0" strokeWidth={1.5} />
               <span className="font-mono text-[11px] text-foreground truncate">
                 component.tsx
               </span>
-              <span className="font-mono text-[10px] text-muted-foreground shrink-0">
-                ({compLines}L)
+              <span className="font-sans text-[11px] text-muted-foreground tabular-nums shrink-0">
+                {compLines}L
               </span>
             </div>
             <div className="flex items-center gap-1 shrink-0">
@@ -211,7 +211,7 @@ export function RepoSyncTab({
                 size="icon-sm"
                 onClick={() => onCopyFile("component.tsx", compCode)}
                 aria-label="Copy component.tsx"
-                className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 {copiedFileKey === "component.tsx" ? (
                   <Check className="size-3 text-emerald-500" />
@@ -224,7 +224,7 @@ export function RepoSyncTab({
                 size="icon-sm"
                 onClick={() => onDownloadFile(`${derivedSlug}.tsx`, compCode)}
                 aria-label="Download component.tsx"
-                className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 <Download className="size-3" />
               </Button>
@@ -232,14 +232,14 @@ export function RepoSyncTab({
           </div>
 
           {/* default.tsx */}
-          <div className="flex items-center justify-between rounded-none border border-border/80 bg-card px-3 py-2">
+          <div className="flex items-center justify-between rounded-md border border-border/80 bg-background px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
-              <FileCode2 className="size-3.5 text-violet-500 shrink-0" />
+              <FileCode2 className="size-3.5 text-violet-500 shrink-0" strokeWidth={1.5} />
               <span className="font-mono text-[11px] text-foreground truncate">
                 default.tsx
               </span>
-              <span className="font-mono text-[10px] text-muted-foreground shrink-0">
-                ({demoLines}L)
+              <span className="font-sans text-[11px] text-muted-foreground tabular-nums shrink-0">
+                {demoLines}L
               </span>
             </div>
             <div className="flex items-center gap-1 shrink-0">
@@ -249,7 +249,7 @@ export function RepoSyncTab({
                 disabled={!hasDemo}
                 onClick={() => onCopyFile("default.tsx", demoCode)}
                 aria-label="Copy default.tsx"
-                className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 {copiedFileKey === "default.tsx" ? (
                   <Check className="size-3 text-emerald-500" />
@@ -265,7 +265,7 @@ export function RepoSyncTab({
                   onDownloadFile(`${derivedSlug}-demo.tsx`, demoCode)
                 }
                 aria-label="Download default.tsx"
-                className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 <Download className="size-3" />
               </Button>
@@ -273,14 +273,14 @@ export function RepoSyncTab({
           </div>
 
           {/* index.css */}
-          <div className="flex items-center justify-between rounded-none border border-border/80 bg-card px-3 py-2">
+          <div className="flex items-center justify-between rounded-md border border-border/80 bg-background px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
-              <FileCode2 className="size-3.5 text-emerald-500 shrink-0" />
+              <FileCode2 className="size-3.5 text-emerald-500 shrink-0" strokeWidth={1.5} />
               <span className="font-mono text-[11px] text-foreground truncate">
                 index.css
               </span>
-              <span className="font-mono text-[10px] text-muted-foreground shrink-0">
-                ({cssLines}L)
+              <span className="font-sans text-[11px] text-muted-foreground tabular-nums shrink-0">
+                {cssLines}L
               </span>
             </div>
             <div className="flex items-center gap-1 shrink-0">
@@ -290,7 +290,7 @@ export function RepoSyncTab({
                 disabled={!hasCss}
                 onClick={() => onCopyFile("index.css", cssCode)}
                 aria-label="Copy index.css"
-                className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 {copiedFileKey === "index.css" ? (
                   <Check className="size-3 text-emerald-500" />
@@ -304,7 +304,7 @@ export function RepoSyncTab({
                 disabled={!hasCss}
                 onClick={() => onDownloadFile(`${derivedSlug}.css`, cssCode)}
                 aria-label="Download index.css"
-                className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 <Download className="size-3" />
               </Button>
@@ -312,14 +312,14 @@ export function RepoSyncTab({
           </div>
 
           {/* manifest.json & preview.png */}
-          <div className="flex items-center justify-between rounded-none border border-border/80 bg-card px-3 py-2">
+          <div className="flex items-center justify-between rounded-md border border-border/80 bg-background px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
-              <FileJson className="size-3.5 text-amber-500 shrink-0" />
+              <FileJson className="size-3.5 text-amber-500 shrink-0" strokeWidth={1.5} />
               <span className="font-mono text-[11px] text-foreground truncate">
                 manifest.json + preview.png
               </span>
             </div>
-            <span className="font-mono text-[10px] text-muted-foreground shrink-0">
+            <span className="font-sans text-[11px] text-muted-foreground tabular-nums shrink-0">
               {dependenciesCount} deps
             </span>
           </div>
@@ -344,7 +344,7 @@ export function RepoSyncTab({
               type="button"
               disabled={isExportingBundle}
               onClick={onExportWorkspaceJson}
-              className="rounded-none h-6 px-2 text-[11px] font-sans gap-1"
+              className="rounded-md h-7 px-2.5 text-[11px] font-sans gap-1"
             >
               {isExportingBundle ? (
                 <Loader2 className="size-3 animate-spin text-primary" />
@@ -362,7 +362,7 @@ export function RepoSyncTab({
               size="sm"
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-none h-6 px-2 text-[11px] font-sans gap-1"
+              className="rounded-md h-7 px-2.5 text-[11px] font-sans gap-1"
             >
               <UploadCloud className="size-3 text-sky-500" />
               <span>Import Backup .json</span>
@@ -389,7 +389,7 @@ export function RepoSyncTab({
       </div>
 
       {/* 3. Optional Collapsible: Direct GitHub API Push */}
-      <div className="rounded-none border border-border bg-background px-4 py-2.5">
+      <div className="rounded-lg border border-border bg-muted/20 px-4 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-muted-foreground font-sans">
             Optional: Custom Git Commit &amp; Direct Remote GitHub Push
@@ -399,7 +399,7 @@ export function RepoSyncTab({
             size="sm"
             type="button"
             onClick={onToggleAdvancedGit}
-            className="h-6 px-2 text-[11px] font-sans text-muted-foreground hover:text-foreground rounded-none gap-1 shrink-0"
+            className="h-7 px-2 text-[11px] font-sans text-muted-foreground hover:text-foreground rounded-md gap-1 shrink-0"
           >
             <span>{showAdvancedGit ? "Hide Options" : "Configure"}</span>
             {showAdvancedGit ? (
@@ -415,7 +415,7 @@ export function RepoSyncTab({
             <div>
               <label
                 htmlFor="repo-sync-commit-message"
-                className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider font-sans"
+                className="text-xs font-medium text-foreground font-sans"
               >
                 Commit Message (Optional)
               </label>
@@ -425,7 +425,7 @@ export function RepoSyncTab({
                 value={commitMessage}
                 onChange={(e) => onCommitMessageChange(e.target.value)}
                 placeholder={defaultCommitMsg}
-                className="mt-1 h-8 text-xs rounded-none bg-card font-sans"
+                className="mt-1.5 h-8 text-xs rounded-md bg-background font-sans"
               />
             </div>
 
@@ -441,13 +441,17 @@ export function RepoSyncTab({
             </div>
 
             {pushToGithub && (
-              <div className="rounded-none border border-border/80 bg-card p-3 space-y-2.5">
+              <div className="rounded-md border border-border/80 bg-background p-3 space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div className="sm:col-span-2">
-                    <label className="text-[10px] text-muted-foreground font-sans">
+                    <label
+                      htmlFor="repo-sync-github-repo"
+                      className="text-[11px] font-medium text-muted-foreground font-sans"
+                    >
                       Repository (owner/repo)
                     </label>
                     <Input
+                      id="repo-sync-github-repo"
                       type="text"
                       value={githubRepoConfig.repo}
                       onChange={(e) =>
@@ -457,29 +461,37 @@ export function RepoSyncTab({
                         repoGitInfo?.envGithubRepo ||
                         "username/component-studio"
                       }
-                      className="mt-0.5 h-7 text-xs rounded-none font-mono bg-background"
+                      className="mt-1 h-8 text-xs rounded-md font-mono bg-card"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground font-sans">
+                    <label
+                      htmlFor="repo-sync-github-branch"
+                      className="text-[11px] font-medium text-muted-foreground font-sans"
+                    >
                       Branch
                     </label>
                     <Input
+                      id="repo-sync-github-branch"
                       type="text"
                       value={githubRepoConfig.branch}
                       onChange={(e) =>
                         onGithubRepoConfigChange({ branch: e.target.value })
                       }
                       placeholder={repoGitInfo?.envGithubBranch || "main"}
-                      className="mt-0.5 h-7 text-xs rounded-none font-mono bg-background"
+                      className="mt-1 h-8 text-xs rounded-md font-mono bg-card"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="text-[10px] text-muted-foreground font-sans">
+                  <label
+                    htmlFor="repo-sync-github-token"
+                    className="text-[11px] font-medium text-muted-foreground font-sans"
+                  >
                     GitHub Personal Access Token (repo scope)
                   </label>
                   <Input
+                    id="repo-sync-github-token"
                     type="password"
                     value={githubRepoConfig.token}
                     onChange={(e) =>
@@ -490,7 +502,7 @@ export function RepoSyncTab({
                         ? "Configured via server GITHUB_TOKEN"
                         : "ghp_xxxxxxxxxxxxxxxxxxxx"
                     }
-                    className="mt-0.5 h-7 text-xs rounded-none font-mono bg-background"
+                    className="mt-1 h-8 text-xs rounded-md font-mono bg-card"
                   />
                 </div>
               </div>
@@ -501,7 +513,7 @@ export function RepoSyncTab({
 
       {/* 4. Live Status / Error / Success Banner */}
       {lastRepoSyncError && (
-        <div className="flex items-start gap-2 rounded-none border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-500 font-sans">
+        <div className="flex items-start gap-2 rounded-md border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-500 font-sans">
           <AlertCircle className="size-4 shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold">Repository Sync Error</div>
@@ -513,7 +525,7 @@ export function RepoSyncTab({
       )}
 
       {actionResult && !lastRepoSyncError && (
-        <div className="flex items-start justify-between gap-3 rounded-none border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400 font-sans">
+        <div className="flex items-start justify-between gap-3 rounded-md border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400 font-sans">
           <div className="flex items-start gap-2 min-w-0">
             <CheckCircle2 className="size-4 shrink-0 mt-0.5 text-emerald-500" />
             <div className="space-y-0.5 min-w-0">
@@ -543,7 +555,7 @@ export function RepoSyncTab({
               variant="outline"
               size="sm"
               asChild
-              className="rounded-none h-7 px-2.5 text-[11px] font-sans shrink-0 border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
+              className="rounded-md h-7 px-2.5 text-[11px] font-sans shrink-0 border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
             >
               <a
                 href={actionResult.commitUrl}
