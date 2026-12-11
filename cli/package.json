@@ -1,6 +1,6 @@
 {
   "name": "cstudio-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Component Studio local CLI agent and 21st.dev publisher",
   "type": "module",
   "private": true,
@@ -14,6 +14,9 @@
   "scripts": {
     "build": "bun build src/index.ts --outdir dist --target node --format esm",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test",
+    "version:patch": "bun run ../scripts/bump-version.ts patch --pkg cli/package.json",
+    "version:minor": "bun run ../scripts/bump-version.ts minor --pkg cli/package.json",
+    "version:major": "bun run ../scripts/bump-version.ts major --pkg cli/package.json"
   }
 }

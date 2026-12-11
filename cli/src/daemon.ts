@@ -1,4 +1,5 @@
 import http from "node:http";
+import { CLI_VERSION } from "./version.js";
 import {
   DEFAULT_DAEMON_PORT,
   generatePairingCode,
@@ -15,7 +16,6 @@ import {
 } from "./types.js";
 
 const MAX_BODY_BYTES = 512 * 1024;
-const CLI_VERSION = "0.1.0";
 
 export interface DaemonOptions {
   port?: number;

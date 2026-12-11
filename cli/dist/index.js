@@ -2,6 +2,32 @@
 
 // src/index.ts
 import { spawnSync } from "node:child_process";
+// package.json
+var package_default = {
+  name: "cstudio-cli",
+  version: "0.1.1",
+  description: "Component Studio local CLI agent and 21st.dev publisher",
+  type: "module",
+  private: true,
+  bin: {
+    cstudio: "./dist/index.js"
+  },
+  main: "./dist/index.js",
+  engines: {
+    node: ">=18"
+  },
+  scripts: {
+    build: "bun build src/index.ts --outdir dist --target node --format esm",
+    typecheck: "tsc --noEmit",
+    test: "bun test",
+    "version:patch": "bun run ../scripts/bump-version.ts patch --pkg cli/package.json",
+    "version:minor": "bun run ../scripts/bump-version.ts minor --pkg cli/package.json",
+    "version:major": "bun run ../scripts/bump-version.ts major --pkg cli/package.json"
+  }
+};
+
+// src/version.ts
+var CLI_VERSION = package_default.version || "0.1.0";
 
 // src/config.ts
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -566,7 +592,6 @@ function validatePublishPayload(input) {
 
 // src/daemon.ts
 var MAX_BODY_BYTES = 512 * 1024;
-var CLI_VERSION = "0.1.0";
 function setCorsAndPnaHeaders(req, res, originAllowed) {
   const origin = req.headers.origin;
   if (origin && (originAllowed || req.url === "/health")) {
@@ -746,9 +771,8 @@ function startDaemonServer(options = {}) {
 }
 
 // src/index.ts
-var CLI_VERSION2 = "0.1.0";
 function printHelp() {
-  console.log(`cstudio v${CLI_VERSION2} — Component Studio Local CLI & 21st.dev Publisher
+  console.log(`cstudio v${CLI_VERSION} — Component Studio Local CLI & 21st.dev Publisher
 
 Usage:
   cstudio listen [options]                     Start local agent for 1-click browser publishing
@@ -885,7 +909,7 @@ function handleListenCommand(args) {
   server.on("listening", () => {
     const runner = resolveTwentyFirstRunner();
     console.log(`
-cstudio local agent v${CLI_VERSION2} listening on http://127.0.0.1:${port}`);
+cstudio local agent v${CLI_VERSION} listening on http://127.0.0.1:${port}`);
     console.log(`  Pairing Code : ${pairingCode}`);
     console.log(`  21st CLI     : ${runner.source} (${runner.command})`);
     console.log(`  Config File  : ${getConfigPath()}`);
@@ -902,7 +926,7 @@ Paste the Pairing Code into Component Studio -> Publish to 21st.dev tab once.`);
 function handleDoctorCommand() {
   const runner = resolveTwentyFirstRunner();
   const config = loadConfig();
-  console.log(`cstudio v${CLI_VERSION2} Diagnostics`);
+  console.log(`cstudio v${CLI_VERSION} Diagnostics`);
   console.log(`  Node.js     : ${process.version}`);
   console.log(`  Config Path : ${getConfigPath()}`);
   console.log(`  21st Runner : ${runner.source} -> ${runner.command} ${runner.prefixArgs.join(" ")}`);
@@ -921,7 +945,7 @@ async function main() {
     return;
   }
   if (cmd === "--version" || cmd === "-v") {
-    console.log(CLI_VERSION2);
+    console.log(CLI_VERSION);
     return;
   }
   if (cmd === "listen") {

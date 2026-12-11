@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
+import { CLI_VERSION } from "./version.js";
 import {
   DEFAULT_DAEMON_PORT,
   getConfigPath,
@@ -13,8 +14,6 @@ import {
   validatePublishPayload,
   type CliPublishJobRecord,
 } from "./types.js";
-
-const CLI_VERSION = "0.1.0";
 
 function printHelp(): void {
   console.log(`cstudio v${CLI_VERSION} — Component Studio Local CLI & 21st.dev Publisher

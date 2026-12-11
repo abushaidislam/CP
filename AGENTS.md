@@ -48,11 +48,26 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Always run `bun x tsc --noEmit` before finishing any task to guarantee 0 TypeScript errors.
 - Preserve all existing comments and documentation unless instructed otherwise.
 
-## 5. App Version Management
+## 5. Independent Package Version Management (Web App vs. CLI)
 
-- `package.json` (`version`) is the single source of truth for the running app version (`lib/app-version.ts` & `next.config.ts`). Never hardcode version strings in UI components.
-- Whenever you make code, UI, or feature changes to the app, bump `package.json` `version` accordingly before finishing:
-  - **Patch** (`bun run version:patch`, e.g. `0.1.0` → `0.1.1`): Bug fixes, UI tweaks, refactors, docs, or small updates.
-  - **Minor** (`bun run version:minor`, e.g. `0.1.1` → `0.2.0`): New features, new studio capabilities, or significant enhancements.
-  - **Major** (`bun run version:major`, e.g. `0.2.0` → `1.0.0`): Breaking architectural changes or major milestone releases.
-- Skip bumping only for pure read-only/research requests or when the user explicitly asks not to bump the version.
+This repository contains **two independently versioned packages**: the **Web App** (`package.json` at repo root) and the **`cstudio` CLI** (`cli/package.json`). Keep their versions strictly decoupled and bump **only** the package(s) you modify:
+
+- **Web App (`package.json`)**:
+  - Single source of truth for the running web/Next.js application (`lib/app-version.ts` & `next.config.ts`). Never hardcode version strings in UI components.
+  - Whenever you make code, UI, API route, or web feature changes (`app/`, `components/`, `lib/`, `public/`, `next.config.ts`, `wrangler.jsonc`, etc.), bump the **Web App** version **only**:
+    - **Patch** (`bun run version:patch`, e.g. `0.13.1` → `0.13.2`): Bug fixes, UI tweaks, refactors, or small web updates.
+    - **Minor** (`bun run version:minor`, e.g. `0.13.2` → `0.14.0`): New web/studio features or significant enhancements.
+    - **Major** (`bun run version:major`, e.g. `0.14.0` → `1.0.0`): Breaking web architectural changes or major milestone releases.
+  - Do **not** bump `package.json` when changes are scoped exclusively to `cli/`.
+
+- **CLI Package (`cli/package.json`)**:
+  - Single source of truth for the `cstudio` CLI (`cli/src/version.ts`). Never hardcode version strings in `cli/src/` files.
+  - Whenever you modify `cli/` (`cli/src/`, `cli/package.json`, etc.), bump the **CLI** version **only** and rebuild `cli/dist/index.js` (`bun run cli:build`):
+    - **Patch** (`bun run cli:version:patch`, e.g. `0.1.0` → `0.1.1`): CLI bug fixes, runner improvements, refactors, or small CLI updates.
+    - **Minor** (`bun run cli:version:minor`, e.g. `0.1.1` → `0.2.0`): New CLI commands, flags, daemon capabilities, or significant CLI features.
+    - **Major** (`bun run cli:version:major`, e.g. `0.2.0` → `1.0.0`): Breaking CLI command/protocol changes or major CLI releases.
+  - Do **not** bump `cli/package.json` when changes are scoped exclusively to the Web App.
+
+- **Cross-Package Changes & Exceptions**:
+  - If a task modifies **both** the Web App and the CLI, bump each package's version independently according to its own change scope.
+  - Skip bumping only for pure read-only/research requests, pure documentation/rules edits, or when the user explicitly asks not to bump the version.

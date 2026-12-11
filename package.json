@@ -13,6 +13,9 @@
     "mcp": "bun run scripts/mcp-server.ts",
     "cli:build": "bun run --cwd cli build",
     "cli:test": "bun run --cwd cli test",
+    "cli:version:patch": "bun run scripts/bump-version.ts patch --cli",
+    "cli:version:minor": "bun run scripts/bump-version.ts minor --cli",
+    "cli:version:major": "bun run scripts/bump-version.ts major --cli",
     "version:patch": "bun run scripts/bump-version.ts patch",
     "version:minor": "bun run scripts/bump-version.ts minor",
     "version:major": "bun run scripts/bump-version.ts major"
