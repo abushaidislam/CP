@@ -1383,8 +1383,8 @@ export function QuickPreviewModal({
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent
         hideCloseButton
-        overlayClassName="bg-background/90 data-[state=open]:duration-150 data-[state=closed]:duration-100"
-        className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:duration-150 data-[state=closed]:duration-100"
+        overlayClassName="bg-background/90 data-[state=open]:duration-[var(--duration-fast)] data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:ease-[var(--ease-smooth-out)] data-[state=closed]:ease-[var(--ease-smooth-out)]"
+        className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:duration-[var(--duration-fast)] data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:ease-[var(--ease-smooth-out)] data-[state=closed]:ease-[var(--ease-smooth-out)]"
       >
         <TooltipProvider delayDuration={250}>
           <Tabs
@@ -1662,7 +1662,7 @@ export function QuickPreviewModal({
                       variant="ghost"
                       onClick={() => handleNavigateComponent(prevComponent.id, -1)}
                       aria-label={`Preview previous component: ${prevComponent.name}`}
-                      className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
+                      className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] items-stretch justify-stretch"
                     >
                     <div className="w-full h-full rounded-r-lg border border-l-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
                       {prevPreviewSrc ? (
@@ -2212,7 +2212,7 @@ export function QuickPreviewModal({
                                                     {formatDate(cp.createdAt || cp.timestamp)}
                                                   </span>
                                                   <ChevronDown
-                                                    className={`size-3.5 text-muted-foreground/70 transition-transform duration-150 ${
+                                                    className={`size-3.5 text-muted-foreground/70 transition-transform duration-[var(--acc-chevron)] ease-[var(--acc-ease)] ${
                                                       isExpanded ? "rotate-180" : ""
                                                     }`}
                                                   />
@@ -2357,7 +2357,7 @@ export function QuickPreviewModal({
                       variant="ghost"
                       onClick={() => handleNavigateComponent(nextComponent.id, 1)}
                       aria-label={`Preview next component: ${nextComponent.name}`}
-                      className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-150 items-stretch justify-stretch"
+                      className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] items-stretch justify-stretch"
                     >
                     <div className="w-full h-full rounded-l-lg border border-r-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
                       {nextPreviewSrc ? (

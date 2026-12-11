@@ -107,7 +107,7 @@ const TraceCollapsibleTriggerChevron = React.forwardRef<
     ref={ref}
     data-slot="trace-collapsible-trigger-chevron"
     className={cn(
-      "size-3 shrink-0 text-muted-foreground/60 transition-transform duration-200 group-data-[state=open]/trigger:rotate-180",
+      "size-3 shrink-0 text-muted-foreground/60 transition-transform duration-[var(--acc-chevron)] ease-[var(--acc-ease)] group-data-[state=open]/trigger:rotate-180",
       className
     )}
     {...props}

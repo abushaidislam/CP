@@ -296,7 +296,7 @@ export function Reasoning({
               </span>
               <ChevronDown
                 className={cn(
-                  "size-3.5 text-muted-foreground/70 transition-transform duration-200",
+                  "size-3.5 text-muted-foreground/70 transition-transform duration-[var(--acc-chevron)] ease-[var(--acc-ease)]",
                   isOpen && "rotate-180"
                 )}
               />
@@ -1161,7 +1161,7 @@ export function Plan({
             >
               {completedCount}/{totalCount} passed
             </Badge>
-            <ChevronDown className="size-3 text-muted-foreground/60 transition-transform duration-200 group-data-[state=open]/trigger:rotate-180" />
+            <ChevronDown className="size-3 text-muted-foreground/60 transition-transform duration-[var(--acc-chevron)] ease-[var(--acc-ease)] group-data-[state=open]/trigger:rotate-180" />
           </div>
         </TraceCollapsibleTrigger>
 
@@ -1809,7 +1809,7 @@ export function PromptInput({
     >
       {/* Slash Command Floating Palette */}
       {isSlashPaletteVisible && (
-        <div className="border-b border-border bg-card/95 p-1.5 animate-in fade-in slide-in-from-bottom-1 duration-150 max-h-52 overflow-y-auto font-sans">
+        <div className="border-b border-border bg-card/95 p-1.5 animate-in fade-in slide-in-from-bottom-1 duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] max-h-52 overflow-y-auto font-sans">
           <div className="flex items-center justify-between px-2 py-1 text-[10px] text-muted-foreground">
             <span className="font-mono uppercase tracking-wider text-[9px] font-medium">
               COPILOT SLASH COMMANDS

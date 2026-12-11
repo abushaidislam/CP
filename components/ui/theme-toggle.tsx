@@ -36,7 +36,7 @@ function DarkSideIcon({
         data-theme-toggle-icon=""
         d="M16 .5C7.4.5.5 7.4.5 16S7.4 31.5 16 31.5 31.5 24.6 31.5 16 24.6.5 16 .5zm0 28.1V3.4C23 3.4 28.6 9 28.6 16S23 28.6 16 28.6z"
         className={cn(
-          "origin-center motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[var(--expo-out)]",
+          "origin-center motion-safe:transition-transform motion-safe:duration-[var(--duration-very-slow)] motion-safe:ease-[var(--expo-out)]",
           isDark ? "rotate-180" : "rotate-0"
         )}
       />

@@ -142,7 +142,7 @@
   --shake-distance: var(--distance-small);
   --shake-overshoot: var(--distance-micro);
   --shake-dur-a: var(--duration-micro);
-  --shake-dur-b: 60ms;
+  --shake-dur-b: var(--duration-micro);
   --shake-ease: var(--ease-smooth-out);
   --revert-hold: 3000ms;
   --revert-dur: 280ms;
@@ -388,11 +388,11 @@ html.theme-switching *::after {
 }
 
 .animate-collapsible-down {
-  animation: collapsible-down 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: collapsible-down var(--duration-fast) var(--ease-smooth-out);
 }
 
 .animate-collapsible-up {
-  animation: collapsible-up 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: collapsible-up var(--duration-fast) var(--ease-smooth-out);
 }
 
 /* Directional Shimmer Wave for Skeleton states */
@@ -421,7 +421,7 @@ html.theme-switching *::after {
     color-mix(in oklab, var(--foreground) 5%, transparent) 50%,
     transparent 100%
   );
-  animation: studio-shimmer 1.8s infinite;
+  animation: studio-shimmer 1.8s var(--ease-linear) infinite;
 }
 
 /* Smooth indeterminate beam for warm sandbox updates */
@@ -435,7 +435,7 @@ html.theme-switching *::after {
 }
 
 .animate-studio-progress {
-  animation: studio-progress-slide 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: studio-progress-slide 1.2s var(--ease-smooth-out) infinite;
 }
 
 /* ── transitions.dev Production Transitions ─────────────────────────────── */
@@ -664,15 +664,15 @@ html.theme-switching *::after {
 
 /* 13 — Standalone Preview Controls Pill-to-Panel Morph */
 .t-preview-morph {
-  --morph-open-dur: 350ms;
-  --morph-close-dur: 250ms;
+  --morph-open-dur: var(--duration-slow);
+  --morph-close-dur: var(--duration-medium);
   --morph-ease: cubic-bezier(0.34, 1.25, 0.64, 1);
-  --morph-close-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --morph-close-ease: var(--ease-smooth-out);
   --morph-fade-dur: 200ms;
   --morph-slide: 40px;
   --morph-rotate: 45deg;
-  --morph-scale: 0.97;
-  --morph-blur: 2px;
+  --morph-scale: var(--scale-medium);
+  --morph-blur: var(--blur-small);
   width: var(--morph-closed-w, 114px);
   height: var(--morph-closed-h, 42px);
   border-radius: 21px;
