@@ -88,6 +88,7 @@ describe("buildMinimalPackageJson & buildTwentyFirstPublishArgs", () => {
 
     expect(args).toContain("publish");
     expect(args).toContain("--auto");
+    expect(args).not.toContain("--prepare");
     expect(args).toContain("--no-open");
     expect(args).toContain("--json");
     expect(args).toContain("--tags");
@@ -96,6 +97,13 @@ describe("buildMinimalPackageJson & buildTwentyFirstPublishArgs", () => {
     expect(args).toContain("acme-ui");
     expect(args).toContain("--demo");
     expect(args).toContain("/tmp/glow-card-demo.tsx");
+
+    const draftArgs = buildTwentyFirstPublishArgs({
+      payload: { ...payload, mode: "draft" },
+      compFilePath: "/tmp/glow-card.tsx",
+    });
+    expect(draftArgs).toContain("--prepare");
+    expect(draftArgs).not.toContain("--auto");
   });
 });
 

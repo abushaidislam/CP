@@ -101,6 +101,7 @@ import { execFileSync, spawn } from "node:child_process";
 import fs2 from "node:fs";
 import os2 from "node:os";
 import path2 from "node:path";
+import { pathToFileURL } from "node:url";
 function normalizeDemoImports(demoCode, slug) {
   if (!demoCode.trim())
     return demoCode;
@@ -204,6 +205,8 @@ function buildTwentyFirstPublishArgs(options) {
   }
   if (payload.mode === "auto") {
     args.push("--auto");
+  } else {
+    args.push("--prepare");
   }
   if (apiKey) {
     args.push("--api-key", apiKey);
@@ -335,7 +338,30 @@ async function runPublishJob(payload, options = {}) {
       apiKey: options.apiKey
     });
     options.onStage?.("publishing", `Running @21st-dev/cli (${runner.source}) for "${payload.name}"...`);
-    const { stdout, stderr, exitCode } = await spawnAndStream(runner.command, [...runner.prefixArgs, ...publishArgs], workDir, options.onLog);
+    let loaderDir = null;
+    const isNodeBinary = path2.basename(runner.command).toLowerCase().replace(/\.exe$/, "") === "node";
+    const nodeMajor = isNodeBinary ? Number(process.versions.node.split(".")[0] || "0") : 0;
+    const spawnArgs = [...runner.prefixArgs, ...publishArgs];
+    if (runner.source === "global-js" && isNodeBinary && nodeMajor >= 20) {
+      const loader = createTwentyFirstLoaderFile();
+      loaderDir = loader.dir;
+      spawnArgs.unshift("--import", pathToFileURL(loader.registerPath).href);
+    }
+    let stdout = "";
+    let stderr = "";
+    let exitCode = 1;
+    try {
+      const procResult = await spawnAndStream(runner.command, spawnArgs, workDir, options.onLog);
+      stdout = procResult.stdout;
+      stderr = procResult.stderr;
+      exitCode = procResult.exitCode;
+    } finally {
+      if (loaderDir) {
+        try {
+          fs2.rmSync(loaderDir, { recursive: true, force: true });
+        } catch {}
+      }
+    }
     const result = parseTwentyFirstOutput(stdout, stderr, exitCode);
     if (!usingCustomOut && !options.keepFiles) {
       try {
@@ -352,7 +378,51 @@ async function runPublishJob(payload, options = {}) {
     }
   }
 }
-function spawnAndStream(command, args, cwd, onLog) {
+function createTwentyFirstLoaderFile() {
+  const dir = fs2.mkdtempSync(path2.join(os2.tmpdir(), "cstudio-loader-"));
+  const hooksSource = `
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+export async function load(url, context, nextLoad) {
+  const res = await nextLoad(url, context);
+  if (
+    url.includes("@21st-dev/cli/dist/index.js") ||
+    url.includes("%4021st-dev/cli/dist/index.js")
+  ) {
+    const raw =
+      typeof res.source === "string"
+        ? res.source
+        : Buffer.from(
+            res.source ?? readFileSync(fileURLToPath(url))
+          ).toString("utf8");
+    if (
+      raw.includes("const scanJsxElement = (start) => {") &&
+      !raw.includes("__cstudioFailedJsx")
+    ) {
+      const patched = raw
+        .replace(
+          "const scanJsxElement = (start) => {",
+          "const __cstudioFailedJsx = new Set(); const scanJsxElement = (start) => { if (__cstudioFailedJsx.has(start)) return null;"
+        )
+        .replace(
+          "const fail2 = () => {",
+          "const fail2 = () => { __cstudioFailedJsx.add(start);"
+        );
+      return { ...res, format: "module", source: patched, shortCircuit: true };
+    }
+  }
+  return res;
+}
+`;
+  const hooksUrl = "data:text/javascript;base64," + Buffer.from(hooksSource, "utf8").toString("base64");
+  const registerPath = path2.join(dir, "register.mjs");
+  fs2.writeFileSync(registerPath, `import * as mod from "node:module";
+if (typeof mod.register === "function") { mod.register(${JSON.stringify(hooksUrl)}); }
+`, "utf8");
+  return { dir, registerPath };
+}
+function spawnAndStream(command, args, cwd, onLog, timeoutMs = 5 * 60000) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd,
@@ -360,6 +430,16 @@ function spawnAndStream(command, args, cwd, onLog) {
       env: { ...process.env },
       stdio: ["ignore", "pipe", "pipe"]
     });
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled)
+        return;
+      settled = true;
+      try {
+        child.kill("SIGTERM");
+      } catch {}
+      reject(new Error(`21st publish timed out after ${Math.round(timeoutMs / 1000)}s.`));
+    }, timeoutMs);
     let stdout = "";
     let stderr = "";
     let stdoutBuf = "";
@@ -386,9 +466,17 @@ function spawnAndStream(command, args, cwd, onLog) {
       stderrBuf = flushLines(text, stderrBuf, "stderr");
     });
     child.on("error", (err) => {
+      if (settled)
+        return;
+      settled = true;
+      clearTimeout(timer);
       reject(err);
     });
     child.on("close", (code) => {
+      if (settled)
+        return;
+      settled = true;
+      clearTimeout(timer);
       if (stdoutBuf.trim())
         onLog?.(stdoutBuf.trim(), "stdout");
       if (stderrBuf.trim())

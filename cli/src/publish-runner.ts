@@ -2,6 +2,7 @@ import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import type { CliPublishJobPayload, CliPublishResult } from "./types.js";
 
 export interface TwentyFirstRunner {
@@ -179,6 +180,8 @@ export function buildTwentyFirstPublishArgs(options: {
   }
   if (payload.mode === "auto") {
     args.push("--auto");
+  } else {
+    args.push("--prepare");
   }
   if (apiKey) {
     args.push("--api-key", apiKey);
@@ -389,12 +392,43 @@ export async function runPublishJob(
       `Running @21st-dev/cli (${runner.source}) for "${payload.name}"...`
     );
 
-    const { stdout, stderr, exitCode } = await spawnAndStream(
-      runner.command,
-      [...runner.prefixArgs, ...publishArgs],
-      workDir,
-      options.onLog
-    );
+    let loaderDir: string | null = null;
+    const isNodeBinary = path
+      .basename(runner.command)
+      .toLowerCase()
+      .replace(/\.exe$/, "") === "node";
+    const nodeMajor = isNodeBinary
+      ? Number(process.versions.node.split(".")[0] || "0")
+      : 0;
+    const spawnArgs = [...runner.prefixArgs, ...publishArgs];
+    if (runner.source === "global-js" && isNodeBinary && nodeMajor >= 20) {
+      const loader = createTwentyFirstLoaderFile();
+      loaderDir = loader.dir;
+      spawnArgs.unshift("--import", pathToFileURL(loader.registerPath).href);
+    }
+
+    let stdout = "";
+    let stderr = "";
+    let exitCode = 1;
+    try {
+      const procResult = await spawnAndStream(
+        runner.command,
+        spawnArgs,
+        workDir,
+        options.onLog
+      );
+      stdout = procResult.stdout;
+      stderr = procResult.stderr;
+      exitCode = procResult.exitCode;
+    } finally {
+      if (loaderDir) {
+        try {
+          fs.rmSync(loaderDir, { recursive: true, force: true });
+        } catch {
+          // Ignore temp loader cleanup failure
+        }
+      }
+    }
 
     const result = parseTwentyFirstOutput(stdout, stderr, exitCode);
     if (!usingCustomOut && !options.keepFiles) {
@@ -417,11 +451,66 @@ export async function runPublishJob(
   }
 }
 
+/**
+ * Creates a temporary Node ESM loader hook that adds Packrat memoization to
+ * `@21st-dev/cli`'s `scanJsxElement` lexer to prevent exponential O(2^N) hangs
+ * on TypeScript files with generics and nested JSX.
+ */
+function createTwentyFirstLoaderFile(): { dir: string; registerPath: string } {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cstudio-loader-"));
+  const hooksSource = `
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+export async function load(url, context, nextLoad) {
+  const res = await nextLoad(url, context);
+  if (
+    url.includes("@21st-dev/cli/dist/index.js") ||
+    url.includes("%4021st-dev/cli/dist/index.js")
+  ) {
+    const raw =
+      typeof res.source === "string"
+        ? res.source
+        : Buffer.from(
+            res.source ?? readFileSync(fileURLToPath(url))
+          ).toString("utf8");
+    if (
+      raw.includes("const scanJsxElement = (start) => {") &&
+      !raw.includes("__cstudioFailedJsx")
+    ) {
+      const patched = raw
+        .replace(
+          "const scanJsxElement = (start) => {",
+          "const __cstudioFailedJsx = new Set(); const scanJsxElement = (start) => { if (__cstudioFailedJsx.has(start)) return null;"
+        )
+        .replace(
+          "const fail2 = () => {",
+          "const fail2 = () => { __cstudioFailedJsx.add(start);"
+        );
+      return { ...res, format: "module", source: patched, shortCircuit: true };
+    }
+  }
+  return res;
+}
+`;
+  const hooksUrl =
+    "data:text/javascript;base64," +
+    Buffer.from(hooksSource, "utf8").toString("base64");
+  const registerPath = path.join(dir, "register.mjs");
+  fs.writeFileSync(
+    registerPath,
+    `import * as mod from "node:module";\nif (typeof mod.register === "function") { mod.register(${JSON.stringify(hooksUrl)}); }\n`,
+    "utf8"
+  );
+  return { dir, registerPath };
+}
+
 function spawnAndStream(
   command: string,
   args: string[],
   cwd: string,
-  onLog?: (line: string, stream: "stdout" | "stderr") => void
+  onLog?: (line: string, stream: "stdout" | "stderr") => void,
+  timeoutMs = 5 * 60_000
 ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
@@ -430,6 +519,22 @@ function spawnAndStream(
       env: { ...process.env },
       stdio: ["ignore", "pipe", "pipe"],
     });
+
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try {
+        child.kill("SIGTERM");
+      } catch {
+        // Ignore kill failures
+      }
+      reject(
+        new Error(
+          `21st publish timed out after ${Math.round(timeoutMs / 1000)}s.`
+        )
+      );
+    }, timeoutMs);
 
     let stdout = "";
     let stderr = "";
@@ -465,10 +570,16 @@ function spawnAndStream(
     });
 
     child.on("error", (err) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       reject(err);
     });
 
     child.on("close", (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       if (stdoutBuf.trim()) onLog?.(stdoutBuf.trim(), "stdout");
       if (stderrBuf.trim()) onLog?.(stderrBuf.trim(), "stderr");
       resolve({ stdout, stderr, exitCode: code ?? 1 });
