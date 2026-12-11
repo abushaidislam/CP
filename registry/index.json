@@ -1,33 +1,32 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T15:59:05.947Z",
+  "updatedAt": "2026-12-11T16:25:06.657Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "luminous-leaf-button",
-      "slug": "luminous-leaf-button",
-      "name": "LuminousLeafButton",
-      "description": "Sculptural asymmetric leaf-pill CTA button with an icy azure optical-glass core, bottom specular bloom, crisp luminous white rim highlights, pointer-tracking caustic sheen, and critically-damped Framer Motion spring press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
+      "id": "card-fan-showcase",
+      "slug": "card-fan-showcase",
+      "name": "CardFanShowcase",
+      "description": "Interactive portfolio showcase card with a 5-card overlapping fan clipped along the bottom edge that springs open on hover or focus using calibrated spring physics (stiffness 316, damping 22, mass 2), individual card lift, and custom image or mockup support.",
+      "category": "Cards",
+      "componentType": "UI",
       "tags": [
-        "button",
+        "card",
+        "hover",
         "framer-motion",
-        "gradient",
-        "glow",
-        "glassmorphism"
+        "interactive",
+        "animation"
       ],
-      "version": "v2",
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1797004731356,
-      "lastRepoSyncAt": 1797004745329,
-      "path": "registry/components/luminous-leaf-button",
+      "updatedAt": 1797006292454,
+      "lastRepoSyncAt": 1797006306166,
+      "path": "registry/components/card-fan-showcase",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
