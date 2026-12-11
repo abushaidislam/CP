@@ -961,35 +961,32 @@ export function RepoSyncModal() {
       <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col border border-border bg-card p-0 gap-0 rounded-xl overflow-hidden font-sans">
         {/* Clean Minimal Header */}
         <DialogHeader className="border-b border-border px-6 py-4 pr-12 shrink-0 bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <DialogTitle className="text-base font-semibold tracking-tight text-foreground font-sans text-balance">
               Save, Export &amp; Publish
             </DialogTitle>
-            <div className="flex items-center gap-1.5">
-              {repoGitInfo?.branch && (
-                <Badge
-                  variant="outline"
-                  className="rounded-sm text-[11px] py-0 px-1.5 font-sans text-muted-foreground border-border/80 bg-muted/40 gap-1"
-                >
-                  <GitBranch className="size-3 text-muted-foreground" strokeWidth={1.5} />
-                  <span>{repoGitInfo.branch}</span>
-                </Badge>
-              )}
+            {repoGitInfo?.branch && (
               <Badge
-                variant={isActiveSavedInRepo ? "success" : "warning"}
-                className="rounded-sm text-[11px] py-0 px-1.5 font-sans font-medium"
+                variant="outline"
+                className="rounded-sm text-[11px] py-0 px-1.5 font-sans text-muted-foreground border-border/80 bg-muted/40 gap-1"
               >
-                {isActiveSavedInRepo ? "Saved in Repo" : "Unsaved Changes"}
+                <GitBranch className="size-3 text-muted-foreground" strokeWidth={1.5} />
+                <span>{repoGitInfo.branch}</span>
               </Badge>
-            </div>
+            )}
+            <Badge
+              variant={isActiveSavedInRepo ? "success" : "warning"}
+              className="rounded-sm text-[11px] py-0 px-1.5 font-sans font-medium"
+            >
+              {isActiveSavedInRepo ? "Saved in Repo" : "Unsaved Changes"}
+            </Badge>
           </div>
           <DialogDescription className="text-xs text-muted-foreground mt-1 font-sans text-pretty">
             Sync with{" "}
             <span className="font-mono text-foreground break-all">
               {repoTargetDir}/
-            </span>
-            , export <span className="font-mono text-foreground">.tsx</span>{" "}
-            files, or publish via CLI.
+            </span>{" "}
+            or publish to 21st.dev.
           </DialogDescription>
         </DialogHeader>
 
@@ -999,26 +996,26 @@ export function RepoSyncModal() {
           className="flex flex-1 min-h-0 flex-col overflow-hidden"
         >
           {/* Mode Switcher Strip (Fixed) */}
-          <div className="shrink-0 border-b border-border bg-background/60 px-6 py-2.5 flex items-center justify-between gap-3">
-            <TabsList className="h-8 rounded-md border border-border bg-card p-0.5 font-sans shrink-0">
+          <div className="shrink-0 border-b border-border px-6 py-2.5 flex items-center justify-between gap-3 bg-card">
+            <TabsList className="h-8 rounded-md bg-muted/70 p-0.5 font-sans shrink-0">
               <TabsTrigger
                 value="repo"
-                className="rounded-md h-7 px-3 text-xs font-sans gap-1.5"
+                className="rounded-sm h-7 px-3 text-xs font-sans gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
               >
-                <FolderGit2 className="size-3.5 text-primary" />
+                <FolderGit2 className="size-3.5 text-muted-foreground" strokeWidth={1.5} />
                 <span>Project Repo &amp; Export</span>
               </TabsTrigger>
               <TabsTrigger
                 value="publish"
-                className="rounded-md h-7 px-3 text-xs font-sans gap-1.5"
+                className="rounded-sm h-7 px-3 text-xs font-sans gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
               >
-                <UploadCloud className="size-3.5 text-sky-500" />
+                <UploadCloud className="size-3.5 text-muted-foreground" strokeWidth={1.5} />
                 <span>CLI Publish (21st.dev)</span>
               </TabsTrigger>
             </TabsList>
 
             <span
-              className="hidden sm:block min-w-0 flex-1 text-right font-mono text-[11px] text-muted-foreground truncate"
+              className="hidden sm:block min-w-0 flex-1 text-right font-mono text-[11px] text-muted-foreground/80 truncate"
               title={tabBarPathLabel}
             >
               {tabBarPathLabel}
@@ -1128,7 +1125,7 @@ export function RepoSyncModal() {
         </Tabs>
 
         {/* Fixed Footer Bar */}
-        <DialogFooter className="studio-toolbar-surface shrink-0 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between sm:space-x-0 gap-2 border-t border-border px-6 py-3.5 bg-card font-sans">
+        <DialogFooter className="shrink-0 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between sm:space-x-0 gap-2 border-t border-border px-6 py-3.5 bg-card font-sans">
           {activeTab === "repo" ? (
             <>
               <Button

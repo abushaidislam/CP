@@ -126,7 +126,7 @@ export function RepoSyncTab({
   return (
     <div className="space-y-4">
       {/* 1. Auto-Save Toggle & Library Status Strip */}
-      <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/20 px-4 py-3">
+      <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/25 px-4 py-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-foreground font-sans">
@@ -158,7 +158,7 @@ export function RepoSyncTab({
       </div>
 
       {/* 2. Target Project Repository File Structure + Quick Copy/Download */}
-      <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
+      <div className="rounded-lg bg-muted/25 p-4 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground shrink-0">
@@ -389,7 +389,7 @@ export function RepoSyncTab({
       </div>
 
       {/* 3. Optional Collapsible: Direct GitHub API Push */}
-      <div className="rounded-lg border border-border bg-muted/20 px-4 py-2.5">
+      <div className="rounded-lg bg-muted/25 px-4 py-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-muted-foreground font-sans">
             Optional: Custom Git Commit &amp; Direct Remote GitHub Push
