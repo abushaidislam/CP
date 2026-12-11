@@ -1,26 +1,26 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T15:37:12.884Z",
-  "totalComponents": 158,
+  "updatedAt": "2026-12-11T15:47:59.992Z",
+  "totalComponents": 159,
   "components": [
     {
-      "id": "frosted-pay-wallet",
-      "slug": "frosted-pay-wallet",
-      "name": "FrostedPayWallet",
-      "description": "Tactile frosted-glass payment wallet card featuring a tilted electric-cobalt inner card, synchronized optical glass bloom diffusion, micro-grain surface texture, crisp specular rim highlight, and spring-driven card pull-out interaction.",
-      "category": "Cards",
-      "componentType": "UI",
+      "id": "luminous-leaf-button",
+      "slug": "luminous-leaf-button",
+      "name": "LuminousLeafButton",
+      "description": "Sculptural asymmetric leaf-pill CTA button with an icy azure optical-glass core, bottom specular bloom, crisp luminous white rim highlights, pointer-tracking caustic sheen, and critically-damped Framer Motion spring press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "card",
-        "glassmorphism",
+        "button",
         "framer-motion",
-        "interactive",
-        "tactile"
+        "gradient",
+        "glow",
+        "glassmorphism"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1797003431692,
-      "lastRepoSyncAt": 1797003431692,
-      "path": "registry/components/frosted-pay-wallet",
+      "updatedAt": 1797004078629,
+      "lastRepoSyncAt": 1797004078629,
+      "path": "registry/components/luminous-leaf-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -46,8 +46,8 @@
       ],
       "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1796956645456,
-      "lastRepoSyncAt": 1796956660765,
+      "updatedAt": 1797003945124,
+      "lastRepoSyncAt": 1797003960209,
       "path": "registry/components/workspace-sprint-dashboard",
       "files": [
         "component.tsx",
@@ -62,6 +62,34 @@
         "@radix-ui/react-tooltip",
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "frosted-pay-wallet",
+      "slug": "frosted-pay-wallet",
+      "name": "FrostedPayWallet",
+      "description": "Tactile frosted-glass payment wallet card featuring a tilted electric-cobalt inner card, synchronized optical glass bloom diffusion, micro-grain surface texture, crisp specular rim highlight, and spring-driven card pull-out interaction.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "glassmorphism",
+        "framer-motion",
+        "interactive",
+        "tactile"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1797003920334,
+      "lastRepoSyncAt": 1797003934319,
+      "path": "registry/components/frosted-pay-wallet",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -4295,16 +4323,16 @@
       ]
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
       "category": "Heroes",
       "componentType": "Block",
       "tags": [
         "hero",
         "block",
-        "icons",
+        "framer-motion",
         "animation",
         "hover"
       ],
@@ -4312,7 +4340,33 @@
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4352,24 +4406,24 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
       "tags": [
-        "badge",
+        "hero",
+        "block",
         "icons",
         "animation",
-        "gradient",
-        "glassmorphism"
+        "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
+      "path": "registry/components/aurora-ambient-hero",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4378,32 +4432,6 @@
       "dependencies": [
         "lucide-react"
       ]
-    },
-    {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
     }
   ]
 }
