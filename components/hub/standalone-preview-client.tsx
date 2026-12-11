@@ -78,6 +78,20 @@ export function StandalonePreviewClient({
   >({});
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const morphContainerRef = useRef<HTMLDivElement | null>(null);
+  const pillRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const [morphDims, setMorphDims] = useState<{
+    closedWidth: number;
+    closedHeight: number;
+    openWidth: number;
+    openHeight: number;
+  }>({
+    closedWidth: 114,
+    closedHeight: 42,
+    openWidth: 320,
+    openHeight: 320,
+  });
   const controlOverridesRef = useRef<Record<string, DemoControlValue>>({});
   controlOverridesRef.current = controlOverrides;
 
@@ -312,6 +326,87 @@ export function StandalonePreviewClient({
     return () => window.removeEventListener("message", handleMsg);
   }, [compiledHtml, reloadKey]);
 
+  // Outside click / Escape closes the morphed controls panel
+  useEffect(() => {
+    if (!showControls || !hasInteractiveControls) return;
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (
+        target.closest(
+          "[data-radix-popper-content-wrapper], [role='menu'], [role='listbox'], [role='dialog']"
+        )
+      ) {
+        return;
+      }
+      if (
+        morphContainerRef.current &&
+        !morphContainerRef.current.contains(target)
+      ) {
+        setShowControls(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowControls(false);
+    };
+    document.addEventListener("click", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showControls, hasInteractiveControls]);
+
+  // Measure closed pill & open controls panel so CSS width/height/radius morph smoothly
+  useEffect(() => {
+    if (needsFiles) return;
+
+    const measure = () => {
+      const maxOpenWidth = Math.min(320, Math.max(240, window.innerWidth - 32));
+      const maxOpenHeight = Math.min(Math.round(window.innerHeight * 0.7), 540);
+      const pillEl = pillRef.current;
+      const panelEl = panelRef.current;
+
+      const nextClosedW = pillEl ? Math.ceil(pillEl.offsetWidth) : hasInteractiveControls ? 114 : 78;
+      const nextClosedH = pillEl ? Math.ceil(pillEl.offsetHeight) : 42;
+      const rawPanelH = panelEl ? Math.ceil(panelEl.scrollHeight) : 320;
+      const nextOpenH = Math.min(Math.max(rawPanelH, 172), maxOpenHeight);
+
+      setMorphDims((prev) => {
+        if (
+          prev.closedWidth === nextClosedW &&
+          prev.closedHeight === nextClosedH &&
+          prev.openWidth === maxOpenWidth &&
+          prev.openHeight === nextOpenH
+        ) {
+          return prev;
+        }
+        return {
+          closedWidth: nextClosedW,
+          closedHeight: nextClosedH,
+          openWidth: maxOpenWidth,
+          openHeight: nextOpenH,
+        };
+      });
+    };
+
+    measure();
+
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => measure())
+        : null;
+    if (ro) {
+      if (pillRef.current) ro.observe(pillRef.current);
+      if (panelRef.current) ro.observe(panelRef.current);
+    }
+    window.addEventListener("resize", measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [needsFiles, hasInteractiveControls, parsedDemoControls.controls.length, showControls]);
+
   if (!component && hasCheckedServer) {
     return (
       <main className="min-h-dvh w-full bg-background text-foreground flex flex-col items-center justify-center p-6 text-center font-sans">
@@ -405,99 +500,126 @@ export function StandalonePreviewClient({
           />
         )}
 
-        {/* Collapsible Floating Component Settings Drawer */}
-        {showControls && hasInteractiveControls && (
-          <aside
-            aria-label="Component Controls"
-            className="fixed bottom-16 right-4 z-30 w-[calc(100vw-2rem)] sm:w-80 max-h-[min(70dvh,540px)] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-2xl overflow-hidden flex flex-col"
-          >
-            <DemoControlsPanel
-              parsed={parsedDemoControls}
-              values={effectiveControlValues}
-              modifiedKeys={Object.keys(controlOverrides)}
-              onChangeValue={handleControlChange}
-              onResetKey={handleResetKey}
-              onResetAll={handleResetAll}
-              onCopyBakedCode={handleCopyBakedCode}
-              onClose={() => setShowControls(false)}
-              readOnly
-              className="flex-1 min-h-0 h-auto w-full shrink border-0 bg-transparent"
-            />
-          </aside>
-        )}
-
-        {/* Minimal Floating Bottom-Right Controls Pill */}
+        {/* Morphing Floating Bottom-Right Controls Pill <-> Settings Panel */}
         {!needsFiles && (
-          <div className="fixed bottom-4 right-4 z-30 flex items-center gap-1 rounded-full border border-border/80 bg-card/85 backdrop-blur-md p-1 shadow-lg">
+          <div
+            ref={morphContainerRef}
+            data-open={showControls && hasInteractiveControls ? "true" : "false"}
+            style={
+              {
+                "--morph-closed-w": `${morphDims.closedWidth}px`,
+                "--morph-closed-h": `${morphDims.closedHeight}px`,
+                "--morph-open-w": `${morphDims.openWidth}px`,
+                "--morph-open-h": `${morphDims.openHeight}px`,
+              } as React.CSSProperties
+            }
+            className={
+              showControls && hasInteractiveControls
+                ? "t-preview-morph fixed bottom-4 right-4 z-30 border border-border bg-card/95 backdrop-blur-md shadow-2xl"
+                : "t-preview-morph fixed bottom-4 right-4 z-30 border border-border/80 bg-card/85 backdrop-blur-md shadow-lg"
+            }
+          >
             {hasInteractiveControls && (
+              <aside
+                ref={panelRef}
+                aria-label="Component Controls"
+                aria-hidden={!showControls}
+                inert={!showControls ? true : undefined}
+                className="t-preview-morph-panel"
+              >
+                <DemoControlsPanel
+                  parsed={parsedDemoControls}
+                  values={effectiveControlValues}
+                  modifiedKeys={Object.keys(controlOverrides)}
+                  onChangeValue={handleControlChange}
+                  onResetKey={handleResetKey}
+                  onResetAll={handleResetAll}
+                  onCopyBakedCode={handleCopyBakedCode}
+                  onClose={() => setShowControls(false)}
+                  readOnly
+                  className="flex-1 min-h-0 h-auto w-full shrink border-0 bg-transparent"
+                />
+              </aside>
+            )}
+
+            <div
+              ref={pillRef}
+              className="t-preview-morph-pill flex items-center gap-1 p-1"
+            >
+              {hasInteractiveControls && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={showControls ? "secondary" : "ghost"}
+                      size="icon"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowControls((v) => !v);
+                      }}
+                      aria-label={showControls ? "Hide Controls" : "Show Controls"}
+                      aria-expanded={showControls}
+                      aria-pressed={showControls}
+                      className="relative size-8 rounded-full text-muted-foreground hover:text-foreground"
+                    >
+                      <SlidersHorizontal className="t-preview-morph-icon size-3.5" />
+                      {!showControls && (
+                        <Badge
+                          variant="secondary"
+                          className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-full px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
+                        >
+                          {parsedDemoControls.controls.length}
+                        </Badge>
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="font-sans text-xs">
+                    {showControls ? "Hide Controls" : "Controls"}
+                  </TooltipContent>
+                </Tooltip>
+              )}
+
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    variant={showControls ? "secondary" : "ghost"}
+                    variant="ghost"
                     size="icon"
-                    onClick={() => setShowControls((v) => !v)}
-                    aria-label={showControls ? "Hide Controls" : "Show Controls"}
-                    aria-pressed={showControls}
-                    className="relative size-8 rounded-full text-muted-foreground hover:text-foreground"
+                    onClick={handleToggleTheme}
+                    aria-label={resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
+                    className="size-8 rounded-full text-muted-foreground hover:text-foreground"
                   >
-                    <SlidersHorizontal className="size-3.5" />
-                    {!showControls && (
-                      <Badge
-                        variant="secondary"
-                        className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-full px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
-                      >
-                        {parsedDemoControls.controls.length}
-                      </Badge>
+                    {resolvedTheme === "dark" ? (
+                      <Sun className="size-3.5" />
+                    ) : (
+                      <Moon className="size-3.5" />
                     )}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="font-sans text-xs">
-                  {showControls ? "Hide Controls" : "Controls"}
+                  {resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
                 </TooltipContent>
               </Tooltip>
-            )}
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleToggleTheme}
-                  aria-label={resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
-                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
-                >
-                  {resolvedTheme === "dark" ? (
-                    <Sun className="size-3.5" />
-                  ) : (
-                    <Moon className="size-3.5" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="font-sans text-xs">
-                {resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    handleResetAll();
-                    setReloadKey((k) => k + 1);
-                    setIsIframeLoading(true);
-                  }}
-                  aria-label="Reset Preview"
-                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
-                >
-                  <RotateCcw className="size-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="font-sans text-xs">
-                Reset Preview
-              </TooltipContent>
-            </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      handleResetAll();
+                      setReloadKey((k) => k + 1);
+                      setIsIframeLoading(true);
+                    }}
+                    aria-label="Reset Preview"
+                    className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+                  >
+                    <RotateCcw className="size-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="font-sans text-xs">
+                  Reset Preview
+                </TooltipContent>
+              </Tooltip>
+            </div>
           </div>
         )}
       </main>
