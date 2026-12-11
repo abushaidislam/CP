@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T15:45:35.237Z",
+  "updatedAt": "2026-12-11T15:46:01.136Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "frosted-pay-wallet",
-      "slug": "frosted-pay-wallet",
-      "name": "FrostedPayWallet",
-      "description": "Tactile frosted-glass payment wallet card featuring a tilted electric-cobalt inner card, synchronized optical glass bloom diffusion, micro-grain surface texture, crisp specular rim highlight, and spring-driven card pull-out interaction.",
-      "category": "Cards",
-      "componentType": "UI",
+      "id": "workspace-sprint-dashboard",
+      "slug": "workspace-sprint-dashboard",
+      "name": "WorkspaceSprintDashboard",
+      "description": "Full-featured SaaS project and sprint management dashboard featuring a dual-layer collapsible navigation rail and project tree, live search and quick work-item composer, dot-matrix KPI overview cards, segmented workload rings, hatched cycle capacity and team performance charts with target benchmarks, filterable activity feed, and a member profile sidebar with gradient sprint progress and interactive AI weekly recap.",
+      "category": "Dashboard",
+      "componentType": "Block",
       "tags": [
-        "card",
-        "glassmorphism",
+        "dashboard",
+        "saas",
+        "analytics",
         "framer-motion",
-        "interactive",
-        "tactile"
+        "interactive"
       ],
-      "version": "v1",
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1797003920334,
-      "lastRepoSyncAt": 1797003934319,
-      "path": "registry/components/frosted-pay-wallet",
+      "updatedAt": 1797003945124,
+      "lastRepoSyncAt": 1797003960209,
+      "path": "registry/components/workspace-sprint-dashboard",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,7 +30,13 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "@radix-ui/react-collapsible",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-tooltip",
+        "framer-motion",
+        "lucide-react"
       ]
     }
   ]
