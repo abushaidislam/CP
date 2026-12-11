@@ -41,7 +41,15 @@ describe("validatePublishPayload", () => {
     expect(payload.description.length).toBeGreaterThanOrEqual(10);
     expect(payload.tags).toEqual(["button", "animation", "ui-kit"]);
     expect(payload.visibility).toBe("private");
-    expect(payload.mode).toBe("auto");
+    expect(payload.mode).toBe("draft");
+
+    const autoPayload = validatePublishPayload({
+      name: "Glow Button",
+      slug: "glow-button",
+      mode: "auto",
+      componentCode: "export function GlowButton() { return <button />; }",
+    });
+    expect(autoPayload.mode).toBe("auto");
   });
 });
 

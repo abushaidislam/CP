@@ -135,7 +135,7 @@ export function validatePublishPayload(input: unknown): CliPublishJobPayload {
     librarySlug = cleanLib;
   }
 
-  const mode: CliPublishMode = raw.mode === "draft" ? "draft" : "auto";
+  const mode: CliPublishMode = raw.mode === "auto" ? "auto" : "draft";
   const demoCode = typeof raw.demoCode === "string" ? raw.demoCode : "";
   const cssCode = typeof raw.cssCode === "string" ? raw.cssCode : "";
 

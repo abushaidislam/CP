@@ -33,7 +33,8 @@ Options for 'listen':
 Options for 'publish':
   --url <origin>             Base URL of Component Studio (default: saved config or http://localhost:3000)
   --out <dir>                Save downloaded component files to <dir> instead of a temp folder
-  --draft                    Create a 21st.dev draft instead of --auto publishing
+  --draft                    Create a 21st.dev draft & review URL without auto-publishing (default)
+  --auto                     Auto-publish immediately through CLI without waiting for review
   --api-key <key>            Optional 21st.dev API key to forward to 21st publish
 `);
 }
@@ -114,7 +115,9 @@ async function handlePublishCommand(args: string[]): Promise<void> {
   }
 
   const payload = validatePublishPayload(body.job.payload);
-  if (flags.draft === true) {
+  if (flags.auto === true) {
+    payload.mode = "auto";
+  } else if (flags.draft === true) {
     payload.mode = "draft";
   }
 

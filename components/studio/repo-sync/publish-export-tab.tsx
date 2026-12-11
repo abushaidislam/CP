@@ -11,6 +11,8 @@ import {
   ChevronRight,
   Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   KeyRound,
   Loader2,
   RefreshCw,
@@ -124,6 +126,7 @@ export function PublishExportTab({
 }: PublishExportTabProps) {
   const [showManualCli, setShowManualCli] = useState(false);
   const [copiedInstallRef, setCopiedInstallRef] = useState(false);
+  const [showPairingCode, setShowPairingCode] = useState(false);
 
   const effectiveDesc = (customDescription || defaultDescription || "").trim();
   const showShortDescHint =
@@ -210,18 +213,13 @@ export function PublishExportTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 items-start">
           <div>
             <label
               htmlFor="publish-custom-description"
-              className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider font-sans flex items-center justify-between"
+              className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider font-sans block"
             >
-              <span>Description</span>
-              {showShortDescHint ? (
-                <span className="text-[10px] normal-case text-amber-500 font-sans">
-                  Min 10 chars (will auto-complete if shorter)
-                </span>
-              ) : null}
+              Description
             </label>
             <Input
               id="publish-custom-description"
@@ -234,7 +232,11 @@ export function PublishExportTab({
               }
               className="mt-1 h-8 text-xs rounded-none bg-card font-sans"
             />
-            {!effectiveDesc ? (
+            {showShortDescHint ? (
+              <p className="mt-1 text-[10px] text-amber-500 font-sans">
+                Min 10 chars (auto-completes if shorter)
+              </p>
+            ) : !effectiveDesc ? (
               <p className="mt-1 text-[10px] text-muted-foreground font-sans">
                 Auto-generates a 10+ char description if left blank.
               </p>
@@ -272,6 +274,16 @@ export function PublishExportTab({
               className="mt-1 grid grid-cols-2 gap-px bg-border border border-border h-8 font-sans"
             >
               <Button
+                variant={publishMode === "draft" ? "default" : "ghost"}
+                size="sm"
+                type="button"
+                aria-pressed={publishMode === "draft"}
+                onClick={() => onPublishModeChange("draft")}
+                className="rounded-none h-full text-[11px] font-sans px-2"
+              >
+                Draft &amp; Review
+              </Button>
+              <Button
                 variant={publishMode === "auto" ? "default" : "ghost"}
                 size="sm"
                 type="button"
@@ -280,16 +292,6 @@ export function PublishExportTab({
                 className="rounded-none h-full text-[11px] font-sans px-2"
               >
                 Auto-Publish
-              </Button>
-              <Button
-                variant={publishMode === "draft" ? "default" : "ghost"}
-                size="sm"
-                type="button"
-                aria-pressed={publishMode === "draft"}
-                onClick={() => onPublishModeChange("draft")}
-                className="rounded-none h-full text-[11px] font-sans px-2"
-              >
-                Draft Only
               </Button>
             </div>
           </div>
@@ -383,14 +385,30 @@ export function PublishExportTab({
                 <KeyRound className="size-3 text-primary" />
                 <span>Pairing Code (from `cstudio listen`)</span>
               </label>
-              <Input
-                id="cstudio-pairing-code"
-                type="password"
-                value={pairingCode}
-                onChange={(e) => onPairingCodeChange(e.target.value)}
-                placeholder="CS-XXXX-XXXX-XXXX-XXXX"
-                className="mt-1 h-8 text-xs rounded-none font-mono bg-background"
-              />
+              <div className="relative mt-1">
+                <Input
+                  id="cstudio-pairing-code"
+                  type={showPairingCode ? "text" : "password"}
+                  value={pairingCode}
+                  onChange={(e) => onPairingCodeChange(e.target.value)}
+                  placeholder="CS-XXXX-XXXX-XXXX-XXXX"
+                  className="h-8 pr-8 text-xs rounded-none font-mono bg-background"
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  aria-label={showPairingCode ? "Hide pairing code" : "Show pairing code"}
+                  onClick={() => setShowPairingCode((prev) => !prev)}
+                  className="rounded-none absolute right-0 top-0 h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                >
+                  {showPairingCode ? (
+                    <EyeOff className="size-3.5" />
+                  ) : (
+                    <Eye className="size-3.5" />
+                  )}
+                </Button>
+              </div>
             </div>
             <Button
               variant="default"

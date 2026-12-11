@@ -157,7 +157,7 @@ export function RepoSyncModal() {
   const [downloadedAll, setDownloadedAll] = useState(false);
 
   // cstudio Hybrid CLI Publish state
-  const [publishMode, setPublishMode] = useState<CliPublishMode>("auto");
+  const [publishMode, setPublishMode] = useState<CliPublishMode>("draft");
   const [librarySlug, setLibrarySlug] = useState("");
   const [daemonState, setDaemonState] = useState<DaemonConnectionState>("checking");
   const [hasLocal21stCli, setHasLocal21stCli] = useState<boolean | undefined>(undefined);

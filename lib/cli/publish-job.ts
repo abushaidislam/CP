@@ -35,7 +35,7 @@ export const cliPublishJobPayloadSchema = z.object({
     .max(100)
     .regex(/^[a-z0-9-]*$/, "Library slug must be lowercase alphanumeric with hyphens")
     .optional(),
-  mode: cliPublishModeSchema.default("auto"),
+  mode: cliPublishModeSchema.default("draft"),
   componentCode: z.string().min(1).max(300_000),
   demoCode: z.string().max(200_000).default(""),
   cssCode: z.string().max(100_000).default(""),

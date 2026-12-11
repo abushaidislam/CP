@@ -1,6 +1,6 @@
 {
   "name": "cstudio-cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Component Studio local CLI agent and 21st.dev publisher",
   "type": "module",
   "private": true,
