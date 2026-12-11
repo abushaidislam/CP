@@ -1,13 +1,40 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T15:58:09.449Z",
-  "totalComponents": 160,
+  "updatedAt": "2026-12-11T16:09:29.755Z",
+  "totalComponents": 161,
   "components": [
+    {
+      "id": "card-fan-showcase",
+      "slug": "card-fan-showcase",
+      "name": "CardFanShowcase",
+      "description": "Interactive portfolio showcase card with a 5-card overlapping fan clipped along the bottom edge that springs open on hover or focus using calibrated spring physics (stiffness 316, damping 22, mass 2), individual card lift, and custom image or mockup support.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "hover",
+        "framer-motion",
+        "interactive",
+        "animation"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797005368768,
+      "lastRepoSyncAt": 1797005368768,
+      "path": "registry/components/card-fan-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "chromatic-lens-countdown",
       "slug": "chromatic-lens-countdown",
       "name": "ChromaticLensCountdown",
-      "description": "WebGL-powered 3D chromatic glass lens countdown that refracts scrolling numerals through 7-band spectral dispersion, beat-synchronized focal zoom, concentric prismatic meniscus rings, pointer-reactive parallax tilt, and reduced-motion accessibility.",
+      "description": "WebGL-powered 3D chromatic glass lens countdown using zero-seam continuous spherical-aberration refraction, 16-band CIE spectral dispersion, thin-film meniscus interference rings, beat-synchronized focal zoom, and pointer-reactive parallax tilt.",
       "category": "Effects",
       "componentType": "Effect",
       "tags": [
@@ -17,9 +44,10 @@
         "3d",
         "glassmorphism"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797004688326,
-      "lastRepoSyncAt": 1797004688326,
+      "updatedAt": 1797005086570,
+      "lastRepoSyncAt": 1797005086570,
       "path": "registry/components/chromatic-lens-countdown",
       "files": [
         "component.tsx",
@@ -44,8 +72,8 @@
       ],
       "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797004634672,
-      "lastRepoSyncAt": 1797004649474,
+      "updatedAt": 1797004731356,
+      "lastRepoSyncAt": 1797004745329,
       "path": "registry/components/luminous-leaf-button",
       "files": [
         "component.tsx",
@@ -4318,24 +4346,24 @@
       ]
     },
     {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "card",
+        "button",
         "framer-motion",
         "animation",
         "icons",
-        "tailwind"
+        "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/spotlight-card",
+      "path": "registry/components/shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4343,36 +4371,8 @@
       ],
       "dependencies": [
         "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
+        "lucide-react"
       ]
-    },
-    {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
     },
     {
       "id": "metric-badge",
@@ -4403,24 +4403,50 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
       "tags": [
-        "button",
+        "hero",
+        "block",
         "framer-motion",
         "animation",
-        "icons",
         "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/spotlight-card",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4428,7 +4454,9 @@
       ],
       "dependencies": [
         "framer-motion",
-        "lucide-react"
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
       ]
     },
     {
