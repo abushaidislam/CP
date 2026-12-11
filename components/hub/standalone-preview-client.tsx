@@ -551,7 +551,7 @@ export function StandalonePreviewClient({
                   <TooltipTrigger asChild>
                     <Button
                       variant={showControls ? "secondary" : "ghost"}
-                      size="icon"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         setShowControls((v) => !v);
@@ -559,17 +559,15 @@ export function StandalonePreviewClient({
                       aria-label={showControls ? "Hide Controls" : "Show Controls"}
                       aria-expanded={showControls}
                       aria-pressed={showControls}
-                      className="relative size-8 rounded-full text-muted-foreground hover:text-foreground"
+                      className="h-8 px-2 gap-1.5 rounded-full text-muted-foreground hover:text-foreground"
                     >
-                      <SlidersHorizontal className="t-preview-morph-icon size-3.5" />
-                      {!showControls && (
-                        <Badge
-                          variant="secondary"
-                          className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-full px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
-                        >
-                          {parsedDemoControls.controls.length}
-                        </Badge>
-                      )}
+                      <SlidersHorizontal className="t-preview-morph-icon size-3.5 shrink-0" />
+                      <Badge
+                        variant="secondary"
+                        className="pointer-events-none h-4 min-w-4 rounded-full px-1 py-0 text-[10px] font-sans font-semibold tabular-nums leading-none bg-primary text-primary-foreground flex items-center justify-center"
+                      >
+                        {parsedDemoControls.controls.length}
+                      </Badge>
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="font-sans text-xs">
