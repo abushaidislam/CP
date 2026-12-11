@@ -259,7 +259,7 @@ export function DesignSystemShowcase() {
         <SidebarContent>
           {NAV_GROUPS.map((group) => (
             <SidebarGroup key={group.label}>
-              <SidebarGroupLabel className="font-mono text-[10px] uppercase tracking-wider">
+              <SidebarGroupLabel className="font-sans">
                 {group.label}
               </SidebarGroupLabel>
               <SidebarGroupContent>

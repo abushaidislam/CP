@@ -1075,7 +1075,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                 >
                   <div
                     className={cn(
-                      "h-8 w-1 rounded-none transition-colors duration-150 ease-smooth-out",
+                      "h-8 w-1 rounded-full transition-colors duration-150 ease-smooth-out",
                       isResizing ? "bg-primary" : "bg-border group-hover:bg-primary"
                     )}
                   />

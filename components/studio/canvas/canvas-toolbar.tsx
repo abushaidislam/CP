@@ -126,13 +126,13 @@ export function CanvasToolbar({
           value={isFluidResponsive ? "responsive" : viewport}
           onValueChange={(val) => onSelectViewport(val as StudioViewport)}
         >
-          <TabsList className="h-7 bg-muted/60 dark:bg-muted/40 p-px rounded-none border border-border/80 gap-0.5">
+          <TabsList className="h-7 bg-muted/60 dark:bg-muted/40 p-px rounded-md border border-border/80 gap-0.5">
             <Tooltip>
               <TooltipTrigger asChild>
                 <TabsTrigger
                   value="responsive"
                   aria-label="Fluid responsive viewport"
-                  className="size-6 p-0 text-xs font-sans rounded-none transition-colors"
+                  className="size-6 p-0 text-xs font-sans rounded-md transition-colors"
                 >
                   <Layers className="size-3.5" />
                   <span className="sr-only">Fluid</span>
@@ -148,7 +148,7 @@ export function CanvasToolbar({
                 <TabsTrigger
                   value="desktop"
                   aria-label="Desktop viewport"
-                  className="size-6 p-0 text-xs font-sans rounded-none transition-colors"
+                  className="size-6 p-0 text-xs font-sans rounded-md transition-colors"
                 >
                   <Monitor className="size-3.5" />
                   <span className="sr-only">Desktop</span>
@@ -164,7 +164,7 @@ export function CanvasToolbar({
                 <TabsTrigger
                   value="tablet"
                   aria-label="Tablet viewport"
-                  className="size-6 p-0 text-xs font-sans rounded-none transition-colors"
+                  className="size-6 p-0 text-xs font-sans rounded-md transition-colors"
                 >
                   <Tablet className="size-3.5" />
                   <span className="sr-only">Tablet</span>
@@ -180,7 +180,7 @@ export function CanvasToolbar({
                 <TabsTrigger
                   value="mobile"
                   aria-label="Mobile viewport"
-                  className="size-6 p-0 text-xs font-sans rounded-none transition-colors"
+                  className="size-6 p-0 text-xs font-sans rounded-md transition-colors"
                 >
                   <Smartphone className="size-3.5" />
                   <span className="sr-only">Mobile</span>
@@ -195,7 +195,7 @@ export function CanvasToolbar({
 
         <Badge
           variant="outline"
-          className="hidden @[580px]:inline-flex h-5 rounded-none px-1.5 text-[11px] font-sans font-normal text-muted-foreground border-border/60 bg-muted/30 tabular-nums whitespace-nowrap shrink-0"
+          className="hidden @[580px]:inline-flex h-5 rounded-md px-1.5 text-[11px] font-sans font-normal text-muted-foreground border-border/60 bg-muted/30 tabular-nums whitespace-nowrap shrink-0"
         >
           {draggedWidth !== null
             ? `${draggedWidth}px`
@@ -237,7 +237,7 @@ export function CanvasToolbar({
               aria-label="Toggle 21st.dev Native Component Controls"
               aria-pressed={isControlsOpen}
               className={cn(
-                "studio-icon-btn relative size-7 rounded-none border-border/80 transition-colors",
+                "studio-icon-btn relative size-7 rounded-md border-border/80 transition-colors",
                 isControlsOpen
                   ? "bg-muted text-foreground border-foreground/30"
                   : "bg-background/70 text-muted-foreground hover:text-foreground"
@@ -249,7 +249,7 @@ export function CanvasToolbar({
                   <Badge
                     variant="secondary"
                     className={cn(
-                      "pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-none px-1 py-0 text-[9px] font-sans font-semibold tabular-nums",
+                      "pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] font-sans font-semibold tabular-nums",
                       modifiedControlKeysCount > 0
                         ? "bg-primary text-primary-foreground"
                         : "bg-foreground/85 text-background"
@@ -283,7 +283,7 @@ export function CanvasToolbar({
               onClick={onTriggerTestSimulation}
               disabled={isSimulatingHover}
               aria-label="Simulate pointer hover"
-              className="studio-icon-btn hidden @[640px]:inline-flex size-7 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+              className="studio-icon-btn hidden @[640px]:inline-flex size-7 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
             >
               <MousePointerClick className="size-3.5" />
               <span className="sr-only">Simulate</span>
@@ -303,7 +303,7 @@ export function CanvasToolbar({
               onClick={() =>
                 onThemeChange(previewTheme === "dark" ? "light" : "dark")
               }
-              className="studio-icon-btn size-7 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+              className="studio-icon-btn size-7 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
             >
               {previewTheme === "dark" ? (
                 <Sun className="size-3.5 text-amber-500" />
@@ -329,7 +329,7 @@ export function CanvasToolbar({
                 <Button
                   variant="outline"
                   size="icon-sm"
-                  className="studio-icon-btn hidden @[500px]:inline-flex size-7 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+                  className="studio-icon-btn hidden @[500px]:inline-flex size-7 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
                 >
                   <Paintbrush className="size-3.5" />
                   <span className="sr-only">Canvas background</span>
@@ -342,7 +342,7 @@ export function CanvasToolbar({
           </Tooltip>
           <DropdownMenuContent
             align="end"
-            className="w-40 rounded-none font-sans"
+            className="w-40 rounded-md font-sans"
           >
             <DropdownMenuLabel className="text-[10px] uppercase font-sans text-muted-foreground">
               Backdrop
@@ -358,7 +358,7 @@ export function CanvasToolbar({
               <DropdownMenuItem
                 key={item.id}
                 onClick={() => onCanvasBgChange(item.id)}
-                className="flex items-center justify-between rounded-none text-xs cursor-pointer font-sans"
+                className="flex items-center justify-between rounded-md text-xs cursor-pointer font-sans"
               >
                 <span>{item.label}</span>
                 {canvasBg === item.id && (
@@ -381,7 +381,7 @@ export function CanvasToolbar({
               variant="outline"
               size="icon-sm"
               onClick={onReload}
-              className="studio-icon-btn size-7 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+              className="studio-icon-btn size-7 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
             >
               <RefreshCw
                 className={cn(
@@ -407,7 +407,7 @@ export function CanvasToolbar({
               disabled={isCapturingSnapshot}
               aria-label="Capture preview snapshot"
               className={cn(
-                "studio-icon-btn relative hidden @[360px]:inline-flex size-7 rounded-none border-border/80 bg-background/70 transition-colors",
+                "studio-icon-btn relative hidden @[360px]:inline-flex size-7 rounded-md border-border/80 bg-background/70 transition-colors",
                 captureSuccess
                   ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
                   : "text-muted-foreground hover:text-foreground"
@@ -424,7 +424,7 @@ export function CanvasToolbar({
                 !captureSuccess &&
                 !isCapturingSnapshot && (
                   <span
-                    className="absolute top-1 right-1 size-1.5 rounded-none bg-emerald-500"
+                    className="absolute top-1 right-1 size-1.5 rounded-md bg-emerald-500"
                     aria-hidden="true"
                   />
                 )}
@@ -450,7 +450,7 @@ export function CanvasToolbar({
               aria-label="Toggle 16:9 Video Capture Side Panel"
               aria-pressed={isRecordingOpen}
               className={cn(
-                "studio-icon-btn relative hidden @[420px]:inline-flex size-7 rounded-none border-border/80 transition-colors",
+                "studio-icon-btn relative hidden @[420px]:inline-flex size-7 rounded-md border-border/80 transition-colors",
                 isRecordingOpen
                   ? "bg-muted text-foreground border-foreground/30"
                   : "bg-background/70 text-muted-foreground hover:text-foreground"
@@ -459,7 +459,7 @@ export function CanvasToolbar({
               <Video className="size-3.5" />
               {isRecordingOpen && (
                 <span
-                  className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-none bg-red-500"
+                  className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-md bg-red-500"
                   aria-hidden="true"
                 />
               )}
@@ -480,7 +480,7 @@ export function CanvasToolbar({
               variant="outline"
               size="icon-sm"
               onClick={onToggleFullscreen}
-              className="studio-icon-btn size-7 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+              className="studio-icon-btn size-7 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
             >
               {isFullscreen ? (
                 <Minimize2 className="size-3.5" />
@@ -503,7 +503,7 @@ export function CanvasToolbar({
                 <Button
                   variant="outline"
                   size="icon-sm"
-                  className="studio-icon-btn size-7 rounded-none border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+                  className="studio-icon-btn size-7 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
                 >
                   <MoreHorizontal className="size-3.5" />
                   <span className="sr-only">More canvas options</span>
@@ -516,7 +516,7 @@ export function CanvasToolbar({
           </Tooltip>
           <DropdownMenuContent
             align="end"
-            className="w-56 rounded-none font-sans"
+            className="w-56 rounded-md font-sans"
           >
             <DropdownMenuLabel className="text-[10px] uppercase font-sans text-muted-foreground flex items-center justify-between">
               <span>Canvas Options</span>
@@ -528,7 +528,7 @@ export function CanvasToolbar({
             <DropdownMenuItem
               onClick={onTriggerTestSimulation}
               disabled={isSimulatingHover}
-              className="flex items-center gap-2 rounded-none text-xs cursor-pointer font-sans"
+              className="flex items-center gap-2 rounded-md text-xs cursor-pointer font-sans"
             >
               <MousePointerClick className="size-3.5" />
               <span>Simulate Interaction</span>
@@ -540,14 +540,14 @@ export function CanvasToolbar({
             <DropdownMenuItem
               onClick={() => onCaptureSnapshot("thumbnail")}
               disabled={isCapturingSnapshot}
-              className="flex items-center gap-2 rounded-none text-xs cursor-pointer font-sans"
+              className="flex items-center gap-2 rounded-md text-xs cursor-pointer font-sans"
             >
               <Camera className="size-3.5" />
               <span>Capture &amp; Frame Snapshot...</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={onOpenRecordingModal}
-              className="flex items-center gap-2 rounded-none text-xs cursor-pointer font-sans"
+              className="flex items-center gap-2 rounded-md text-xs cursor-pointer font-sans"
             >
               <Video className="size-3.5 text-primary" />
               <span>
@@ -570,7 +570,7 @@ export function CanvasToolbar({
               <DropdownMenuItem
                 key={item.id}
                 onClick={() => onCanvasBgChange(item.id)}
-                className="flex items-center justify-between rounded-none text-xs cursor-pointer"
+                className="flex items-center justify-between rounded-md text-xs cursor-pointer"
               >
                 <span>{item.label}</span>
                 {canvasBg === item.id && (
@@ -590,7 +590,7 @@ export function CanvasToolbar({
               <DropdownMenuItem
                 key={item.id}
                 onClick={() => onFitModeChange(item.id)}
-                className="flex items-center justify-between rounded-none text-xs cursor-pointer"
+                className="flex items-center justify-between rounded-md text-xs cursor-pointer"
               >
                 <span>{item.label}</span>
                 {fitMode === item.id && (
@@ -606,7 +606,7 @@ export function CanvasToolbar({
               <DropdownMenuItem
                 key={level}
                 onClick={() => onZoomChange(level)}
-                className="flex items-center justify-between rounded-none text-xs cursor-pointer"
+                className="flex items-center justify-between rounded-md text-xs cursor-pointer"
               >
                 <span>{level}%</span>
                 {zoom === level && <Check className="size-3.5 text-primary" />}

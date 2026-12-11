@@ -258,30 +258,22 @@ export function SecurityShieldModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-md border border-border bg-card">
-        {/* Architectural Header */}
-        <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 gap-1.5 shrink-0">
-          <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-md">
-              SECURITY & CREDIT SHIELD
-            </Badge>
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-xl border border-border bg-card">
+        {/* Clean Header */}
+        <DialogHeader className="border-b border-border px-6 py-4 pr-12 gap-1.5 shrink-0 bg-card">
+          <div className="flex flex-wrap items-center gap-2">
+            <DialogTitle className="font-sans font-semibold text-base tracking-tight text-foreground flex items-center gap-2 text-balance">
+              <ShieldCheck className="size-4 text-primary shrink-0" strokeWidth={1.5} />
+              <span>API Credit &amp; Access Protection</span>
+            </DialogTitle>
             <Badge
-              variant="outline"
-              className={cn(
-                "rounded-md font-sans text-[11px] px-2 py-0",
-                isOwnerAuthenticated
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                  : "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-              )}
+              variant={isOwnerAuthenticated ? "success" : "warning"}
+              className="rounded-sm font-sans text-[11px] px-2 py-0"
             >
               {isOwnerAuthenticated ? "Owner Verified" : "Locked · Read-Only"}
             </Badge>
           </div>
-          <DialogTitle className="font-sans font-semibold text-base sm:text-lg tracking-tight text-foreground flex items-center gap-2">
-            <ShieldCheck className="size-4 text-primary shrink-0" />
-            <span>Personal API Credit & Access Protection</span>
-          </DialogTitle>
-          <DialogDescription className="font-sans text-xs text-muted-foreground leading-relaxed">
+          <DialogDescription className="font-sans text-xs text-muted-foreground leading-relaxed text-pretty">
             Protects your server-side Gemini API credits with an HMAC-signed{" "}
             <code className="font-mono text-[11px] text-foreground">HttpOnly</code>{" "}
             session cookie, per-IP rate limiting, and a daily request cap.
@@ -497,7 +489,7 @@ export function SecurityShieldModal({
                       disabled={!isOwnerAuthenticated || isSubmitting}
                       aria-pressed={isActive}
                       onClick={() => handleUpdateDailyLimit(preset)}
-                      className="h-6 px-2 rounded-md font-sans text-[11px] tabular-nums"
+                      className="h-7 px-2.5 rounded-md font-sans text-[11px] tabular-nums"
                     >
                       {preset}
                     </Button>
@@ -533,25 +525,25 @@ export function SecurityShieldModal({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs font-sans">
-              <div className="flex items-center justify-between border border-border/70 bg-card/70 px-3 py-2">
+              <div className="flex items-center justify-between rounded-md border border-border/70 bg-card/70 px-3 py-2">
                 <span className="text-muted-foreground">Server-Only API Key</span>
                 <span className="font-medium text-emerald-600 dark:text-emerald-400">
                   Enforced
                 </span>
               </div>
-              <div className="flex items-center justify-between border border-border/70 bg-card/70 px-3 py-2">
+              <div className="flex items-center justify-between rounded-md border border-border/70 bg-card/70 px-3 py-2">
                 <span className="text-muted-foreground">Burst Rate Limit</span>
                 <span className="font-sans text-[11px] text-foreground tabular-nums">
                   {limitPerMin} req/min
                 </span>
               </div>
-              <div className="flex items-center justify-between border border-border/70 bg-card/70 px-3 py-2">
+              <div className="flex items-center justify-between rounded-md border border-border/70 bg-card/70 px-3 py-2">
                 <span className="text-muted-foreground">Same-Origin & CSRF</span>
                 <span className="font-medium text-emerald-600 dark:text-emerald-400">
                   Verified
                 </span>
               </div>
-              <div className="flex items-center justify-between border border-border/70 bg-card/70 px-3 py-2">
+              <div className="flex items-center justify-between rounded-md border border-border/70 bg-card/70 px-3 py-2">
                 <span className="text-muted-foreground">Brute-Force Lockout</span>
                 <span className="font-sans text-[11px] text-foreground tabular-nums">
                   5 tries / 15m

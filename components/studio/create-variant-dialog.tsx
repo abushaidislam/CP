@@ -60,25 +60,13 @@ export function CreateVariantDialog() {
   return (
     <Dialog open={isCreateVariantDialogOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-xl border border-border bg-card">
-        <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
-          <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-md">
-              BRANCH VARIANT
-            </Badge>
-          </div>
-          <div className="flex items-start gap-3 mt-1.5 text-foreground">
-            <div className="flex size-8 items-center justify-center rounded-md border border-border bg-background text-primary shrink-0 mt-0.5">
-              <GitBranch className="size-4" />
-            </div>
-            <div>
-              <DialogTitle className="text-base font-semibold font-sans">
-                Create Component Variant
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans">
-                Explore a new visual design or code direction without losing your existing variant.
-              </DialogDescription>
-            </div>
-          </div>
+        <DialogHeader className="border-b border-border px-6 py-4 pr-12 shrink-0 bg-card">
+          <DialogTitle className="text-base font-semibold font-sans text-balance">
+            Create Component Variant
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans text-pretty">
+            Explore a new visual design or code direction without losing your existing variant.
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleCreate} className="flex flex-col">

@@ -190,7 +190,7 @@ export function HubSidebar({
                       <Badge
                         variant={isActive ? "default" : "secondary"}
                         suppressHydrationWarning
-                        className="ml-auto rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums group-data-[collapsible=icon]:hidden"
+                        className="ml-auto rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums group-data-[collapsible=icon]:hidden"
                       >
                         {count}
                       </Badge>
@@ -224,6 +224,7 @@ export function HubSidebar({
                 <div className="relative">
                   <Search
                     aria-hidden="true"
+                    strokeWidth={1.5}
                     className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 size-3 text-muted-foreground"
                   />
                   <Input
@@ -242,7 +243,7 @@ export function HubSidebar({
                       aria-label="Clear tag search"
                       className="absolute right-0.5 top-1/2 -translate-y-1/2 size-6 rounded-md text-muted-foreground hover:text-foreground"
                     >
-                      <X className="size-3" aria-hidden="true" />
+                      <X className="size-3" strokeWidth={1.5} aria-hidden="true" />
                     </Button>
                   )}
                 </div>
@@ -268,7 +269,7 @@ export function HubSidebar({
                       <Badge
                         variant={isActive ? "default" : "secondary"}
                         suppressHydrationWarning
-                        className="ml-auto rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums group-data-[collapsible=icon]:hidden"
+                        className="ml-auto rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums group-data-[collapsible=icon]:hidden"
                       >
                         {item.count}
                       </Badge>

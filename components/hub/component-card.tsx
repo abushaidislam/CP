@@ -254,15 +254,13 @@ function ComponentCardInner({
                     markPreviewFailed(effectivePreviewImage);
                   }
                 }}
-                className="relative z-10 w-full h-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 pointer-events-none select-none transition-transform duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] group-hover:scale-[1.02]"
+                className="relative z-10 w-full h-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 pointer-events-none select-none"
               />
             </div>
           </div>
         ) : (
           <div className="relative z-10 flex flex-col items-center justify-center gap-2 px-6 text-center select-none pointer-events-none">
-            <div className="flex size-9 items-center justify-center rounded-md bg-card border border-border/80 text-muted-foreground">
-              {renderCategoryIcon(component.category, "size-4 text-muted-foreground")}
-            </div>
+            {renderCategoryIcon(component.category, "size-5 text-muted-foreground/70")}
             <p className="max-w-[200px] truncate font-sans text-xs font-medium text-muted-foreground">
               Preview canvas
             </p>

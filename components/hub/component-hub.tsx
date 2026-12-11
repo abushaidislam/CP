@@ -639,7 +639,7 @@ export function ComponentHub({
 
       <SidebarInset id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
         {/* Single clean sticky top bar */}
-        <header className="studio-glass-header sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-border px-3 sm:px-6 select-none overflow-hidden">
+        <header className="studio-glass-header sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 select-none overflow-hidden">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <SidebarTrigger className="-ml-1 shrink-0" />
             <h1 className="truncate font-sans text-sm sm:text-base font-semibold tracking-tight text-foreground text-balance m-0">
@@ -648,7 +648,7 @@ export function ComponentHub({
             <Badge
               variant="secondary"
               suppressHydrationWarning
-              className="shrink-0 rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums"
+              className="shrink-0 rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums"
             >
               {filteredComponents.length}
             </Badge>
@@ -752,7 +752,7 @@ export function ComponentHub({
                 <Badge
                   variant={selectedType === "All" ? "secondary" : "outline"}
                   suppressHydrationWarning
-                  className="rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums"
+                  className="rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums"
                 >
                   {typeCounts.All}
                 </Badge>
@@ -774,7 +774,7 @@ export function ComponentHub({
                     <Badge
                       variant={isActive ? "secondary" : "outline"}
                       suppressHydrationWarning
-                      className="rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums"
+                      className="rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums"
                     >
                       {typeCounts[type]}
                     </Badge>

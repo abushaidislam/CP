@@ -116,7 +116,7 @@ export function AiMessageItem({
 
   if (isSystem) {
     return (
-      <div className="my-2 py-1 px-2.5 rounded-none bg-muted/30 border border-border/40 text-[11px] text-muted-foreground text-center font-sans">
+      <div className="my-2 py-1 px-2.5 rounded-md bg-muted/30 border border-border/40 text-[11px] text-muted-foreground text-center font-sans">
         <MarkdownContent content={msg.content} />
       </div>
     );
@@ -207,8 +207,8 @@ export function AiMessageItem({
   return (
     <Message align="start" className="pt-1.5">
       <MessageAvatar>
-        <Avatar className="size-6 rounded-none border border-border bg-foreground text-background">
-          <AvatarFallback className="bg-foreground text-background font-semibold rounded-none">
+        <Avatar className="size-6 rounded-md border border-border bg-foreground text-background">
+          <AvatarFallback className="bg-foreground text-background font-semibold rounded-md">
             <Code2 className="size-3" />
           </AvatarFallback>
         </Avatar>
@@ -222,14 +222,14 @@ export function AiMessageItem({
           <span className="text-[10px] text-muted-foreground/50">•</span>
           <Badge
             variant="outline"
-            className="rounded-none text-[9px] py-0 px-1.5 font-normal text-muted-foreground font-mono border-border/70 bg-background/60"
+            className="rounded-md text-[9px] py-0 px-1.5 font-normal text-muted-foreground font-mono border-border/70 bg-background/60"
           >
             {(msg.modelUsed || aiModel).replace("gemini-", "")}
           </Badge>
           {typeof msg.complianceScore === "number" && (
             <Badge
               variant="outline"
-              className="rounded-none text-[9px] py-0 px-1.5 font-normal text-muted-foreground font-sans border-border/70 bg-background/60 tabular-nums"
+              className="rounded-md text-[9px] py-0 px-1.5 font-normal text-muted-foreground font-sans border-border/70 bg-background/60 tabular-nums"
             >
               Score {msg.complianceScore}/100
             </Badge>
@@ -237,7 +237,7 @@ export function AiMessageItem({
           {hasCodeChanges && (
             <Badge
               variant="outline"
-              className="rounded-none text-[9px] py-0 px-1.5 font-medium text-emerald-600 dark:text-emerald-400 font-sans border-emerald-500/30 bg-emerald-500/10"
+              className="rounded-md text-[9px] py-0 px-1.5 font-medium text-emerald-600 dark:text-emerald-400 font-sans border-emerald-500/30 bg-emerald-500/10"
             >
               {resolvedStatus === "approved"
                 ? "Applied to Canvas"
@@ -295,7 +295,7 @@ export function AiMessageItem({
                           name: `${ref.name} (${ref.category} Reference)`,
                         })
                       }
-                      className="relative size-11 p-0 rounded-none border border-border/70 overflow-hidden shrink-0 cursor-pointer group"
+                      className="relative size-11 p-0 rounded-md border border-border/70 overflow-hidden shrink-0 cursor-pointer group"
                       title={`Inspect ${ref.name} preview reference`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -336,7 +336,7 @@ export function AiMessageItem({
           variant="editorial"
           align="start"
           className={cn(
-            "w-full mt-1 rounded-none border px-3 py-2.5",
+            "w-full mt-1 rounded-md border px-3 py-2.5",
             msg.isError
               ? "border-rose-500/40 bg-rose-500/5"
               : "border-border/60 bg-card/30"
@@ -352,7 +352,7 @@ export function AiMessageItem({
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowBlueprint((prev) => !prev)}
-                className="w-full h-8 px-2.5 justify-between rounded-none text-xs font-medium text-foreground hover:bg-muted/40"
+                className="w-full h-8 px-2.5 justify-between rounded-md text-xs font-medium text-foreground hover:bg-muted/40"
               >
                 <span className="flex items-center gap-1.5">
                   <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -535,7 +535,7 @@ export function AiMessageItem({
                       <Sparkles className="size-2.5 text-primary shrink-0" />
                     }
                     onClick={() => onSubmitFollowUp(suggestion)}
-                    className="rounded-none text-[11px] h-6 px-2 bg-card/50 hover:bg-card"
+                    className="rounded-md text-[11px] h-6 px-2 bg-card/50 hover:bg-card"
                   >
                     {suggestion}
                   </Suggestion>
@@ -551,7 +551,7 @@ export function AiMessageItem({
             {checkpointSavedId === msg.id && (
               <Badge
                 variant="secondary"
-                className="rounded-none text-[9px] py-0 px-1.5 font-sans text-emerald-500 bg-emerald-500/10"
+                className="rounded-md text-[9px] py-0 px-1.5 font-sans text-emerald-500 bg-emerald-500/10"
               >
                 <BookmarkCheck className="size-2.5 mr-1" />
                 Checkpoint Saved
@@ -564,7 +564,7 @@ export function AiMessageItem({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => onCopyMessage(msg.id, msg.content)}
-                  className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                  className="size-6 rounded-md text-muted-foreground hover:text-foreground"
                 >
                   {copiedMessageId === msg.id ? (
                     <Check className="size-3 text-emerald-500" />
@@ -585,7 +585,7 @@ export function AiMessageItem({
                   size="icon-sm"
                   disabled={isAiThinking}
                   onClick={() => onRetryTurn(index)}
-                  className="size-6 rounded-none text-muted-foreground hover:text-foreground"
+                  className="size-6 rounded-md text-muted-foreground hover:text-foreground"
                 >
                   <RotateCcw className="size-3" />
                   <span className="sr-only">Regenerate response</span>
@@ -603,7 +603,7 @@ export function AiMessageItem({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => onDeleteMessage(msg.id)}
-                  className="size-6 rounded-none text-muted-foreground hover:text-rose-500"
+                  className="size-6 rounded-md text-muted-foreground hover:text-rose-500"
                 >
                   <Trash2 className="size-3" />
                   <span className="sr-only">Delete message</span>

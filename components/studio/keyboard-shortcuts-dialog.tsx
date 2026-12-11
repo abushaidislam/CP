@@ -108,25 +108,13 @@ export function KeyboardShortcutsDialog({
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-lg w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-xl border border-border bg-card">
-        <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
-          <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-md">
-              ACCESSIBILITY & NAVIGATION
-            </Badge>
-          </div>
-          <div className="flex items-start gap-3 mt-1.5 text-foreground">
-            <div className="flex size-8 items-center justify-center rounded-md border border-border bg-background text-primary shrink-0 mt-0.5">
-              <Keyboard className="size-4" aria-hidden="true" />
-            </div>
-            <div>
-              <DialogTitle className="text-base font-semibold font-sans">
-                Keyboard Shortcuts & Accessibility
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans">
-                Navigate Component Studio, resize split panels, and trigger actions using your keyboard.
-              </DialogDescription>
-            </div>
-          </div>
+        <DialogHeader className="border-b border-border px-6 py-4 pr-12 shrink-0 bg-card">
+          <DialogTitle className="text-base font-semibold font-sans text-balance">
+            Keyboard Shortcuts &amp; Accessibility
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans text-pretty">
+            Navigate Component Studio, resize split panels, and trigger actions using your keyboard.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="px-6 py-5 space-y-5">
@@ -135,10 +123,10 @@ export function KeyboardShortcutsDialog({
               <h3 className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                 {group.category}
               </h3>
-              <div className="divide-y divide-border border border-border bg-background">
-                {group.items.map((item, idx) => (
+              <div className="divide-y divide-border rounded-md overflow-hidden border border-border bg-background">
+                {group.items.map((item) => (
                   <div
-                    key={idx}
+                    key={item.description}
                     className="flex items-center justify-between gap-4 px-3.5 py-2.5 text-xs font-sans"
                   >
                     <span className="text-foreground">{item.description}</span>
@@ -146,7 +134,7 @@ export function KeyboardShortcutsDialog({
                       {item.keys.map((k) => (
                         <kbd
                           key={k}
-                          className="px-1.5 py-0.5 text-[10px] font-mono bg-muted border border-border text-foreground rounded-md"
+                          className="px-1.5 py-0.5 text-[10px] font-mono bg-muted border border-border text-foreground rounded-sm"
                         >
                           {k}
                         </kbd>

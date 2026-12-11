@@ -58,10 +58,10 @@ export function AiWelcomeScreen({
   return (
     <div className="py-2 @[420px]:py-3 flex flex-col space-y-3.5 select-none animate-in fade-in duration-200">
       {/* Architectural Identity & Telemetry Banner */}
-      <div className="rounded-none border border-border bg-card/60 p-3.5 space-y-3">
+      <div className="rounded-md border border-border bg-card/60 p-3.5 space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-none border border-border bg-foreground text-background">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-foreground text-background">
               <Code2 className="size-4 stroke-[2.2]" />
             </div>
             <div className="min-w-0">
@@ -71,7 +71,7 @@ export function AiWelcomeScreen({
                 </h3>
                 <Badge
                   variant="eyebrow"
-                  className="rounded-none text-[9px] py-0 px-1.5"
+                  className="rounded-md text-[9px] py-0 px-1.5"
                 >
                   {currentRoleObj.name.toUpperCase()}
                 </Badge>
@@ -122,7 +122,7 @@ export function AiWelcomeScreen({
                 size="sm"
                 onClick={() => onSelectRole(role.id)}
                 className={cn(
-                  "h-6 gap-1 px-2 text-[10px] rounded-none font-sans",
+                  "h-6 gap-1 px-2 text-[10px] rounded-md font-sans",
                   isActive
                     ? "bg-foreground text-background hover:bg-foreground/90 font-medium"
                     : "text-muted-foreground hover:text-foreground"
@@ -140,7 +140,7 @@ export function AiWelcomeScreen({
           <div className="flex items-center gap-1.5 min-w-0">
             <span
               className={cn(
-                "size-1.5 rounded-none shrink-0",
+                "size-1.5 rounded-md shrink-0",
                 hasCompilerError
                   ? "bg-rose-500 animate-pulse"
                   : allPassed
@@ -182,7 +182,7 @@ export function AiWelcomeScreen({
               "autofix"
             )
           }
-          className="h-7 text-[11px] justify-start @[480px]:justify-center gap-1.5 px-2.5 font-sans rounded-none border-border/80 bg-card/40 hover:border-emerald-500/40 hover:bg-emerald-500/5 transition-colors"
+          className="h-7 text-[11px] justify-start @[480px]:justify-center gap-1.5 px-2.5 font-sans rounded-md border-border/80 bg-card/40 hover:border-emerald-500/40 hover:bg-emerald-500/5 transition-colors"
         >
           <ShieldCheck className="size-3.5 text-emerald-500 shrink-0" />
           <span className="truncate">Audit Standards</span>
@@ -196,7 +196,7 @@ export function AiWelcomeScreen({
               "chat"
             )
           }
-          className="h-7 text-[11px] justify-start @[480px]:justify-center gap-1.5 px-2.5 font-sans rounded-none border-border/80 bg-card/40 hover:border-violet-500/40 hover:bg-violet-500/5 transition-colors"
+          className="h-7 text-[11px] justify-start @[480px]:justify-center gap-1.5 px-2.5 font-sans rounded-md border-border/80 bg-card/40 hover:border-violet-500/40 hover:bg-violet-500/5 transition-colors"
         >
           <Zap className="size-3.5 text-violet-500 shrink-0" />
           <span className="truncate">Spring Motion</span>
@@ -210,7 +210,7 @@ export function AiWelcomeScreen({
               "chat"
             )
           }
-          className="h-7 text-[11px] justify-start @[480px]:justify-center gap-1.5 px-2.5 font-sans rounded-none border-border/80 bg-card/40 hover:border-amber-500/40 hover:bg-amber-500/5 transition-colors"
+          className="h-7 text-[11px] justify-start @[480px]:justify-center gap-1.5 px-2.5 font-sans rounded-md border-border/80 bg-card/40 hover:border-amber-500/40 hover:bg-amber-500/5 transition-colors"
         >
           <SunMoon className="size-3.5 text-amber-500 shrink-0" />
           <span className="truncate">Dark & Light</span>
@@ -224,7 +224,7 @@ export function AiWelcomeScreen({
               "chat"
             )
           }
-          className="h-7 text-[11px] justify-start @[480px]:justify-center gap-1.5 px-2.5 font-sans rounded-none border-border/80 bg-card/40 hover:border-cyan-500/40 hover:bg-cyan-500/5 transition-colors"
+          className="h-7 text-[11px] justify-start @[480px]:justify-center gap-1.5 px-2.5 font-sans rounded-md border-border/80 bg-card/40 hover:border-cyan-500/40 hover:bg-cyan-500/5 transition-colors"
         >
           <Wand2 className="size-3.5 text-cyan-500 shrink-0" />
           <span className="truncate">Refactor</span>

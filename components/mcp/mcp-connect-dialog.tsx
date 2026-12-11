@@ -113,30 +113,17 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans">
         <DialogHeader className="gap-1.5 border-b border-border pb-4">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary border border-primary/20">
-              <Cpu className="size-4" />
-            </div>
-            <div>
-              <DialogTitle className="font-sans text-base font-semibold text-foreground">
-                Model Context Protocol (MCP) Connector
-              </DialogTitle>
-              <DialogDescription className="font-sans text-xs text-muted-foreground mt-0.5">
-                Connect Google Gemini, Antigravity, Claude, or Cursor to generate and manage components directly in this app.
-              </DialogDescription>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 mt-2">
-            <Badge variant="secondary" className="font-sans text-[10px] rounded-md bg-emerald-500/10 text-emerald-500 border-emerald-500/30">
-              Stdio Active
-            </Badge>
-            <Badge variant="secondary" className="font-sans text-[10px] rounded-md bg-sky-500/10 text-sky-500 border-sky-500/30">
-              HTTP &amp; SSE Active
-            </Badge>
-            <Badge variant="outline" className="font-sans text-[10px] rounded-md">
-              MCP Spec v2024-11-05
+          <div className="flex flex-wrap items-center gap-2">
+            <DialogTitle className="font-sans text-base font-semibold text-foreground text-balance">
+              Model Context Protocol (MCP) Connector
+            </DialogTitle>
+            <Badge variant="success" className="font-sans text-[11px] rounded-sm">
+              Stdio &amp; HTTP Active
             </Badge>
           </div>
+          <DialogDescription className="font-sans text-xs text-muted-foreground text-pretty">
+            Connect Google Gemini, Antigravity, Claude, or Cursor to generate and manage components directly in this app.
+          </DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="gemini" className="w-full flex flex-col gap-4">

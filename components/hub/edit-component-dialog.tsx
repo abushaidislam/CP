@@ -273,26 +273,14 @@ export function EditComponentDialog({
   return (
     <Dialog open={isOpen} onOpenChange={(val) => !val && handleClose()}>
       <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-xl border border-border bg-card shadow-lg">
-        {/* Header Bar */}
-        <DialogHeader className="studio-toolbar-surface border-b border-border px-5 py-4 pr-12 shrink-0">
-          <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-sm font-mono">
-              COMPONENT DETAILS
-            </Badge>
-          </div>
-          <div className="flex items-start gap-3 mt-1.5">
-            <div className="flex size-8 items-center justify-center rounded-md border border-border bg-background text-foreground shrink-0 mt-0.5">
-              <Pencil className="size-3.5 text-primary" />
-            </div>
-            <div className="min-w-0">
-              <DialogTitle className="text-base font-semibold font-sans tracking-tight text-foreground">
-                Edit Component Details
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans leading-normal">
-                Update the title, component type, tags, and description for this component.
-              </DialogDescription>
-            </div>
-          </div>
+        {/* Clean Header */}
+        <DialogHeader className="border-b border-border px-5 py-4 pr-12 shrink-0 bg-card">
+          <DialogTitle className="text-base font-semibold font-sans tracking-tight text-foreground text-balance">
+            Edit Component Details
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans leading-normal text-pretty">
+            Update the title, component type, tags, and description for this component.
+          </DialogDescription>
         </DialogHeader>
 
         {/* Form Body */}

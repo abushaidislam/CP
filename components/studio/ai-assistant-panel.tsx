@@ -1198,8 +1198,8 @@ export function AiAssistantPanel({
         {isAiThinking && (
           <Message align="start" className="pt-1.5">
             <MessageAvatar>
-              <Avatar className="size-6 rounded-none border border-border bg-foreground text-background">
-                <AvatarFallback className="bg-foreground text-background font-semibold rounded-none">
+              <Avatar className="size-6 rounded-md border border-border bg-foreground text-background">
+                <AvatarFallback className="bg-foreground text-background font-semibold rounded-md">
                   <Code2 className="size-3" />
                 </AvatarFallback>
               </Avatar>
@@ -1213,13 +1213,13 @@ export function AiAssistantPanel({
                 <span className="text-[10px] text-muted-foreground/50">•</span>
                 <Badge
                   variant="outline"
-                  className="rounded-none text-[9px] py-0 px-1.5 font-normal text-muted-foreground font-mono border-border/70 bg-background/60"
+                  className="rounded-md text-[9px] py-0 px-1.5 font-normal text-muted-foreground font-mono border-border/70 bg-background/60"
                 >
                   {aiModel.replace("gemini-", "")}
                 </Badge>
                 <Badge
                   variant="outline"
-                  className="rounded-none text-[9px] py-0 px-1.5 font-medium text-amber-600 dark:text-amber-400 font-sans border-amber-500/35 bg-amber-500/10"
+                  className="rounded-md text-[9px] py-0 px-1.5 font-medium text-amber-600 dark:text-amber-400 font-sans border-amber-500/35 bg-amber-500/10"
                 >
                   Working •{" "}
                   {workingSteps.filter((s) => s.status === "done").length}/
@@ -1242,7 +1242,7 @@ export function AiAssistantPanel({
       {/* Bottom Area: Command-Grade Prompt Input with Attachments & Slash Commands */}
       <div className="studio-toolbar-surface p-2.5 @[420px]:p-3 border-t border-border bg-card/40 select-none shrink-0">
         {attachmentNotice && (
-          <div className="mb-2 flex items-center justify-between gap-2 rounded-none border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-600 dark:text-amber-400 font-sans animate-in fade-in duration-150">
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-600 dark:text-amber-400 font-sans animate-in fade-in duration-150">
             <div className="flex items-center gap-1.5 min-w-0">
               <AlertCircle className="size-3.5 shrink-0" />
               <span className="truncate">{attachmentNotice}</span>
@@ -1251,7 +1251,7 @@ export function AiAssistantPanel({
               variant="ghost"
               size="icon-sm"
               onClick={() => setAttachmentNotice(null)}
-              className="size-5 rounded-none p-0 text-amber-600 dark:text-amber-400 hover:bg-transparent shrink-0"
+              className="size-5 rounded-md p-0 text-amber-600 dark:text-amber-400 hover:bg-transparent shrink-0"
             >
               <X className="size-3" />
               <span className="sr-only">Dismiss</span>
@@ -1305,7 +1305,7 @@ export function AiAssistantPanel({
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => togglePinnedRegistryRef(slug)}
-                      className="size-3.5 p-0 rounded-none text-muted-foreground hover:text-foreground"
+                      className="size-3.5 p-0 rounded-md text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-2.5" />
                       <span className="sr-only">Unpin {slug}</span>
@@ -1327,7 +1327,7 @@ export function AiAssistantPanel({
                       setAiDepthMode(aiDepthMode === "deep" ? "standard" : "deep")
                     }
                     className={cn(
-                      "h-5 gap-1 px-1.5 text-[10px] font-normal font-sans rounded-none transition-colors shrink-0",
+                      "h-5 gap-1 px-1.5 text-[10px] font-normal font-sans rounded-md transition-colors shrink-0",
                       aiDepthMode === "deep"
                         ? "border-primary/40 bg-primary/10 text-foreground hover:bg-primary/15"
                         : "border-border/80 bg-background/80 text-muted-foreground hover:text-foreground"
@@ -1354,7 +1354,7 @@ export function AiAssistantPanel({
                     size="sm"
                     onClick={toggleAutoApplyAiChanges}
                     className={cn(
-                      "h-5 gap-1 px-1.5 text-[10px] font-normal font-sans rounded-none transition-colors shrink-0",
+                      "h-5 gap-1 px-1.5 text-[10px] font-normal font-sans rounded-md transition-colors shrink-0",
                       autoApplyAiChanges
                         ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15"
                         : "border-border/80 bg-background/80 text-muted-foreground hover:text-foreground"
@@ -1381,7 +1381,7 @@ export function AiAssistantPanel({
                     size="sm"
                     onClick={togglePreserveDesignSkill}
                     className={cn(
-                      "h-5 gap-1 px-1.5 text-[10px] font-normal font-sans rounded-none transition-colors shrink-0",
+                      "h-5 gap-1 px-1.5 text-[10px] font-normal font-sans rounded-md transition-colors shrink-0",
                       preserveDesignSkill
                         ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15"
                         : "border-border/80 bg-background/80 text-muted-foreground hover:text-foreground"

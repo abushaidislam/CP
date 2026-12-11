@@ -325,7 +325,7 @@ export function StudioHeader() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 gap-1.5 px-2 text-xs font-medium text-foreground hover:bg-muted/70 rounded-md border border-transparent hover:border-border/80 font-sans max-w-[110px] xs:max-w-[140px] sm:max-w-[180px] md:max-w-[210px] truncate"
+                      className="h-7 gap-1.5 px-2 text-xs font-medium text-foreground hover:bg-muted/70 rounded-md font-sans max-w-[110px] xs:max-w-[140px] sm:max-w-[180px] md:max-w-[210px] truncate"
                     >
                       <Layers className="size-3 text-muted-foreground shrink-0" />
                       <span className="font-medium text-xs truncate">{componentName}</span>
@@ -801,7 +801,7 @@ export function StudioHeader() {
                     aria-label={`${modeLabel} view`}
                     aria-pressed={isActive}
                     className={cn(
-                      "relative z-10 flex size-7 items-center justify-center text-xs font-sans font-medium transition-colors cursor-pointer select-none rounded-md hover:bg-transparent",
+                      "relative z-10 flex size-7 items-center justify-center text-xs font-sans font-medium transition-colors cursor-pointer select-none rounded-sm hover:bg-transparent",
                       isActive
                         ? "text-foreground font-medium"
                         : "text-muted-foreground hover:text-foreground"
@@ -810,7 +810,7 @@ export function StudioHeader() {
                     {isActive && (
                       <motion.div
                         layoutId="active-header-layout-pill"
-                        className="absolute inset-0 rounded-md bg-background border border-border/80 shadow-2xs z-[-1]"
+                        className="absolute inset-0 rounded-sm bg-background shadow-2xs z-[-1]"
                         transition={{ type: "spring", bounce: 0, duration: 0.22 }}
                       />
                     )}

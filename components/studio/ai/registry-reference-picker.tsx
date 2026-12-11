@@ -161,7 +161,7 @@ export function RegistryReferencePicker({
                     variant="outline"
                     onClick={() => onSelectMode(opt.id)}
                     className={cn(
-                      "h-auto flex flex-col items-start justify-start gap-1 p-2.5 rounded-none text-left whitespace-normal font-sans transition-colors shadow-none",
+                      "h-auto flex flex-col items-start justify-start gap-1 p-2.5 rounded-md text-left whitespace-normal font-sans transition-colors shadow-none",
                       active
                         ? "border-foreground bg-foreground/[0.06] text-foreground"
                         : "border-border/80 bg-card/40 text-muted-foreground hover:text-foreground hover:bg-muted/40"
@@ -197,7 +197,7 @@ export function RegistryReferencePicker({
                   variant="ghost"
                   size="sm"
                   onClick={onClearPins}
-                  className="h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground rounded-none font-sans gap-1"
+                  className="h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground rounded-md font-sans gap-1"
                 >
                   <X className="size-3" />
                   <span>Clear pinned ({pinnedSlugs.length})</span>
@@ -211,7 +211,7 @@ export function RegistryReferencePicker({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search registered components by name, style, or description..."
-                className="h-8 pl-8 text-xs rounded-none font-sans bg-muted/20"
+                className="h-8 pl-8 text-xs rounded-md font-sans bg-muted/20"
               />
             </div>
 
@@ -224,7 +224,7 @@ export function RegistryReferencePicker({
                   size="sm"
                   onClick={() => setCategory(cat)}
                   className={cn(
-                    "h-6 px-2 text-[11px] rounded-none font-sans",
+                    "h-6 px-2 text-[11px] rounded-md font-sans",
                     category === cat
                       ? "bg-foreground text-background hover:bg-foreground/90 border-foreground"
                       : "border-border/70 text-muted-foreground hover:text-foreground"
@@ -299,7 +299,7 @@ export function RegistryReferencePicker({
                         </span>
                         <Badge
                           variant="outline"
-                          className="rounded-none text-[9px] py-0 px-1.5 font-normal font-sans shrink-0"
+                          className="rounded-md text-[9px] py-0 px-1.5 font-normal font-sans shrink-0"
                         >
                           {ref.category}
                         </Badge>
@@ -330,7 +330,7 @@ export function RegistryReferencePicker({
             variant="default"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="h-8 px-3 text-xs rounded-none font-sans shrink-0"
+            className="h-8 px-3 text-xs rounded-md font-sans shrink-0"
           >
             Done
           </Button>

@@ -157,31 +157,19 @@ export function DependencyModal() {
   return (
     <Dialog open={isDependencyModalOpen} onOpenChange={setDependencyModalOpen}>
       <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col border border-border bg-card p-0 gap-0 rounded-xl font-sans">
-        {/* Architectural Header Bar */}
-        <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
+        {/* Clean Header */}
+        <DialogHeader className="border-b border-border px-6 py-4 pr-12 shrink-0 bg-card">
           <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-md">
-              ESM MODULE REGISTRY
+            <DialogTitle className="text-base font-semibold tracking-tight text-foreground text-balance">
+              Dependency Manager
+            </DialogTitle>
+            <Badge variant="outline" className="rounded-sm text-[11px] tabular-nums">
+              {dependencies.length} Active
             </Badge>
           </div>
-          <div className="flex items-start gap-3 mt-1.5">
-            <div className="flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shrink-0 mt-0.5">
-              <Package className="size-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <DialogTitle className="text-base font-semibold tracking-tight text-foreground">
-                  Dependency Manager
-                </DialogTitle>
-                <Badge variant="outline" className="rounded-md text-[10px]">
-                  {dependencies.length} Active
-                </Badge>
-              </div>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                Manage live ESM modules from npm. Automatically sync packages imported in your TSX code.
-              </DialogDescription>
-            </div>
-          </div>
+          <DialogDescription className="text-xs text-muted-foreground mt-0.5 text-pretty">
+            Manage live ESM modules from npm. Automatically sync packages imported in your TSX code.
+          </DialogDescription>
         </DialogHeader>
 
         {/* Scrollable Body */}

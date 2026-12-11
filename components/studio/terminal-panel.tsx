@@ -459,7 +459,7 @@ export function TerminalPanel() {
                   {isActive && (
                     <motion.div
                       layoutId="active-terminal-filter-pill"
-                      className="absolute inset-0 rounded-sm bg-background border border-border/80 shadow-xs z-[-1]"
+                      className="absolute inset-0 rounded-sm bg-background shadow-xs z-[-1]"
                       transition={{ type: "spring", bounce: 0, duration: 0.2 }}
                     />
                   )}

@@ -223,7 +223,7 @@ export function VideoStageViewport({
               variant="destructive"
               size="sm"
               onClick={onStopCaptureMoves}
-              className="h-7 rounded-none px-3 text-xs font-sans gap-1.5"
+              className="h-7 rounded-md px-3 text-xs font-sans gap-1.5"
             >
               <Square className="size-3 fill-current" />
               <span>Finish & Render</span>
@@ -235,7 +235,7 @@ export function VideoStageViewport({
               variant="destructive"
               size="sm"
               onClick={onStopRecording}
-              className="h-7 rounded-none px-3 text-xs font-sans gap-1.5"
+              className="h-7 rounded-md px-3 text-xs font-sans gap-1.5"
             >
               <Square className="size-3 fill-current" />
               <span>Stop</span>
@@ -247,7 +247,7 @@ export function VideoStageViewport({
               variant="outline"
               size="sm"
               onClick={onTogglePreviewRun}
-              className="h-7 rounded-none px-2.5 text-xs font-sans gap-1.5"
+              className="h-7 rounded-md px-2.5 text-xs font-sans gap-1.5"
             >
               <Square className="size-3" />
               <span>Stop Preview</span>
@@ -381,7 +381,7 @@ export function VideoStageViewport({
                 size="icon-sm"
                 onClick={onReviewPlayPause}
                 aria-label={isReviewPlaying ? "Pause video" : "Play video"}
-                className="size-7 rounded-none shrink-0"
+                className="size-7 rounded-md shrink-0"
               >
                 {isReviewPlaying ? (
                   <Pause className="size-3.5" />
@@ -395,7 +395,7 @@ export function VideoStageViewport({
                 size="icon-sm"
                 onClick={onReviewRestart}
                 aria-label="Restart video"
-                className="size-7 rounded-none shrink-0"
+                className="size-7 rounded-md shrink-0"
               >
                 <RotateCcw className="size-3.5" />
               </Button>
@@ -433,7 +433,7 @@ export function VideoStageViewport({
                 variant="outline"
                 size="sm"
                 onClick={onRecordWithDirectEngine}
-                className="h-7 rounded-none text-xs shrink-0 bg-background"
+                className="h-7 rounded-md text-xs shrink-0 bg-background"
               >
                 Record with Direct Stage
               </Button>

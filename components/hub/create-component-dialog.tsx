@@ -292,26 +292,14 @@ export function CreateComponentDialog({ onCreated }: CreateComponentDialogProps)
   return (
     <Dialog open={isCreateComponentDialogOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 sm:max-w-xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-xl border border-border bg-card">
-        {/* Architectural Header Bar */}
-        <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
-          <div className="flex items-center gap-2">
-            <Badge variant="eyebrow" className="rounded-sm font-mono">
-              NEW COMPONENT
-            </Badge>
-          </div>
-          <div className="flex items-start gap-3 mt-1.5">
-            <div className="flex size-9 items-center justify-center rounded-md border border-border bg-background text-foreground shrink-0 mt-0.5">
-              <Layers className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <DialogTitle className="text-base sm:text-lg font-semibold font-sans tracking-tight text-foreground">
-                Create New Component
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans leading-normal">
-                Start fresh with a blank canvas or clone from a curated starter template.
-              </DialogDescription>
-            </div>
-          </div>
+        {/* Clean Header */}
+        <DialogHeader className="border-b border-border px-6 py-4 pr-12 shrink-0 bg-card">
+          <DialogTitle className="text-base sm:text-lg font-semibold font-sans tracking-tight text-foreground text-balance">
+            Create New Component
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans leading-normal text-pretty">
+            Start fresh with a blank canvas or clone from a curated starter template.
+          </DialogDescription>
         </DialogHeader>
 
         {/* Scrollable Form Body */}

@@ -120,7 +120,7 @@ export function VideoDirectorSidebar({
                 disabled={isBusy}
                 onClick={onReloadStage}
                 aria-label="Reload 16:9 stage"
-                className="size-7 rounded-none text-muted-foreground hover:text-foreground"
+                className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 <RefreshCw className="size-3.5" />
               </Button>
@@ -139,7 +139,7 @@ export function VideoDirectorSidebar({
                   size="icon-sm"
                   onClick={onClose}
                   aria-label="Close video capture panel"
-                  className="size-7 rounded-none text-muted-foreground hover:text-foreground"
+                  className="size-7 rounded-md text-muted-foreground hover:text-foreground"
                 >
                   <X className="size-3.5" />
                 </Button>
@@ -162,7 +162,7 @@ export function VideoDirectorSidebar({
             </span>
             <Badge
               variant="outline"
-              className="rounded-none text-[10px] font-sans font-normal px-1.5 py-0 h-5"
+              className="rounded-md text-[10px] font-sans font-normal px-1.5 py-0 h-5"
             >
               {recordingConfig.mode === "autopilot"
                 ? "Automated"
@@ -178,11 +178,11 @@ export function VideoDirectorSidebar({
               })
             }
           >
-            <TabsList className="grid grid-cols-2 w-full h-8 rounded-none bg-muted/60 p-0.5 border border-border">
+            <TabsList className="grid grid-cols-2 w-full h-8 rounded-md bg-muted/60 p-0.5 border border-border">
               <TabsTrigger
                 value="autopilot"
                 disabled={isBusy}
-                className="rounded-none text-xs font-sans gap-1.5 h-7"
+                className="rounded-md text-xs font-sans gap-1.5 h-7"
               >
                 <Sparkles className="size-3.5" />
                 <span>Auto-Pilot</span>
@@ -190,7 +190,7 @@ export function VideoDirectorSidebar({
               <TabsTrigger
                 value="manual"
                 disabled={isBusy}
-                className="rounded-none text-xs font-sans gap-1.5 h-7"
+                className="rounded-md text-xs font-sans gap-1.5 h-7"
               >
                 <Hand className="size-3.5" />
                 <span>Manual Live</span>
@@ -212,7 +212,7 @@ export function VideoDirectorSidebar({
                 size="sm"
                 disabled={isBusy || !stageReady}
                 onClick={onRescanDom}
-                className="h-6 px-2 rounded-none text-[11px] text-muted-foreground hover:text-foreground font-sans"
+                className="h-6 px-2 rounded-md text-[11px] text-muted-foreground hover:text-foreground font-sans"
               >
                 Rescan DOM
               </Button>
@@ -237,7 +237,7 @@ export function VideoDirectorSidebar({
                     size="sm"
                     disabled={isBusy}
                     onClick={() => onUpdateConfig({ duration: sec })}
-                    className="h-7 rounded-none text-xs font-sans tabular-nums"
+                    className="h-7 rounded-md text-xs font-sans tabular-nums"
                   >
                     {sec}s
                   </Button>
@@ -334,7 +334,7 @@ export function VideoDirectorSidebar({
               size="sm"
               disabled={isBusy || !stageReady || phase === "review"}
               onClick={onTogglePreviewRun}
-              className="w-full h-8 rounded-none text-xs font-sans gap-1.5"
+              className="w-full h-8 rounded-md text-xs font-sans gap-1.5"
             >
               {phase === "previewing" ? (
                 <>
@@ -357,7 +357,7 @@ export function VideoDirectorSidebar({
               </span>
               <Badge
                 variant="outline"
-                className="rounded-none text-[10px] font-sans font-normal px-1.5 py-0 h-5"
+                className="rounded-md text-[10px] font-sans font-normal px-1.5 py-0 h-5"
               >
                 {zeroLagReplay ? "Zero-Lag Replay" : "Live Encode"}
               </Badge>
@@ -393,7 +393,7 @@ export function VideoDirectorSidebar({
               size="sm"
               disabled={isBusy || !stageReady}
               onClick={onResetStagePosition}
-              className="w-full h-8 rounded-none text-xs font-sans gap-1.5"
+              className="w-full h-8 rounded-md text-xs font-sans gap-1.5"
             >
               <RotateCcw className="size-3" />
               <span>Reset Stage Position</span>
@@ -470,7 +470,7 @@ export function VideoDirectorSidebar({
                     size="sm"
                     disabled={isBusy}
                     onClick={() => onUpdateConfig({ resolution: res })}
-                    className="h-7 rounded-none text-[11px] font-sans"
+                    className="h-7 rounded-md text-[11px] font-sans"
                   >
                     {res}
                   </Button>
@@ -493,7 +493,7 @@ export function VideoDirectorSidebar({
                     size="sm"
                     disabled={isBusy}
                     onClick={() => onUpdateConfig({ fps: fpsVal })}
-                    className="h-7 rounded-none text-[11px] font-sans tabular-nums"
+                    className="h-7 rounded-md text-[11px] font-sans tabular-nums"
                   >
                     {fpsVal}
                   </Button>
@@ -523,7 +523,7 @@ export function VideoDirectorSidebar({
                   size="sm"
                   disabled={isBusy}
                   onClick={() => onUpdateConfig({ format: fmt })}
-                  className="h-7 rounded-none text-[11px] font-sans uppercase"
+                  className="h-7 rounded-md text-[11px] font-sans uppercase"
                 >
                   {fmt}
                 </Button>
@@ -560,7 +560,7 @@ export function VideoDirectorSidebar({
                   size="sm"
                   disabled={isBusy}
                   onClick={() => onUpdateConfig({ captureEngine: eng.id })}
-                  className="h-7 rounded-none text-[11px] font-sans"
+                  className="h-7 rounded-md text-[11px] font-sans"
                 >
                   {eng.label}
                 </Button>
@@ -609,7 +609,7 @@ export function VideoDirectorSidebar({
                   onDownloadWebm();
                 }
               }}
-              className="w-full h-8 rounded-none text-xs font-sans font-medium gap-2"
+              className="w-full h-8 rounded-md text-xs font-sans font-medium gap-2"
             >
               {isTranscodingMp4 ? (
                 <>
@@ -642,7 +642,7 @@ export function VideoDirectorSidebar({
                     ? onDownloadWebm
                     : onDownloadMp4
                 }
-                className="h-7 rounded-none text-xs font-sans gap-1.5"
+                className="h-7 rounded-md text-xs font-sans gap-1.5"
               >
                 <Download className="size-3" />
                 <span>
@@ -655,7 +655,7 @@ export function VideoDirectorSidebar({
                 size="sm"
                 disabled={isTranscodingMp4}
                 onClick={onNewTake}
-                className="h-7 rounded-none text-xs font-sans gap-1.5"
+                className="h-7 rounded-md text-xs font-sans gap-1.5"
               >
                 <RotateCcw className="size-3" />
                 <span>New Take</span>
@@ -668,7 +668,7 @@ export function VideoDirectorSidebar({
             variant="destructive"
             size="sm"
             onClick={onStopCaptureMoves}
-            className="w-full h-8 rounded-none text-xs font-sans font-medium gap-2"
+            className="w-full h-8 rounded-md text-xs font-sans font-medium gap-2"
           >
             <Square className="size-3 fill-current" />
             <span>Finish &amp; Render</span>
@@ -682,7 +682,7 @@ export function VideoDirectorSidebar({
             variant="destructive"
             size="sm"
             onClick={onStopRecording}
-            className="w-full h-8 rounded-none text-xs font-sans font-medium gap-2"
+            className="w-full h-8 rounded-md text-xs font-sans font-medium gap-2"
           >
             <Square className="size-3 fill-current" />
             <span>
@@ -701,7 +701,7 @@ export function VideoDirectorSidebar({
             size="sm"
             disabled={!stageReady || isBusy || Boolean(compileError)}
             onClick={onBeginRecording}
-            className="w-full h-8 rounded-none text-xs font-sans font-medium gap-2"
+            className="w-full h-8 rounded-md text-xs font-sans font-medium gap-2"
           >
             {phase === "countdown" || phase === "processing" ? (
               <>

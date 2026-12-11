@@ -146,6 +146,7 @@ export function PublishExportTab({
   onCopySetupCli,
 }: PublishExportTabProps) {
   const [showManualCli, setShowManualCli] = useState(false);
+  const [showMetadataDetails, setShowMetadataDetails] = useState(false);
   const [copiedInstallRef, setCopiedInstallRef] = useState(false);
   const [showPairingCode, setShowPairingCode] = useState(false);
 
@@ -162,7 +163,7 @@ export function PublishExportTab({
   return (
     <div className="space-y-4 font-sans">
       {/* Component Identity & Metadata */}
-      <div className="rounded-none border border-border bg-background p-4 space-y-3 font-sans">
+      <div className="rounded-md border border-border bg-background p-4 space-y-3 font-sans">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div className="sm:col-span-5">
             <label
@@ -177,7 +178,7 @@ export function PublishExportTab({
               value={customTitle}
               onChange={(e) => onCustomTitleChange(e.target.value)}
               placeholder={activeName}
-              className="mt-1 h-8 text-xs rounded-none bg-card font-sans"
+              className="mt-1 h-8 text-xs rounded-md bg-card font-sans"
             />
           </div>
 
@@ -194,7 +195,7 @@ export function PublishExportTab({
               value={customSlug}
               onChange={(e) => onCustomSlugChange(e.target.value)}
               placeholder={derivedSlug}
-              className="mt-1 h-8 text-xs rounded-none font-mono bg-card"
+              className="mt-1 h-8 text-xs rounded-md font-mono bg-card"
             />
           </div>
 
@@ -216,7 +217,7 @@ export function PublishExportTab({
                 type="button"
                 aria-pressed={visibility === "published"}
                 onClick={() => onVisibilityChange("published")}
-                className="rounded-none h-full text-[11px] font-sans px-1"
+                className="rounded-md h-full text-[11px] font-sans px-1"
               >
                 Public
               </Button>
@@ -226,7 +227,7 @@ export function PublishExportTab({
                 type="button"
                 aria-pressed={visibility === "private"}
                 onClick={() => onVisibilityChange("private")}
-                className="rounded-none h-full text-[11px] font-sans px-1"
+                className="rounded-md h-full text-[11px] font-sans px-1"
               >
                 Private
               </Button>
@@ -251,7 +252,7 @@ export function PublishExportTab({
                 defaultDescription ||
                 `Interactive ${activeName} component built in Component Studio.`
               }
-              className="mt-1 h-8 text-xs rounded-none bg-card font-sans"
+              className="mt-1 h-8 text-xs rounded-md bg-card font-sans"
             />
             {showShortDescHint ? (
               <p className="mt-1 text-[10px] text-amber-500 font-sans">
@@ -276,7 +277,7 @@ export function PublishExportTab({
               value={customTags}
               onChange={(e) => onCustomTagsChange(e.target.value)}
               placeholder="button, animation, tailwind, ui"
-              className="mt-1 h-8 text-xs rounded-none font-mono bg-card"
+              className="mt-1 h-8 text-xs rounded-md font-mono bg-card"
             />
           </div>
         </div>
@@ -292,7 +293,7 @@ export function PublishExportTab({
             <div
               role="group"
               aria-labelledby="publish-mode-label"
-              className="mt-1 grid grid-cols-2 gap-px bg-border border border-border h-8 font-sans"
+              className="mt-1.5 grid grid-cols-2 gap-1 rounded-md border border-border bg-muted/60 p-0.5 h-8 font-sans"
             >
               <Button
                 variant={publishMode === "draft" ? "default" : "ghost"}
@@ -300,9 +301,9 @@ export function PublishExportTab({
                 type="button"
                 aria-pressed={publishMode === "draft"}
                 onClick={() => onPublishModeChange("draft")}
-                className="rounded-none h-full text-[11px] font-sans px-2"
+                className="rounded-sm h-full text-[11px] font-sans px-2"
               >
-                Draft &amp; Review
+                Draft
               </Button>
               <Button
                 variant={publishMode === "auto" ? "default" : "ghost"}
@@ -310,7 +311,7 @@ export function PublishExportTab({
                 type="button"
                 aria-pressed={publishMode === "auto"}
                 onClick={() => onPublishModeChange("auto")}
-                className="rounded-none h-full text-[11px] font-sans px-2"
+                className="rounded-sm h-full text-[11px] font-sans px-2"
               >
                 Publish Now
               </Button>
@@ -337,7 +338,7 @@ export function PublishExportTab({
                   type="button"
                   aria-pressed={registry === reg}
                   onClick={() => onRegistryChange(reg)}
-                  className="rounded-none h-full text-[11px] font-sans px-1"
+                  className="rounded-md h-full text-[11px] font-sans px-1"
                 >
                   {reg}
                 </Button>
@@ -360,7 +361,7 @@ export function PublishExportTab({
               value={librarySlug}
               onChange={(e) => onLibrarySlugChange(e.target.value)}
               placeholder="personal (blank) or team-slug"
-              className="mt-1 h-8 text-xs rounded-none font-mono bg-card"
+              className="mt-1 h-8 text-xs rounded-md font-mono bg-card"
             />
           </div>
 
@@ -377,7 +378,7 @@ export function PublishExportTab({
               value={componentRef}
               onChange={(e) => onComponentRefChange(e.target.value)}
               placeholder="new (blank) or component:123"
-              className="mt-1 h-8 text-xs rounded-none font-mono bg-card"
+              className="mt-1 h-8 text-xs rounded-md font-mono bg-card"
             />
           </div>
 
@@ -394,13 +395,13 @@ export function PublishExportTab({
               value={websiteUrl}
               onChange={(e) => onWebsiteUrlChange(e.target.value)}
               placeholder="https://example.com"
-              className="mt-1 h-8 text-xs rounded-none font-mono bg-card"
+              className="mt-1 h-8 text-xs rounded-md font-mono bg-card"
             />
           </div>
         </div>
 
         {/* Submit to Catalog Toggle */}
-        <div className="rounded-none border border-border bg-card px-3 py-2 flex items-center justify-between gap-3">
+        <div className="rounded-md border border-border bg-card px-3 py-2 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <label
               htmlFor="publish-submit-catalog"
@@ -430,7 +431,7 @@ export function PublishExportTab({
       </div>
 
       {/* cstudio Local CLI Direct & Hybrid Publish Panel */}
-      <div className="rounded-none border border-border bg-background p-4 space-y-3 font-sans">
+      <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3 font-sans">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Terminal className="size-4 text-primary shrink-0" />
@@ -480,7 +481,7 @@ export function PublishExportTab({
               size="sm"
               type="button"
               onClick={onRecheckDaemon}
-              className="rounded-none h-7 px-2 text-xs font-sans"
+              className="rounded-md h-7 px-2 text-xs font-sans"
               title="Re-check local cstudio daemon on 127.0.0.1:4821"
             >
               <RefreshCw className="size-3.5" />
@@ -490,7 +491,7 @@ export function PublishExportTab({
 
         {/* Pairing Code when daemon is connected or origin-blocked */}
         {daemonState === "connected" ? (
-          <div className="rounded-none border border-border bg-card p-3 flex flex-col sm:flex-row sm:items-end gap-2.5">
+          <div className="rounded-md border border-border bg-card p-3 flex flex-col sm:flex-row sm:items-end gap-2.5">
             <div className="flex-1 min-w-0">
               <label
                 htmlFor="cstudio-pairing-code"
@@ -506,7 +507,7 @@ export function PublishExportTab({
                   value={pairingCode}
                   onChange={(e) => onPairingCodeChange(e.target.value)}
                   placeholder="CS-XXXX-XXXX-XXXX-XXXX"
-                  className="h-8 pr-8 text-xs rounded-none font-mono bg-background"
+                  className="h-8 pr-8 text-xs rounded-md font-mono bg-background"
                 />
                 <Button
                   variant="ghost"
@@ -514,7 +515,7 @@ export function PublishExportTab({
                   type="button"
                   aria-label={showPairingCode ? "Hide pairing code" : "Show pairing code"}
                   onClick={() => setShowPairingCode((prev) => !prev)}
-                  className="rounded-none absolute right-0 top-0 h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                  className="rounded-md absolute right-0 top-0 h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                 >
                   {showPairingCode ? (
                     <EyeOff className="size-3.5" />
@@ -530,7 +531,7 @@ export function PublishExportTab({
               type="button"
               disabled={isPublishing || !pairingCode.trim()}
               onClick={onPublishViaCli}
-              className="rounded-none h-8 px-4 text-xs font-medium gap-1.5 font-sans shrink-0 cursor-pointer"
+              className="rounded-md h-8 px-4 text-xs font-medium gap-1.5 font-sans shrink-0 cursor-pointer"
             >
               {isPublishing ? (
                 <>
@@ -550,7 +551,7 @@ export function PublishExportTab({
             </Button>
           </div>
         ) : (
-          <div className="rounded-none border border-border bg-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-md border border-border bg-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <p className="text-xs font-medium text-foreground font-sans">
                 {daemonState === "origin-blocked"
@@ -571,7 +572,7 @@ export function PublishExportTab({
               type="button"
               disabled={isPublishing}
               onClick={onPublishViaCli}
-              className="rounded-none h-8 px-4 text-xs font-medium gap-1.5 font-sans shrink-0 cursor-pointer"
+              className="rounded-md h-8 px-4 text-xs font-medium gap-1.5 font-sans shrink-0 cursor-pointer"
             >
               {isPublishing ? (
                 <>
@@ -590,7 +591,7 @@ export function PublishExportTab({
 
         {/* Fallback 1-line command box */}
         {fallbackJob ? (
-          <div className="rounded-none border border-primary/40 bg-card p-3 space-y-2">
+          <div className="rounded-md border border-primary/40 bg-card p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[10px] uppercase tracking-wider font-medium text-primary">
                 ONE-TIME LAPTOP CLI COMMAND
@@ -600,7 +601,7 @@ export function PublishExportTab({
                 {!fallbackJob.distributed ? " • Single-instance memory" : ""}
               </span>
             </div>
-            <div className="relative rounded-none border border-border bg-background p-3 pr-24">
+            <div className="relative rounded-md border border-border bg-background p-3 pr-24">
               <pre className="whitespace-pre-wrap break-all text-xs font-mono text-foreground select-all">
                 {fallbackJob.command}
               </pre>
@@ -609,7 +610,7 @@ export function PublishExportTab({
                 size="sm"
                 type="button"
                 onClick={onCopyFallbackCmd}
-                className="rounded-none absolute top-2 right-2 h-7 gap-1.5 px-2.5 text-xs font-sans cursor-pointer"
+                className="rounded-md absolute top-2 right-2 h-7 gap-1.5 px-2.5 text-xs font-sans cursor-pointer"
               >
                 {copiedFallbackCmd ? (
                   <Check className="size-3.5 text-emerald-400" />
@@ -624,7 +625,7 @@ export function PublishExportTab({
 
         {/* Live CLI Streaming Logs */}
         {publishLogs.length > 0 ? (
-          <div className="rounded-none border border-border bg-card">
+          <div className="rounded-md border border-border bg-card">
             <div className="flex items-center justify-between px-3 py-1.5 border-b border-border bg-background">
               <span className="font-mono text-[10px] uppercase tracking-wider font-medium text-muted-foreground">
                 CLI OUTPUT STREAM
@@ -654,7 +655,7 @@ export function PublishExportTab({
 
         {/* Error banner */}
         {publishError ? (
-          <div className="rounded-none border border-destructive/40 bg-destructive/10 p-3 flex items-start gap-2 text-xs text-destructive font-sans">
+          <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 flex items-start gap-2 text-xs text-destructive font-sans">
             <AlertCircle className="size-4 shrink-0 mt-0.5" />
             <span className="break-words">{publishError}</span>
           </div>
@@ -665,8 +666,8 @@ export function PublishExportTab({
           <div
             className={
               publishResult.state === "failed"
-                ? "rounded-none border border-destructive/40 bg-destructive/10 p-3 space-y-2 font-sans"
-                : "rounded-none border border-emerald-500/40 bg-emerald-500/10 p-3 space-y-2 font-sans"
+                ? "rounded-md border border-destructive/40 bg-destructive/10 p-3 space-y-2 font-sans"
+                : "rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 space-y-2 font-sans"
             }
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -690,7 +691,7 @@ export function PublishExportTab({
                   variant="default"
                   size="sm"
                   asChild
-                  className="rounded-none h-7 gap-1.5 px-3 text-xs font-sans"
+                  className="rounded-md h-7 gap-1.5 px-3 text-xs font-sans"
                 >
                   <a
                     href={publishResult.url}
@@ -763,7 +764,7 @@ export function PublishExportTab({
                   size="sm"
                   type="button"
                   onClick={() => handleCopyInstallRef(publishResult.installRef!)}
-                  className="rounded-none h-6 px-2 text-[11px] gap-1 font-sans"
+                  className="rounded-md h-6 px-2 text-[11px] gap-1 font-sans"
                 >
                   {copiedInstallRef ? (
                     <Check className="size-3 text-emerald-500" />
@@ -781,23 +782,23 @@ export function PublishExportTab({
       </div>
 
       {/* Collapsible Raw 21st.dev CLI Generator (Legacy / Manual Files) */}
-      <div className="rounded-none border border-border bg-background font-sans">
+      <div className="rounded-lg border border-border bg-muted/20 overflow-hidden font-sans">
         <Button
           variant="ghost"
           size="sm"
           type="button"
           onClick={() => setShowManualCli((prev) => !prev)}
-          className="w-full justify-between rounded-none h-9 px-4 text-xs font-medium font-sans"
+          className="w-full justify-between rounded-md h-9 px-4 text-xs font-medium font-sans"
         >
           <span className="flex items-center gap-2">
             {showManualCli ? (
-              <ChevronDown className="size-3.5" />
+              <ChevronDown className="size-3.5" strokeWidth={1.5} />
             ) : (
-              <ChevronRight className="size-3.5" />
+              <ChevronRight className="size-3.5" strokeWidth={1.5} />
             )}
             <span>Manual 21st.dev CLI Command &amp; Setup</span>
           </span>
-          <Badge variant="outline" className="text-[10px] font-sans">
+          <Badge variant="outline" className="rounded-sm text-[11px] font-sans">
             Manual Export
           </Badge>
         </Button>
@@ -813,7 +814,7 @@ export function PublishExportTab({
                 <div
                   role="group"
                   aria-label="CLI file path style"
-                  className="inline-flex rounded-none border border-border bg-card p-0.5 text-xs font-sans"
+                  className="inline-flex rounded-md border border-border bg-card p-0.5 text-xs font-sans"
                 >
                   <Button
                     variant={pathStyle === "folder" ? "default" : "ghost"}
@@ -821,7 +822,7 @@ export function PublishExportTab({
                     type="button"
                     aria-pressed={pathStyle === "folder"}
                     onClick={() => onPathStyleChange("folder")}
-                    className="rounded-none h-6 px-2 text-[10px] font-sans"
+                    className="rounded-md h-6 px-2 text-[10px] font-sans"
                   >
                     Folder Root
                   </Button>
@@ -831,7 +832,7 @@ export function PublishExportTab({
                     type="button"
                     aria-pressed={pathStyle === "project"}
                     onClick={() => onPathStyleChange("project")}
-                    className="rounded-none h-6 px-2 text-[10px] font-sans"
+                    className="rounded-md h-6 px-2 text-[10px] font-sans"
                   >
                     Next.js Path
                   </Button>
@@ -840,7 +841,7 @@ export function PublishExportTab({
                 <div
                   role="group"
                   aria-label="CLI shell format"
-                  className="inline-flex rounded-none border border-border bg-card p-0.5 text-xs font-sans"
+                  className="inline-flex rounded-md border border-border bg-card p-0.5 text-xs font-sans"
                 >
                   <Button
                     variant={cliFormat === "oneline" ? "default" : "ghost"}
@@ -848,7 +849,7 @@ export function PublishExportTab({
                     type="button"
                     aria-pressed={cliFormat === "oneline"}
                     onClick={() => onCliFormatChange("oneline")}
-                    className="rounded-none h-6 px-2 text-[10px] font-sans"
+                    className="rounded-md h-6 px-2 text-[10px] font-sans"
                   >
                     One-Liner
                   </Button>
@@ -858,7 +859,7 @@ export function PublishExportTab({
                     type="button"
                     aria-pressed={cliFormat === "powershell"}
                     onClick={() => onCliFormatChange("powershell")}
-                    className="rounded-none h-6 px-2 text-[10px] font-sans"
+                    className="rounded-md h-6 px-2 text-[10px] font-sans"
                   >
                     PowerShell
                   </Button>
@@ -868,7 +869,7 @@ export function PublishExportTab({
                     type="button"
                     aria-pressed={cliFormat === "bash"}
                     onClick={() => onCliFormatChange("bash")}
-                    className="rounded-none h-6 px-2 text-[10px] font-sans"
+                    className="rounded-md h-6 px-2 text-[10px] font-sans"
                   >
                     Bash
                   </Button>
@@ -876,7 +877,7 @@ export function PublishExportTab({
               </div>
             </div>
 
-            <div className="relative rounded-none border border-border bg-card p-3.5 pr-24 font-mono text-xs text-foreground">
+            <div className="relative rounded-md border border-border bg-card p-3.5 pr-24 font-mono text-xs text-foreground">
               <pre className="whitespace-pre-wrap break-all leading-relaxed select-all font-mono">
                 {publishCommand}
               </pre>
@@ -885,7 +886,7 @@ export function PublishExportTab({
                 size="sm"
                 type="button"
                 onClick={onCopyPublishCli}
-                className="rounded-none absolute top-2.5 right-2.5 h-7 gap-1.5 px-3 text-xs font-sans cursor-pointer"
+                className="rounded-md absolute top-2.5 right-2.5 h-7 gap-1.5 px-3 text-xs font-sans cursor-pointer"
               >
                 {copiedPublishCli ? (
                   <Check className="size-3.5 text-emerald-400" />
@@ -896,13 +897,13 @@ export function PublishExportTab({
               </Button>
             </div>
 
-            <div className="rounded-none border border-border bg-card px-3 py-2 flex items-center justify-between gap-3 text-xs font-sans">
+            <div className="rounded-md border border-border bg-card px-3 py-2 flex items-center justify-between gap-3 text-xs font-sans">
               <div className="flex items-center gap-2 min-w-0">
                 <ShieldCheck className="size-3.5 text-primary shrink-0" />
                 <span className="text-[11px] text-muted-foreground font-sans shrink-0">
                   First time?
                 </span>
-                <code className="rounded-none bg-background px-2 py-0.5 font-mono text-[11px] border border-border text-foreground truncate">
+                <code className="rounded-md bg-background px-2 py-0.5 font-mono text-[11px] border border-border text-foreground truncate">
                   npm i -g @21st-dev/cli &amp;&amp; 21st login
                 </code>
               </div>
@@ -911,7 +912,7 @@ export function PublishExportTab({
                 size="sm"
                 type="button"
                 onClick={onCopySetupCli}
-                className="rounded-none h-6 text-[11px] gap-1 px-2 font-sans shrink-0"
+                className="rounded-md h-6 text-[11px] gap-1 px-2 font-sans shrink-0"
               >
                 {copiedSetupCli ? (
                   <Check className="size-3 text-emerald-500" />

@@ -1662,9 +1662,9 @@ export function QuickPreviewModal({
                       variant="ghost"
                       onClick={() => handleNavigateComponent(prevComponent.id, -1)}
                       aria-label={`Preview previous component: ${prevComponent.name}`}
-                      className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pl-0 rounded-none rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 hover:translate-x-1 transition-[transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] items-stretch justify-stretch"
+                      className="hidden lg:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pl-0 rounded-r-xl border border-l-0 border-border bg-card hover:bg-card overflow-hidden opacity-75 hover:opacity-100 transition-opacity duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] items-stretch justify-stretch"
                     >
-                    <div className="w-full h-full rounded-r-lg border border-l-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
+                    <div className="w-full h-full rounded-r-md border border-l-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
                       {prevPreviewSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -2357,9 +2357,9 @@ export function QuickPreviewModal({
                       variant="ghost"
                       onClick={() => handleNavigateComponent(nextComponent.id, 1)}
                       aria-label={`Preview next component: ${nextComponent.name}`}
-                      className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pr-0 rounded-none rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 hover:-translate-x-1 transition-[transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] items-stretch justify-stretch"
+                      className="hidden lg:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 h-[clamp(420px,calc(100dvh-12.5rem),800px)] w-[48px] xl:w-[64px] 2xl:w-[80px] p-1.5 pr-0 rounded-l-xl border border-r-0 border-border bg-card hover:bg-card overflow-hidden opacity-80 hover:opacity-100 transition-opacity duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] items-stretch justify-stretch"
                     >
-                    <div className="w-full h-full rounded-l-lg border border-r-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
+                    <div className="w-full h-full rounded-l-md border border-r-0 border-border/60 bg-background overflow-hidden flex items-center justify-center">
                       {nextPreviewSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
