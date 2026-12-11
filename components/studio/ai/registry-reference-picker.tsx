@@ -261,7 +261,7 @@ export function RegistryReferencePicker({
                     variant="outline"
                     onClick={() => onTogglePin(ref.slug)}
                     className={cn(
-                      "h-auto flex flex-col items-stretch justify-start p-0 rounded-none overflow-hidden text-left whitespace-normal font-sans transition-colors shadow-none",
+                      "h-auto flex flex-col items-stretch justify-start p-0 rounded-lg overflow-hidden text-left whitespace-normal font-sans transition-colors shadow-none",
                       isPinned
                         ? "border-primary bg-primary/[0.04]"
                         : "border-border/80 bg-card/40 hover:bg-card hover:border-border"
@@ -275,7 +275,7 @@ export function RegistryReferencePicker({
                           src={ref.previewUrl}
                           alt={ref.name}
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                         />
                       ) : (
                         <div className="flex flex-col items-center gap-1 text-muted-foreground/70">

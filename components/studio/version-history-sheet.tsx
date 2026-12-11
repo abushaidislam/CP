@@ -691,7 +691,7 @@ export function VersionHistorySheet() {
                               size="sm"
                               variant="ghost"
                               onClick={() => openCheckpointCompare(cp)}
-                              className="h-7 text-xs font-sans gap-1 active:scale-[0.98] transition-all duration-100"
+                              className="h-7 text-xs font-sans gap-1"
                             >
                               <Eye className="size-3" /> Compare
                             </Button>
@@ -705,7 +705,7 @@ export function VersionHistorySheet() {
                                   isConfirmingRestore ? null : cp.id
                                 );
                               }}
-                              className="h-7 text-xs font-sans gap-1 text-amber-600 dark:text-amber-500 hover:text-amber-500 dark:hover:text-amber-400 active:scale-[0.98] transition-all duration-100"
+                              className="h-7 text-xs font-sans gap-1 text-amber-600 dark:text-amber-500 hover:text-amber-500 dark:hover:text-amber-400"
                             >
                               <RotateCcw className="size-3" /> Restore
                             </Button>
@@ -722,7 +722,7 @@ export function VersionHistorySheet() {
                                   setForkName(`Fork of ${cp.name}`);
                                 }
                               }}
-                              className="h-7 text-xs font-sans gap-1 active:scale-[0.98] transition-all duration-100"
+                              className="h-7 text-xs font-sans gap-1"
                             >
                               <GitFork className="size-3" /> Fork
                             </Button>
@@ -736,7 +736,7 @@ export function VersionHistorySheet() {
                                   isConfirmingDelete ? null : cp.id
                                 );
                               }}
-                              className="h-7 text-xs font-sans gap-1 text-destructive hover:text-destructive ml-auto active:scale-[0.98] transition-all duration-100"
+                              className="h-7 text-xs font-sans gap-1 text-destructive hover:text-destructive ml-auto"
                               aria-label={`Delete checkpoint ${cp.name}`}
                             >
                               <Trash2 className="size-3" />
@@ -744,13 +744,13 @@ export function VersionHistorySheet() {
                           </div>
 
                           {/* Inline confirmation for Restore */}
-                          <AnimatePresence>
+                          <AnimatePresence initial={false}>
                             {isConfirmingRestore && (
                               <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                                initial={{ opacity: 0, y: -8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -8 }}
+                                transition={{ duration: 0.15, ease: "easeOut" }}
                                 className="overflow-hidden mt-2.5 rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 flex flex-col gap-2"
                               >
                                 <p className="text-xs text-amber-600 dark:text-amber-400 font-sans">
@@ -765,7 +765,7 @@ export function VersionHistorySheet() {
                                       setSelectedCheckpointId(null);
                                       setConfirmRestoreId(null);
                                     }}
-                                    className="font-sans text-xs h-7 active:scale-[0.98] transition-transform duration-100"
+                                    className="font-sans text-xs h-7"
                                   >
                                     Yes, Restore
                                   </Button>
@@ -773,7 +773,7 @@ export function VersionHistorySheet() {
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => setConfirmRestoreId(null)}
-                                    className="font-sans text-xs h-7 active:scale-[0.98] transition-transform duration-100"
+                                    className="font-sans text-xs h-7"
                                   >
                                     Cancel
                                   </Button>
@@ -783,13 +783,13 @@ export function VersionHistorySheet() {
                           </AnimatePresence>
 
                           {/* Inline confirmation for Delete */}
-                          <AnimatePresence>
+                          <AnimatePresence initial={false}>
                             {isConfirmingDelete && (
                               <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                                initial={{ opacity: 0, y: -8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -8 }}
+                                transition={{ duration: 0.15, ease: "easeOut" }}
                                 className="overflow-hidden mt-2.5 rounded-md border border-destructive/30 bg-destructive/10 p-2.5 flex flex-col gap-2"
                               >
                                 <p className="text-xs text-destructive font-sans">
@@ -803,7 +803,7 @@ export function VersionHistorySheet() {
                                       deleteCheckpoint(cp.id);
                                       setConfirmDeleteId(null);
                                     }}
-                                    className="font-sans text-xs h-7 active:scale-[0.98] transition-transform duration-100"
+                                    className="font-sans text-xs h-7"
                                   >
                                     Yes, Delete
                                   </Button>
@@ -811,7 +811,7 @@ export function VersionHistorySheet() {
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="font-sans text-xs h-7 active:scale-[0.98] transition-transform duration-100"
+                                    className="font-sans text-xs h-7"
                                   >
                                     Cancel
                                   </Button>
@@ -821,13 +821,13 @@ export function VersionHistorySheet() {
                           </AnimatePresence>
 
                           {/* Inline prompt for Fork */}
-                          <AnimatePresence>
+                          <AnimatePresence initial={false}>
                             {isForking && (
                               <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                                initial={{ opacity: 0, y: -8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -8 }}
+                                transition={{ duration: 0.15, ease: "easeOut" }}
                                 className="overflow-hidden mt-2.5 rounded-md border border-border/80 bg-muted/40 p-2.5 flex flex-col gap-2"
                               >
                                 <label
@@ -840,7 +840,7 @@ export function VersionHistorySheet() {
                                   id={`fork-input-${cp.id}`}
                                   value={forkName}
                                   onChange={(e) => setForkName(e.target.value)}
-                                  className="h-8 text-xs font-sans transition-all duration-150"
+                                  className="h-8 text-xs font-sans transition-[color,border-color,box-shadow] duration-150"
                                   placeholder="Variant name..."
                                   autoFocus
                                   onKeyDown={(e) => {
@@ -864,7 +864,7 @@ export function VersionHistorySheet() {
                                       }
                                     }}
                                     disabled={!forkName.trim()}
-                                    className="font-sans text-xs h-7 active:scale-[0.98] transition-transform duration-100"
+                                    className="font-sans text-xs h-7"
                                   >
                                     Create Fork
                                   </Button>
@@ -872,7 +872,7 @@ export function VersionHistorySheet() {
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => setForkingId(null)}
-                                    className="font-sans text-xs h-7 active:scale-[0.98] transition-transform duration-100"
+                                    className="font-sans text-xs h-7"
                                   >
                                     Cancel
                                   </Button>

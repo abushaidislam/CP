@@ -51,7 +51,7 @@ export interface ComponentCardProps {
 
 function renderCategoryIcon(category?: string, customClassName?: string) {
   const className = customClassName || "size-4 text-muted-foreground/80 shrink-0";
-  const strokeWidth = 1.65;
+  const strokeWidth = 1.5;
   switch ((category || "").toLowerCase().trim()) {
     case "hero":
     case "heroes":
@@ -205,7 +205,7 @@ function ComponentCardInner({
         }
       }}
       aria-label={`Preview ${component.name}`}
-      className="relative flex flex-col overflow-hidden rounded-xl border border-border/80 bg-muted/60 dark:bg-card p-2 text-card-foreground transition-colors duration-200 hover:border-foreground/20 font-sans h-full group gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-none"
+      className="relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-muted/60 dark:bg-card p-2 text-card-foreground transition-[border-color,box-shadow] duration-200 hover:border-foreground/20 hover:shadow-[0_1px_2px_-1px_oklch(0_0_0/0.06),0_2px_4px_0_oklch(0_0_0/0.04)] dark:hover:shadow-[0_0_0_1px_oklch(1_0_0/0.12)] font-sans h-full group gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-none"
     >
       {/* Top Header: Recessed Version Pill + Component Name */}
       <div className="flex items-center gap-2.5 px-1.5 pt-1 pb-0.5 min-w-0">
@@ -215,7 +215,7 @@ function ComponentCardInner({
         >
           {resolvedVersion}
         </Badge>
-        <h3 className="min-w-0 flex-1 truncate font-sans text-sm font-semibold text-foreground leading-tight tracking-tight">
+        <h3 className="min-w-0 flex-1 truncate font-sans text-sm font-semibold text-foreground leading-tight tracking-tight text-balance">
           {component.name}
         </h3>
       </div>
@@ -254,7 +254,7 @@ function ComponentCardInner({
                     markPreviewFailed(effectivePreviewImage);
                   }
                 }}
-                className="relative z-10 w-full h-full object-contain pointer-events-none select-none transition-transform duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] group-hover:scale-[1.02]"
+                className="relative z-10 w-full h-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 pointer-events-none select-none transition-transform duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] group-hover:scale-[1.02]"
               />
             </div>
           </div>

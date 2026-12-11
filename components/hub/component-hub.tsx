@@ -642,7 +642,7 @@ export function ComponentHub({
         <header className="studio-glass-header sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-border px-3 sm:px-6 select-none overflow-hidden">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <SidebarTrigger className="-ml-1 shrink-0" />
-            <h1 className="truncate font-sans text-sm sm:text-base font-semibold tracking-tight text-foreground m-0">
+            <h1 className="truncate font-sans text-sm sm:text-base font-semibold tracking-tight text-foreground text-balance m-0">
               {headerTitle}
             </h1>
             <Badge
@@ -798,7 +798,7 @@ export function ComponentHub({
                     aria-label={`Remove tag filter ${selectedTag}`}
                     className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
                   >
-                    <SelectedTagIcon className="size-3 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    <SelectedTagIcon className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>{selectedTag}</span>
                     <X className="size-3" aria-hidden="true" />
                   </Button>
@@ -831,10 +831,10 @@ export function ComponentHub({
             ) : (
               <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-border p-12 text-center my-6 bg-card/60">
                 <FolderSearch className="size-10 text-muted-foreground/60 mb-3" />
-                <h2 className="font-sans font-medium text-base text-foreground">
+                <h2 className="font-sans font-medium text-base text-foreground text-balance">
                   No components found
                 </h2>
-                <p className="font-sans text-xs text-muted-foreground max-w-sm mt-1 mb-4">
+                <p className="font-sans text-xs text-muted-foreground max-w-sm mt-1 mb-4 text-pretty">
                   No components match your search query, type, or tag filter. Try resetting your filters or create a new component.
                 </p>
                 <div className="flex items-center gap-2">

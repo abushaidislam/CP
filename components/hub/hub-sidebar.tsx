@@ -150,14 +150,14 @@ export function HubSidebar({
                   }}
                   className="font-sans"
                 >
-                  <Layers className="size-4" strokeWidth={1.65} aria-hidden="true" />
+                  <Layers className="size-4" strokeWidth={1.5} aria-hidden="true" />
                   <span>Component Library</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Design System" className="font-sans">
                   <Link href="/design-system">
-                    <Palette className="size-4" strokeWidth={1.65} aria-hidden="true" />
+                    <Palette className="size-4" strokeWidth={1.5} aria-hidden="true" />
                     <span>Design System</span>
                   </Link>
                 </SidebarMenuButton>
@@ -185,7 +185,7 @@ export function HubSidebar({
                       aria-pressed={isActive}
                       className="font-sans"
                     >
-                      <Icon className="size-4 shrink-0" strokeWidth={1.65} aria-hidden="true" />
+                      <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                       <span className="truncate font-sans">{view}</span>
                       <Badge
                         variant={isActive ? "default" : "secondary"}
@@ -263,7 +263,7 @@ export function HubSidebar({
                       aria-pressed={isActive}
                       className="font-sans"
                     >
-                      <TagIcon className="size-3.5 shrink-0" strokeWidth={1.65} aria-hidden="true" />
+                      <TagIcon className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                       <span className="truncate font-sans">{item.tag}</span>
                       <Badge
                         variant={isActive ? "default" : "secondary"}
@@ -315,7 +315,7 @@ export function HubSidebar({
                   aria-label="Sync components to project repository & GitHub"
                   className="size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
                 >
-                  <FolderGit2 className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                  <FolderGit2 className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top" className="font-sans text-xs">
@@ -332,7 +332,7 @@ export function HubSidebar({
                   aria-label="Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)"
                   className="size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
                 >
-                  <Cpu className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                  <Cpu className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top" className="font-sans text-xs">
@@ -354,9 +354,9 @@ export function HubSidebar({
                   }
                 >
                   {isOwnerAuthenticated ? (
-                    <ShieldCheck className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                    <ShieldCheck className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                   ) : (
-                    <Lock className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                    <Lock className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                   )}
                   <span
                     aria-hidden="true"
@@ -383,7 +383,7 @@ export function HubSidebar({
                   aria-label="Keyboard shortcuts"
                   className="size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
                 >
-                  <Keyboard className="size-3.5" strokeWidth={1.65} aria-hidden="true" />
+                  <Keyboard className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top" className="font-sans text-xs">

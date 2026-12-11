@@ -1073,7 +1073,7 @@ export function QuickPreviewModal({
         >
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 left-0 bg-foreground/[0.08] border-r border-border/60 pointer-events-none transition-all duration-75"
+            className="absolute inset-y-0 left-0 bg-foreground/[0.08] border-r border-border/60 pointer-events-none transition-[width] duration-75"
             style={{ width: `${ratio}%` }}
           />
           <input
@@ -1671,7 +1671,7 @@ export function QuickPreviewModal({
                           src={prevPreviewSrc}
                           alt={prevComponent.name}
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover object-right pointer-events-none select-none"
+                          className="w-full h-full object-cover object-right outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 pointer-events-none select-none"
                         />
                       ) : (
                         <span className="text-[11px] font-medium text-muted-foreground truncate px-1">
@@ -2366,7 +2366,7 @@ export function QuickPreviewModal({
                           src={nextPreviewSrc}
                           alt={nextComponent.name}
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover object-left pointer-events-none select-none"
+                          className="w-full h-full object-cover object-left outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 pointer-events-none select-none"
                         />
                       ) : (
                         <span className="text-[11px] font-medium text-muted-foreground truncate px-1">

@@ -345,7 +345,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
         </div>
 
         {/* Full-Width Bottom Terminal Shelf */}
-        <AnimatePresence>
+        <AnimatePresence initial={false}>
           {isTerminalOpen && (
             <motion.div
               key="studio-terminal-shelf"

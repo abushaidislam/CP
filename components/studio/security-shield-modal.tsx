@@ -467,7 +467,7 @@ export function SecurityShieldModal({
               <div
                 style={{ width: `${quotaPercent}%` }}
                 className={cn(
-                  "h-full transition-all duration-200",
+                  "h-full transition-[width,background-color] duration-200 ease-out",
                   quotaPercent >= 90
                     ? "bg-destructive"
                     : quotaPercent >= 70

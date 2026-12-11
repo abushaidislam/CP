@@ -689,7 +689,7 @@ export function ChangeApprovalCard({
   return (
     <div
       className={cn(
-        "mt-3 rounded-lg border bg-card/80 overflow-hidden transition-all font-sans select-none",
+        "mt-3 rounded-lg border bg-card/80 overflow-hidden transition-[border-color,background-color,opacity] font-sans select-none",
         approvalStatus === "pending" && "border-border",
         approvalStatus === "approved" && "border-emerald-500/35 bg-emerald-500/[0.02]",
         approvalStatus === "rejected" && "border-border/50 opacity-75",
@@ -1083,7 +1083,7 @@ export function Suggestion({
       variant={variant}
       size="sm"
       className={cn(
-        "h-6.5 shrink-0 gap-1.5 rounded-md px-2.5 text-[11px] font-medium border-border/60 hover:border-border hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-all duration-150 select-none",
+        "h-6.5 shrink-0 gap-1.5 rounded-md px-2.5 text-[11px] font-medium border-border/60 hover:border-border hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-[color,background-color,border-color] duration-150 select-none",
         className
       )}
       {...props}
@@ -1128,7 +1128,7 @@ export function Plan({
   return (
     <div
       className={cn(
-        "rounded-lg border border-border/70 bg-card/50 p-2.5 font-sans transition-all",
+        "rounded-lg border border-border/70 bg-card/50 p-2.5 font-sans transition-[border-color,background-color]",
         isDone ? "border-emerald-500/30 bg-emerald-500/5" : "",
         className
       )}
@@ -1802,7 +1802,7 @@ export function PromptInput({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "@container relative flex flex-col rounded-lg border border-border bg-background/95 shadow-2xs transition-all duration-150 focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/20 focus-within:bg-background",
+        "@container relative flex flex-col rounded-lg border border-border bg-background/95 shadow-2xs transition-[border-color,background-color,box-shadow] duration-150 focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/20 focus-within:bg-background",
         isDragOver && "border-primary ring-2 ring-primary/20 bg-primary/5",
         className
       )}
@@ -2117,7 +2117,7 @@ export function PromptInput({
               onClick={onSubmit}
               disabled={!canSubmit}
               className={cn(
-                "h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium transition-all duration-150 shadow-none",
+                "h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium transition-[color,background-color,opacity] duration-150 shadow-none",
                 canSubmit
                   ? "bg-primary text-primary-foreground hover:bg-primary/90"
                   : "opacity-45"

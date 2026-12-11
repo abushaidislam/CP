@@ -244,9 +244,9 @@ export function AiWelcomeScreen({
                   "chat"
                 )
               }
-              className="h-auto w-full flex items-start justify-start gap-3 p-3 rounded-none border-rose-500/40 bg-rose-500/5 hover:bg-rose-500/10 hover:border-rose-500/60 text-left transition-all group whitespace-normal font-sans shadow-none"
+              className="h-auto w-full flex items-start justify-start gap-3 p-3 rounded-lg border-rose-500/40 bg-rose-500/5 hover:bg-rose-500/10 hover:border-rose-500/60 text-left transition-[color,background-color,border-color] group whitespace-normal font-sans shadow-none"
             >
-              <div className="size-7 rounded-none bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-500 shrink-0 mt-0.5">
+              <div className="size-7 rounded-md bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-500 shrink-0 mt-0.5">
                 <AlertTriangle className="size-3.5 animate-pulse" />
               </div>
               <div className="min-w-0 flex-1">
@@ -256,7 +256,7 @@ export function AiWelcomeScreen({
                   </span>
                   <Badge
                     variant="secondary"
-                    className="rounded-none text-[9px] py-0 px-1 font-sans font-medium uppercase bg-rose-500/20 text-rose-500 border border-rose-500/30"
+                    className="rounded-sm text-[9px] py-0 px-1 font-sans font-medium uppercase bg-rose-500/20 text-rose-500 border border-rose-500/30"
                   >
                     CRITICAL
                   </Badge>
@@ -265,7 +265,7 @@ export function AiWelcomeScreen({
                   {compilerError}
                 </div>
               </div>
-              <ArrowRight className="size-3.5 text-rose-500 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+              <ArrowRight className="size-3.5 text-rose-500 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0 mt-1" />
             </Button>
           )}
 
@@ -279,9 +279,9 @@ export function AiWelcomeScreen({
                   "autofix"
                 )
               }
-              className="h-auto w-full flex items-start justify-start gap-3 p-3 rounded-none border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10 hover:border-amber-500/60 text-left transition-all group whitespace-normal font-sans shadow-none"
+              className="h-auto w-full flex items-start justify-start gap-3 p-3 rounded-lg border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10 hover:border-amber-500/60 text-left transition-[color,background-color,border-color] group whitespace-normal font-sans shadow-none"
             >
-              <div className="size-7 rounded-none bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
+              <div className="size-7 rounded-md bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
                 <ShieldCheck className="size-3.5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -292,7 +292,7 @@ export function AiWelcomeScreen({
                   </span>
                   <Badge
                     variant="secondary"
-                    className="rounded-none text-[9px] py-0 px-1 font-sans font-medium uppercase bg-amber-500/20 text-amber-500 border border-amber-500/30 tabular-nums"
+                    className="rounded-sm text-[9px] py-0 px-1 font-sans font-medium uppercase bg-amber-500/20 text-amber-500 border border-amber-500/30 tabular-nums"
                   >
                     {failingChecks.length}{" "}
                     {failingChecks.length === 1 ? "ISSUE" : "ISSUES"}
@@ -302,7 +302,7 @@ export function AiWelcomeScreen({
                   {failingChecks.map((c) => c.title).join(" · ")}
                 </div>
               </div>
-              <ArrowRight className="size-3.5 text-amber-500 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+              <ArrowRight className="size-3.5 text-amber-500 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-[transform,opacity] shrink-0 mt-1" />
             </Button>
           )}
         </div>
@@ -319,9 +319,9 @@ export function AiWelcomeScreen({
               "chat"
             )
           }
-          className="h-auto w-full @[520px]:col-span-2 flex items-start justify-start gap-2.5 p-3 rounded-none border-border bg-card/60 hover:bg-card hover:border-foreground/40 transition-all duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-auto w-full @[520px]:col-span-2 flex items-start justify-start gap-2.5 p-3 rounded-lg border-border bg-card/60 hover:bg-card hover:border-foreground/40 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
         >
-          <div className="size-7 rounded-none bg-foreground/10 border border-border flex items-center justify-center text-foreground shrink-0 mt-0.5">
+          <div className="size-7 rounded-md bg-foreground/10 border border-border flex items-center justify-center text-foreground shrink-0 mt-0.5">
             <Palette className="size-3.5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -337,7 +337,7 @@ export function AiWelcomeScreen({
               Selectively inspects preview images &amp; tokens from registered components to craft a cohesive, production-grade upgrade.
             </div>
           </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" />
         </Button>
 
         {/* Smart Card 1: Spring Motion & Micro-interactions */}
@@ -349,9 +349,9 @@ export function AiWelcomeScreen({
               "chat"
             )
           }
-          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-none border-border/80 bg-card/50 hover:bg-card hover:border-violet-500/40 transition-all duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-lg border-border/80 bg-card/50 hover:bg-card hover:border-violet-500/40 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
         >
-          <div className="size-7 rounded-none bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-500 shrink-0 mt-0.5">
+          <div className="size-7 rounded-md bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-500 shrink-0 mt-0.5">
             <Zap className="size-3.5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -361,7 +361,7 @@ export function AiWelcomeScreen({
               </span>
               <Badge
                 variant="secondary"
-                className="rounded-none text-[9px] py-0 px-1 font-sans font-medium uppercase text-muted-foreground shrink-0"
+                className="rounded-sm text-[9px] py-0 px-1 font-sans font-medium uppercase text-muted-foreground shrink-0"
               >
                 MOTION
               </Badge>
@@ -370,7 +370,7 @@ export function AiWelcomeScreen({
               Integrate natural Framer Motion gestures & hover springs.
             </div>
           </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" />
         </Button>
 
         {/* Smart Card 2: Dark & Light Mode Polish */}
@@ -382,9 +382,9 @@ export function AiWelcomeScreen({
               "chat"
             )
           }
-          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-none border-border/80 bg-card/50 hover:bg-card hover:border-amber-500/40 transition-all duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-lg border-border/80 bg-card/50 hover:bg-card hover:border-amber-500/40 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
         >
-          <div className="size-7 rounded-none bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
+          <div className="size-7 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
             <SunMoon className="size-3.5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -394,7 +394,7 @@ export function AiWelcomeScreen({
               </span>
               <Badge
                 variant="secondary"
-                className="rounded-none text-[9px] py-0 px-1 font-sans font-medium uppercase text-muted-foreground shrink-0"
+                className="rounded-sm text-[9px] py-0 px-1 font-sans font-medium uppercase text-muted-foreground shrink-0"
               >
                 THEMING
               </Badge>
@@ -403,7 +403,7 @@ export function AiWelcomeScreen({
               Verify high-contrast Tailwind dark: tokens & balance.
             </div>
           </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" />
         </Button>
 
         {/* Smart Card 3: A11y & ARIA Standards */}
@@ -415,9 +415,9 @@ export function AiWelcomeScreen({
               "chat"
             )
           }
-          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-none border-border/80 bg-card/50 hover:bg-card hover:border-cyan-500/40 transition-all duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-lg border-border/80 bg-card/50 hover:bg-card hover:border-cyan-500/40 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
         >
-          <div className="size-7 rounded-none bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-500 shrink-0 mt-0.5">
+          <div className="size-7 rounded-md bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-500 shrink-0 mt-0.5">
             <CheckCircle2 className="size-3.5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -427,7 +427,7 @@ export function AiWelcomeScreen({
               </span>
               <Badge
                 variant="secondary"
-                className="rounded-none text-[9px] py-0 px-1 font-sans font-medium uppercase text-muted-foreground shrink-0"
+                className="rounded-sm text-[9px] py-0 px-1 font-sans font-medium uppercase text-muted-foreground shrink-0"
               >
                 A11Y
               </Badge>
@@ -436,7 +436,7 @@ export function AiWelcomeScreen({
               Ensure keyboard focus rings, roles, and screen-reader tags.
             </div>
           </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-cyan-500 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-cyan-500 group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" />
         </Button>
 
         {/* Smart Card 4: Architecture & Clean Code */}
@@ -448,9 +448,9 @@ export function AiWelcomeScreen({
               "chat"
             )
           }
-          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-none border-border/80 bg-card/50 hover:bg-card hover:border-emerald-500/40 transition-all duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-lg border-border/80 bg-card/50 hover:bg-card hover:border-emerald-500/40 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
         >
-          <div className="size-7 rounded-none bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0 mt-0.5">
+          <div className="size-7 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0 mt-0.5">
             <Layers className="size-3.5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -460,7 +460,7 @@ export function AiWelcomeScreen({
               </span>
               <Badge
                 variant="secondary"
-                className="rounded-none text-[9px] py-0 px-1 font-sans font-medium uppercase text-muted-foreground shrink-0"
+                className="rounded-sm text-[9px] py-0 px-1 font-sans font-medium uppercase text-muted-foreground shrink-0"
               >
                 CLEAN CODE
               </Badge>
@@ -469,7 +469,7 @@ export function AiWelcomeScreen({
               Streamlined props interface, memoized handlers & exports.
             </div>
           </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+          <ArrowRight className="size-3.5 text-muted-foreground/40 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" />
         </Button>
       </div>
     </div>

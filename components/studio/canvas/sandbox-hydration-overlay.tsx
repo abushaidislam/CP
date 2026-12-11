@@ -66,7 +66,7 @@ export function SandboxHydrationOverlay({
             onClick={onRetryHydration}
             className="h-7 rounded-md font-sans text-xs gap-1.5"
           >
-            <RefreshCw className="size-3" strokeWidth={1.75} />
+            <RefreshCw className="size-3" strokeWidth={1.5} />
             <span>Retry Hydration</span>
           </Button>
         )}

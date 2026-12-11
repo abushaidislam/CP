@@ -272,7 +272,7 @@ export function EditComponentDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(val) => !val && handleClose()}>
-      <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-lg border border-border bg-card shadow-lg">
+      <DialogContent className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-xl border border-border bg-card shadow-lg">
         {/* Header Bar */}
         <DialogHeader className="studio-toolbar-surface border-b border-border px-5 py-4 pr-12 shrink-0">
           <div className="flex items-center gap-2">

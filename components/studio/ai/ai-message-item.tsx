@@ -142,14 +142,14 @@ export function AiMessageItem({
                         name: img.name,
                       })
                     }
-                    className="group relative cursor-pointer overflow-hidden rounded-lg border border-border/70 bg-muted/60 transition-all hover:ring-2 hover:ring-foreground/40"
+                    className="group relative cursor-pointer overflow-hidden rounded-lg border border-border/70 bg-muted/60 transition-shadow hover:ring-2 hover:ring-foreground/40"
                     title={`${img.name} (Click to zoom)`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={img.dataUrl}
                       alt={img.name}
-                      className="size-16 object-cover rounded transition-transform group-hover:scale-105"
+                      className="size-16 object-cover rounded outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 transition-transform group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <Eye className="size-3.5 text-white drop-shadow" />

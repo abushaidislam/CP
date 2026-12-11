@@ -156,7 +156,7 @@ export function DependencyModal() {
 
   return (
     <Dialog open={isDependencyModalOpen} onOpenChange={setDependencyModalOpen}>
-      <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col border border-border bg-card p-0 gap-0 rounded-md font-sans">
+      <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col border border-border bg-card p-0 gap-0 rounded-xl font-sans">
         {/* Architectural Header Bar */}
         <DialogHeader className="studio-toolbar-surface border-b border-border px-6 py-4 pr-12 shrink-0">
           <div className="flex items-center gap-2">

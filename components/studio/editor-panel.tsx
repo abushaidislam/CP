@@ -380,13 +380,13 @@ export function EditorPanel() {
       </div>
 
       {/* Compiler / Format Error Notification Banner with smooth exit */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {(compilerError || formatError) && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+            initial={{ y: -8, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -8, opacity: 0 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
             className="overflow-hidden"
           >
             <div
@@ -428,7 +428,7 @@ export function EditorPanel() {
               viewBox="-11.5 -10.23174 23 20.46348"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.2"
+              strokeWidth="1.5"
               aria-hidden="true"
             >
               <circle cx="0" cy="0" r="2.05" fill="currentColor" stroke="none" />

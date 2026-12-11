@@ -1076,7 +1076,7 @@ export function ThumbnailSelectionDialog({
                       transform: `translate(${transform.panX}px, ${transform.panY}px) scale(${transform.zoom})`,
                       transformOrigin: "center center",
                     }}
-                    className="block h-auto max-h-[min(42vh,330px)] max-w-full object-contain will-change-transform pointer-events-none"
+                    className="block h-auto max-h-[min(42vh,330px)] max-w-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 will-change-transform pointer-events-none"
                   />
 
                   {/* Magnetic Center Snap Guides */}
