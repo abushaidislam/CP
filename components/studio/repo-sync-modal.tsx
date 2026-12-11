@@ -28,6 +28,7 @@ import {
   UploadCloud,
   Sparkles,
   Code,
+  Rocket,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -35,8 +36,23 @@ import {
   type BundleStatus,
   type RepoSyncActionResult,
 } from "./repo-sync/repo-sync-tab";
-import { PublishExportTab } from "./repo-sync/publish-export-tab";
+import {
+  PublishExportTab,
+  type DaemonConnectionState,
+  type FallbackPublishJobInfo,
+  type PublishLogEntry,
+} from "./repo-sync/publish-export-tab";
+import {
+  buildPublishDependencyMap,
+  ensurePublishDescription,
+  normalizePublishTags,
+  type CliPublishMode,
+  type CliPublishResult,
+} from "@/lib/cli/publish-job";
 import type { ComponentVariant, StudioFiles, UserComponent } from "@/lib/store/types";
+
+const CSTUDIO_DAEMON_URL = "http://127.0.0.1:4821";
+const CSTUDIO_PAIRING_STORAGE_KEY = "cstudio_pairing_code";
 
 function toCleanSlug(raw: string): string {
   return (
@@ -140,6 +156,19 @@ export function RepoSyncModal() {
   const [copiedSetupCli, setCopiedSetupCli] = useState(false);
   const [downloadedAll, setDownloadedAll] = useState(false);
 
+  // cstudio Hybrid CLI Publish state
+  const [publishMode, setPublishMode] = useState<CliPublishMode>("auto");
+  const [librarySlug, setLibrarySlug] = useState("");
+  const [daemonState, setDaemonState] = useState<DaemonConnectionState>("checking");
+  const [hasLocal21stCli, setHasLocal21stCli] = useState<boolean | undefined>(undefined);
+  const [pairingCode, setPairingCode] = useState("");
+  const [isPublishingCli, setIsPublishingCli] = useState(false);
+  const [publishLogs, setPublishLogs] = useState<PublishLogEntry[]>([]);
+  const [publishResult, setPublishResult] = useState<CliPublishResult | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [fallbackJob, setFallbackJob] = useState<FallbackPublishJobInfo | null>(null);
+  const [copiedFallbackCmd, setCopiedFallbackCmd] = useState(false);
+
   // Project Repo identity (authoritative, matches what saveComponentToProjectRepo writes)
   const repoComponentName =
     activeComponent?.name || ast.title || "Interactive Component";
@@ -173,8 +202,56 @@ export function RepoSyncModal() {
     if (isOpen) {
       hydrateFromProjectRepo();
       setActionResult(null);
+      if (isPublishModalOpen) {
+        setActiveTab("publish");
+      }
     }
-  }, [isOpen, hydrateFromProjectRepo]);
+  }, [isOpen, isPublishModalOpen, hydrateFromProjectRepo]);
+
+  // Hydrate pairing code from localStorage once on mount
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CSTUDIO_PAIRING_STORAGE_KEY);
+      if (saved) setPairingCode(saved);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const checkDaemonHealth = React.useCallback(async () => {
+    setDaemonState("checking");
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 1600);
+      const res = await fetch(`${CSTUDIO_DAEMON_URL}/health`, {
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!res.ok) {
+        setDaemonState("offline");
+        return;
+      }
+      const data = (await res.json()) as {
+        ok?: boolean;
+        originAllowed?: boolean;
+        has21stCli?: boolean;
+      };
+      if (data.ok) {
+        setHasLocal21stCli(data.has21stCli);
+        setDaemonState(data.originAllowed === false ? "origin-blocked" : "connected");
+      } else {
+        setDaemonState("offline");
+      }
+    } catch {
+      setDaemonState("offline");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isOpen && activeTab === "publish") {
+      checkDaemonHealth();
+    }
+  }, [isOpen, activeTab, checkDaemonHealth]);
 
   // Reset per-component modal inputs whenever active component changes
   useEffect(() => {
@@ -182,9 +259,14 @@ export function RepoSyncModal() {
     setCustomSlug("");
     setCustomDescription("");
     setCustomTags("");
+    setLibrarySlug("");
     setCommitMessage("");
     setActionResult(null);
     setBundleStatus(null);
+    setPublishLogs([]);
+    setPublishResult(null);
+    setPublishError(null);
+    setFallbackJob(null);
   }, [currentTemplateId]);
 
   // Clear stale save banner/button state whenever the component becomes dirty again
@@ -315,6 +397,186 @@ export function RepoSyncModal() {
     navigator.clipboard?.writeText("npm i -g @21st-dev/cli && 21st login");
     setCopiedSetupCli(true);
     setTimeout(() => setCopiedSetupCli(false), 2000);
+  };
+
+  const handlePairingCodeChange = (val: string) => {
+    setPairingCode(val);
+    setPublishError(null);
+    try {
+      if (val.trim()) {
+        window.localStorage.setItem(CSTUDIO_PAIRING_STORAGE_KEY, val.trim());
+      } else {
+        window.localStorage.removeItem(CSTUDIO_PAIRING_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  };
+
+  const handleCopyFallbackCmd = () => {
+    if (!fallbackJob) return;
+    navigator.clipboard?.writeText(fallbackJob.command);
+    setCopiedFallbackCmd(true);
+    setTimeout(() => setCopiedFallbackCmd(false), 2000);
+  };
+
+  const appendPublishLog = (stream: "status" | "stdout" | "stderr", text: string) => {
+    setPublishLogs((prev) => [
+      ...prev.slice(-150),
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        stream,
+        text,
+      },
+    ]);
+  };
+
+  const handlePublishViaCli = async () => {
+    if (!compCode.trim()) {
+      setPublishError("Component code is empty. Add component code before publishing.");
+      return;
+    }
+
+    setIsPublishingCli(true);
+    setPublishError(null);
+    setPublishResult(null);
+    setFallbackJob(null);
+    setPublishLogs([]);
+
+    const resolvedTags = normalizePublishTags(
+      customTags.trim()
+        ? customTags
+        : activeComponent?.tags?.length
+        ? activeComponent.tags
+        : activeComponent?.category
+        ? [activeComponent.category]
+        : []
+    );
+
+    const payload = {
+      name: publishName,
+      slug: publishSlug,
+      title: publishName,
+      description: ensurePublishDescription(
+        customDescription || activeComponent?.description,
+        publishName
+      ),
+      tags: resolvedTags,
+      visibility,
+      registry: "ui" as const,
+      librarySlug: librarySlug.trim() || undefined,
+      mode: publishMode,
+      componentCode: compCode,
+      demoCode,
+      cssCode: hasCss ? cssCode : "",
+      dependencies: buildPublishDependencyMap(compCode, demoCode, dependencies),
+    };
+
+    // Path A: Try direct local daemon streaming if connected and paired
+    if (daemonState === "connected" && pairingCode.trim()) {
+      try {
+        const res = await fetch(`${CSTUDIO_DAEMON_URL}/publish`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CStudio-Pairing-Code": pairingCode.trim(),
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+          setPublishError(
+            errBody.error || `Local cstudio agent returned HTTP ${res.status}.`
+          );
+          setIsPublishingCli(false);
+          return;
+        }
+
+        const reader = res.body?.getReader();
+        if (!reader) {
+          setPublishError("Local daemon did not return a readable stream.");
+          setIsPublishingCli(false);
+          return;
+        }
+
+        const decoder = new TextDecoder();
+        let buffer = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            try {
+              const evt = JSON.parse(line) as
+                | { type: "status"; message: string }
+                | { type: "log"; stream: "stdout" | "stderr"; line: string }
+                | { type: "result"; result: CliPublishResult };
+              if (evt.type === "status") {
+                appendPublishLog("status", evt.message);
+              } else if (evt.type === "log") {
+                appendPublishLog(evt.stream, evt.line);
+              } else if (evt.type === "result") {
+                setPublishResult(evt.result);
+                if (evt.result.state === "published" || evt.result.state === "draft") {
+                  confetti({ particleCount: 65, spread: 65, origin: { y: 0.65 } });
+                }
+              }
+            } catch {
+              // Ignore malformed NDJSON chunk
+            }
+          }
+        }
+        setIsPublishingCli(false);
+        return;
+      } catch {
+        // Local daemon connection dropped mid-flight; fall through to online job fallback
+        setDaemonState("offline");
+      }
+    }
+
+    // Path B: Create short-lived online job and return 1-line laptop CLI fallback command
+    try {
+      const res = await fetch("/api/cli/publish-jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        token?: string;
+        expiresAt?: number;
+        distributed?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.success || !data.token) {
+        setPublishError(data.error || "Failed to create publish job.");
+        setIsPublishingCli(false);
+        return;
+      }
+
+      const origin =
+        typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+      const cmd = `cstudio publish ${data.token} --url ${origin}`;
+      setFallbackJob({
+        token: data.token,
+        command: cmd,
+        expiresAt: data.expiresAt || Date.now() + 600_000,
+        distributed: Boolean(data.distributed),
+      });
+      navigator.clipboard?.writeText(cmd);
+      setCopiedFallbackCmd(true);
+      setTimeout(() => setCopiedFallbackCmd(false), 2000);
+    } catch (err) {
+      setPublishError(
+        err instanceof Error ? err.message : "Failed to create publish job."
+      );
+    } finally {
+      setIsPublishingCli(false);
+    }
   };
 
   const handleExportWorkspaceJson = async () => {
@@ -782,6 +1044,23 @@ export function RepoSyncModal() {
               onCustomTagsChange={setCustomTags}
               visibility={visibility}
               onVisibilityChange={setVisibility}
+              publishMode={publishMode}
+              onPublishModeChange={setPublishMode}
+              librarySlug={librarySlug}
+              onLibrarySlugChange={setLibrarySlug}
+              daemonState={daemonState}
+              hasLocal21stCli={hasLocal21stCli}
+              onRecheckDaemon={checkDaemonHealth}
+              pairingCode={pairingCode}
+              onPairingCodeChange={handlePairingCodeChange}
+              isPublishing={isPublishingCli}
+              onPublishViaCli={handlePublishViaCli}
+              publishLogs={publishLogs}
+              publishResult={publishResult}
+              publishError={publishError}
+              fallbackJob={fallbackJob}
+              copiedFallbackCmd={copiedFallbackCmd}
+              onCopyFallbackCmd={handleCopyFallbackCmd}
               pathStyle={pathStyle}
               onPathStyleChange={setPathStyle}
               cliFormat={cliFormat}
@@ -906,19 +1185,33 @@ export function RepoSyncModal() {
                 <Button
                   variant="default"
                   size="sm"
-                  onClick={handleCopyPublishCli}
+                  disabled={
+                    isPublishingCli ||
+                    (daemonState === "connected" && !pairingCode.trim())
+                  }
+                  onClick={handlePublishViaCli}
                   className="rounded-md h-8 gap-1.5 px-4 font-medium text-xs font-sans"
                 >
-                  {copiedPublishCli ? (
-                    <Check className="size-3.5 text-emerald-400" />
+                  {isPublishingCli ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" />
+                      <span>Publishing...</span>
+                    </>
+                  ) : daemonState === "connected" ? (
+                    <>
+                      <Rocket className="size-3.5" />
+                      <span>
+                        {publishMode === "auto"
+                          ? "Publish to 21st.dev"
+                          : "Create Draft on 21st.dev"}
+                      </span>
+                    </>
                   ) : (
-                    <Sparkles className="size-3.5" />
+                    <>
+                      <Sparkles className="size-3.5" />
+                      <span>Generate CLI Publish Command</span>
+                    </>
                   )}
-                  <span>
-                    {copiedPublishCli
-                      ? "Command Copied!"
-                      : "Copy Publish Command"}
-                  </span>
                 </Button>
               </div>
             </>

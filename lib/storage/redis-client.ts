@@ -32,9 +32,36 @@ interface RedisLikeClient {
   expire(key: string, seconds: number): Promise<0 | 1>;
 }
 
-const memoryKvStore = new Map<string, string>();
-const memoryHashStore = new Map<string, Map<string, string>>();
-const memoryListStore = new Map<string, string[]>();
+const globalForRedisFallback = globalThis as unknown as {
+  __cpMemoryKvStore?: Map<string, string>;
+  __cpMemoryHashStore?: Map<string, Map<string, string>>;
+  __cpMemoryListStore?: Map<string, string[]>;
+  __cpMemoryExpiryStore?: Map<string, number>;
+};
+
+const memoryKvStore =
+  globalForRedisFallback.__cpMemoryKvStore ??
+  (globalForRedisFallback.__cpMemoryKvStore = new Map<string, string>());
+const memoryHashStore =
+  globalForRedisFallback.__cpMemoryHashStore ??
+  (globalForRedisFallback.__cpMemoryHashStore = new Map<string, Map<string, string>>());
+const memoryListStore =
+  globalForRedisFallback.__cpMemoryListStore ??
+  (globalForRedisFallback.__cpMemoryListStore = new Map<string, string[]>());
+const memoryExpiryStore =
+  globalForRedisFallback.__cpMemoryExpiryStore ??
+  (globalForRedisFallback.__cpMemoryExpiryStore = new Map<string, number>());
+
+function isMemoryKeyExpired(key: string): boolean {
+  const expiresAt = memoryExpiryStore.get(key);
+  if (expiresAt === undefined) return false;
+  if (Date.now() <= expiresAt) return false;
+  memoryExpiryStore.delete(key);
+  memoryKvStore.delete(key);
+  memoryHashStore.delete(key);
+  memoryListStore.delete(key);
+  return true;
+}
 
 function resolveRedisListRange(len: number, start: number, end: number): [number, number] {
   let s = start < 0 ? len + start : start;
@@ -46,17 +73,21 @@ function resolveRedisListRange(len: number, start: number, end: number): [number
 
 const inMemoryRedisFallback: RedisLikeClient = {
   async get<T = unknown>(key: string): Promise<T | null> {
+    if (isMemoryKeyExpired(key)) return null;
     const val = memoryKvStore.get(key);
     return (val !== undefined ? (val as unknown as T) : null);
   },
   async set(key: string, value: string): Promise<string> {
+    memoryExpiryStore.delete(key);
     memoryKvStore.set(key, value);
     return "OK";
   },
   async del(key: string): Promise<number> {
+    memoryExpiryStore.delete(key);
     const deletedList = memoryListStore.delete(key);
     const deletedKv = memoryKvStore.delete(key);
-    return deletedKv || deletedList ? 1 : 0;
+    const deletedHash = memoryHashStore.delete(key);
+    return deletedKv || deletedList || deletedHash ? 1 : 0;
   },
   async hset(key: string, kv: Record<string, string>): Promise<number> {
     let hash = memoryHashStore.get(key);
@@ -120,7 +151,15 @@ const inMemoryRedisFallback: RedisLikeClient = {
     }
     return "OK";
   },
-  async expire(_key: string, _seconds: number): Promise<0 | 1> {
+  async expire(key: string, seconds: number): Promise<0 | 1> {
+    if (
+      !memoryKvStore.has(key) &&
+      !memoryHashStore.has(key) &&
+      !memoryListStore.has(key)
+    ) {
+      return 0;
+    }
+    memoryExpiryStore.set(key, Date.now() + Math.max(0, seconds) * 1000);
     return 1;
   },
 };
@@ -187,6 +226,15 @@ export function getRedisClient(): RedisLikeClient | null {
 
 export function isRedisConfigured(): boolean {
   return Boolean(getRedisClient());
+}
+
+/**
+ * Returns true only when a distributed Upstash/KV Redis instance is active
+ * (not the single-process in-memory fallback).
+ */
+export function isDistributedRedisConfigured(): boolean {
+  const client = getRedisClient();
+  return Boolean(client && client !== inMemoryRedisFallback);
 }
 
 export interface RedisComponentRecord {
@@ -633,5 +681,51 @@ export async function listRedisMcpEvents(
   } catch (err) {
     console.warn("[Redis] Error listing MCP events:", err);
     return [];
+  }
+}
+
+const REDIS_CLI_PUBLISH_JOB_PREFIX = "cp:cli:publish:";
+
+/**
+ * Stores a short-lived single-use CLI publish job with TTL.
+ */
+export async function saveCliPublishJob<T>(
+  token: string,
+  job: T,
+  ttlSeconds = 600
+): Promise<boolean> {
+  const redis = getRedisClient();
+  if (!redis || !token) return false;
+
+  const key = `${REDIS_CLI_PUBLISH_JOB_PREFIX}${token}`;
+  try {
+    await redis.set(key, JSON.stringify(job));
+    await redis.expire(key, ttlSeconds);
+    return true;
+  } catch (err) {
+    console.warn("[Redis] Error saving CLI publish job:", err);
+    return false;
+  }
+}
+
+/**
+ * Retrieves and deletes a single-use CLI publish job (best-effort atomic consume).
+ */
+export async function consumeCliPublishJob<T>(token: string): Promise<T | null> {
+  const redis = getRedisClient();
+  if (!redis || !token) return null;
+
+  const key = `${REDIS_CLI_PUBLISH_JOB_PREFIX}${token}`;
+  try {
+    const raw = await redis.get<string | T>(key);
+    if (!raw) return null;
+    await redis.del(key).catch(() => {});
+    if (typeof raw === "string") {
+      return JSON.parse(raw) as T;
+    }
+    return raw as T;
+  } catch (err) {
+    console.warn("[Redis] Error consuming CLI publish job:", err);
+    return null;
   }
 }
