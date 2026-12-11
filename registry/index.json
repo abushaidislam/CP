@@ -1,42 +1,35 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T15:46:01.136Z",
+  "updatedAt": "2026-12-11T15:52:42.930Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "workspace-sprint-dashboard",
-      "slug": "workspace-sprint-dashboard",
-      "name": "WorkspaceSprintDashboard",
-      "description": "Full-featured SaaS project and sprint management dashboard featuring a dual-layer collapsible navigation rail and project tree, live search and quick work-item composer, dot-matrix KPI overview cards, segmented workload rings, hatched cycle capacity and team performance charts with target benchmarks, filterable activity feed, and a member profile sidebar with gradient sprint progress and interactive AI weekly recap.",
-      "category": "Dashboard",
-      "componentType": "Block",
+      "id": "luminous-leaf-button",
+      "slug": "luminous-leaf-button",
+      "name": "LuminousLeafButton",
+      "description": "Sculptural asymmetric leaf-pill CTA button with an icy azure optical-glass core, bottom specular bloom, crisp luminous white rim highlights, pointer-tracking caustic sheen, and critically-damped Framer Motion spring press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "dashboard",
-        "saas",
-        "analytics",
+        "button",
         "framer-motion",
-        "interactive"
+        "gradient",
+        "glow",
+        "glassmorphism"
       ],
-      "version": "v4",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797003945124,
-      "lastRepoSyncAt": 1797003960209,
-      "path": "registry/components/workspace-sprint-dashboard",
+      "updatedAt": 1797004348760,
+      "lastRepoSyncAt": 1797004362383,
+      "path": "registry/components/luminous-leaf-button",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
-        "@radix-ui/react-collapsible",
-        "@radix-ui/react-dialog",
-        "@radix-ui/react-dropdown-menu",
-        "@radix-ui/react-popover",
-        "@radix-ui/react-tooltip",
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     }
   ]
