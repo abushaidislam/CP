@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T16:09:29.755Z",
-  "totalComponents": 161,
+  "updatedAt": "2026-12-11T17:01:11.793Z",
+  "totalComponents": 162,
   "components": [
+    {
+      "id": "editorial-card-transition",
+      "slug": "editorial-card-transition",
+      "name": "Editorial Card Transition",
+      "description": "Editorial risograph card carousel with live morning timeline scrubber and directional radial clip-path card-to-page transitions, staggered print-spread typography, custom vector artwork, and reduced-motion support.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "card",
+        "editorial",
+        "carousel",
+        "framer-motion",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797008469739,
+      "lastRepoSyncAt": 1797008469739,
+      "path": "registry/components/editorial-card-transition",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "card-fan-showcase",
       "slug": "card-fan-showcase",
@@ -17,9 +45,10 @@
         "interactive",
         "animation"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797005368768,
-      "lastRepoSyncAt": 1797005368768,
+      "updatedAt": 1797007008017,
+      "lastRepoSyncAt": 1797007008017,
       "path": "registry/components/card-fan-showcase",
       "files": [
         "component.tsx",
@@ -34,7 +63,7 @@
       "id": "chromatic-lens-countdown",
       "slug": "chromatic-lens-countdown",
       "name": "ChromaticLensCountdown",
-      "description": "WebGL-powered 3D chromatic glass lens countdown using zero-seam continuous spherical-aberration refraction, 16-band CIE spectral dispersion, thin-film meniscus interference rings, beat-synchronized focal zoom, and pointer-reactive parallax tilt.",
+      "description": "WebGL2/WebGL 3D chromatic glass lens countdown featuring a rotating polar numeral dial refracted through 20-band CIE spectral dispersion, continuous spherical-aberration optics, razor-thin dark-separated outer meniscus rings, and pointer-reactive parallax.",
       "category": "Effects",
       "componentType": "Effect",
       "tags": [
@@ -44,10 +73,10 @@
         "3d",
         "glassmorphism"
       ],
-      "version": "v2",
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1797005086570,
-      "lastRepoSyncAt": 1797005086570,
+      "updatedAt": 1797006733182,
+      "lastRepoSyncAt": 1797006733182,
       "path": "registry/components/chromatic-lens-countdown",
       "files": [
         "component.tsx",
@@ -4375,24 +4404,24 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
       "tags": [
-        "badge",
+        "hero",
+        "block",
         "icons",
         "animation",
-        "gradient",
-        "glassmorphism"
+        "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
+      "path": "registry/components/aurora-ambient-hero",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4401,32 +4430,6 @@
       "dependencies": [
         "lucide-react"
       ]
-    },
-    {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
     },
     {
       "id": "spotlight-card",
@@ -4460,16 +4463,16 @@
       ]
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
       "category": "Heroes",
       "componentType": "Block",
       "tags": [
         "hero",
         "block",
-        "icons",
+        "framer-motion",
         "animation",
         "hover"
       ],
@@ -4477,7 +4480,33 @@
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
