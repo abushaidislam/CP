@@ -1,8 +1,61 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T01:19:56.099Z",
-  "totalComponents": 156,
+  "updatedAt": "2026-12-11T01:43:08.682Z",
+  "totalComponents": 157,
   "components": [
+    {
+      "id": "pixel-leaf-tree",
+      "slug": "pixel-leaf-tree",
+      "name": "PixelLeafTree",
+      "description": "Interactive pixel-art deciduous tree rendered on a crisp nearest-neighbor HTML5 canvas with volumetric top-left shaded foliage, pointer-brushed leaf shedding, tumbling gravity and directional wind gusts, a finely bifurcated bare branch skeleton, and automatic or click-triggered spring regrowth.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "canvas",
+        "interactive",
+        "animation",
+        "retro",
+        "effect"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1796953387150,
+      "lastRepoSyncAt": 1796953387150,
+      "path": "registry/components/pixel-leaf-tree",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "sandbox-step-loader",
+      "slug": "sandbox-step-loader",
+      "name": "Sandbox Step Loader",
+      "description": "Reusable shadcn/ui step loader blending v5/v6 3D flip-and-blur aesthetics with self-contained Transitions.dev physics-sampled CSS line-by-line spring transitions, controlled/uncontrolled playback, vertical/horizontal layouts, custom icon slot, and reduced-motion accessibility.",
+      "category": "Loaders",
+      "componentType": "UI",
+      "tags": [
+        "loader",
+        "animation",
+        "transitions",
+        "developer-tools",
+        "accessible"
+      ],
+      "version": "v9",
+      "isBuiltIn": false,
+      "updatedAt": 1796953115421,
+      "lastRepoSyncAt": 1796953115421,
+      "path": "registry/components/sandbox-step-loader",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
     {
       "id": "workspace-sprint-dashboard",
       "slug": "workspace-sprint-dashboard",
@@ -17,9 +70,10 @@
         "framer-motion",
         "interactive"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796951994086,
-      "lastRepoSyncAt": 1796951994086,
+      "updatedAt": 1796952615562,
+      "lastRepoSyncAt": 1796952615562,
       "path": "registry/components/workspace-sprint-dashboard",
       "files": [
         "component.tsx",
@@ -27,6 +81,11 @@
         "manifest.json"
       ],
       "dependencies": [
+        "@radix-ui/react-collapsible",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-tooltip",
         "framer-motion",
         "lucide-react"
       ]
@@ -286,35 +345,6 @@
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "sandbox-step-loader",
-      "slug": "sandbox-step-loader",
-      "name": "Sandbox Step Loader",
-      "description": "Reusable shadcn/ui step loader featuring word-by-word Framer Motion flip-and-blur transitions, controlled and uncontrolled playback, vertical/horizontal layouts, custom icon slot, and full light/dark mode and reduced-motion accessibility.",
-      "category": "Loaders",
-      "componentType": "UI",
-      "tags": [
-        "loader",
-        "animation",
-        "framer-motion",
-        "developer-tools",
-        "accessible"
-      ],
-      "version": "v6",
-      "isBuiltIn": false,
-      "updatedAt": 1796796291408,
-      "lastRepoSyncAt": 1796796291408,
-      "path": "registry/components/sandbox-step-loader",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
@@ -4206,32 +4236,6 @@
       ]
     },
     {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -4260,30 +4264,31 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "badge",
-        "icons",
+        "button",
+        "framer-motion",
         "animation",
-        "gradient",
-        "glassmorphism"
+        "icons",
+        "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
+      "path": "registry/components/shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
+        "framer-motion",
         "lucide-react"
       ]
     },
@@ -4319,33 +4324,58 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
       "tags": [
-        "button",
-        "framer-motion",
-        "animation",
+        "badge",
         "icons",
-        "hover"
+        "animation",
+        "gradient",
+        "glassmorphism"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
         "lucide-react"
       ]
+    },
+    {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
     }
   ]
 }
