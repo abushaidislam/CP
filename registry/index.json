@@ -1,34 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-12T11:44:46.407Z",
+  "updatedAt": "2026-12-12T17:01:34.674Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "shadcn-task-card",
-      "slug": "shadcn-task-card",
-      "name": "ShadcnTaskCard",
-      "description": "Expandable shadcn/ui task checklist card built with pure semantic theme tokens, segmented SVG progress ring, inline status picker, team member filtering, and zero-runtime CSS transitions.",
+      "id": "editorial-card-transition",
+      "slug": "editorial-card-transition",
+      "name": "Editorial Card Transition",
+      "description": "Editorial risograph card carousel with live morning timeline scrubber and directional radial clip-path card-to-page transitions, staggered print-spread typography, custom vector artwork, and reduced-motion support.",
       "category": "Cards",
-      "componentType": "UI",
+      "componentType": "Block",
       "tags": [
         "card",
-        "interactive",
-        "tailwind",
-        "accessible",
-        "checklist"
+        "editorial",
+        "carousel",
+        "framer-motion",
+        "interactive"
       ],
-      "version": "v7",
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1797075883251,
-      "lastRepoSyncAt": 1797075885678,
-      "path": "registry/components/shadcn-task-card",
+      "updatedAt": 1797094890690,
+      "lastRepoSyncAt": 1797094893458,
+      "path": "registry/components/editorial-card-transition",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
+        "framer-motion",
         "lucide-react"
       ]
     }
