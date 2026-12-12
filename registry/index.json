@@ -1,58 +1,33 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T20:07:52.274Z",
-  "totalComponents": 163,
+  "updatedAt": "2026-12-12T17:31:18.745Z",
+  "totalComponents": 164,
   "components": [
     {
-      "id": "luminous-wallet-3d",
-      "slug": "luminous-wallet-3d",
-      "name": "LuminousWallet3D",
-      "description": "Raymarched WebGL 3D glowing wallet icon with electric cyan Fresnel rim lighting, stippled frosted surface grain, sculpted clasp specular highlight, soft obsidian floor reflection, and pointer-driven 3D tilt.",
-      "category": "Icons",
-      "componentType": "Icon",
+      "id": "floating-editor-toolbar",
+      "slug": "floating-editor-toolbar",
+      "name": "Floating Editor Toolbar",
+      "description": "Floating bottom document editor toolbar with table, media, list shortcuts, grouped block insert popovers, document stats with a cascading searchable font-style picker (All/Headings/Body), and an AI assistant action pill.",
+      "category": "Navigation",
+      "componentType": "UI",
       "tags": [
-        "3d",
-        "icon",
-        "canvas",
-        "glow",
+        "toolbar",
+        "editor",
+        "dropdown",
+        "framer-motion",
         "interactive"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1797019670895,
-      "lastRepoSyncAt": 1797019670895,
-      "path": "registry/components/luminous-wallet-3d",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "shadcn-task-card",
-      "slug": "shadcn-task-card",
-      "name": "ShadcnTaskCard",
-      "description": "Expandable shadcn/ui task checklist card built with pure semantic theme tokens, segmented SVG progress ring, inline status picker, team member filtering, and zero-runtime CSS transitions.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "interactive",
-        "tailwind",
-        "accessible",
-        "checklist"
-      ],
-      "version": "v7",
-      "isBuiltIn": false,
-      "updatedAt": 1797019162830,
-      "lastRepoSyncAt": 1797019162830,
-      "path": "registry/components/shadcn-task-card",
+      "updatedAt": 1797096677410,
+      "lastRepoSyncAt": 1797096677410,
+      "path": "registry/components/floating-editor-toolbar",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
+        "framer-motion",
         "lucide-react"
       ]
     },
@@ -72,8 +47,8 @@
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1797008469739,
-      "lastRepoSyncAt": 1797008469739,
+      "updatedAt": 1797094890690,
+      "lastRepoSyncAt": 1797094893458,
       "path": "registry/components/editorial-card-transition",
       "files": [
         "component.tsx",
@@ -84,6 +59,60 @@
         "framer-motion",
         "lucide-react"
       ]
+    },
+    {
+      "id": "shadcn-task-card",
+      "slug": "shadcn-task-card",
+      "name": "ShadcnTaskCard",
+      "description": "Expandable shadcn/ui task checklist card built with pure semantic theme tokens, segmented SVG progress ring, inline status picker, team member filtering, and zero-runtime CSS transitions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "interactive",
+        "tailwind",
+        "accessible",
+        "checklist"
+      ],
+      "version": "v7",
+      "isBuiltIn": false,
+      "updatedAt": 1797075883251,
+      "lastRepoSyncAt": 1797075885678,
+      "path": "registry/components/shadcn-task-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "luminous-wallet-3d",
+      "slug": "luminous-wallet-3d",
+      "name": "LuminousWallet3D",
+      "description": "Raymarched WebGL 3D glowing wallet icon with electric cyan Fresnel rim lighting, stippled frosted surface grain, sculpted clasp specular highlight, soft obsidian floor reflection, and pointer-driven 3D tilt.",
+      "category": "Icons",
+      "componentType": "Icon",
+      "tags": [
+        "3d",
+        "icon",
+        "canvas",
+        "glow",
+        "interactive"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1797019670895,
+      "lastRepoSyncAt": 1797019670895,
+      "path": "registry/components/luminous-wallet-3d",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
     },
     {
       "id": "card-fan-showcase",
@@ -4400,6 +4429,60 @@
       ]
     },
     {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
       "id": "metric-badge",
       "slug": "metric-badge",
       "name": "Live Status Radar Badge",
@@ -4456,60 +4539,6 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
-      ]
-    },
-    {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
       ]
     },
     {
