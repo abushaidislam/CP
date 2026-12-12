@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-12T11:44:14.539Z",
+  "updatedAt": "2026-12-12T11:44:46.407Z",
   "totalComponents": 1,
   "components": [
     {
@@ -19,8 +19,8 @@
       ],
       "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1797075842419,
-      "lastRepoSyncAt": 1797075853671,
+      "updatedAt": 1797075883251,
+      "lastRepoSyncAt": 1797075885678,
       "path": "registry/components/shadcn-task-card",
       "files": [
         "component.tsx",
