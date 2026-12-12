@@ -167,7 +167,7 @@ describe("QuickPreviewModal", () => {
     expect(html).toBe("");
   });
 
-  it("should render component details, eyebrow badge, tabs, and action button when active", () => {
+  it("should render preview-only header, iframe, and quick actions when active", () => {
     const html = renderToString(<QuickPreviewModal />);
 
     // Header & Eyebrow
@@ -176,16 +176,17 @@ describe("QuickPreviewModal", () => {
     expect(html).toContain("UI");
     expect(html).toContain("Open in new tab");
     expect(html).toContain("Remix");
+    expect(html).toContain("Copy code");
+    expect(html).toContain("Save");
 
     // Auto-generated fallback tags (up to 5) when component.tags is not explicitly set
     expect(html).toContain("card");
 
-    // Tab buttons
-    expect(html).toContain("Preview");
-    expect(html).toContain("Code");
-    expect(html).toContain("History");
+    // Preview-only mode should not include Code or History tabs
+    expect(html).not.toContain("Version history");
+    expect(html).not.toContain("Inspect source code");
 
-    // Preview tab default content (iframe with strict opaque sandbox — no allow-same-origin)
+    // Preview stage iframe with strict opaque sandbox — no allow-same-origin
     expect(html).toContain("<iframe");
     expect(html).toContain("Test Interactive Card Preview");
     expect(html).toContain('sandbox="allow-scripts allow-modals allow-popups"');
@@ -210,7 +211,7 @@ describe("QuickPreviewModal", () => {
   });
 
   it("should render preview canvas controls (theme toggle and reset preview) in toolbar", () => {
-    const html = renderToString(<QuickPreviewModal defaultTab="preview" />);
+    const html = renderToString(<QuickPreviewModal />);
 
     expect(html).toContain("Reset Preview");
     expect(html).not.toContain("Retry Preview");
@@ -244,7 +245,7 @@ describe("QuickPreviewModal", () => {
       quickPreviewComponentId: "test-card",
     }));
 
-    const html = renderToString(<QuickPreviewModal defaultTab="preview" />);
+    const html = renderToString(<QuickPreviewModal />);
     expect(html).toContain("Preview compilation error:");
     expect(html).toContain("Retry Preview");
 
@@ -253,45 +254,12 @@ describe("QuickPreviewModal", () => {
     expect(() => retryBtn!()).not.toThrow();
   });
 
-  it("should render code viewer, CLI command, and copy buttons in Code tab", () => {
-    const html = renderToString(<QuickPreviewModal defaultTab="code" />);
+  it("should render quick copy CLI and Show Controls action triggers in header", () => {
+    renderToString(<QuickPreviewModal />);
 
-    // Code files subtabs
-    expect(html).toContain("component.tsx");
-    expect(html).toContain("default.tsx");
-    expect(html).toContain("index.css");
-
-    // Code snippet
-    expect(html).toContain("export default function TestCard");
-
-    // CLI command
-    expect(html).toContain("npx shadcn@latest add test-card");
-    expect(html).toContain("Copy Code");
-    expect(buttonClickMap.get("Copy CLI command")).toBeDefined();
-  });
-
-  it("should render selected code file when subtab changes", () => {
-    const html = renderToString(
-      <QuickPreviewModal defaultTab="code" defaultCodeFile="demo.tsx" />
-    );
-
-    expect(html).toContain("import TestCard from &#x27;./component&#x27;");
-  });
-
-  it("should render checkpoints and variants in History tab", () => {
-    const html = renderToString(<QuickPreviewModal defaultTab="history" />);
-
-    expect(html).toContain("Default Variant");
-    expect(html).toContain("Initial Snapshot");
-    expect(html).toContain("Baseline commit for test card");
-    expect(html).toContain("1 Checkpoint");
-  });
-
-  it("should render empty history state when no variants exist", () => {
-    useStudioStore.setState({ variantsByTemplate: {} });
-    const html = renderToString(<QuickPreviewModal defaultTab="history" />);
-
-    expect(html).toContain("No History Recorded");
+    expect(buttonClickMap.get("Copy CLI link")).toBeDefined();
+    expect(buttonClickMap.get("Show Controls")).toBeDefined();
+    expect(buttonClickMap.get("Copy code")).toBeDefined();
   });
 
   it("should reset quickPreviewComponentId when dialog onOpenChange is called with false", () => {

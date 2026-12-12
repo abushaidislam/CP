@@ -59,6 +59,7 @@ export interface DemoControlsPanelProps {
   onScaffoldControls?: () => void;
   onClose?: () => void;
   readOnly?: boolean;
+  extraControls?: React.ReactNode;
   className?: string;
 }
 
@@ -100,6 +101,7 @@ export function DemoControlsPanel({
   onScaffoldControls,
   onClose,
   readOnly = false,
+  extraControls,
   className,
 }: DemoControlsPanelProps) {
   const [copiedBaked, setCopiedBaked] = useState(false);
@@ -743,6 +745,11 @@ export default function Demo(
                 </span>
               </Button>
             )}
+          </div>
+        )}
+        {extraControls && (
+          <div className="border-t border-border/70 px-3 py-3">
+            {extraControls}
           </div>
         )}
       </div>

@@ -10,12 +10,12 @@ import {
   type UserComponent,
 } from "@/lib/store/studio-store";
 import { DEFAULT_TEMPLATES } from "@/lib/sandbox/default-templates";
-import { compileSandboxHtml } from "@/lib/sandbox/sandbox-compiler";
 import {
   parseDemoControls,
   bakeSettingsIntoDemoCode,
   type DemoControlValue,
 } from "@/lib/sandbox/demo-controls";
+import { useSandboxPreview } from "@/hooks/use-sandbox-preview";
 import { DemoControlsPanel } from "@/components/studio/demo-controls-panel";
 import { SandboxStepLoader } from "@/components/ui/sandbox-step-loader";
 import { Button } from "@/components/ui/button";
@@ -67,17 +67,11 @@ export function StandalonePreviewClient({
   const [themeOverride, setThemeOverride] = useState<PreviewTheme | null>(
     initialTheme ?? null
   );
-  const [reloadKey, setReloadKey] = useState<number>(0);
-  const [isIframeLoading, setIsIframeLoading] = useState<boolean>(true);
-  const [hydrationStage, setHydrationStage] = useState<
-    "compiling" | "hydrating-deps" | "mounting"
-  >("compiling");
   const [showControls, setShowControls] = useState<boolean>(false);
   const [controlOverrides, setControlOverrides] = useState<
     Record<string, DemoControlValue>
   >({});
 
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const morphContainerRef = useRef<HTMLDivElement | null>(null);
   const pillRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
@@ -92,13 +86,9 @@ export function StandalonePreviewClient({
     openWidth: 320,
     openHeight: 320,
   });
-  const controlOverridesRef = useRef<Record<string, DemoControlValue>>({});
-  controlOverridesRef.current = controlOverrides;
 
   const resolvedTheme: PreviewTheme =
     themeOverride || globalPreviewTheme || "dark";
-  const resolvedThemeRef = useRef<PreviewTheme>(resolvedTheme);
-  resolvedThemeRef.current = resolvedTheme;
 
   const component = useMemo<UserComponent | null>(() => {
     if (fetchedComponent) return fetchedComponent;
@@ -183,14 +173,26 @@ export function StandalonePreviewClient({
     [parsedDemoControls.defaultValues, controlOverrides]
   );
 
-  const pushDemoProps = (nextOverrides: Record<string, DemoControlValue>) => {
-    if (iframeRef.current?.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(
-        { type: "SET_DEMO_PROPS", props: nextOverrides },
-        "*"
-      );
-    }
-  };
+  const {
+    iframeRef,
+    compiledHtml,
+    compileError,
+    reloadKey,
+    reloadPreview,
+    isIframeLoading,
+    hydrationStage,
+    handleIframeLoad,
+    pushDemoProps,
+    resetDemoProps,
+    syncThemeToIframe,
+  } = useSandboxPreview({
+    component,
+    demoSource,
+    isActive: Boolean(component && !needsFiles),
+    isWaitingForFiles: needsFiles,
+    theme: resolvedTheme,
+    controlOverrides,
+  });
 
   const handleControlChange = (key: string, value: DemoControlValue) => {
     if (key.toLowerCase() === "theme" && typeof value === "string") {
@@ -202,7 +204,6 @@ export function StandalonePreviewClient({
     }
     setControlOverrides((prev) => {
       const next = { ...prev, [key]: value };
-      controlOverridesRef.current = next;
       pushDemoProps(next);
       return next;
     });
@@ -212,7 +213,6 @@ export function StandalonePreviewClient({
     setControlOverrides((prev) => {
       const next = { ...prev };
       delete next[key];
-      controlOverridesRef.current = next;
       pushDemoProps(next);
       return next;
     });
@@ -220,28 +220,13 @@ export function StandalonePreviewClient({
 
   const handleResetAll = () => {
     setControlOverrides({});
-    controlOverridesRef.current = {};
-    if (iframeRef.current?.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(
-        { type: "RESET_DEMO_PROPS" },
-        "*"
-      );
-    }
+    resetDemoProps();
   };
 
   const handleToggleTheme = () => {
     const nextTheme: PreviewTheme = resolvedTheme === "dark" ? "light" : "dark";
     setThemeOverride(nextTheme);
-    if (iframeRef.current?.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(
-        { type: "SET_PREVIEW_THEME", theme: nextTheme },
-        "*"
-      );
-      iframeRef.current.contentWindow.postMessage(
-        { type: "SET_CANVAS_BG", canvasBg: nextTheme === "dark" ? "dark" : "light" },
-        "*"
-      );
-    }
+    syncThemeToIframe(nextTheme);
   };
 
   const handleCopyBakedCode = async () => {
@@ -257,74 +242,6 @@ export function StandalonePreviewClient({
       toast.error("Failed to copy code");
     }
   };
-
-  const { compiledHtml, compileError } = useMemo(() => {
-    if (!component || needsFiles) {
-      return { compiledHtml: "", compileError: null };
-    }
-    const files = component.files || {};
-    const componentCode = files["component.tsx"] || "";
-    const cssCode = files["index.css"] || "";
-    const dependencies = component.dependencies || [];
-
-    try {
-      const initialCompileTheme = resolvedThemeRef.current;
-      const res = compileSandboxHtml(
-        componentCode,
-        demoSource,
-        cssCode,
-        dependencies,
-        initialCompileTheme === "dark" ? "dark" : "light",
-        initialCompileTheme
-      );
-      return { compiledHtml: res.html, compileError: res.error };
-    } catch (err) {
-      return {
-        compiledHtml: "",
-        compileError: err instanceof Error ? err.message : String(err),
-      };
-    }
-  }, [component, needsFiles, demoSource]);
-
-  useEffect(() => {
-    if (!compiledHtml) return;
-    setIsIframeLoading(true);
-    setHydrationStage("compiling");
-
-    const handleMsg = (e: MessageEvent) => {
-      if (iframeRef.current && e.source !== iframeRef.current.contentWindow) {
-        return;
-      }
-      if (
-        e.data?.type === "SANDBOX_STAGE" &&
-        (e.data.stage === "hydrating-deps" || e.data.stage === "mounting")
-      ) {
-        setHydrationStage(e.data.stage);
-      }
-      if (e.data?.type === "RENDER_SUCCESS" || e.data?.type === "RUNTIME_ERROR") {
-        setIsIframeLoading(false);
-        if (e.data?.type === "RENDER_SUCCESS" && iframeRef.current?.contentWindow) {
-          iframeRef.current.contentWindow.postMessage(
-            { type: "SET_PREVIEW_THEME", theme: resolvedThemeRef.current },
-            "*"
-          );
-          iframeRef.current.contentWindow.postMessage(
-            {
-              type: "SET_CANVAS_BG",
-              canvasBg: resolvedThemeRef.current === "dark" ? "dark" : "light",
-            },
-            "*"
-          );
-          if (Object.keys(controlOverridesRef.current).length > 0) {
-            pushDemoProps(controlOverridesRef.current);
-          }
-        }
-      }
-    };
-
-    window.addEventListener("message", handleMsg);
-    return () => window.removeEventListener("message", handleMsg);
-  }, [compiledHtml, reloadKey]);
 
   // Outside click / Escape closes the morphed controls panel
   useEffect(() => {
@@ -444,10 +361,7 @@ export function StandalonePreviewClient({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
-              setReloadKey((k) => k + 1);
-              setIsIframeLoading(true);
-            }}
+            onClick={reloadPreview}
             className="rounded-md gap-1.5"
           >
             <RotateCcw className="size-3.5" />
@@ -490,11 +404,7 @@ export function StandalonePreviewClient({
             key={`${component?.id || id}-${reloadKey}`}
             title={`${component?.name || id} Preview`}
             srcDoc={compiledHtml}
-            onLoad={() => {
-              setHydrationStage((prev) =>
-                prev === "compiling" ? "hydrating-deps" : prev
-              );
-            }}
+            onLoad={handleIframeLoad}
             sandbox="allow-scripts allow-modals allow-popups"
             className="w-full h-full border-0"
           />
@@ -604,8 +514,7 @@ export function StandalonePreviewClient({
                     size="icon"
                     onClick={() => {
                       handleResetAll();
-                      setReloadKey((k) => k + 1);
-                      setIsIframeLoading(true);
+                      reloadPreview();
                     }}
                     aria-label="Reset Preview"
                     className="size-8 rounded-full text-muted-foreground hover:text-foreground"
