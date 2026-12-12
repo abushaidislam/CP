@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-11T16:25:06.657Z",
+  "updatedAt": "2026-12-12T11:44:14.539Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "card-fan-showcase",
-      "slug": "card-fan-showcase",
-      "name": "CardFanShowcase",
-      "description": "Interactive portfolio showcase card with a 5-card overlapping fan clipped along the bottom edge that springs open on hover or focus using calibrated spring physics (stiffness 316, damping 22, mass 2), individual card lift, and custom image or mockup support.",
+      "id": "shadcn-task-card",
+      "slug": "shadcn-task-card",
+      "name": "ShadcnTaskCard",
+      "description": "Expandable shadcn/ui task checklist card built with pure semantic theme tokens, segmented SVG progress ring, inline status picker, team member filtering, and zero-runtime CSS transitions.",
       "category": "Cards",
       "componentType": "UI",
       "tags": [
         "card",
-        "hover",
-        "framer-motion",
         "interactive",
-        "animation"
+        "tailwind",
+        "accessible",
+        "checklist"
       ],
-      "version": "v3",
+      "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1797006292454,
-      "lastRepoSyncAt": 1797006306166,
-      "path": "registry/components/card-fan-showcase",
+      "updatedAt": 1797075842419,
+      "lastRepoSyncAt": 1797075853671,
+      "path": "registry/components/shadcn-task-card",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -29,7 +29,7 @@
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion"
+        "lucide-react"
       ]
     }
   ]
