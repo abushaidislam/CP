@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireWorkspaceAccess } from "@/lib/auth/tenant-context";
+import { requireWorkspaceAccessOrApiKey } from "@/lib/auth/tenant-context";
 import { sha256Hex } from "@/lib/security/component-scanner";
+import { buildRateLimitHeaders } from "@/lib/security/rate-limiter";
 
 const updateTokensSchema = z.object({
   source: z.enum(["tailwind_v4", "figma", "manual"]).default("tailwind_v4"),
@@ -10,39 +11,50 @@ const updateTokensSchema = z.object({
 });
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ workspaceId: string }> }
 ) {
   const { workspaceId } = await context.params;
-  const guard = await requireWorkspaceAccess(workspaceId, "viewer");
+  const guard = await requireWorkspaceAccessOrApiKey(req, workspaceId, {
+    requiredRole: "viewer",
+    requiredScope: "registry:read",
+    rateLimitBucket: "registry",
+  });
   if (!guard.ok) return guard.response;
+
+  const rlHeaders = buildRateLimitHeaders(guard.rateLimit);
 
   const { data, error } = await guard.supabase
     .from("design_tokens")
-    .select("id, workspace_id, organization_id, source, tokens_json, css_variables, version_hash, updated_at")
+    .select(
+      "id, workspace_id, organization_id, source, tokens_json, css_variables, version_hash, updated_at"
+    )
     .eq("workspace_id", workspaceId)
     .order("updated_at", { ascending: false });
 
   if (error) {
     return NextResponse.json(
       { success: false, error: error.message },
-      { status: 400 }
+      { status: 400, headers: rlHeaders }
     );
   }
 
-  return NextResponse.json({
-    success: true,
-    tokens: (data || []).map((row) => ({
-      id: row.id,
-      workspaceId: row.workspace_id,
-      organizationId: row.organization_id,
-      source: row.source,
-      tokensJson: row.tokens_json,
-      cssVariables: row.css_variables,
-      versionHash: row.version_hash,
-      updatedAt: row.updated_at,
-    })),
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      tokens: (data || []).map((row) => ({
+        id: row.id,
+        workspaceId: row.workspace_id,
+        organizationId: row.organization_id,
+        source: row.source,
+        tokensJson: row.tokens_json,
+        cssVariables: row.css_variables,
+        versionHash: row.version_hash,
+        updatedAt: row.updated_at,
+      })),
+    },
+    { headers: rlHeaders }
+  );
 }
 
 export async function PUT(
@@ -50,8 +62,14 @@ export async function PUT(
   context: { params: Promise<{ workspaceId: string }> }
 ) {
   const { workspaceId } = await context.params;
-  const guard = await requireWorkspaceAccess(workspaceId, "editor");
+  const guard = await requireWorkspaceAccessOrApiKey(req, workspaceId, {
+    requiredRole: "editor",
+    requiredScope: "registry:write",
+    rateLimitBucket: "registry",
+  });
   if (!guard.ok) return guard.response;
+
+  const rlHeaders = buildRateLimitHeaders(guard.rateLimit);
 
   let rawBody: unknown;
   try {
@@ -59,7 +77,7 @@ export async function PUT(
   } catch {
     return NextResponse.json(
       { success: false, error: "Invalid JSON payload." },
-      { status: 400 }
+      { status: 400, headers: rlHeaders }
     );
   }
 
@@ -70,7 +88,7 @@ export async function PUT(
         success: false,
         error: parsed.error.issues[0]?.message || "Invalid design token payload.",
       },
-      { status: 400 }
+      { status: 400, headers: rlHeaders }
     );
   }
 
@@ -96,27 +114,32 @@ export async function PUT(
       },
       { onConflict: "workspace_id,source" }
     )
-    .select("id, workspace_id, organization_id, source, tokens_json, css_variables, version_hash, updated_at")
+    .select(
+      "id, workspace_id, organization_id, source, tokens_json, css_variables, version_hash, updated_at"
+    )
     .single();
 
   if (error || !data) {
     return NextResponse.json(
       { success: false, error: error?.message || "Failed to save design tokens." },
-      { status: 400 }
+      { status: 400, headers: rlHeaders }
     );
   }
 
-  return NextResponse.json({
-    success: true,
-    tokenSet: {
-      id: data.id,
-      workspaceId: data.workspace_id,
-      organizationId: data.organization_id,
-      source: data.source,
-      tokensJson: data.tokens_json,
-      cssVariables: data.css_variables,
-      versionHash: data.version_hash,
-      updatedAt: data.updated_at,
+  return NextResponse.json(
+    {
+      success: true,
+      tokenSet: {
+        id: data.id,
+        workspaceId: data.workspace_id,
+        organizationId: data.organization_id,
+        source: data.source,
+        tokensJson: data.tokens_json,
+        cssVariables: data.css_variables,
+        versionHash: data.version_hash,
+        updatedAt: data.updated_at,
+      },
     },
-  });
+    { headers: rlHeaders }
+  );
 }
