@@ -22,7 +22,7 @@ export interface FlipClockProps
   value?: Date | string;
   /** Initial time string ("HH:MM:SS") for static or countdown mode. Defaults to "23:28:59" (11:28:59 PM). */
   defaultTime?: string;
-  /** Render 24-hour time instead of 12-hour with AM/PM badge. Defaults to false. */
+  /** Render 24-hour time instead of 12-hour with AM/PM badge (countdown mode always uses 24h-style hours). Defaults to false. */
   use24Hour?: boolean;
   /** Display the compact bottom-aligned seconds split-flap tile. Defaults to true. */
   showSeconds?: boolean;
@@ -30,7 +30,7 @@ export interface FlipClockProps
   size?: FlipClockSize;
   /** Visual surface theme. "dark" matches the classic obsidian flip clock; "auto" follows system/class dark mode. */
   theme?: FlipClockTheme;
-  /** Duration of the 3D mechanical flip transition in milliseconds. Defaults to 600. */
+  /** Duration of the 3D mechanical flip transition in milliseconds (clamped 180-860ms). Defaults to 540. */
   flipDurationMs?: number;
   /** Allow clicking or pressing Enter/Space on any tile to trigger a tactile flip. Defaults to true. */
   interactive?: boolean;
@@ -44,11 +44,17 @@ export interface FlipClockProps
   ariaLabel?: string;
 }
 
+interface HMS {
+  h: number;
+  m: number;
+  s: number;
+}
+
 function pad2(n: number): string {
   return String(Math.max(0, Math.floor(n))).padStart(2, '0');
 }
 
-function parseTimeString(raw: string): { h: number; m: number; s: number } {
+function parseTimeString(raw: string): HMS {
   const cleaned = raw.trim().toUpperCase();
   const isPM = cleaned.includes('PM');
   const isAM = cleaned.includes('AM');
@@ -68,7 +74,7 @@ function parseTimeString(raw: string): { h: number; m: number; s: number } {
   return { h, m, s };
 }
 
-function extractDateHMS(date: Date, timezone?: string): { h: number; m: number; s: number } {
+function extractDateHMS(date: Date, timezone?: string): HMS {
   if (timezone) {
     try {
       const formatter = new Intl.DateTimeFormat('en-US', {
@@ -90,7 +96,7 @@ function extractDateHMS(date: Date, timezone?: string): { h: number; m: number; 
         s: getPart('second') % 60,
       };
     } catch {
-      // Fallback to local time if timezone string is invalid
+      // Fallback to local time if timezone identifier is invalid
     }
   }
   return {
@@ -100,11 +106,12 @@ function extractDateHMS(date: Date, timezone?: string): { h: number; m: number; 
   };
 }
 
-function formatHMS(
-  hms: { h: number; m: number; s: number },
-  use24Hour: boolean
-): FlipClockTime {
-  if (use24Hour) {
+function isSameHMS(a: HMS, b: HMS): boolean {
+  return a.h === b.h && a.m === b.m && a.s === b.s;
+}
+
+function formatHMS(hms: HMS, use24Hour: boolean, isCountdown: boolean): FlipClockTime {
+  if (isCountdown || use24Hour) {
     return {
       hours: pad2(hms.h),
       minutes: pad2(hms.m),
@@ -119,6 +126,15 @@ function formatHMS(
     seconds: pad2(hms.s),
     period,
   };
+}
+
+interface FlipUnitState {
+  current: string;
+  previous: string;
+  currentPeriod?: 'AM' | 'PM';
+  previousPeriod?: 'AM' | 'PM';
+  flipId: number;
+  isFlipping: boolean;
 }
 
 interface FlipUnitProps {
@@ -146,63 +162,84 @@ function FlipUnit({
   scopeClass,
   onManualTrigger,
 }: FlipUnitProps) {
-  const [currentVal, setCurrentVal] = useState(value);
-  const [prevVal, setPrevVal] = useState(value);
-  const [flipKey, setFlipKey] = useState(0);
-  const [isFlipping, setIsFlipping] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const safeDuration = Math.max(180, Math.min(860, Math.round(flipDurationMs)));
+  const halfDur = Math.round(safeDuration / 2);
 
-  const triggerFlip = useCallback(
-    (fromValue: string, toValue: string) => {
-      if (reducedMotion) {
-        setPrevVal(toValue);
-        setCurrentVal(toValue);
-        setIsFlipping(false);
-        return;
-      }
-      setPrevVal(fromValue);
-      setCurrentVal(toValue);
-      setFlipKey((k) => k + 1);
-      setIsFlipping(true);
+  const [flipState, setFlipState] = useState<FlipUnitState>(() => ({
+    current: value,
+    previous: value,
+    currentPeriod: period,
+    previousPeriod: period,
+    flipId: 0,
+    isFlipping: false,
+  }));
 
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-      timerRef.current = setTimeout(() => {
-        setIsFlipping(false);
-        setPrevVal(toValue);
-      }, flipDurationMs + 32);
-    },
-    [flipDurationMs, reducedMotion]
-  );
-
-  useEffect(() => {
-    if (value === currentVal) return;
-    if (!animateChanges || reducedMotion) {
-      setPrevVal(value);
-      setCurrentVal(value);
-      setIsFlipping(false);
-      return;
-    }
-    triggerFlip(currentVal, value);
-  }, [value, currentVal, animateChanges, reducedMotion, triggerFlip]);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
+  const settleFlip = useCallback((expectedFlipId: number) => {
+    setFlipState((prev) =>
+      prev.flipId === expectedFlipId && prev.isFlipping
+        ? {
+            ...prev,
+            previous: prev.current,
+            previousPeriod: prev.currentPeriod,
+            isFlipping: false,
+          }
+        : prev
+    );
   }, []);
+
+  // Sync incoming value/period into a StrictMode-safe state transition
+  useEffect(() => {
+    setFlipState((prev) => {
+      if (prev.current === value && prev.currentPeriod === period) {
+        return prev;
+      }
+      if (!animateChanges || reducedMotion) {
+        return {
+          current: value,
+          previous: value,
+          currentPeriod: period,
+          previousPeriod: period,
+          flipId: prev.flipId,
+          isFlipping: false,
+        };
+      }
+      return {
+        current: value,
+        previous: prev.current,
+        currentPeriod: period,
+        previousPeriod: prev.currentPeriod,
+        flipId: prev.flipId + 1,
+        isFlipping: true,
+      };
+    });
+  }, [value, period, animateChanges, reducedMotion]);
+
+  // Safety fallback timer in case onAnimationEnd is skipped (e.g. background tab)
+  useEffect(() => {
+    if (!flipState.isFlipping) return;
+    const fallbackDelay = Math.min(950, safeDuration + 160);
+    const timer = setTimeout(() => {
+      settleFlip(flipState.flipId);
+    }, fallbackDelay);
+    return () => clearTimeout(timer);
+  }, [flipState.flipId, flipState.isFlipping, safeDuration, settleFlip]);
 
   const handleActivate = useCallback(() => {
     if (!interactive) return;
     if (onManualTrigger) {
       onManualTrigger();
-    } else {
-      triggerFlip(currentVal, currentVal);
+      return;
     }
-  }, [interactive, onManualTrigger, triggerFlip, currentVal]);
+    if (reducedMotion) return;
+    setFlipState((prev) => ({
+      current: prev.current,
+      previous: prev.current,
+      currentPeriod: prev.currentPeriod,
+      previousPeriod: prev.currentPeriod,
+      flipId: prev.flipId + 1,
+      isFlipping: true,
+    }));
+  }, [interactive, onManualTrigger, reducedMotion]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -215,15 +252,18 @@ function FlipUnit({
     [interactive, handleActivate]
   );
 
-  const halfDur = Math.max(90, Math.round(flipDurationMs / 2));
+  const staticLowerValue = flipState.isFlipping ? flipState.previous : flipState.current;
+  const staticLowerPeriod = flipState.isFlipping
+    ? flipState.previousPeriod
+    : flipState.currentPeriod;
 
   return (
     <div
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
-      aria-label={`${label}: ${currentVal}${period ? ` ${period}` : ''}${
-        interactive ? '. Activate to flip.' : ''
-      }`}
+      aria-label={`${label}: ${flipState.current}${
+        flipState.currentPeriod ? ` ${flipState.currentPeriod}` : ''
+      }${interactive ? '. Activate to flip.' : ''}`}
       onClick={handleActivate}
       onKeyDown={handleKeyDown}
       data-unit={variant}
@@ -236,121 +276,115 @@ function FlipUnit({
         ['--fc-half-dur' as string]: `${halfDur}ms`,
       }}
     >
-      {/* 3D stage with overflow-visible so the folding flap projects naturally in perspective */}
+      {/* Ambient card shadow base behind halves so 3D flaps can flare outside cleanly */}
       <div
-        className={`${scopeClass}-shell relative h-full w-full`}
-        style={{ transformStyle: 'preserve-3d' }}
+        aria-hidden="true"
+        className={`${scopeClass}-shadow-base pointer-events-none absolute inset-0`}
+        style={{ zIndex: 0 }}
+      />
+
+      {/* Static Upper Half (shows upcoming/current value) */}
+      <div
+        className={`${scopeClass}-half-top absolute inset-x-0 top-0 h-1/2 overflow-hidden`}
+        style={{ zIndex: 1 }}
       >
-        {/* Static Upper Half (upcoming/current value) */}
+        <span
+          className={`${scopeClass}-digit ${scopeClass}-digit-top font-bold tabular-nums`}
+        >
+          {flipState.current}
+        </span>
+        {flipState.isFlipping && (
+          <span
+            key={`reveal-${flipState.flipId}`}
+            aria-hidden="true"
+            className={`${scopeClass}-reveal-top pointer-events-none absolute inset-0`}
+          />
+        )}
+      </div>
+
+      {/* Static Lower Half (holds previous value while unfolding flap lands) */}
+      <div
+        className={`${scopeClass}-half-bottom absolute inset-x-0 bottom-0 h-1/2 overflow-hidden`}
+        style={{ zIndex: 1 }}
+      >
+        <span
+          className={`${scopeClass}-digit ${scopeClass}-digit-bottom font-bold tabular-nums`}
+        >
+          {staticLowerValue}
+        </span>
+
+        {staticLowerPeriod && (
+          <span
+            aria-hidden="true"
+            className={`${scopeClass}-period pointer-events-none absolute font-bold uppercase tracking-tight`}
+          >
+            {staticLowerPeriod}
+          </span>
+        )}
+
+        {flipState.isFlipping && (
+          <span
+            key={`cast-${flipState.flipId}`}
+            aria-hidden="true"
+            className={`${scopeClass}-cast pointer-events-none absolute inset-0`}
+          />
+        )}
+      </div>
+
+      {/* Center horizontal split seam sits above static halves, below 3D flaps to avoid Z-fighting */}
+      <div
+        aria-hidden="true"
+        className={`${scopeClass}-seam pointer-events-none absolute inset-x-0`}
+        style={{ zIndex: 2 }}
+      />
+
+      {/* Animated Upper Falling Flap (previous value folds down 0deg -> -90deg) */}
+      {flipState.isFlipping && (
         <div
-          className={`${scopeClass}-half-top absolute inset-x-0 top-0 h-1/2 overflow-hidden`}
-          style={{ zIndex: 1 }}
+          key={`flap-top-${flipState.flipId}`}
+          aria-hidden="true"
+          className={`${scopeClass}-half-top ${scopeClass}-flap-top pointer-events-none absolute inset-x-0 top-0 h-1/2 overflow-hidden`}
+          style={{ zIndex: 3 }}
         >
           <span
-            className={`${scopeClass}-digit ${scopeClass}-digit-top block w-full text-center font-bold tabular-nums`}
+            className={`${scopeClass}-digit ${scopeClass}-digit-top font-bold tabular-nums`}
           >
-            {currentVal}
+            {flipState.previous}
           </span>
-          {isFlipping && (
-            <span
-              key={`reveal-${flipKey}`}
-              aria-hidden="true"
-              className={`${scopeClass}-reveal-top pointer-events-none absolute inset-0`}
-            />
-          )}
+          <span className={`${scopeClass}-shade-top pointer-events-none absolute inset-0`} />
         </div>
+      )}
 
-        {/* Static Lower Half (holds previous value until unfolding bottom flap lands) */}
+      {/* Animated Lower Unfolding Flap (current value unfolds 90deg -> 0deg) */}
+      {flipState.isFlipping && (
         <div
-          className={`${scopeClass}-half-bottom absolute inset-x-0 bottom-0 h-1/2 overflow-hidden`}
-          style={{ zIndex: 1 }}
+          key={`flap-bottom-${flipState.flipId}`}
+          aria-hidden="true"
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) {
+              settleFlip(flipState.flipId);
+            }
+          }}
+          className={`${scopeClass}-half-bottom ${scopeClass}-flap-bottom pointer-events-none absolute inset-x-0 bottom-0 h-1/2 overflow-hidden`}
+          style={{ zIndex: 4 }}
         >
           <span
-            className={`${scopeClass}-digit ${scopeClass}-digit-bottom block w-full text-center font-bold tabular-nums`}
+            className={`${scopeClass}-digit ${scopeClass}-digit-bottom font-bold tabular-nums`}
           >
-            {isFlipping ? prevVal : currentVal}
+            {flipState.current}
           </span>
 
-          {period && (
+          {flipState.currentPeriod && (
             <span
-              aria-hidden="true"
               className={`${scopeClass}-period pointer-events-none absolute font-bold uppercase tracking-tight`}
             >
-              {period}
+              {flipState.currentPeriod}
             </span>
           )}
 
-          {isFlipping && (
-            <span
-              key={`cast-${flipKey}`}
-              aria-hidden="true"
-              className={`${scopeClass}-cast pointer-events-none absolute inset-0`}
-            />
-          )}
+          <span className={`${scopeClass}-shade-bottom pointer-events-none absolute inset-0`} />
         </div>
-
-        {/* Animated Upper Falling Flap (previous value folds down 0deg -> -90deg) */}
-        {isFlipping && (
-          <div
-            key={`flap-top-${flipKey}`}
-            aria-hidden="true"
-            className={`${scopeClass}-half-top ${scopeClass}-flap-top absolute inset-x-0 top-0 h-1/2 overflow-hidden`}
-            style={{
-              transformOrigin: '50% 100%',
-              backfaceVisibility: 'hidden',
-              zIndex: 6,
-            }}
-          >
-            <span
-              className={`${scopeClass}-digit ${scopeClass}-digit-top block w-full text-center font-bold tabular-nums`}
-            >
-              {prevVal}
-            </span>
-            <span
-              className={`${scopeClass}-shade-top pointer-events-none absolute inset-0`}
-            />
-          </div>
-        )}
-
-        {/* Animated Lower Unfolding Flap (current value unfolds 90deg -> 0deg) */}
-        {isFlipping && (
-          <div
-            key={`flap-bottom-${flipKey}`}
-            aria-hidden="true"
-            className={`${scopeClass}-half-bottom ${scopeClass}-flap-bottom absolute inset-x-0 bottom-0 h-1/2 overflow-hidden`}
-            style={{
-              transformOrigin: '50% 0%',
-              backfaceVisibility: 'hidden',
-              zIndex: 7,
-            }}
-          >
-            <span
-              className={`${scopeClass}-digit ${scopeClass}-digit-bottom block w-full text-center font-bold tabular-nums`}
-            >
-              {currentVal}
-            </span>
-
-            {period && (
-              <span
-                className={`${scopeClass}-period pointer-events-none absolute font-bold uppercase tracking-tight`}
-              >
-                {period}
-              </span>
-            )}
-
-            <span
-              className={`${scopeClass}-shade-bottom pointer-events-none absolute inset-0`}
-            />
-          </div>
-        )}
-
-        {/* Center horizontal split seam */}
-        <div
-          aria-hidden="true"
-          className={`${scopeClass}-seam pointer-events-none absolute inset-x-0`}
-          style={{ zIndex: 10 }}
-        />
-      </div>
+      )}
     </div>
   );
 }
@@ -365,7 +399,7 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
       showSeconds = true,
       size = 'md',
       theme = 'dark',
-      flipDurationMs = 600,
+      flipDurationMs = 540,
       interactive = true,
       paused = false,
       timezone,
@@ -383,11 +417,10 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
 
     const isControlled = value !== undefined;
 
-    const [hms, setHms] = useState<{ h: number; m: number; s: number }>(() =>
-      parseTimeString(defaultTime)
-    );
+    const [hms, setHms] = useState<HMS>(() => parseTimeString(defaultTime));
     const [animateChanges, setAnimateChanges] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(false);
+    const hasClockSyncedRef = useRef(false);
 
     useEffect(() => {
       if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -400,13 +433,21 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
       return () => mq.removeEventListener?.('change', update);
     }, []);
 
-    // Sync defaultTime changes in static or countdown mode
+    // Reset time when switching defaultTime or entering static/countdown mode
     useEffect(() => {
       if (isControlled || mode === 'clock') return;
+      hasClockSyncedRef.current = false;
       setHms(parseTimeString(defaultTime));
+      setAnimateChanges(true);
     }, [defaultTime, isControlled, mode]);
 
-    // Sync live clock on mount cleanly (without initial jump-flip), then animate subsequent ticks
+    // Reset clock sync flag when timezone changes so it snaps cleanly to the new zone
+    useEffect(() => {
+      if (mode !== 'clock') return;
+      hasClockSyncedRef.current = false;
+    }, [timezone, mode]);
+
+    // Exact-second boundary aligned clock + countdown scheduler
     useEffect(() => {
       if (isControlled || mode === 'static') {
         setAnimateChanges(true);
@@ -414,38 +455,108 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
       }
 
       if (mode === 'clock') {
-        setHms(extractDateHMS(new Date(), timezone));
-        const enableTimer = setTimeout(() => setAnimateChanges(true), 50);
+        let timerId: ReturnType<typeof setTimeout> | null = null;
+        let raf1 = 0;
+        let raf2 = 0;
+        let cancelled = false;
 
-        if (paused) {
-          return () => clearTimeout(enableTimer);
+        const syncNow = () => {
+          const next = extractDateHMS(new Date(), timezone);
+          setHms((prev) => (isSameHMS(prev, next) ? prev : next));
+        };
+
+        // Snap immediately on first mount / timezone change without jump-flipping
+        if (!hasClockSyncedRef.current) {
+          hasClockSyncedRef.current = true;
+          setAnimateChanges(false);
+          syncNow();
+          if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+            raf1 = window.requestAnimationFrame(() => {
+              raf2 = window.requestAnimationFrame(() => {
+                if (!cancelled) setAnimateChanges(true);
+              });
+            });
+          } else {
+            setAnimateChanges(true);
+          }
+        } else {
+          setAnimateChanges(true);
         }
 
-        const intervalId = setInterval(() => {
-          setHms(extractDateHMS(new Date(), timezone));
-        }, 1000);
+        if (paused) {
+          return () => {
+            cancelled = true;
+            if (raf1) window.cancelAnimationFrame(raf1);
+            if (raf2) window.cancelAnimationFrame(raf2);
+          };
+        }
+
+        // Schedule next tick precisely on the next whole-second boundary
+        const scheduleNextTick = () => {
+          const msIntoSecond = Date.now() % 1000;
+          const delay = Math.max(20, 1000 - msIntoSecond + 12);
+          timerId = setTimeout(() => {
+            if (cancelled) return;
+            syncNow();
+            scheduleNextTick();
+          }, delay);
+        };
+
+        scheduleNextTick();
+
+        const handleVisibility = () => {
+          if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+            if (timerId) clearTimeout(timerId);
+            syncNow();
+            scheduleNextTick();
+          }
+        };
+
+        if (typeof document !== 'undefined') {
+          document.addEventListener('visibilitychange', handleVisibility);
+        }
+
         return () => {
-          clearTimeout(enableTimer);
-          clearInterval(intervalId);
+          cancelled = true;
+          if (timerId) clearTimeout(timerId);
+          if (raf1) window.cancelAnimationFrame(raf1);
+          if (raf2) window.cancelAnimationFrame(raf2);
+          if (typeof document !== 'undefined') {
+            document.removeEventListener('visibilitychange', handleVisibility);
+          }
         };
       }
 
       if (mode === 'countdown') {
         setAnimateChanges(true);
         if (paused) return;
-        const intervalId = setInterval(() => {
-          setHms((prev) => {
-            const total = prev.h * 3600 + prev.m * 60 + prev.s;
-            if (total <= 0) return prev;
-            const next = total - 1;
-            return {
-              h: Math.floor(next / 3600) % 24,
-              m: Math.floor((next % 3600) / 60),
-              s: next % 60,
-            };
-          });
-        }, 1000);
-        return () => clearInterval(intervalId);
+
+        let cancelled = false;
+        let timerId: ReturnType<typeof setTimeout> | null = null;
+
+        const scheduleCountdownTick = () => {
+          timerId = setTimeout(() => {
+            if (cancelled) return;
+            setHms((prev) => {
+              const total = prev.h * 3600 + prev.m * 60 + prev.s;
+              if (total <= 0) return prev;
+              const next = total - 1;
+              return {
+                h: Math.floor(next / 3600) % 24,
+                m: Math.floor((next % 3600) / 60),
+                s: next % 60,
+              };
+            });
+            scheduleCountdownTick();
+          }, 1000);
+        };
+
+        scheduleCountdownTick();
+
+        return () => {
+          cancelled = true;
+          if (timerId) clearTimeout(timerId);
+        };
       }
     }, [isControlled, mode, paused, timezone]);
 
@@ -458,8 +569,8 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
     }, [isControlled, value, hms, timezone]);
 
     const formatted = useMemo(
-      () => formatHMS(resolvedHMS, use24Hour),
-      [resolvedHMS, use24Hour]
+      () => formatHMS(resolvedHMS, use24Hour, mode === 'countdown'),
+      [resolvedHMS, use24Hour, mode]
     );
 
     const onTickRef = useRef(onTick);
@@ -496,60 +607,75 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
         --fc-cast-max: rgba(0, 0, 0, 0.68);
         --fc-gap: 14px;
         --fc-main-size: 204px;
+        --fc-main-persp: 632px;
         --fc-main-font: 154px;
         --fc-main-radius: 13px;
         --fc-period-font: 21px;
         --fc-sec-size: 76px;
+        --fc-sec-persp: 236px;
         --fc-sec-font: 56px;
         --fc-sec-radius: 8px;
         --fc-seam-h: 2px;
+        --fc-sec-seam-h: 1px;
         gap: var(--fc-gap);
       }
       .${scopeClass}[data-size="sm"] {
         --fc-gap: 10px;
         --fc-main-size: 136px;
+        --fc-main-persp: 420px;
         --fc-main-font: 102px;
         --fc-main-radius: 10px;
         --fc-period-font: 15px;
         --fc-sec-size: 52px;
+        --fc-sec-persp: 162px;
         --fc-sec-font: 38px;
         --fc-sec-radius: 6px;
         --fc-seam-h: 2px;
+        --fc-sec-seam-h: 1px;
       }
       .${scopeClass}[data-size="lg"] {
         --fc-gap: 18px;
         --fc-main-size: 252px;
+        --fc-main-persp: 780px;
         --fc-main-font: 190px;
         --fc-main-radius: 16px;
         --fc-period-font: 26px;
         --fc-sec-size: 94px;
+        --fc-sec-persp: 292px;
         --fc-sec-font: 70px;
         --fc-sec-radius: 10px;
         --fc-seam-h: 3px;
+        --fc-sec-seam-h: 2px;
       }
       @media (max-width: 640px) {
         .${scopeClass}[data-size="md"],
         .${scopeClass}[data-size="lg"] {
           --fc-gap: 8px;
           --fc-main-size: 124px;
+          --fc-main-persp: 384px;
           --fc-main-font: 94px;
           --fc-main-radius: 9px;
           --fc-period-font: 13px;
           --fc-sec-size: 48px;
+          --fc-sec-persp: 148px;
           --fc-sec-font: 35px;
           --fc-sec-radius: 6px;
           --fc-seam-h: 2px;
+          --fc-sec-seam-h: 1px;
         }
         .${scopeClass}[data-size="sm"] {
           --fc-gap: 7px;
           --fc-main-size: 108px;
+          --fc-main-persp: 334px;
           --fc-main-font: 82px;
           --fc-main-radius: 8px;
           --fc-period-font: 12px;
           --fc-sec-size: 42px;
+          --fc-sec-persp: 130px;
           --fc-sec-font: 30px;
           --fc-sec-radius: 5px;
           --fc-seam-h: 1px;
+          --fc-sec-seam-h: 1px;
         }
       }
       .${scopeClass}[data-theme="light"],
@@ -583,8 +709,8 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
         width: var(--fc-main-size);
         height: var(--fc-main-size);
         border-radius: var(--fc-main-radius);
-        perspective: calc(var(--fc-main-size) * 3.1);
         --fc-u-size: var(--fc-main-size);
+        --fc-u-persp: var(--fc-main-persp);
         --fc-u-font: var(--fc-main-font);
         --fc-u-radius: var(--fc-main-radius);
         --fc-u-seam: var(--fc-seam-h);
@@ -593,13 +719,13 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
         width: var(--fc-sec-size);
         height: var(--fc-sec-size);
         border-radius: var(--fc-sec-radius);
-        perspective: calc(var(--fc-sec-size) * 3.1);
         --fc-u-size: var(--fc-sec-size);
+        --fc-u-persp: var(--fc-sec-persp);
         --fc-u-font: var(--fc-sec-font);
         --fc-u-radius: var(--fc-sec-radius);
-        --fc-u-seam: max(1px, calc(var(--fc-seam-h) - 1px));
+        --fc-u-seam: var(--fc-sec-seam-h);
       }
-      .${scopeClass}-shell {
+      .${scopeClass}-shadow-base {
         border-radius: var(--fc-u-radius);
         box-shadow: var(--fc-shadow);
       }
@@ -616,21 +742,28 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
         box-shadow: var(--fc-bottom-rim);
       }
       .${scopeClass}-digit {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: var(--fc-u-size);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         font-family: "Helvetica Neue", "Arial Narrow", "Oswald", "Inter", system-ui, sans-serif;
         font-stretch: condensed;
         letter-spacing: -0.045em;
         font-size: var(--fc-u-font);
-        line-height: var(--fc-u-size);
-        height: var(--fc-u-size);
+        line-height: 1;
+        transform: scaleX(0.84);
         -webkit-font-smoothing: antialiased;
       }
       .${scopeClass}-digit-top {
+        top: 0;
         color: var(--fc-digit-top);
-        transform: scaleX(0.84);
       }
       .${scopeClass}-digit-bottom {
+        bottom: 0;
         color: var(--fc-digit-bottom);
-        transform: translateY(-50%) scaleX(0.84);
       }
       .${scopeClass}-period {
         font-family: "Helvetica Neue", "Arial Narrow", "Oswald", "Inter", system-ui, sans-serif;
@@ -651,49 +784,96 @@ export const FlipClock = React.forwardRef<HTMLDivElement, FlipClockProps>(
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       }
       @keyframes ${scopeClass}-fold-top {
-        0% { transform: rotateX(0deg); }
-        100% { transform: rotateX(-90deg); }
+        0% {
+          transform: perspective(var(--fc-u-persp)) rotateX(0deg);
+          opacity: 1;
+        }
+        99% {
+          transform: perspective(var(--fc-u-persp)) rotateX(-90deg);
+          opacity: 1;
+        }
+        100% {
+          transform: perspective(var(--fc-u-persp)) rotateX(-90deg);
+          opacity: 0;
+        }
       }
       @keyframes ${scopeClass}-unfold-bottom {
-        0% { transform: rotateX(90deg); }
-        100% { transform: rotateX(0deg); }
+        0% {
+          transform: perspective(var(--fc-u-persp)) rotateX(90deg);
+          opacity: 0;
+        }
+        1% {
+          transform: perspective(var(--fc-u-persp)) rotateX(90deg);
+          opacity: 1;
+        }
+        100% {
+          transform: perspective(var(--fc-u-persp)) rotateX(0deg);
+          opacity: 1;
+        }
       }
       @keyframes ${scopeClass}-shade-top-anim {
-        0% { background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%); }
-        100% { background: linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, var(--fc-shade-max) 100%); }
+        0% {
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%);
+        }
+        100% {
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, var(--fc-shade-max) 100%);
+        }
       }
       @keyframes ${scopeClass}-shade-bottom-anim {
-        0% { background: linear-gradient(180deg, var(--fc-shade-max) 0%, rgba(0, 0, 0, 0.12) 100%); }
-        100% { background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%); }
+        0% {
+          background: linear-gradient(180deg, var(--fc-shade-max) 0%, rgba(0, 0, 0, 0.14) 100%);
+        }
+        100% {
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%);
+        }
       }
       @keyframes ${scopeClass}-reveal-top-anim {
-        0% { background-color: rgba(0, 0, 0, 0.22); }
-        55% { background-color: rgba(0, 0, 0, 0); }
-        100% { background-color: rgba(0, 0, 0, 0); }
+        0% {
+          background-color: rgba(0, 0, 0, 0.24);
+        }
+        55% {
+          background-color: rgba(0, 0, 0, 0);
+        }
+        100% {
+          background-color: rgba(0, 0, 0, 0);
+        }
       }
       @keyframes ${scopeClass}-cast-anim {
-        0% { background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0) 35%); }
-        48% { background: linear-gradient(180deg, var(--fc-cast-max) 0%, rgba(0, 0, 0, 0.28) 55%, rgba(0, 0, 0, 0) 100%); }
-        100% { background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%); }
+        0% {
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0) 35%);
+        }
+        50% {
+          background: linear-gradient(180deg, var(--fc-cast-max) 0%, rgba(0, 0, 0, 0.28) 55%, rgba(0, 0, 0, 0) 100%);
+        }
+        100% {
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%);
+        }
       }
       .${scopeClass}-flap-top {
-        animation: ${scopeClass}-fold-top var(--fc-half-dur, 300ms) cubic-bezier(0.37, 0.01, 0.94, 0.35) forwards;
+        transform-origin: 50% 100%;
+        backface-visibility: hidden;
+        will-change: transform;
+        box-shadow: var(--fc-top-rim), inset 0 -1px 0 var(--fc-seam);
+        animation: ${scopeClass}-fold-top var(--fc-half-dur, 270ms) cubic-bezier(0.37, 0.01, 0.94, 0.35) both;
       }
       .${scopeClass}-flap-bottom {
-        transform: rotateX(90deg);
-        animation: ${scopeClass}-unfold-bottom var(--fc-half-dur, 300ms) cubic-bezier(0.15, 0.85, 0.45, 1) var(--fc-half-dur, 300ms) forwards;
+        transform-origin: 50% 0%;
+        backface-visibility: hidden;
+        will-change: transform;
+        box-shadow: var(--fc-bottom-rim), inset 0 1px 0 var(--fc-seam);
+        animation: ${scopeClass}-unfold-bottom var(--fc-half-dur, 270ms) cubic-bezier(0.15, 0.85, 0.45, 1) var(--fc-half-dur, 270ms) both;
       }
       .${scopeClass}-shade-top {
-        animation: ${scopeClass}-shade-top-anim var(--fc-half-dur, 300ms) ease-in forwards;
+        animation: ${scopeClass}-shade-top-anim var(--fc-half-dur, 270ms) ease-in both;
       }
       .${scopeClass}-shade-bottom {
-        animation: ${scopeClass}-shade-bottom-anim var(--fc-half-dur, 300ms) ease-out var(--fc-half-dur, 300ms) forwards;
+        animation: ${scopeClass}-shade-bottom-anim var(--fc-half-dur, 270ms) ease-out var(--fc-half-dur, 270ms) both;
       }
       .${scopeClass}-reveal-top {
-        animation: ${scopeClass}-reveal-top-anim var(--fc-half-dur, 300ms) ease-out forwards;
+        animation: ${scopeClass}-reveal-top-anim var(--fc-half-dur, 270ms) ease-out both;
       }
       .${scopeClass}-cast {
-        animation: ${scopeClass}-cast-anim calc(var(--fc-half-dur, 300ms) * 2) linear forwards;
+        animation: ${scopeClass}-cast-anim calc(var(--fc-half-dur, 270ms) * 2) linear both;
       }
       @media (prefers-reduced-motion: reduce) {
         .${scopeClass}-flap-top,

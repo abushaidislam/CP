@@ -6,8 +6,10 @@ import { FlightPathToc } from '@/components/ui/component';
 const settings = {
   title: 'On This Page',
   showHeader: true,
+  showProgress: true,
   showContrail: true,
-  rotateAlongPath: false,
+  showActiveHighlight: true,
+  rotateAlongPath: true,
   theme: 'auto',
 };
 
@@ -25,7 +27,9 @@ export function Demo(props: DemoProps) {
       <FlightPathToc
         title={String(merged.title)}
         showHeader={Boolean(merged.showHeader)}
+        showProgress={Boolean(merged.showProgress)}
         showContrail={Boolean(merged.showContrail)}
+        showActiveHighlight={Boolean(merged.showActiveHighlight)}
         rotateAlongPath={Boolean(merged.rotateAlongPath)}
         theme={resolvedTheme}
       />

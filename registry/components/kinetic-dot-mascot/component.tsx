@@ -5,31 +5,49 @@ import { cn } from '@/lib/utils';
 
 export type MascotPhase = 'ring' | 'morph' | 'stand' | 'wave' | 'crouch' | 'leap' | 'hold';
 export type MascotPose = 'sequence' | 'ring' | 'stand' | 'wave' | 'crouch' | 'leap';
+export type LoadingStatus = 'auto' | 'loading' | 'ready' | 'greeting' | 'preparing' | 'success';
+export type LoadingVariant = 'card' | 'inline' | 'overlay';
 export type MascotTheme = 'auto' | 'light' | 'dark';
 
 export interface KineticDotMascotProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** High-level loading lifecycle state. "auto" plays the full choreographed loading-to-ready sequence. */
+  status?: LoadingStatus;
+  /** Visual container layout: reference atmospheric card, compact inline loader, or frosted overlay. */
+  variant?: LoadingVariant;
   /** Rendered width and height of the 10-dot SVG mark in pixels. */
   size?: number;
-  /** Playback speed multiplier for the full choreographed sequence. */
+  /** Playback speed multiplier. */
   speed?: number;
-  /** Whether the full 8-second sequence loops continuously. */
+  /** Whether the full 8-second "auto" loading sequence loops continuously. */
   loop?: boolean;
-  /** Controlled play/pause state when pose is "sequence". */
+  /** Controlled play/pause state. */
   playing?: boolean;
-  /** Play the full sequence or hold/spring-morph to a specific iconic pose. */
+  /** Optional legacy pose override (takes effect only when status is "auto"). */
   pose?: MascotPose;
+  /** Optional determinate progress value (0-100). If omitted in "auto" mode, derived from the sequence. */
+  progress?: number;
+  /** Show the live phase status label below the mascot. */
+  showStatus?: boolean;
+  /** Show the hairline progress bar and percentage readout. */
+  showProgress?: boolean;
+  /** Override the displayed status label text. */
+  statusText?: string;
+  /** Custom labels per choreography phase. */
+  phaseMessages?: Partial<Record<MascotPhase, string>>;
   /** Dot radius in 160x160 SVG viewBox units (calibrated optical match: 7.75). */
   dotRadius?: number;
-  /** Render the soft pastel atmospheric backdrop frame from the reference. */
+  /** Render the soft pastel atmospheric backdrop (applies to "card" variant). */
   showBackdrop?: boolean;
   /** Allow clicking or pressing Enter/Space to replay the sequence from t=0. */
   replayOnClick?: boolean;
   /** Color theme mode ("auto" follows system/shadcn dark mode). */
   theme?: MascotTheme;
-  /** Accessible label describing the animated brand mark. */
+  /** Accessible label describing the loading indicator. */
   label?: string;
-  /** Optional callback fired whenever the active choreography phase changes. */
+  /** Fired whenever the active choreography phase changes. */
   onPhaseChange?: (phase: MascotPhase) => void;
+  /** Fired when the loading sequence lands in the completed leap state. */
+  onComplete?: () => void;
 }
 
 type Point2D = readonly [number, number];
@@ -44,8 +62,27 @@ const RING_CENTER_X = 79.6;
 const RING_CENTER_Y = 82.0;
 const RING_RADIUS = 53.2;
 const RING_END_TIME = 1.467;
+const COMPLETE_TIME = 5.767;
 const SEQUENCE_DURATION = 8.0;
 const LOOP_FADE_START = 7.55;
+
+const DEFAULT_PHASE_MESSAGES: Record<MascotPhase, string> = {
+  ring: 'Initializing workspace…',
+  morph: 'Syncing modules…',
+  stand: 'Connecting services…',
+  wave: 'Almost ready…',
+  crouch: 'Finalizing setup…',
+  leap: 'Ready to launch',
+  hold: 'All systems ready',
+};
+
+const STATUS_DEFAULT_MESSAGES: Record<Exclude<LoadingStatus, 'auto'>, string> = {
+  loading: 'Loading workspace…',
+  ready: 'Connected & ready',
+  greeting: 'Welcome back',
+  preparing: 'Finalizing setup…',
+  success: 'All systems ready',
+};
 
 // Exact angles (deg) at t = 1.467s (F45) so Phase 1 orbit joins Phase 2 with 0.0px seam
 const RING_BASE_ANGLES_DEG: readonly number[] = [
@@ -125,6 +162,21 @@ interface SampledDot {
   x: number;
   y: number;
   opacity: number;
+}
+
+function sampleLoadingOrbit(elapsed: number, out: SampledDot[]): void {
+  const baseRotationDeg = (elapsed * 135) % 360;
+  for (let i = 0; i < 10; i++) {
+    const angDeg = RING_BASE_ANGLES_DEG[i] + baseRotationDeg;
+    const angRad = (angDeg * Math.PI) / 180;
+    const wavePhase = ((i / 10) - elapsed * 0.85) % 1;
+    const normalized = wavePhase < 0 ? wavePhase + 1 : wavePhase;
+    const opacity = 0.22 + 0.78 * Math.pow(Math.sin(normalized * Math.PI), 1.4);
+
+    out[i].x = RING_CENTER_X + RING_RADIUS * Math.cos(angRad);
+    out[i].y = RING_CENTER_Y + RING_RADIUS * Math.sin(angRad);
+    out[i].opacity = opacity;
+  }
 }
 
 function sampleTimeline(t: number, loopFade: boolean, out: SampledDot[]): void {
@@ -219,17 +271,25 @@ function sampleTimeline(t: number, loopFade: boolean, out: SampledDot[]): void {
 export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMascotProps>(
   function KineticDotMascot(
     {
-      size = 180,
+      status = 'auto',
+      variant = 'card',
+      size = 160,
       speed = 1,
       loop = true,
       playing = true,
       pose = 'sequence',
+      progress,
+      showStatus = true,
+      showProgress = true,
+      statusText,
+      phaseMessages,
       dotRadius = 7.75,
       showBackdrop = true,
       replayOnClick = true,
       theme = 'auto',
-      label = 'Animated ten-dot brand mascot',
+      label = 'Kinetic dot loading indicator',
       onPhaseChange,
+      onComplete,
       className,
       onClick,
       onKeyDown,
@@ -242,11 +302,20 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
     const uid = React.useMemo(() => rawId.replace(/[^a-zA-Z0-9_-]/g, ''), [rawId]);
 
     const circleRefs = React.useRef<Array<SVGCircleElement | null>>([]);
+    const progressBarRef = React.useRef<HTMLDivElement | null>(null);
+    const progressTextRef = React.useRef<HTMLSpanElement | null>(null);
+
     const timeRef = React.useRef<number>(0);
+    const orbitElapsedRef = React.useRef<number>(0);
+    const waveElapsedRef = React.useRef<number>(0);
     const lastTsRef = React.useRef<number | null>(null);
     const phaseRef = React.useRef<MascotPhase>('ring');
+    const completedCycleRef = React.useRef<boolean>(false);
+
     const onPhaseChangeRef = React.useRef(onPhaseChange);
     onPhaseChangeRef.current = onPhaseChange;
+    const onCompleteRef = React.useRef(onComplete);
+    onCompleteRef.current = onComplete;
 
     const currentDotsRef = React.useRef<SampledDot[]>(
       Array.from({ length: 10 }, () => ({ x: 80, y: 80, opacity: 0 }))
@@ -255,7 +324,13 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
       Array.from({ length: 10 }, () => ({ x: 80, y: 80, opacity: 1 }))
     );
 
+    const [activePhase, setActivePhase] = React.useState<MascotPhase>('ring');
     const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
+
+    const hasControlledProgress = typeof progress === 'number' && Number.isFinite(progress);
+    const clampedControlledProgress = hasControlledProgress
+      ? Math.max(0, Math.min(100, progress))
+      : null;
 
     React.useEffect(() => {
       if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -276,29 +351,153 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
       }
     }, []);
 
+    const applyProgressToDom = React.useCallback((pct: number | null) => {
+      if (pct === null) return;
+      const safePct = Math.max(0, Math.min(100, pct));
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${(safePct / 100).toFixed(4)})`;
+      }
+      if (progressTextRef.current) {
+        progressTextRef.current.textContent = `${Math.round(safePct)}%`;
+      }
+    }, []);
+
     const replay = React.useCallback(() => {
       timeRef.current = 0;
       lastTsRef.current = null;
+      completedCycleRef.current = false;
+      phaseRef.current = 'ring';
+      setActivePhase('ring');
       if (prefersReducedMotion) {
         const targetT = pose === 'sequence' ? POSE_TIME_MAP.leap : POSE_TIME_MAP[pose];
         sampleTimeline(targetT, false, currentDotsRef.current);
         applyDotsToDom(currentDotsRef.current);
+        applyProgressToDom(clampedControlledProgress ?? 100);
       }
-    }, [applyDotsToDom, pose, prefersReducedMotion]);
+    }, [applyDotsToDom, applyProgressToDom, clampedControlledProgress, pose, prefersReducedMotion]);
+
+    React.useEffect(() => {
+      if (clampedControlledProgress !== null) {
+        applyProgressToDom(clampedControlledProgress);
+      }
+    }, [applyProgressToDom, clampedControlledProgress]);
 
     React.useEffect(() => {
       const clampedSpeed = Math.max(0.15, Math.min(4, Number.isFinite(speed) ? speed : 1));
 
       if (prefersReducedMotion) {
-        const staticT = pose === 'sequence' ? POSE_TIME_MAP.leap : POSE_TIME_MAP[pose];
+        const staticT =
+          status === 'loading'
+            ? POSE_TIME_MAP.ring
+            : status === 'ready'
+              ? POSE_TIME_MAP.stand
+              : status === 'greeting'
+                ? POSE_TIME_MAP.wave
+                : status === 'preparing'
+                  ? POSE_TIME_MAP.crouch
+                  : status === 'success'
+                    ? POSE_TIME_MAP.leap
+                    : pose === 'sequence'
+                      ? POSE_TIME_MAP.leap
+                      : POSE_TIME_MAP[pose];
         sampleTimeline(staticT, false, currentDotsRef.current);
         applyDotsToDom(currentDotsRef.current);
+        if (clampedControlledProgress === null) {
+          applyProgressToDom(status === 'loading' ? 45 : 100);
+        }
         return;
       }
 
-      if (pose !== 'sequence') {
-        const targetT = POSE_TIME_MAP[pose];
+      if (status === 'loading') {
+        let rafId = 0;
+        let prevTs: number | null = null;
+
+        const tickOrbit = (ts: number) => {
+          const dt = prevTs === null ? 0.016 : Math.min(0.05, (ts - prevTs) / 1000);
+          prevTs = ts;
+          if (playing) {
+            orbitElapsedRef.current += dt * clampedSpeed;
+          }
+          sampleLoadingOrbit(orbitElapsedRef.current, targetDotsRef.current);
+          const blend = 1 - Math.exp(-14 * dt);
+          for (let i = 0; i < 10; i++) {
+            currentDotsRef.current[i].x += (targetDotsRef.current[i].x - currentDotsRef.current[i].x) * blend;
+            currentDotsRef.current[i].y += (targetDotsRef.current[i].y - currentDotsRef.current[i].y) * blend;
+            currentDotsRef.current[i].opacity +=
+              (targetDotsRef.current[i].opacity - currentDotsRef.current[i].opacity) * blend;
+          }
+          applyDotsToDom(currentDotsRef.current);
+          if (playing) {
+            rafId = window.requestAnimationFrame(tickOrbit);
+          }
+        };
+
+        rafId = window.requestAnimationFrame(tickOrbit);
+        return () => window.cancelAnimationFrame(rafId);
+      }
+
+      if (status === 'greeting') {
+        let rafId = 0;
+        let prevTs: number | null = null;
+        const waveStart = 3.133;
+        const waveSpan = 1.0;
+
+        const tickWave = (ts: number) => {
+          const dt = prevTs === null ? 0.016 : Math.min(0.05, (ts - prevTs) / 1000);
+          prevTs = ts;
+          if (playing) {
+            waveElapsedRef.current += dt * clampedSpeed;
+          }
+          const pingPong = 0.5 - 0.5 * Math.cos(waveElapsedRef.current * Math.PI * 2 * 0.75);
+          sampleTimeline(waveStart + pingPong * waveSpan, false, targetDotsRef.current);
+          const blend = 1 - Math.exp(-12 * dt);
+          for (let i = 0; i < 10; i++) {
+            currentDotsRef.current[i].x += (targetDotsRef.current[i].x - currentDotsRef.current[i].x) * blend;
+            currentDotsRef.current[i].y += (targetDotsRef.current[i].y - currentDotsRef.current[i].y) * blend;
+            currentDotsRef.current[i].opacity +=
+              (targetDotsRef.current[i].opacity - currentDotsRef.current[i].opacity) * blend;
+          }
+          applyDotsToDom(currentDotsRef.current);
+          if (clampedControlledProgress === null) {
+            applyProgressToDom(82);
+          }
+          if (playing) {
+            rafId = window.requestAnimationFrame(tickWave);
+          }
+        };
+
+        rafId = window.requestAnimationFrame(tickWave);
+        return () => window.cancelAnimationFrame(rafId);
+      }
+
+      const staticPoseTarget: Exclude<MascotPose, 'sequence'> | null =
+        status === 'ready'
+          ? 'stand'
+          : status === 'preparing'
+            ? 'crouch'
+            : status === 'success'
+              ? 'leap'
+              : pose !== 'sequence'
+                ? pose
+                : null;
+
+      if (staticPoseTarget !== null) {
+        const targetT = POSE_TIME_MAP[staticPoseTarget];
         sampleTimeline(targetT, false, targetDotsRef.current);
+        if (clampedControlledProgress === null) {
+          const targetPct =
+            staticPoseTarget === 'ring'
+              ? 25
+              : staticPoseTarget === 'stand'
+                ? 55
+                : staticPoseTarget === 'wave'
+                  ? 75
+                  : staticPoseTarget === 'crouch'
+                    ? 90
+                    : 100;
+          applyProgressToDom(targetPct);
+        }
+
         let rafId = 0;
         let prevTs: number | null = null;
 
@@ -342,6 +541,9 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
 
       sampleTimeline(timeRef.current, loop, currentDotsRef.current);
       applyDotsToDom(currentDotsRef.current);
+      if (clampedControlledProgress === null) {
+        applyProgressToDom(Math.min(100, (timeRef.current / COMPLETE_TIME) * 100));
+      }
 
       if (!playing) {
         return;
@@ -358,6 +560,7 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
         if (loop) {
           if (nextTime >= SEQUENCE_DURATION) {
             nextTime = nextTime % SEQUENCE_DURATION;
+            completedCycleRef.current = false;
           }
         } else if (nextTime >= SEQUENCE_DURATION) {
           nextTime = SEQUENCE_DURATION;
@@ -367,10 +570,21 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
         sampleTimeline(nextTime, loop, currentDotsRef.current);
         applyDotsToDom(currentDotsRef.current);
 
+        if (clampedControlledProgress === null) {
+          const derivedPct = Math.min(100, (nextTime / COMPLETE_TIME) * 100);
+          applyProgressToDom(derivedPct);
+        }
+
         const nextPhase = getPhaseForTime(nextTime);
         if (nextPhase !== phaseRef.current) {
           phaseRef.current = nextPhase;
+          setActivePhase(nextPhase);
           onPhaseChangeRef.current?.(nextPhase);
+        }
+
+        if (!completedCycleRef.current && nextTime >= COMPLETE_TIME) {
+          completedCycleRef.current = true;
+          onCompleteRef.current?.();
         }
 
         if (loop || nextTime < SEQUENCE_DURATION) {
@@ -380,32 +594,56 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
 
       rafId = window.requestAnimationFrame(tick);
       return () => window.cancelAnimationFrame(rafId);
-    }, [applyDotsToDom, loop, playing, pose, prefersReducedMotion, speed]);
+    }, [
+      applyDotsToDom,
+      applyProgressToDom,
+      clampedControlledProgress,
+      loop,
+      playing,
+      pose,
+      prefersReducedMotion,
+      speed,
+      status,
+    ]);
+
+    const interactive = replayOnClick && status === 'auto' && pose === 'sequence';
 
     const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-      if (replayOnClick && pose === 'sequence') {
+      if (interactive) {
         replay();
       }
       onClick?.(e);
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-      if (replayOnClick && pose === 'sequence' && (e.key === 'Enter' || e.key === ' ')) {
+      if (interactive && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         replay();
       }
       onKeyDown?.(e);
     };
 
-    const safeSize = Math.max(32, Math.min(640, Number.isFinite(size) ? size : 180));
+    const safeSize = Math.max(32, Math.min(640, Number.isFinite(size) ? size : 160));
     const safeRadius = Math.max(3, Math.min(14, Number.isFinite(dotRadius) ? dotRadius : 7.75));
-    const interactive = replayOnClick && pose === 'sequence';
+    const isCard = variant === 'card' && showBackdrop;
+    const isOverlay = variant === 'overlay';
+    const hasFooter = showStatus || showProgress;
+    const isIndeterminateBar = status === 'loading' && clampedControlledProgress === null;
+
+    const resolvedStatusMessage =
+      statusText ??
+      (status !== 'auto'
+        ? STATUS_DEFAULT_MESSAGES[status]
+        : (phaseMessages?.[activePhase] ?? DEFAULT_PHASE_MESSAGES[activePhase]));
 
     const themeScopeClass = `kdm-scope-${uid}`;
-    const resolvedBackdropCss = `
+    const resolvedThemeCss = `
       .${themeScopeClass} {
         --kdm-ink: #2a2b2d;
+        --kdm-muted: #5e5d64;
+        --kdm-track: rgba(42, 43, 45, 0.12);
         --kdm-bg: #f6f4f5;
+        --kdm-overlay: rgba(246, 244, 245, 0.78);
         --kdm-border: rgba(42, 43, 45, 0.08);
         --kdm-aura:
           radial-gradient(68% 58% at 16% 12%, rgba(164, 146, 212, 0.72) 0%, rgba(164, 146, 212, 0) 70%),
@@ -414,12 +652,29 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
           radial-gradient(60% 55% at 88% 22%, rgba(255, 250, 245, 0.96) 0%, rgba(255, 250, 245, 0) 75%),
           radial-gradient(70% 60% at 74% 88%, rgba(236, 234, 240, 0.85) 0%, rgba(236, 234, 240, 0) 72%);
       }
+      @keyframes kdm-indeterminate-${uid} {
+        0% { transform: translateX(-100%) scaleX(0.45); }
+        50% { transform: translateX(60%) scaleX(0.6); }
+        100% { transform: translateX(220%) scaleX(0.45); }
+      }
+      .${themeScopeClass} .kdm-indeterminate-fill {
+        animation: kdm-indeterminate-${uid} 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .${themeScopeClass} .kdm-indeterminate-fill {
+          animation: none;
+          transform: translateX(0) scaleX(0.5);
+        }
+      }
       ${
         theme === 'dark'
           ? `
       .${themeScopeClass} {
         --kdm-ink: #f4f4f6;
+        --kdm-muted: #a1a1aa;
+        --kdm-track: rgba(255, 255, 255, 0.14);
         --kdm-bg: #121216;
+        --kdm-overlay: rgba(18, 18, 22, 0.8);
         --kdm-border: rgba(255, 255, 255, 0.1);
         --kdm-aura:
           radial-gradient(68% 58% at 16% 12%, rgba(124, 102, 196, 0.36) 0%, rgba(124, 102, 196, 0) 70%),
@@ -431,7 +686,10 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
             ? `
       .dark .${themeScopeClass} {
         --kdm-ink: #f4f4f6;
+        --kdm-muted: #a1a1aa;
+        --kdm-track: rgba(255, 255, 255, 0.14);
         --kdm-bg: #121216;
+        --kdm-overlay: rgba(18, 18, 22, 0.8);
         --kdm-border: rgba(255, 255, 255, 0.1);
         --kdm-aura:
           radial-gradient(68% 58% at 16% 12%, rgba(124, 102, 196, 0.36) 0%, rgba(124, 102, 196, 0) 70%),
@@ -442,7 +700,10 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
       @media (prefers-color-scheme: dark) {
         :root:not(.light) .${themeScopeClass} {
           --kdm-ink: #f4f4f6;
+          --kdm-muted: #a1a1aa;
+          --kdm-track: rgba(255, 255, 255, 0.14);
           --kdm-bg: #121216;
+          --kdm-overlay: rgba(18, 18, 22, 0.8);
           --kdm-border: rgba(255, 255, 255, 0.1);
           --kdm-aura:
             radial-gradient(68% 58% at 16% 12%, rgba(124, 102, 196, 0.36) 0%, rgba(124, 102, 196, 0) 70%),
@@ -455,72 +716,143 @@ export const KineticDotMascot = React.forwardRef<HTMLDivElement, KineticDotMasco
       }
     `;
 
-    const initialPoints =
-      pose === 'sequence'
-        ? KEYFRAMES[KEYFRAMES.length - 1].pts
-        : KEYFRAMES[
-            pose === 'ring'
-              ? 0
-              : pose === 'stand'
-                ? 7
-                : pose === 'wave'
-                  ? 12
-                  : pose === 'crouch'
-                    ? 23
-                    : KEYFRAMES.length - 1
-          ].pts;
+    const initialPoints = KEYFRAMES[KEYFRAMES.length - 1].pts;
 
     return (
       <div
         ref={ref}
-        role={interactive ? 'button' : 'img'}
+        role={interactive ? 'button' : 'status'}
+        aria-live="polite"
+        aria-busy={status === 'loading' || (status === 'auto' && activePhase !== 'hold' && activePhase !== 'leap')}
         tabIndex={interactive ? 0 : undefined}
-        aria-label={interactive ? `${label} (activate to replay)` : label}
+        aria-label={interactive ? `${label}: ${resolvedStatusMessage} (activate to replay)` : `${label}: ${resolvedStatusMessage}`}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         style={
-          showBackdrop
+          isCard
             ? {
                 backgroundColor: 'var(--kdm-bg)',
                 backgroundImage: 'var(--kdm-aura)',
                 borderColor: 'var(--kdm-border)',
                 ...style,
               }
-            : style
+            : isOverlay
+              ? {
+                  backgroundColor: 'var(--kdm-overlay)',
+                  borderColor: 'var(--kdm-border)',
+                  ...style,
+                }
+              : style
         }
         className={cn(
           themeScopeClass,
-          'relative inline-flex items-center justify-center select-none tabular-nums',
+          'relative inline-flex flex-col items-center justify-center select-none font-sans tabular-nums',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           interactive && 'cursor-pointer',
-          showBackdrop && 'aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-3xl border p-8',
+          isCard &&
+            cn(
+              'aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-3xl border px-8 py-9',
+              hasFooter ? 'justify-between' : 'justify-center'
+            ),
+          isOverlay && 'w-full max-w-[380px] gap-6 rounded-3xl border px-8 py-10 backdrop-blur-md',
+          variant === 'inline' && 'gap-4 p-2',
           className
         )}
         {...rest}
       >
-        <style>{resolvedBackdropCss}</style>
-        <svg
-          width={safeSize}
-          height={safeSize}
-          viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
-          fill="none"
-          aria-hidden="true"
-          className="block shrink-0 overflow-visible"
-        >
-          {initialPoints.map((pt, idx) => (
-            <circle
-              key={idx}
-              ref={(node) => {
-                circleRefs.current[idx] = node;
-              }}
-              cx={pt[0]}
-              cy={pt[1]}
-              r={safeRadius}
-              fill="var(--kdm-ink)"
-              fillOpacity={1}
-            />
-          ))}
-        </svg>
+        <style>{resolvedThemeCss}</style>
+
+        {isCard && hasFooter && <div className="h-2 shrink-0" aria-hidden="true" />}
+
+        <div className="flex flex-1 items-center justify-center">
+          <svg
+            width={safeSize}
+            height={safeSize}
+            viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
+            fill="none"
+            aria-hidden="true"
+            className="block shrink-0 overflow-visible"
+          >
+            {initialPoints.map((pt, idx) => (
+              <circle
+                key={idx}
+                ref={(node) => {
+                  circleRefs.current[idx] = node;
+                }}
+                cx={pt[0]}
+                cy={pt[1]}
+                r={safeRadius}
+                fill="var(--kdm-ink)"
+                fillOpacity={1}
+              />
+            ))}
+          </svg>
+        </div>
+
+        {hasFooter && (
+          <div className="flex w-full max-w-[220px] flex-col items-center gap-2.5">
+            {showStatus && (
+              <div className="flex w-full items-center justify-between gap-3 text-xs font-medium tracking-tight">
+                <span
+                  className={cn(
+                    'truncate',
+                    !showProgress && 'mx-auto text-center'
+                  )}
+                  style={{ color: 'var(--kdm-muted)' }}
+                >
+                  {resolvedStatusMessage}
+                </span>
+                {showProgress && !isIndeterminateBar && (
+                  <span
+                    ref={progressTextRef}
+                    className="shrink-0 font-medium tabular-nums"
+                    style={{ color: 'var(--kdm-ink)' }}
+                  >
+                    {clampedControlledProgress !== null
+                      ? `${Math.round(clampedControlledProgress)}%`
+                      : '0%'}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {showProgress && (
+              <div
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={
+                  isIndeterminateBar
+                    ? undefined
+                    : clampedControlledProgress !== null
+                      ? Math.round(clampedControlledProgress)
+                      : undefined
+                }
+                aria-label={resolvedStatusMessage}
+                className="relative h-1 w-full overflow-hidden rounded-full"
+                style={{ backgroundColor: 'var(--kdm-track)' }}
+              >
+                {isIndeterminateBar ? (
+                  <div
+                    className="kdm-indeterminate-fill h-full w-1/2 origin-left rounded-full"
+                    style={{ backgroundColor: 'var(--kdm-ink)' }}
+                  />
+                ) : (
+                  <div
+                    ref={progressBarRef}
+                    className="h-full w-full origin-left rounded-full"
+                    style={{
+                      backgroundColor: 'var(--kdm-ink)',
+                      transform: `scaleX(${
+                        clampedControlledProgress !== null ? clampedControlledProgress / 100 : 0
+                      })`,
+                    }}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   }

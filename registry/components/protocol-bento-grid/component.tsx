@@ -7,6 +7,7 @@ import {
   useMotionValue,
   useReducedMotion,
   useSpring,
+  useTransform,
 } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,7 @@ export interface ProtocolBentoGridProps
 const LEVERAGE_PRESETS = [5, 10, 20, 50, 100];
 
 const SPRING_CONFIG = { stiffness: 280, damping: 32, mass: 0.8 };
+const PERSPECTIVE_SPRING = { stiffness: 220, damping: 28, mass: 0.7 };
 
 function getThemeClasses(theme: ProtocolBentoTheme) {
   if (theme === "light") {
@@ -249,7 +251,6 @@ function LiquidityCrystalGraphic({
         </linearGradient>
       </defs>
 
-      {/* Stacked liquidity base chevrons + horizontal trace rails */}
       {[0, 1, 2].map((layer) => {
         const dy = layer * 13;
         return (
@@ -286,7 +287,6 @@ function LiquidityCrystalGraphic({
         );
       })}
 
-      {/* Floating isometric crystal */}
       <motion.g
         whileHover={
           interactive && !reducedMotion
@@ -355,7 +355,7 @@ function LiquidityCrystalGraphic({
   );
 }
 
-/** Cell 4 graphic: Dense radial starburst converging on a soft luminous center */
+/** Cell 4 graphic: Edge-to-edge overscanned optical starburst with dual-ring counter-rotation & pointer focal parallax */
 function RadialStarburstGraphic({
   uid,
   interactive,
@@ -365,29 +365,62 @@ function RadialStarburstGraphic({
   interactive: boolean;
   reducedMotion: boolean;
 }) {
-  const rayCount = 64;
-  const rays = React.useMemo(() => {
-    return Array.from({ length: rayCount }, (_, i) => {
-      const angle = (i * 360) / rayCount;
-      const rad = (angle * Math.PI) / 180;
+  const [isHovered, setIsHovered] = React.useState(false);
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const focalX = useSpring(rawX, PERSPECTIVE_SPRING);
+  const focalY = useSpring(rawY, PERSPECTIVE_SPRING);
+
+  const primaryRays = React.useMemo(() => {
+    const count = 64;
+    const radius = 230;
+    return Array.from({ length: count }, (_, i) => {
+      const rad = ((i * 360) / count) * (Math.PI / 180);
       return {
-        x2: 100 + Math.cos(rad) * 142,
-        y2: 100 + Math.sin(rad) * 142,
+        x2: 100 + Math.cos(rad) * radius,
+        y2: 100 + Math.sin(rad) * radius,
       };
     });
   }, []);
 
+  const harmonicRays = React.useMemo(() => {
+    const count = 16;
+    const radius = 230;
+    return Array.from({ length: count }, (_, i) => {
+      const rad = (((i * 360) / count + 11.25) * Math.PI) / 180;
+      return {
+        x2: 100 + Math.cos(rad) * radius,
+        y2: 100 + Math.sin(rad) * radius,
+      };
+    });
+  }, []);
+
+  const handleMouseMove = React.useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!interactive || reducedMotion) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      rawX.set(nx * 7);
+      rawY.set(ny * 7);
+    },
+    [interactive, reducedMotion, rawX, rawY]
+  );
+
+  const handleMouseLeave = React.useCallback(() => {
+    setIsHovered(false);
+    rawX.set(0);
+    rawY.set(0);
+  }, [rawX, rawY]);
+
+  const activeHover = interactive && !reducedMotion && isHovered;
+
   return (
-    <motion.div
-      className="relative flex h-full w-full items-center justify-center"
-      whileHover={
-        interactive && !reducedMotion
-          ? {
-              rotate: 18,
-              transition: { duration: 1.4, ease: [0.22, 1, 0.36, 1] },
-            }
-          : undefined
-      }
+    <div
+      onMouseEnter={() => interactive && setIsHovered(true)}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative h-full w-full overflow-hidden"
     >
       <svg
         viewBox="0 0 200 200"
@@ -397,28 +430,89 @@ function RadialStarburstGraphic({
         className="h-full w-full"
       >
         <defs>
-          <radialGradient id={`${uid}-burst-core`} cx="50%" cy="50%" r="48%">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.32" />
-            <stop offset="35%" stopColor="currentColor" stopOpacity="0.1" />
+          <radialGradient id={`${uid}-burst-core`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.42" />
+            <stop offset="28%" stopColor="currentColor" stopOpacity="0.14" />
             <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {rays.map((ray, idx) => (
-          <line
-            key={idx}
-            x1="100"
-            y1="100"
-            x2={ray.x2}
-            y2={ray.y2}
+        {/* Pointer-coupled optical focal group (never clips corners because rays have r=230) */}
+        <motion.g style={{ x: focalX, y: focalY }}>
+          {/* Primary 64-ray lattice rotating smoothly inside the fixed SVG viewport */}
+          <motion.g
+            style={{ transformOrigin: "100px 100px" }}
+            animate={{ rotate: activeHover ? 22.5 : 0 }}
+            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {primaryRays.map((ray, idx) => (
+              <line
+                key={idx}
+                x1="100"
+                y1="100"
+                x2={ray.x2}
+                y2={ray.y2}
+                stroke="currentColor"
+                strokeOpacity={activeHover ? 0.24 : 0.18}
+                strokeWidth="0.65"
+                style={{ transition: "stroke-opacity 320ms ease" }}
+              />
+            ))}
+          </motion.g>
+
+          {/* Counter-rotating harmonic ray layer for kinetic moire depth on hover */}
+          <motion.g
+            style={{ transformOrigin: "100px 100px" }}
+            initial={{ rotate: 0, opacity: 0 }}
+            animate={{
+              rotate: activeHover ? -15 : 0,
+              opacity: activeHover ? 1 : 0,
+            }}
+            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {harmonicRays.map((ray, idx) => (
+              <line
+                key={idx}
+                x1="100"
+                y1="100"
+                x2={ray.x2}
+                y2={ray.y2}
+                stroke="currentColor"
+                strokeOpacity="0.22"
+                strokeWidth="0.75"
+              />
+            ))}
+          </motion.g>
+
+          {/* Expanding optical aperture ring on hover */}
+          <motion.circle
+            cx="100"
+            cy="100"
+            r="26"
             stroke="currentColor"
-            strokeOpacity="0.18"
-            strokeWidth="0.65"
+            strokeWidth="0.75"
+            style={{ transformOrigin: "100px 100px" }}
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{
+              scale: activeHover ? 1.55 : 0.4,
+              opacity: activeHover ? 0.28 : 0,
+            }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           />
-        ))}
-        <circle cx="100" cy="100" r="96" fill={`url(#${uid}-burst-core)`} />
+
+          {/* Soft luminous focal core */}
+          <motion.circle
+            cx="100"
+            cy="100"
+            r="96"
+            fill={`url(#${uid}-burst-core)`}
+            style={{ transformOrigin: "100px 100px" }}
+            animate={{ scale: activeHover ? 1.16 : 1 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </motion.g>
       </svg>
-    </motion.div>
+    </div>
   );
 }
 
@@ -536,7 +630,6 @@ function CollateralCoinGraphic({
           strokeWidth="1"
         />
 
-        {/* Concentric bracketed inner ring arcs */}
         <path
           d="M 48 18 A 43 43 0 0 0 48 102"
           stroke="#E4E4E7"
@@ -603,7 +696,6 @@ function CollateralCoinGraphic({
           strokeWidth="1"
         />
 
-        {/* Outlined geometric "$" mark */}
         <path
           d="M 57 31 L 63 31 L 63 37.5 C 69.5 38.4 73.5 42.3 73.8 48.2 L 66.8 48.2 C 66.4 45 64 43.2 60 43.2 C 55.8 43.2 53.5 45 53.5 47.8 C 53.5 50.6 56 52 61.5 53.4 C 69.5 55.4 74.8 58.2 74.8 65.5 C 74.8 72.1 70 76.4 63 77.5 L 63 84 L 57 84 L 57 77.6 C 49.8 76.7 45.2 72.4 44.8 66 L 52 66 C 52.5 69.5 55.4 71.7 60.2 71.7 C 64.9 71.7 67.5 69.7 67.5 66.4 C 67.5 63.3 65 61.8 59.3 60.3 C 51.4 58.3 46.2 55.4 46.2 48.4 C 46.2 42.4 50.6 38.3 57 37.5 Z"
           stroke="#E4E4E7"
@@ -616,7 +708,7 @@ function CollateralCoinGraphic({
   );
 }
 
-/** Cell 9 graphic: Perspective architectural wireframe tunnel with corner color washes */
+/** Cell 9 graphic: Mathematically coupled 2.5D perspective wireframe tunnel with pointer parallax & zero detached vertices */
 function PerspectiveTunnelGraphic({
   uid,
   interactive,
@@ -628,8 +720,70 @@ function PerspectiveTunnelGraphic({
   reducedMotion: boolean;
   bayFillClass: string;
 }) {
+  const [isHovered, setIsHovered] = React.useState(false);
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const rawHover = useMotionValue(0);
+
+  const sx = useSpring(rawX, PERSPECTIVE_SPRING);
+  const sy = useSpring(rawY, PERSPECTIVE_SPRING);
+  const sh = useSpring(rawHover, PERSPECTIVE_SPRING);
+
+  // Coupled middle ring coordinates (resting: 40..160)
+  const mLeft = useTransform([sx, sh], ([x, h]: number[]) => 40 + x * 4.5 - h * 2.5);
+  const mRight = useTransform([sx, sh], ([x, h]: number[]) => 160 + x * 4.5 + h * 2.5);
+  const mTop = useTransform([sy, sh], ([y, h]: number[]) => 40 + y * 4.5 - h * 2.5);
+  const mBottom = useTransform([sy, sh], ([y, h]: number[]) => 160 + y * 4.5 + h * 2.5);
+  const mWidth = useTransform([mLeft, mRight], ([l, r]: number[]) => r - l);
+  const mHeight = useTransform([mTop, mBottom], ([t, b]: number[]) => b - t);
+
+  // Coupled inner bay coordinates (resting: 60..140 — deeper parallax plane)
+  const iLeft = useTransform([sx, sh], ([x, h]: number[]) => 60 + x * 11 - h * 5.5);
+  const iRight = useTransform([sx, sh], ([x, h]: number[]) => 140 + x * 11 + h * 5.5);
+  const iTop = useTransform([sy, sh], ([y, h]: number[]) => 60 + y * 11 - h * 5.5);
+  const iBottom = useTransform([sy, sh], ([y, h]: number[]) => 140 + y * 11 + h * 5.5);
+  const iWidth = useTransform([iLeft, iRight], ([l, r]: number[]) => r - l);
+  const iHeight = useTransform([iTop, iBottom], ([t, b]: number[]) => b - t);
+
+  // Coupled center midpoints for orthogonal cross-axes
+  const iMidX = useTransform([iLeft, iRight], ([l, r]: number[]) => (l + r) / 2);
+  const iMidY = useTransform([iTop, iBottom], ([t, b]: number[]) => (t + b) / 2);
+
+  const handleMouseMove = React.useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!interactive || reducedMotion) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      rawX.set(nx);
+      rawY.set(ny);
+    },
+    [interactive, reducedMotion, rawX, rawY]
+  );
+
+  const handleMouseEnter = React.useCallback(() => {
+    if (!interactive) return;
+    setIsHovered(true);
+    if (!reducedMotion) {
+      rawHover.set(1);
+    }
+  }, [interactive, reducedMotion, rawHover]);
+
+  const handleMouseLeave = React.useCallback(() => {
+    setIsHovered(false);
+    rawX.set(0);
+    rawY.set(0);
+    rawHover.set(0);
+  }, [rawX, rawY, rawHover]);
+
   return (
-    <div className="relative h-full w-full">
+    <div
+      onMouseEnter={handleMouseEnter}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative h-full w-full overflow-hidden"
+    >
       <svg
         viewBox="0 0 200 200"
         preserveAspectRatio="none"
@@ -639,147 +793,272 @@ function PerspectiveTunnelGraphic({
       >
         <defs>
           <radialGradient id={`${uid}-quad-tl`} cx="15%" cy="15%" r="85%">
-            <stop offset="0%" stopColor="#2E8B63" stopOpacity="0.72" />
+            <stop offset="0%" stopColor="#2E8B63" stopOpacity="0.76" />
             <stop offset="100%" stopColor="#2E8B63" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`${uid}-quad-bl`} cx="15%" cy="85%" r="85%">
-            <stop offset="0%" stopColor="#9C5F34" stopOpacity="0.74" />
+            <stop offset="0%" stopColor="#9C5F34" stopOpacity="0.78" />
             <stop offset="100%" stopColor="#9C5F34" stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`${uid}-quad-br`} cx="85%" cy="85%" r="85%">
-            <stop offset="0%" stopColor="#5840C7" stopOpacity="0.78" />
+            <stop offset="0%" stopColor="#5840C7" stopOpacity="0.82" />
             <stop offset="100%" stopColor="#5840C7" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        <rect x="0" y="0" width="100" height="100" fill={`url(#${uid}-quad-tl)`} />
-        <rect
-          x="0"
-          y="100"
-          width="100"
-          height="100"
-          fill={`url(#${uid}-quad-bl)`}
-        />
-        <rect
-          x="100"
-          y="100"
-          width="100"
-          height="100"
-          fill={`url(#${uid}-quad-br)`}
-        />
-
-        <line
-          x1="100"
-          y1="0"
-          x2="100"
-          y2="200"
-          stroke="currentColor"
-          strokeOpacity="0.42"
-          strokeWidth="0.9"
-        />
-        <line
-          x1="0"
-          y1="100"
-          x2="200"
-          y2="100"
-          stroke="currentColor"
-          strokeOpacity="0.42"
-          strokeWidth="0.9"
-        />
-
-        <line
-          x1="0"
-          y1="0"
-          x2="60"
-          y2="60"
-          stroke="currentColor"
-          strokeOpacity="0.42"
-          strokeWidth="0.9"
-        />
-        <line
-          x1="200"
-          y1="0"
-          x2="140"
-          y2="60"
-          stroke="currentColor"
-          strokeOpacity="0.42"
-          strokeWidth="0.9"
-        />
-        <line
-          x1="0"
-          y1="200"
-          x2="60"
-          y2="140"
-          stroke="currentColor"
-          strokeOpacity="0.42"
-          strokeWidth="0.9"
-        />
-        <line
-          x1="200"
-          y1="200"
-          x2="140"
-          y2="140"
-          stroke="currentColor"
-          strokeOpacity="0.42"
-          strokeWidth="0.9"
-        />
-
-        <rect
-          x="40"
-          y="40"
-          width="120"
-          height="120"
-          stroke="currentColor"
-          strokeOpacity="0.42"
-          strokeWidth="0.9"
-        />
-
+        {/* Quadrant corner washes that intensify subtly on hover */}
         <motion.g
-          style={{ transformOrigin: "100px 100px" }}
-          whileHover={
-            interactive && !reducedMotion
-              ? {
-                  scale: 1.07,
-                  transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
-                }
-              : undefined
-          }
+          animate={{ opacity: isHovered && interactive ? 1 : 0.86 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
           <rect
-            x="60"
-            y="60"
-            width="80"
-            height="80"
-            className={bayFillClass}
-            stroke="currentColor"
-            strokeOpacity="0.56"
-            strokeWidth="1"
+            x="0"
+            y="0"
+            width="100"
+            height="100"
+            fill={`url(#${uid}-quad-tl)`}
+          />
+          <rect
+            x="0"
+            y="100"
+            width="100"
+            height="100"
+            fill={`url(#${uid}-quad-bl)`}
+          />
+          <rect
+            x="100"
+            y="100"
+            width="100"
+            height="100"
+            fill={`url(#${uid}-quad-br)`}
           />
         </motion.g>
 
-        {[
-          [40, 40],
-          [160, 40],
-          [40, 160],
-          [160, 160],
-          [60, 60],
-          [140, 60],
-          [60, 140],
-          [140, 140],
-          [100, 60],
-          [100, 140],
-          [60, 100],
-          [140, 100],
-        ].map(([cx, cy], i) => (
-          <circle
-            key={i}
-            cx={cx}
-            cy={cy}
-            r="1.8"
-            fill="currentColor"
-            fillOpacity="0.82"
-          />
-        ))}
+        {/* 4 coupled orthogonal cross-axes locked from cell edges to inner bay midpoints */}
+        <motion.line
+          x1={100}
+          y1={0}
+          x2={iMidX}
+          y2={iTop}
+          stroke="currentColor"
+          strokeOpacity="0.44"
+          strokeWidth="0.9"
+        />
+        <motion.line
+          x1={100}
+          y1={200}
+          x2={iMidX}
+          y2={iBottom}
+          stroke="currentColor"
+          strokeOpacity="0.44"
+          strokeWidth="0.9"
+        />
+        <motion.line
+          x1={0}
+          y1={100}
+          x2={iLeft}
+          y2={iMidY}
+          stroke="currentColor"
+          strokeOpacity="0.44"
+          strokeWidth="0.9"
+        />
+        <motion.line
+          x1={200}
+          y1={100}
+          x2={iRight}
+          y2={iMidY}
+          stroke="currentColor"
+          strokeOpacity="0.44"
+          strokeWidth="0.9"
+        />
+
+        {/* 4 coupled diagonal perspective beams: corner -> middle corner -> inner corner */}
+        <motion.line
+          x1={0}
+          y1={0}
+          x2={mLeft}
+          y2={mTop}
+          stroke="currentColor"
+          strokeOpacity="0.42"
+          strokeWidth="0.9"
+        />
+        <motion.line
+          x1={mLeft}
+          y1={mTop}
+          x2={iLeft}
+          y2={iTop}
+          stroke="currentColor"
+          strokeOpacity="0.52"
+          strokeWidth="0.9"
+        />
+
+        <motion.line
+          x1={200}
+          y1={0}
+          x2={mRight}
+          y2={mTop}
+          stroke="currentColor"
+          strokeOpacity="0.42"
+          strokeWidth="0.9"
+        />
+        <motion.line
+          x1={mRight}
+          y1={mTop}
+          x2={iRight}
+          y2={iTop}
+          stroke="currentColor"
+          strokeOpacity="0.52"
+          strokeWidth="0.9"
+        />
+
+        <motion.line
+          x1={0}
+          y1={200}
+          x2={mLeft}
+          y2={mBottom}
+          stroke="currentColor"
+          strokeOpacity="0.42"
+          strokeWidth="0.9"
+        />
+        <motion.line
+          x1={mLeft}
+          y1={mBottom}
+          x2={iLeft}
+          y2={iBottom}
+          stroke="currentColor"
+          strokeOpacity="0.52"
+          strokeWidth="0.9"
+        />
+
+        <motion.line
+          x1={200}
+          y1={200}
+          x2={mRight}
+          y2={mBottom}
+          stroke="currentColor"
+          strokeOpacity="0.42"
+          strokeWidth="0.9"
+        />
+        <motion.line
+          x1={mRight}
+          y1={mBottom}
+          x2={iRight}
+          y2={iBottom}
+          stroke="currentColor"
+          strokeOpacity="0.52"
+          strokeWidth="0.9"
+        />
+
+        {/* Coupled middle architectural wireframe ring */}
+        <motion.rect
+          x={mLeft}
+          y={mTop}
+          width={mWidth}
+          height={mHeight}
+          stroke="currentColor"
+          strokeOpacity={isHovered && interactive ? 0.54 : 0.42}
+          strokeWidth="0.9"
+        />
+
+        {/* Coupled inner recessed square bay */}
+        <motion.rect
+          x={iLeft}
+          y={iTop}
+          width={iWidth}
+          height={iHeight}
+          className={bayFillClass}
+          stroke="currentColor"
+          strokeOpacity={isHovered && interactive ? 0.78 : 0.56}
+          strokeWidth="1"
+        />
+
+        {/* 4 middle-plane corner vertex dots (locked to middle ring) */}
+        <motion.circle
+          cx={mLeft}
+          cy={mTop}
+          r="1.9"
+          fill="currentColor"
+          fillOpacity="0.86"
+        />
+        <motion.circle
+          cx={mRight}
+          cy={mTop}
+          r="1.9"
+          fill="currentColor"
+          fillOpacity="0.86"
+        />
+        <motion.circle
+          cx={mLeft}
+          cy={mBottom}
+          r="1.9"
+          fill="currentColor"
+          fillOpacity="0.86"
+        />
+        <motion.circle
+          cx={mRight}
+          cy={mBottom}
+          r="1.9"
+          fill="currentColor"
+          fillOpacity="0.86"
+        />
+
+        {/* 8 inner-plane corner & midpoint vertex dots (locked to inner bay) */}
+        <motion.circle
+          cx={iLeft}
+          cy={iTop}
+          r="1.9"
+          fill="currentColor"
+          fillOpacity="0.92"
+        />
+        <motion.circle
+          cx={iRight}
+          cy={iTop}
+          r="1.9"
+          fill="currentColor"
+          fillOpacity="0.92"
+        />
+        <motion.circle
+          cx={iLeft}
+          cy={iBottom}
+          r="1.9"
+          fill="currentColor"
+          fillOpacity="0.92"
+        />
+        <motion.circle
+          cx={iRight}
+          cy={iBottom}
+          r="1.9"
+          fill="currentColor"
+          fillOpacity="0.92"
+        />
+        <motion.circle
+          cx={iMidX}
+          cy={iTop}
+          r="1.8"
+          fill="currentColor"
+          fillOpacity="0.88"
+        />
+        <motion.circle
+          cx={iMidX}
+          cy={iBottom}
+          r="1.8"
+          fill="currentColor"
+          fillOpacity="0.88"
+        />
+        <motion.circle
+          cx={iLeft}
+          cy={iMidY}
+          r="1.8"
+          fill="currentColor"
+          fillOpacity="0.88"
+        />
+        <motion.circle
+          cx={iRight}
+          cy={iMidY}
+          r="1.8"
+          fill="currentColor"
+          fillOpacity="0.88"
+        />
       </svg>
     </div>
   );

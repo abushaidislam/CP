@@ -850,7 +850,7 @@ export const BrandValueCards = React.forwardRef<
       >
         <style>{scopedStyles}</style>
 
-        <div className="mx-auto w-full max-w-[1060px] px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto w-full max-w-[1080px] px-4 py-14 sm:px-6 sm:py-20">
           {/* Two-tone centered editorial headline */}
           <motion.header
             initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -860,13 +860,13 @@ export const BrandValueCards = React.forwardRef<
                 ? { duration: 0 }
                 : { duration: 0.48, ease: [0.22, 1, 0.36, 1] }
             }
-            className="mx-auto mb-10 max-w-2xl text-center sm:mb-12"
+            className="mx-auto mb-12 max-w-2xl text-center sm:mb-16"
           >
-            <h2 className="text-[32px] font-semibold leading-[1.06] tracking-[-0.035em] sm:text-[44px] md:text-[50px]">
+            <h2 className="text-[36px] font-bold leading-[1.03] tracking-[-0.04em] sm:text-[48px] md:text-[56px]">
               <span
                 className={cn(
                   'block',
-                  theme === 'auto' && 'text-muted-foreground opacity-70'
+                  theme === 'auto' && 'text-foreground opacity-40'
                 )}
                 style={
                   theme === 'auto'
@@ -890,7 +890,7 @@ export const BrandValueCards = React.forwardRef<
           </motion.header>
 
           {/* 3-column feature card grid */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-[18px]">
             {items.map((item, index) => {
               const isActive = interactive && activeIndex === index;
               const isClickable = Boolean(onCardSelect);
@@ -942,7 +942,7 @@ export const BrandValueCards = React.forwardRef<
                   role={isClickable ? 'button' : undefined}
                   aria-label={isClickable ? item.title : undefined}
                   className={cn(
-                    'group relative flex flex-col rounded-[24px] border p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                    'group relative flex flex-col rounded-[22px] border p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                     theme === 'auto' && 'bg-card border-border',
                     isClickable && 'cursor-pointer'
                   )}
@@ -959,7 +959,7 @@ export const BrandValueCards = React.forwardRef<
                   {/* Inset visual illustration stage */}
                   <div
                     className={cn(
-                      'relative aspect-[16/10.4] w-full overflow-hidden rounded-[18px] border',
+                      'relative aspect-[16/10.8] w-full overflow-hidden rounded-[17px] border',
                       theme === 'auto' && 'bg-muted border-border'
                     )}
                     style={{
@@ -975,10 +975,10 @@ export const BrandValueCards = React.forwardRef<
                   </div>
 
                   {/* Card typography block */}
-                  <div className="flex flex-1 flex-col px-5 pb-6 pt-5">
+                  <div className="flex flex-1 flex-col px-3.5 pb-5 pt-6">
                     <h3
                       className={cn(
-                        'text-[19px] font-semibold leading-[1.25] tracking-[-0.02em]',
+                        'text-[20px] font-semibold leading-[1.2] tracking-[-0.025em]',
                         theme === 'auto' && 'text-foreground'
                       )}
                       style={
@@ -991,7 +991,7 @@ export const BrandValueCards = React.forwardRef<
                     </h3>
                     <p
                       className={cn(
-                        'mt-2 text-[14.5px] leading-[1.45] tracking-[-0.005em]',
+                        'mt-2 text-[15px] font-normal leading-[1.42] tracking-[-0.01em]',
                         theme === 'auto' && 'text-muted-foreground'
                       )}
                       style={

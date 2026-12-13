@@ -32,7 +32,7 @@ export function Demo(props: Partial<typeof settings>) {
     : 'auto';
 
   return (
-    <div className="w-full max-w-[1380px] mx-auto p-3 sm:p-5">
+    <div className="w-full min-h-screen">
       <WorkspaceSprintDashboard
         workspaceName={String(merged.workspaceName)}
         projectName={String(merged.projectName)}
@@ -43,6 +43,7 @@ export function Demo(props: Partial<typeof settings>) {
         showRightPanel={Boolean(merged.showRightPanel)}
         defaultTab={safeTab}
         theme={safeTheme}
+        className="min-h-screen rounded-none border-0 shadow-none"
       />
     </div>
   );

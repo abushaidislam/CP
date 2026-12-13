@@ -14,13 +14,13 @@
   ],
   "isBuiltIn": false,
   "createdAt": 1797008469739,
-  "updatedAt": 1797008469739,
-  "lastRepoSyncAt": 1797008469739,
+  "updatedAt": 1797094890690,
+  "lastRepoSyncAt": 1797094893458,
   "dependencies": [
     "framer-motion",
     "lucide-react"
   ],
-  "version": "v1",
+  "previewImage": "./preview.png",
   "variants": [
     {
       "id": "var-default",

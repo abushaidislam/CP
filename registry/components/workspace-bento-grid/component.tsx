@@ -72,87 +72,64 @@ const DEFAULT_SEARCH_ITEMS = [
   "seed.txt",
 ];
 
-// 96x48 equirectangular world landmass bitmask (24 hex chars = 96 bits per row)
-const WORLD_LAND_MASK: readonly string[] = [
-  "000000000000000000000000",
-  "000000000000000000000000",
-  "000000003fc0000000000000",
-  "00000000ffe0000000000000",
-  "000000007fc0000003ffc000",
-  "07ff00007f000780fffffffc",
-  "1fffff003e001ffffffffff8",
-  "0fffffc038003ffffffffff0",
-  "0e0fffe200001ffffffff800",
-  "0007ffef80053ffffffffc00",
-  "0003ffff8003fffffffff800",
-  "0001ffff0001fffffffff000",
-  "0001fffc0001df9fffffe600",
-  "0001fff800030effffffe400",
-  "0000fff00003e03fffff0800",
-  "00007fe00007fe7fffff0000",
-  "00003e200007ffbfffff0000",
-  "00001c00000ffffe7fff0000",
-  "00000c90000fffde1e780000",
-  "00000380000ffffc0c388000",
-  "000000c0000fffe008180000",
-  "0000001f0007fff808000000",
-  "0000001f80037ff000100000",
-  "0000001fc0001ff000030000",
-  "0000001ff0001fe000030000",
-  "0000001ffc001fe000000000",
-  "0000001ffc001fe000000000",
-  "0000000ffc001fe000003c00",
-  "00000007fc000fc800007e00",
-  "00000007f8000fc80001ff00",
-  "00000007f0000f880003ff00",
-  "00000007e0000f800003ff80",
-  "00000007c00007000001ff00",
-  "000000078000000000000700",
-  "0000000f0000000000000002",
-  "0000000e0000000000000000",
-  "0000000e0000000000000000",
-  "0000000e0000000000000000",
-  "000000000000000000000000",
-  "000000000000000000000000",
-  "000000000000000000000000",
-  "000000000000000000000000",
-  "000000000000000000000000",
-  "000000000000000000000000",
-  "000000000000000000000000",
-  "000000000000000000000000",
-  "000000000000000000000000",
-  "000000000000000000000000",
-];
+// High-resolution 180x90 (2-deg) equirectangular world landmass bitmask (base64-packed)
+const WORLD_LAND_W = 180;
+const WORLD_LAND_H = 90;
+const WORLD_LAND_B64 =
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/wf//gAAAAAAAAAAAAAAAAAAAAAAAD/h///wAAAAAAAAAAAAAAAA" +
+  "AAAAAAAAAP///4AAAAAAAAAAAAAAAAAAAAAAAAAP///wAAAAAAAAD/4AAAAAAAAAAAAAAB///wAAAAAAAH///wAAAA" +
+  "AAAAAPwA+Af//gAAAAAAD//////AAAAP//+AAA/wP//AAAP4AA////////8AAf/////AP4H/4AAA/8A+/////////4" +
+  "A//////gD8D/A+AB+AP+/////////8Af/////wAYD+AAAD8A/+/////////wAP/////wGAD4AAAH4D///////////A" +
+  "APwH///gH8AAAAAH4///////////4AAPAD///wH+AAAAGCx//////////BwAAAAA////n/AAAAHAD/////////8AwA" +
+  "AAAAf/////wAAAbn///9//////8AgAAAAAP/////wAAAHf///5//////4AAAAAAAH/////4AAAB////h//////4AAA" +
+  "AAAAD////8AAAAB////D//////wAAAAAAAD////+AAAAB//44H//////hAAAAAAAD////wAAAAfxvwAH//////DAAA" +
+  "AAAAD////AAAAAfi3v/H/////+AAAAAAAAD///+AAAAAfATf/H/////EGAAAAAAAB///8AAAAAMGwP/H/////kMAAA" +
+  "AAAAA///8AAAAAH+AA///////A4AAAAAAAAf//4AAAAAP/AA///////BAAAAAAAAAP//wAAAAAf//8///////gAAAA" +
+  "AAAAAL/gQAAAAA///+/P/////AAAAAAAAAAF/AQAAAAB///+/j/////AAAAAAAAAAE+AAAAAAB////fwD///+AAAAA" +
+  "AAAAAAeAAAAAAD////f+B///8gAAAAAAAAAAeAOAAAAD////v+A/z/AAAAAAAAAAAAPMBwAAAD////v8AfB+AAAAAA" +
+  "AAAAAAD8AAAAAD////n4AeB+AgAAAAAAAAAAAPAAAAAD////3gAcAfAgAAAAAAAAAAADAAAAAD////4AAcAfAAAAAA" +
+  "AAAAAAABBwAAAD/////gAMASAAAAAAAAAAAAAAX/AAAB/////gAIAQAYAAAAAAAAAAAAH/wAAA/////gACAAAAAAAA" +
+  "AAAAAAAAH/4AAAMD///AAAAIGAAAAAAAAAAAAAH/8AAAAB//+AAAAkOAAAAAAAAAAAAAP/+AAAAB//4AAAAQeQAAAA" +
+  "AAAAAAAAP//gAAAB//4AAAAYewAAAAAAAAAAAAP//4AAAB//wAAAAMOweAAAAAAAAAAAP//+AAAA//wAAAAEAAPAAA" +
+  "AAAAAAAAP///AAAA//wAAAAA4AHgAAAAAAAAAAH///AAAA//wAAAAAAAAYAAAAAAAAAAH///AAAA//wAAAAAAAAAAA" +
+  "AAAAAAAAD//+AAAA//wgAAAAABxAAAAAAAAAAAB//8AAAA//xgAAAAAHxAAAAAAAAAAAA//8AAAA//hgAAAAAP/gAA" +
+  "AAAAAAAAAf/8AAAA//jAAAAAA//wAAAAAAAAAAAf/8AAAAf/DAAAAAD//4AAAAAAAAAAAf/wAAAAf/DAAAAAH//4AA" +
+  "AAAAAAAAA//gAAAAf+AAAAAAH//8AAAAAAAAAAA//AAAAAP8AAAAAAH//8AAAAAAAAAAA/+AAAAAP8AAAAAAH//+AA" +
+  "AAAAAAAAA/+AAAAAH4AAAAAAH//8AAAAAAAAAAA/8AAAAAHwAAAAAAHwf8AAAAAAAAAAA/4AAAAAAAAAAAAAAAH4AA" +
+  "AAAAAAAAB/wAAAAAAAAAAAAAAAB4AEAAAAAAAAB/AAAAAAAAAAAAAAAAAAAGAAAAAAAAB8AAAAAAAAAAAAAAAAAAAA" +
+  "AAAAAAAAB8AAAAAAAAAAAAAAAAAQAQAAAAAAAAB4AAAAAAAAAAAAAAAAAAAgAAAAAAAAB4AAAAAAAAAAAAAAAAAAAA" +
+  "AAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAA" +
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 interface GlobeMarker {
   lat: number;
   lon: number;
   size: number;
+  phase: number;
 }
 
 const GLOBE_MARKERS: readonly GlobeMarker[] = [
-  { lat: 37.77, lon: -122.41, size: 1.0 },
-  { lat: 40.71, lon: -74.0, size: 1.1 },
-  { lat: 51.5, lon: -0.12, size: 0.95 },
-  { lat: 52.52, lon: 13.4, size: 0.9 },
-  { lat: 30.04, lon: 31.23, size: 1.05 },
-  { lat: 19.07, lon: 72.87, size: 1.15 },
-  { lat: 35.67, lon: 139.65, size: 1.05 },
-  { lat: 1.35, lon: 103.81, size: 0.9 },
-  { lat: -23.55, lon: -46.63, size: 1.0 },
-  { lat: -33.86, lon: 151.2, size: 0.95 },
-  { lat: 6.52, lon: 3.37, size: 0.85 },
-  { lat: 39.9, lon: 116.4, size: 1.0 },
+  { lat: 37.77, lon: -122.41, size: 1.0, phase: 0.0 },
+  { lat: 40.71, lon: -74.0, size: 1.1, phase: 0.7 },
+  { lat: 51.5, lon: -0.12, size: 0.95, phase: 1.4 },
+  { lat: 52.52, lon: 13.4, size: 0.9, phase: 2.1 },
+  { lat: 30.04, lon: 31.23, size: 1.05, phase: 2.8 },
+  { lat: 25.2, lon: 55.27, size: 0.9, phase: 3.4 },
+  { lat: 19.07, lon: 72.87, size: 1.15, phase: 4.1 },
+  { lat: 23.81, lon: 90.41, size: 0.95, phase: 4.7 },
+  { lat: 35.67, lon: 139.65, size: 1.05, phase: 5.2 },
+  { lat: 1.35, lon: 103.81, size: 0.9, phase: 0.4 },
+  { lat: -23.55, lon: -46.63, size: 1.0, phase: 1.8 },
+  { lat: -33.86, lon: 151.2, size: 0.95, phase: 2.5 },
+  { lat: 6.52, lon: 3.37, size: 0.9, phase: 3.9 },
+  { lat: -26.2, lon: 28.04, size: 0.85, phase: 5.6 },
 ];
-
-function isLandAt(latDeg: number, lonDeg: number): boolean {
-  const row = Math.min(47, Math.max(0, Math.floor(((90 - latDeg) / 180) * 48)));
-  const col = Math.min(95, Math.max(0, Math.floor(((lonDeg + 180) / 360) * 96)));
-  const hexIndex = Math.floor(col / 4);
-  const bitOffset = 3 - (col % 4);
-  const nibble = parseInt(WORLD_LAND_MASK[row][hexIndex], 16);
-  return ((nibble >> bitOffset) & 1) === 1;
-}
 
 interface SpherePoint {
   x: number;
@@ -160,23 +137,55 @@ interface SpherePoint {
   z: number;
 }
 
+function decodeLandBytes(): Uint8Array {
+  if (typeof atob === "function") {
+    const bin = atob(WORLD_LAND_B64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+  return new Uint8Array(0);
+}
+
+function isLandBit(bytes: Uint8Array, latDeg: number, lonDeg: number): boolean {
+  if (bytes.length === 0) return false;
+  const row = Math.min(
+    WORLD_LAND_H - 1,
+    Math.max(0, Math.floor(((90 - latDeg) / 180) * WORLD_LAND_H))
+  );
+  const col = Math.min(
+    WORLD_LAND_W - 1,
+    Math.max(0, Math.floor(((lonDeg + 180) / 360) * WORLD_LAND_W))
+  );
+  const idx = row * WORLD_LAND_W + col;
+  return ((bytes[idx >> 3] >> (7 - (idx & 7))) & 1) === 1;
+}
+
+// Architectural COBE-style concentric latitude-ring dot matrix
 function buildLandPoints(): SpherePoint[] {
+  const bytes = decodeLandBytes();
   const points: SpherePoint[] = [];
-  const totalSamples = 5400;
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const latRings = 136;
 
-  for (let i = 0; i < totalSamples; i++) {
-    const y = 1 - (i / (totalSamples - 1)) * 2;
-    const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = goldenAngle * i;
-    const x = Math.cos(theta) * radiusAtY;
-    const z = Math.sin(theta) * radiusAtY;
+  for (let i = 1; i < latRings; i++) {
+    const latRad = Math.PI * (0.5 - i / latRings);
+    const latDeg = (latRad * 180) / Math.PI;
+    const cosLat = Math.cos(latRad);
+    const sinLat = Math.sin(latRad);
+    const ringCount = Math.max(1, Math.round(270 * cosLat));
 
-    const latDeg = Math.asin(y) * (180 / Math.PI);
-    const lonDeg = Math.atan2(z, x) * (180 / Math.PI);
-
-    if (isLandAt(latDeg, lonDeg)) {
-      points.push({ x, y, z });
+    for (let j = 0; j < ringCount; j++) {
+      const lonDeg = -180 + (j / ringCount) * 360;
+      if (isLandBit(bytes, latDeg, lonDeg)) {
+        const lonRad = (lonDeg * Math.PI) / 180;
+        points.push({
+          x: cosLat * Math.sin(lonRad),
+          y: sinLat,
+          z: cosLat * Math.cos(lonRad),
+        });
+      }
     }
   }
   return points;
@@ -187,9 +196,9 @@ function latLonToUnit(latDeg: number, lonDeg: number): SpherePoint {
   const lon = (lonDeg * Math.PI) / 180;
   const cosLat = Math.cos(lat);
   return {
-    x: cosLat * Math.cos(lon),
+    x: cosLat * Math.sin(lon),
     y: Math.sin(lat),
-    z: cosLat * Math.sin(lon),
+    z: cosLat * Math.cos(lon),
   };
 }
 
@@ -228,14 +237,21 @@ function DottedGlobe({
   theme,
 }: DottedGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const rotationRef = useRef(0.55);
-  const dragStateRef = useRef({ active: false, lastX: 0, velocity: 0 });
+  const rotationRef = useRef(-0.32); // Initial view facing Europe, Africa & Middle East
+  const tiltRef = useRef(0.3);
+  const dragStateRef = useRef({
+    active: false,
+    lastX: 0,
+    lastY: 0,
+    velX: 0,
+  });
   const landPoints = useMemo(() => buildLandPoints(), []);
   const markerPoints = useMemo(
     () =>
       GLOBE_MARKERS.map((m) => ({
         ...latLonToUnit(m.lat, m.lon),
         size: m.size,
+        phase: m.phase,
       })),
     []
   );
@@ -278,12 +294,14 @@ function DottedGlobe({
 
       if (!dragStateRef.current.active) {
         if (autoPlay && !reducedMotion) {
-          rotationRef.current += dt * 0.28 * globeSpeed;
+          rotationRef.current -= dt * 0.24 * globeSpeed;
         }
-        if (Math.abs(dragStateRef.current.velocity) > 0.0002) {
-          rotationRef.current += dragStateRef.current.velocity;
-          dragStateRef.current.velocity *= 0.93;
+        if (Math.abs(dragStateRef.current.velX) > 0.00015) {
+          rotationRef.current += dragStateRef.current.velX;
+          dragStateRef.current.velX *= 0.93;
         }
+        // Gently spring latitude tilt back toward resting angle (0.30 rad)
+        tiltRef.current += (0.3 - tiltRef.current) * Math.min(1, dt * 3.2);
       }
 
       resize();
@@ -293,128 +311,171 @@ function DottedGlobe({
       ctx.clearRect(0, 0, w, h);
 
       const isDark = resolveIsDark();
-      const radius = Math.min(w, h) * 0.56;
-      const cx = w * 0.62;
-      const cy = h * 0.86;
+      const radius = Math.min(w, h) * 0.64;
+      const cx = w * 0.63;
+      const cy = h * 0.88;
 
-      // Soft outer atmospheric rim glow (matches reference halo)
-      const halo = ctx.createRadialGradient(
-        cx - radius * 0.14,
-        cy - radius * 0.18,
-        radius * 0.82,
+      // 1. Soft multi-stop atmospheric outer rim bloom (matches reference halo)
+      const outerHalo = ctx.createRadialGradient(
+        cx - radius * 0.08,
+        cy - radius * 0.14,
+        radius * 0.88,
         cx,
         cy,
+        radius * 1.22
+      );
+      if (isDark) {
+        outerHalo.addColorStop(0, "rgba(255, 255, 255, 0.44)");
+        outerHalo.addColorStop(0.28, "rgba(235, 238, 245, 0.22)");
+        outerHalo.addColorStop(0.62, "rgba(200, 205, 218, 0.06)");
+        outerHalo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      } else {
+        outerHalo.addColorStop(0, "rgba(15, 23, 42, 0.14)");
+        outerHalo.addColorStop(0.45, "rgba(15, 23, 42, 0.05)");
+        outerHalo.addColorStop(1, "rgba(15, 23, 42, 0)");
+      }
+      ctx.fillStyle = outerHalo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Clipped matte 3D shaded sphere interior
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      const sphereGrad = ctx.createRadialGradient(
+        cx - radius * 0.18,
+        cy - radius * 0.48,
+        radius * 0.05,
+        cx + radius * 0.12,
+        cy + radius * 0.12,
         radius * 1.18
       );
       if (isDark) {
-        halo.addColorStop(0, "rgba(255, 255, 255, 0.34)");
-        halo.addColorStop(0.45, "rgba(220, 225, 235, 0.14)");
-        halo.addColorStop(1, "rgba(0, 0, 0, 0)");
-      } else {
-        halo.addColorStop(0, "rgba(15, 23, 42, 0.16)");
-        halo.addColorStop(0.5, "rgba(15, 23, 42, 0.05)");
-        halo.addColorStop(1, "rgba(15, 23, 42, 0)");
-      }
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.18, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Shaded matte sphere base
-      const sphereGrad = ctx.createRadialGradient(
-        cx - radius * 0.25,
-        cy - radius * 0.42,
-        radius * 0.08,
-        cx + radius * 0.1,
-        cy + radius * 0.1,
-        radius * 1.12
-      );
-      if (isDark) {
-        sphereGrad.addColorStop(0, "#d8d9dd");
-        sphereGrad.addColorStop(0.48, "#9a9ca2");
-        sphereGrad.addColorStop(0.84, "#4b4d54");
-        sphereGrad.addColorStop(1, "#27282c");
+        sphereGrad.addColorStop(0, "#e6e7ec");
+        sphereGrad.addColorStop(0.36, "#bfc1c8");
+        sphereGrad.addColorStop(0.7, "#767982");
+        sphereGrad.addColorStop(0.92, "#3b3d44");
+        sphereGrad.addColorStop(1, "#222328");
       } else {
         sphereGrad.addColorStop(0, "#ffffff");
-        sphereGrad.addColorStop(0.55, "#e2e4e9");
-        sphereGrad.addColorStop(0.88, "#c2c6cf");
-        sphereGrad.addColorStop(1, "#9ea4b0");
+        sphereGrad.addColorStop(0.48, "#eaecf0");
+        sphereGrad.addColorStop(0.82, "#cdd1da");
+        sphereGrad.addColorStop(1, "#adb3c0");
       }
       ctx.fillStyle = sphereGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-      // Subtle inner specular rim
-      ctx.strokeStyle = isDark
-        ? "rgba(255, 255, 255, 0.22)"
-        : "rgba(15, 23, 42, 0.12)";
-      ctx.lineWidth = 1.2 * dpr;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius - 0.5 * dpr, 0, Math.PI * 2);
-      ctx.stroke();
+      // Subtle inner Fresnel limb highlight along upper edge
+      const innerRim = ctx.createRadialGradient(
+        cx + radius * 0.06,
+        cy + radius * 0.14,
+        radius * 0.72,
+        cx,
+        cy,
+        radius
+      );
+      if (isDark) {
+        innerRim.addColorStop(0, "rgba(255, 255, 255, 0)");
+        innerRim.addColorStop(0.82, "rgba(255, 255, 255, 0.04)");
+        innerRim.addColorStop(1, "rgba(255, 255, 255, 0.32)");
+      } else {
+        innerRim.addColorStop(0, "rgba(255, 255, 255, 0)");
+        innerRim.addColorStop(0.85, "rgba(15, 23, 42, 0.02)");
+        innerRim.addColorStop(1, "rgba(15, 23, 42, 0.10)");
+      }
+      ctx.fillStyle = innerRim;
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
+      // 3. Project high-resolution latitude-ring land dots
       const phi = rotationRef.current;
-      const tilt = 0.28;
+      const tilt = tiltRef.current;
       const cosPhi = Math.cos(phi);
       const sinPhi = Math.sin(phi);
       const cosTilt = Math.cos(tilt);
       const sinTilt = Math.sin(tilt);
 
-      // Draw land dot matrix
-      const baseDotR = Math.max(1.05, (radius / 260) * 1.45);
+      const scaleUnit = Math.max(0.8, radius / 290);
       for (let i = 0; i < landPoints.length; i++) {
         const p = landPoints[i];
-        const rx = p.x * cosPhi - p.z * sinPhi;
-        const rz0 = p.x * sinPhi + p.z * cosPhi;
+        const rx = p.x * cosPhi + p.z * sinPhi;
+        const rz0 = -p.x * sinPhi + p.z * cosPhi;
         const ry = p.y * cosTilt - rz0 * sinTilt;
         const rz = p.y * sinTilt + rz0 * cosTilt;
 
-        if (rz <= 0.03) continue;
+        if (rz <= 0.035) continue;
 
         const sx = cx + rx * radius;
         const sy = cy - ry * radius;
-        const alpha = Math.min(1, rz * 1.25) * (isDark ? 0.78 : 0.72);
-        const dotR = baseDotR * (0.65 + 0.45 * rz);
+        const depth = Math.pow(rz, 0.72);
+        const alpha = Math.min(0.88, depth * (isDark ? 0.9 : 0.78));
+        const dotR = scaleUnit * (0.78 + 0.58 * rz);
 
         ctx.fillStyle = isDark
-          ? `rgba(18, 19, 22, ${alpha.toFixed(3)})`
+          ? `rgba(14, 15, 19, ${alpha.toFixed(3)})`
           : `rgba(24, 24, 27, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Draw glowing vermilion city markers
+      // 4. Silky vermilion-orange city markers with smooth radial bloom
+      const tSec = now * 0.001;
       for (let i = 0; i < markerPoints.length; i++) {
         const m = markerPoints[i];
-        const rx = m.x * cosPhi - m.z * sinPhi;
-        const rz0 = m.x * sinPhi + m.z * cosPhi;
+        const rx = m.x * cosPhi + m.z * sinPhi;
+        const rz0 = -m.x * sinPhi + m.z * cosPhi;
         const ry = m.y * cosTilt - rz0 * sinTilt;
         const rz = m.y * sinTilt + rz0 * cosTilt;
 
-        if (rz <= 0.08) continue;
+        if (rz <= 0.1) continue;
 
         const sx = cx + rx * radius;
         const sy = cy - ry * radius;
-        const visibility = Math.min(1, (rz - 0.08) * 2.2);
-        const glowR = (10 + m.size * 5) * dpr * (0.7 + 0.3 * rz);
+        const visibility = Math.min(1, (rz - 0.1) * 2.2);
+        const pulse = reducedMotion
+          ? 1
+          : 0.92 + 0.14 * Math.sin(tSec * 2.1 + m.phase);
+        const glowR = (9 + m.size * 6.5) * dpr * (0.68 + 0.32 * rz) * pulse;
 
         const mGrad = ctx.createRadialGradient(sx, sy, 0, sx, sy, glowR);
-        mGrad.addColorStop(0, `rgba(249, 101, 46, ${(0.95 * visibility).toFixed(3)})`);
-        mGrad.addColorStop(0.35, `rgba(234, 88, 36, ${(0.52 * visibility).toFixed(3)})`);
-        mGrad.addColorStop(1, "rgba(234, 88, 36, 0)");
+        mGrad.addColorStop(
+          0,
+          `rgba(245, 92, 36, ${(0.95 * visibility).toFixed(3)})`
+        );
+        mGrad.addColorStop(
+          0.32,
+          `rgba(232, 76, 26, ${(0.48 * visibility).toFixed(3)})`
+        );
+        mGrad.addColorStop(
+          0.68,
+          `rgba(220, 68, 22, ${(0.14 * visibility).toFixed(3)})`
+        );
+        mGrad.addColorStop(1, "rgba(220, 68, 22, 0)");
 
         ctx.fillStyle = mGrad;
         ctx.beginPath();
         ctx.arc(sx, sy, glowR, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = `rgba(255, 138, 86, ${(0.95 * visibility).toFixed(3)})`;
+        ctx.fillStyle = `rgba(255, 128, 72, ${(0.96 * visibility).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(sx, sy, 2.3 * dpr * m.size, 0, Math.PI * 2);
+        ctx.arc(sx, sy, 2.0 * dpr * m.size * (0.75 + 0.25 * rz), 0, Math.PI * 2);
         ctx.fill();
       }
+
+      ctx.restore();
+
+      // 5. Crisp hairline atmospheric rim ring
+      ctx.strokeStyle = isDark
+        ? "rgba(255, 255, 255, 0.24)"
+        : "rgba(15, 23, 42, 0.10)";
+      ctx.lineWidth = 1.0 * dpr;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 0.5 * dpr, 0, Math.PI * 2);
+      ctx.stroke();
 
       rafId = requestAnimationFrame(draw);
     };
@@ -426,17 +487,21 @@ function DottedGlobe({
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     dragStateRef.current.active = true;
     dragStateRef.current.lastX = e.clientX;
-    dragStateRef.current.velocity = 0;
+    dragStateRef.current.lastY = e.clientY;
+    dragStateRef.current.velX = 0;
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!dragStateRef.current.active) return;
     const dx = e.clientX - dragStateRef.current.lastX;
+    const dy = e.clientY - dragStateRef.current.lastY;
     dragStateRef.current.lastX = e.clientX;
-    const delta = dx * 0.0065;
-    rotationRef.current += delta;
-    dragStateRef.current.velocity = delta;
+    dragStateRef.current.lastY = e.clientY;
+    const deltaX = dx * 0.0065;
+    rotationRef.current += deltaX;
+    dragStateRef.current.velX = deltaX;
+    tiltRef.current = Math.max(-0.45, Math.min(0.75, tiltRef.current + dy * 0.0045));
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {

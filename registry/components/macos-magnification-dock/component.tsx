@@ -11,14 +11,6 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion';
-import {
-  Calendar,
-  FileText,
-  Inbox,
-  Music,
-  SquareTerminal,
-  Sun,
-} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type DockIconName =
@@ -70,7 +62,7 @@ export const DEFAULT_DOCK_ITEMS: DockAppItem[] = [
     label: 'Calendar',
     icon: 'calendar',
     statusDescription: 'Standup in 20 minutes',
-    running: false,
+    running: true,
   },
   {
     id: 'notes',
@@ -84,14 +76,14 @@ export const DEFAULT_DOCK_ITEMS: DockAppItem[] = [
     label: 'Music',
     icon: 'music',
     statusDescription: 'Paused: Nils Frahm, Says',
-    running: false,
+    running: true,
   },
   {
     id: 'terminal',
     label: 'Terminal',
     icon: 'terminal',
     statusDescription: 'pnpm dev running on :3457',
-    running: false,
+    running: true,
   },
   {
     id: 'settings',
@@ -103,76 +95,144 @@ export const DEFAULT_DOCK_ITEMS: DockAppItem[] = [
   },
 ];
 
-const SPRING_CONFIG = {
-  mass: 0.14,
-  stiffness: 240,
-  damping: 18,
+const MAGNIFICATION_SPRING = {
+  mass: 0.12,
+  stiffness: 260,
+  damping: 19,
 };
 
-const LIGHT_THEME_VARS: React.CSSProperties = {
-  ['--background' as string]: '40 20% 98%',
-  ['--foreground' as string]: '28 14% 10%',
-  ['--card' as string]: '0 0% 100%',
-  ['--card-foreground' as string]: '28 14% 10%',
-  ['--popover' as string]: '0 0% 100%',
-  ['--popover-foreground' as string]: '28 14% 10%',
-  ['--muted' as string]: '36 12% 93%',
-  ['--muted-foreground' as string]: '30 8% 44%',
-  ['--secondary' as string]: '36 12% 94%',
-  ['--secondary-foreground' as string]: '28 14% 14%',
-  ['--accent' as string]: '36 10% 90%',
-  ['--accent-foreground' as string]: '28 14% 10%',
-  ['--border' as string]: '34 10% 84%',
-  ['--ring' as string]: '28 14% 20%',
-  ['--destructive' as string]: '2 54% 46%',
-  ['--destructive-foreground' as string]: '0 0% 98%',
-};
+const SCOPED_THEME_CSS = `
+[data-macos-dock-root] {
+  --dock-card: #ffffff;
+  --dock-card-border: #e5e2dc;
+  --dock-card-shadow: 0 12px 32px -12px rgba(18, 16, 12, 0.12);
+  --dock-chrome-dot: #d6d3cd;
+  --dock-title: #181614;
+  --dock-subtitle: #6f6c66;
+  --dock-rail: #f3f1ec;
+  --dock-rail-border: #dfdcd5;
+  --dock-rail-rim: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --dock-rail-shadow: 0 14px 36px -10px rgba(18, 16, 12, 0.16);
+  --dock-tile: #ffffff;
+  --dock-tile-hover: #faf9f6;
+  --dock-tile-border: #dad6ce;
+  --dock-tile-border-hover: #bfb9ae;
+  --dock-tile-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --dock-icon: #5e5b55;
+  --dock-icon-active: #14120f;
+  --dock-indicator: #8d8a84;
+  --dock-divider: #d6d2ca;
+  --dock-tooltip-bg: #1f1d1a;
+  --dock-tooltip-border: #35332f;
+  --dock-tooltip-text: #f0eeec;
+  --dock-badge-bg: #fdecec;
+  --dock-badge-border: #f3c1bf;
+  --dock-badge-text: #c83e3b;
+}
 
-const DARK_THEME_VARS: React.CSSProperties = {
-  ['--background' as string]: '36 20% 6%',
-  ['--foreground' as string]: '36 16% 94%',
-  ['--card' as string]: '36 15% 10%',
-  ['--card-foreground' as string]: '36 16% 94%',
-  ['--popover' as string]: '34 12% 13%',
-  ['--popover-foreground' as string]: '36 16% 94%',
-  ['--muted' as string]: '34 10% 15%',
-  ['--muted-foreground' as string]: '34 7% 54%',
-  ['--secondary' as string]: '34 10% 14%',
-  ['--secondary-foreground' as string]: '36 16% 94%',
-  ['--accent' as string]: '34 10% 18%',
-  ['--accent-foreground' as string]: '36 16% 96%',
-  ['--border' as string]: '34 9% 21%',
-  ['--ring' as string]: '36 16% 78%',
-  ['--destructive' as string]: '2 48% 39%',
-  ['--destructive-foreground' as string]: '0 0% 98%',
-};
+.dark [data-macos-dock-root][data-theme="auto"],
+[data-macos-dock-root][data-theme="dark"] {
+  --dock-card: #1a1814;
+  --dock-card-border: #2c2a26;
+  --dock-card-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.65);
+  --dock-chrome-dot: #373531;
+  --dock-title: #f0eeec;
+  --dock-subtitle: #8a8884;
+  --dock-rail: #201e1c;
+  --dock-rail-border: #35332f;
+  --dock-rail-rim: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --dock-rail-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.75);
+  --dock-tile: #1a1814;
+  --dock-tile-hover: #1d1b18;
+  --dock-tile-border: #383632;
+  --dock-tile-border-hover: #4c4944;
+  --dock-tile-rim: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --dock-icon: #b8b6b2;
+  --dock-icon-active: #ffffff;
+  --dock-indicator: #838182;
+  --dock-divider: #35332f;
+  --dock-tooltip-bg: #23211f;
+  --dock-tooltip-border: #363430;
+  --dock-tooltip-text: #f0eeec;
+  --dock-badge-bg: #3b1514;
+  --dock-badge-border: #5a2220;
+  --dock-badge-text: #fb8e8a;
+}
+`;
 
 function renderDockIcon(icon: DockIconName | React.ReactNode) {
   if (typeof icon !== 'string') {
     return icon;
   }
 
-  const iconProps = {
+  const svgProps = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.65,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
     className: 'h-full w-full',
-    strokeWidth: 1.75,
     'aria-hidden': true as const,
   };
 
   switch (icon) {
     case 'inbox':
-      return <Inbox {...iconProps} />;
+      return (
+        <svg {...svgProps}>
+          <path d="M22 13h-5.2a2 2 0 0 0-1.79 1.11l-.52 1.04a2 2 0 0 1-1.79 1.11h-1.4a2 2 0 0 1-1.79-1.11l-.52-1.04A2 2 0 0 0 7.2 13H2" />
+          <path d="M5.45 5.11 2 13v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5l-3.45-7.89A2 2 0 0 0 16.72 4H7.28a2 2 0 0 0-1.83 1.11Z" />
+        </svg>
+      );
     case 'calendar':
-      return <Calendar {...iconProps} />;
+      return (
+        <svg {...svgProps}>
+          <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
+          <path d="M8 2.5v3.5" />
+          <path d="M16 2.5v3.5" />
+          <path d="M3 9.5h18" />
+        </svg>
+      );
     case 'notes':
-      return <FileText {...iconProps} />;
+      return (
+        <svg {...svgProps}>
+          <path d="M14.5 3H6.5A2 2 0 0 0 4.5 5v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5L14.5 3Z" />
+          <path d="M14 3.5V9h5.5" />
+          <path d="M8.5 13h7" />
+          <path d="M8.5 16.5h4.5" />
+        </svg>
+      );
     case 'music':
-      return <Music {...iconProps} />;
+      return (
+        <svg {...svgProps}>
+          <path d="M9 17.5V6.2l10.5-1.7v11" />
+          <circle cx="6.5" cy="17.5" r="2.5" />
+          <circle cx="17" cy="15.5" r="2.5" />
+        </svg>
+      );
     case 'terminal':
-      return <SquareTerminal {...iconProps} />;
+      return (
+        <svg {...svgProps}>
+          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+          <path d="m7.5 9.5 3 2.5-3 2.5" />
+          <path d="M12.5 14.5h4" />
+        </svg>
+      );
     case 'settings':
-      return <Sun {...iconProps} />;
     default:
-      return <Sun {...iconProps} />;
+      return (
+        <svg {...svgProps}>
+          <circle cx="12" cy="12" r="3.2" />
+          <path d="M12 3.2v2.2" />
+          <path d="M12 18.6v2.2" />
+          <path d="m5.78 5.78 1.56 1.56" />
+          <path d="m16.66 16.66 1.56 1.56" />
+          <path d="M3.2 12h2.2" />
+          <path d="M18.6 12h2.2" />
+          <path d="m5.78 18.22 1.56-1.56" />
+          <path d="m16.66 7.34 1.56-1.56" />
+        </svg>
+      );
   }
 }
 
@@ -228,10 +288,10 @@ function DockIconTile({
     }
     const controls = animateBounce(
       bounceScope.current,
-      { y: [0, -16, 0] },
+      { y: [0, -17, 2, 0] },
       {
-        duration: 0.34,
-        times: [0, 0.42, 1],
+        duration: 0.44,
+        times: [0, 0.36, 0.78, 1],
         ease: [0.22, 1, 0.36, 1],
       }
     );
@@ -255,14 +315,16 @@ function DockIconTile({
     if (reducedMotion || Math.abs(dist) >= distance) {
       return baseSize;
     }
-    const normalized = Math.cos((dist / distance) * (Math.PI / 2));
-    return baseSize + (magnifiedSize - baseSize) * normalized;
+    const ratio = Math.cos((dist / distance) * (Math.PI / 2));
+    const curve = Math.pow(ratio, 1.35);
+    return baseSize + (magnifiedSize - baseSize) * curve;
   });
 
-  const size = useSpring(targetSize, SPRING_CONFIG);
+  const size = useSpring(targetSize, MAGNIFICATION_SPRING);
+  const tileRadius = useTransform(size, [baseSize, magnifiedSize], [14, 18]);
   const iconSize = useTransform(size, [baseSize, magnifiedSize], [
-    Math.round(baseSize * 0.42),
-    Math.round(magnifiedSize * 0.42),
+    Math.round(baseSize * 0.41),
+    Math.round(magnifiedSize * 0.41),
   ]);
 
   return (
@@ -275,7 +337,7 @@ function DockIconTile({
         ref={bounceScope}
         className="relative flex items-end justify-center will-change-transform"
       >
-        {/* Static centered tooltip anchor wrapper (separated from Framer y animation) */}
+        {/* Static centered tooltip anchor wrapper (separated from Framer Motion y) */}
         {showTooltip && (
           <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2.5 -translate-x-1/2">
             <AnimatePresence>
@@ -294,8 +356,13 @@ function DockIconTile({
                       ? { opacity: 0 }
                       : { opacity: 0, y: 3, scale: 0.96 }
                   }
-                  transition={{ duration: 0.14, ease: [0.2, 0, 0, 1] }}
-                  className="whitespace-nowrap rounded-lg border border-border bg-popover px-2.5 py-1 text-xs font-medium tracking-tight text-popover-foreground shadow-md"
+                  transition={{ duration: 0.13, ease: [0.2, 0, 0, 1] }}
+                  style={{
+                    backgroundColor: 'var(--dock-tooltip-bg)',
+                    borderColor: 'var(--dock-tooltip-border)',
+                    color: 'var(--dock-tooltip-text)',
+                  }}
+                  className="whitespace-nowrap rounded-[10px] border px-2.5 py-1 text-[13px] font-medium leading-tight tracking-tight shadow-md"
                 >
                   {item.label}
                 </motion.div>
@@ -310,6 +377,18 @@ function DockIconTile({
           style={{
             width: reducedMotion ? baseSize : size,
             height: reducedMotion ? baseSize : size,
+            borderRadius: reducedMotion ? 14 : tileRadius,
+            backgroundColor: isHovered
+              ? 'var(--dock-tile-hover)'
+              : 'var(--dock-tile)',
+            borderColor: isHovered
+              ? 'var(--dock-tile-border-hover)'
+              : 'var(--dock-tile-border)',
+            color:
+              isHovered || isActive
+                ? 'var(--dock-icon-active)'
+                : 'var(--dock-icon)',
+            boxShadow: 'var(--dock-tile-rim)',
           }}
           aria-label={
             item.badgeCount && item.badgeCount > 0
@@ -324,16 +403,13 @@ function DockIconTile({
           onBlur={() => onHoverChange(null)}
           onClick={() => onActivate(item)}
           onKeyDown={(e) => onKeyDown(e, index)}
-          className={cn(
-            'group relative flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-muted-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-            (isHovered || isActive) && 'bg-accent text-foreground'
-          )}
+          className="group relative flex shrink-0 cursor-pointer items-center justify-center border outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <motion.span
             className="flex items-center justify-center"
             style={{
-              width: reducedMotion ? Math.round(baseSize * 0.42) : iconSize,
-              height: reducedMotion ? Math.round(baseSize * 0.42) : iconSize,
+              width: reducedMotion ? Math.round(baseSize * 0.41) : iconSize,
+              height: reducedMotion ? Math.round(baseSize * 0.41) : iconSize,
             }}
           >
             {renderDockIcon(item.icon)}
@@ -342,7 +418,12 @@ function DockIconTile({
           {typeof item.badgeCount === 'number' && item.badgeCount > 0 && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border border-background bg-destructive px-1 text-[11px] font-semibold leading-none tabular-nums text-destructive-foreground shadow-sm"
+              style={{
+                backgroundColor: 'var(--dock-badge-bg)',
+                borderColor: 'var(--dock-badge-border)',
+                color: 'var(--dock-badge-text)',
+              }}
+              className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-[22px] min-w-[22px] items-center justify-center rounded-full border px-1 text-[11px] font-semibold leading-none tabular-nums shadow-sm"
             >
               {item.badgeCount > 99 ? '99+' : item.badgeCount}
             </span>
@@ -354,19 +435,20 @@ function DockIconTile({
       {showRunningIndicator && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2"
+          className="pointer-events-none absolute -bottom-[7px] left-1/2 -translate-x-1/2"
         >
           <motion.span
             initial={false}
             animate={{
               scale: isRunning ? 1 : 0,
-              opacity: isRunning ? (isActive ? 1 : 0.72) : 0,
+              opacity: isRunning ? 1 : 0,
             }}
             transition={{
-              duration: reducedMotion ? 0 : 0.18,
+              duration: reducedMotion ? 0 : 0.16,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="block h-1 w-1 rounded-full bg-muted-foreground"
+            style={{ backgroundColor: 'var(--dock-indicator)' }}
+            className="block h-[4px] w-[4px] rounded-full"
           />
         </div>
       )}
@@ -385,8 +467,8 @@ const MacosMagnificationDock = React.forwardRef<
       defaultActiveId,
       onSelect,
       showPreviewWindow = true,
-      magnification = 1.52,
-      magnificationDistance = 140,
+      magnification = 1.56,
+      magnificationDistance = 145,
       baseItemSize = 54,
       showTooltips = true,
       showRunningIndicators = true,
@@ -414,7 +496,7 @@ const MacosMagnificationDock = React.forwardRef<
 
     const [runningIds, setRunningIds] = React.useState<string[]>(() => {
       const initial = safeItems
-        .filter((item) => item.running)
+        .filter((item) => item.running !== false)
         .map((item) => item.id);
       if (fallbackActiveId && !initial.includes(fallbackActiveId)) {
         initial.push(fallbackActiveId);
@@ -480,44 +562,51 @@ const MacosMagnificationDock = React.forwardRef<
       [safeItems.length]
     );
 
-    const themeStyle: React.CSSProperties | undefined =
-      theme === 'light'
-        ? LIGHT_THEME_VARS
-        : theme === 'dark'
-          ? DARK_THEME_VARS
-          : undefined;
-
     return (
       <div
         ref={ref}
+        data-macos-dock-root=""
         data-theme={theme}
-        style={{ ...themeStyle, ...style }}
+        style={style}
         className={cn(
-          'flex w-full flex-col items-center justify-between gap-20 px-4 py-6 text-foreground select-none sm:gap-28',
+          'flex w-full flex-col items-center justify-between gap-24 px-4 py-6 text-foreground select-none sm:gap-32',
           theme === 'auto' && 'dark:text-foreground',
           className
         )}
         {...rest}
       >
+        <style>{SCOPED_THEME_CSS}</style>
+
         {/* Floating macOS-style Window Status Preview Card */}
         {showPreviewWindow && activeItem && (
           <section
             aria-label="Active application status"
             aria-live="polite"
-            className={cn(
-              'w-full max-w-[358px] rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-lg',
-              theme === 'auto' && 'dark:shadow-2xl'
-            )}
+            style={{
+              backgroundColor: 'var(--dock-card)',
+              borderColor: 'var(--dock-card-border)',
+              boxShadow: 'var(--dock-card-shadow)',
+            }}
+            className="w-full max-w-[358px] rounded-[18px] border px-6 pb-6 pt-5"
           >
             {/* Monochrome window chrome dots */}
-            <div className="mb-5 flex items-center gap-1.5" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-muted" />
-              <span className="h-2.5 w-2.5 rounded-full bg-muted" />
-              <span className="h-2.5 w-2.5 rounded-full bg-muted" />
+            <div className="mb-5 flex items-center gap-[7px]" aria-hidden="true">
+              <span
+                style={{ backgroundColor: 'var(--dock-chrome-dot)' }}
+                className="h-[10px] w-[10px] rounded-full"
+              />
+              <span
+                style={{ backgroundColor: 'var(--dock-chrome-dot)' }}
+                className="h-[10px] w-[10px] rounded-full"
+              />
+              <span
+                style={{ backgroundColor: 'var(--dock-chrome-dot)' }}
+                className="h-[10px] w-[10px] rounded-full"
+              />
             </div>
 
-            {/* Cross-fading app title & status description */}
-            <div className="relative min-h-[52px]">
+            {/* Overlapping blur + vertical cross-fade app status */}
+            <div className="relative min-h-[50px]">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={activeItem.id}
@@ -537,14 +626,20 @@ const MacosMagnificationDock = React.forwardRef<
                       : { opacity: 0, y: -4, filter: 'blur(4px)' }
                   }
                   transition={{
-                    duration: prefersReducedMotion ? 0.1 : 0.18,
+                    duration: prefersReducedMotion ? 0.1 : 0.17,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                 >
-                  <h2 className="text-[15px] font-semibold leading-snug tracking-tight text-card-foreground">
+                  <h2
+                    style={{ color: 'var(--dock-title)' }}
+                    className="text-[15px] font-semibold leading-snug tracking-tight"
+                  >
                     {activeItem.statusTitle ?? activeItem.label}
                   </h2>
-                  <p className="mt-1.5 text-sm leading-normal text-muted-foreground">
+                  <p
+                    style={{ color: 'var(--dock-subtitle)' }}
+                    className="mt-1 text-[14px] leading-normal"
+                  >
                     {activeItem.statusDescription}
                   </p>
                 </motion.div>
@@ -553,7 +648,7 @@ const MacosMagnificationDock = React.forwardRef<
           </section>
         )}
 
-        {/* Interactive Magnification Dock Bar */}
+        {/* Interactive Magnification Dock Rail */}
         <div className="flex max-w-full justify-center pt-12">
           <div
             role="toolbar"
@@ -567,10 +662,12 @@ const MacosMagnificationDock = React.forwardRef<
               mouseX.set(Infinity);
               setHoveredId(null);
             }}
-            className={cn(
-              'inline-flex items-end gap-2 rounded-[20px] border border-border bg-secondary px-2.5 pb-3 pt-2 shadow-xl',
-              theme === 'auto' && 'dark:shadow-2xl'
-            )}
+            style={{
+              backgroundColor: 'var(--dock-rail)',
+              borderColor: 'var(--dock-rail-border)',
+              boxShadow: 'var(--dock-rail-rim), var(--dock-rail-shadow)',
+            }}
+            className="inline-flex items-end gap-[9px] rounded-[22px] border px-2.5 pb-[11px] pt-2"
           >
             {safeItems.map((item, index) => {
               const isRunning =
@@ -581,8 +678,11 @@ const MacosMagnificationDock = React.forwardRef<
                     <div
                       role="separator"
                       aria-orientation="vertical"
-                      className="mx-1 w-px shrink-0 self-center bg-border"
-                      style={{ height: Math.round(clampedBaseSize * 0.62) }}
+                      style={{
+                        height: Math.round(clampedBaseSize * 0.56),
+                        backgroundColor: 'var(--dock-divider)',
+                      }}
+                      className="mx-1 w-px shrink-0 self-center"
                     />
                   )}
                   <DockIconTile

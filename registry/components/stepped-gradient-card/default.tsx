@@ -2,23 +2,22 @@
 
 import React from 'react';
 import {
-  SteppedGradientCard,
-  type SteppedGradientCardProps,
+  SteppedGradientSection,
+  type SteppedGradientSectionProps,
 } from '@/components/ui/component';
 
 const settings = {
-  brand: 'Nuvora',
-  title: 'Expert Shorts',
-  authorName: 'Soren Lindqvist',
-  authorRole: 'CTO, Nuvora',
+  eyebrow: 'Gradients',
+  heading: 'Expert Shorts',
   autoPlay: true,
   speed: 1,
   bands: 10,
   showEmblem: true,
+  showControls: true,
   theme: 'auto',
 };
 
-export function Demo(props: Partial<SteppedGradientCardProps>) {
+export function Demo(props: Partial<SteppedGradientSectionProps>) {
   const merged = { ...settings, ...props };
   const safeTheme =
     merged.theme === 'light' || merged.theme === 'dark' || merged.theme === 'auto'
@@ -26,16 +25,15 @@ export function Demo(props: Partial<SteppedGradientCardProps>) {
       : 'auto';
 
   return (
-    <div className="flex min-h-[460px] w-full items-center justify-center p-4 sm:p-8">
-      <SteppedGradientCard
-        brand={String(merged.brand)}
-        title={String(merged.title)}
-        authorName={String(merged.authorName)}
-        authorRole={String(merged.authorRole)}
+    <div className="w-full py-2 px-1 sm:px-2">
+      <SteppedGradientSection
+        eyebrow={String(merged.eyebrow)}
+        heading={String(merged.heading)}
         autoPlay={Boolean(merged.autoPlay)}
         speed={Number(merged.speed)}
         bands={Number(merged.bands)}
         showEmblem={Boolean(merged.showEmblem)}
+        showControls={Boolean(merged.showControls)}
         theme={safeTheme}
       />
     </div>
