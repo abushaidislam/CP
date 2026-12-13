@@ -46,15 +46,26 @@ export function extractBearerApiKey(req: NextRequest): string | null {
 }
 
 /**
+ * Extracts a `cs_live_...` API key from either Authorization Bearer or x-mcp-key headers.
+ */
+export function extractMcpApiKey(req: NextRequest): string | null {
+  const bearer = extractBearerApiKey(req);
+  if (bearer) return bearer;
+  const custom = req.headers.get("x-mcp-key")?.trim();
+  return custom && custom.startsWith("cs_live_") ? custom : null;
+}
+
+/**
  * Validates a scoped `cs_live_...` Bearer API key against `public.api_keys`
  * via SHA-256 hash lookup and enforces scope/workspace/expiry/revocation checks.
  */
 export async function verifyScopedApiKeyRequest(
   req: NextRequest,
   requiredScope: ApiKeyScope,
-  targetWorkspaceId?: string
+  targetWorkspaceId?: string,
+  tokenOverride?: string
 ): Promise<ApiKeyVerifyResult> {
-  const token = extractBearerApiKey(req);
+  const token = tokenOverride || extractBearerApiKey(req);
   if (!token) {
     return {
       ok: false,
