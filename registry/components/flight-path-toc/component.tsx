@@ -1,7 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { useReducedMotion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'framer-motion';
+import { AlignLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface TocItem {
@@ -29,9 +36,13 @@ export interface FlightPathTocProps
   title?: string;
   /** Show the header icon and title */
   showHeader?: boolean;
-  /** Show the luminous fading contrail directly behind the airplane */
+  /** Show the compact section index counter (e.g. 02/08) in the header */
+  showProgress?: boolean;
+  /** Show the luminous fading contrail with soft glow behind the airplane */
   showContrail?: boolean;
-  /** Rotate the airplane to follow diagonal path bends (false matches reference vertical flight) */
+  /** Show a subtle gliding surface highlight behind the active heading */
+  showActiveHighlight?: boolean;
+  /** Turn the airplane nose smoothly into the direction of travel and keep it pointed up or down */
   rotateAlongPath?: boolean;
   /** Automatically track document headings with matching DOM ids on scroll */
   enableScrollSpy?: boolean;
@@ -55,57 +66,133 @@ const ROW_PITCH = 40;
 const TOP_STUB = 14;
 const RAIL_BASE_X = 14;
 const INDENT_STEP = 16;
-const BEND_VERTICAL_PAD = 11;
+const BEND_VERTICAL_PAD = 10;
+const CORNER_FILLET = 5.5;
 const NODE_RADIUS = 4.2;
-const CONTRAIL_SPAN = 56;
+const CONTRAIL_SPAN = 60;
 
-// Damped spring matching observed ~0.35s adjacent hop & subtle ~1.5px settle
-const SPRING_STIFFNESS = 235;
-const SPRING_DAMPING = 25;
+// Framer Motion critically damped spring configs for flight & aerodynamic heading
+const FLIGHT_SPRING = {
+  stiffness: 205,
+  damping: 26,
+  mass: 0.9,
+};
+
+const HEADING_SPRING = {
+  stiffness: 280,
+  damping: 26,
+  mass: 0.65,
+};
 
 const SCOPED_THEME_CSS = `
 [data-flight-toc-root] {
   --toc-header: #71717a;
+  --toc-counter: #a1a1aa;
   --toc-text-inactive: #71717a;
   --toc-text-hover: #27272a;
   --toc-text-active: #09090b;
+  --toc-row-active-bg: rgba(9, 9, 11, 0.045);
+  --toc-row-active-border: rgba(9, 9, 11, 0.07);
   --toc-line-visited: #a1a1aa;
   --toc-line-future: #d4d4d8;
   --toc-contrail: #18181b;
   --toc-node-visited: #71717a;
   --toc-node-future: #a1a1aa;
+  --toc-node-hover: #18181b;
   --toc-plane: #09090b;
 }
 
 .dark [data-flight-toc-root][data-theme="auto"],
 [data-flight-toc-root][data-theme="dark"] {
   --toc-header: #909090;
+  --toc-counter: #666666;
   --toc-text-inactive: #939393;
-  --toc-text-hover: #d4d4d4;
+  --toc-text-hover: #e5e5e5;
   --toc-text-active: #ffffff;
+  --toc-row-active-bg: rgba(255, 255, 255, 0.045);
+  --toc-row-active-border: rgba(255, 255, 255, 0.07);
   --toc-line-visited: #434343;
   --toc-line-future: #434343;
-  --toc-contrail: #e5e5e5;
+  --toc-contrail: #f4f4f5;
   --toc-node-visited: #444444;
   --toc-node-future: #454545;
+  --toc-node-hover: #d4d4d4;
   --toc-plane: #ffffff;
 }
 `;
+
+interface Point2D {
+  x: number;
+  y: number;
+}
 
 interface ComputedNode {
   id: string;
   depth: number;
   x: number;
   y: number;
-  arcLength: number;
+  approxArcLength: number;
 }
 
 interface FlightGeometry {
   nodes: ComputedNode[];
   pathD: string;
-  totalLength: number;
+  approxTotalLength: number;
   svgWidth: number;
   svgHeight: number;
+}
+
+function buildFilletedPath(vertices: Point2D[], radius: number): string {
+  if (vertices.length === 0) return '';
+  if (vertices.length === 1) return `M ${vertices[0].x} ${vertices[0].y}`;
+
+  const cmds: string[] = [
+    `M ${vertices[0].x.toFixed(2)} ${vertices[0].y.toFixed(2)}`,
+  ];
+
+  for (let i = 1; i < vertices.length - 1; i++) {
+    const prev = vertices[i - 1];
+    const curr = vertices[i];
+    const next = vertices[i + 1];
+
+    const v1x = curr.x - prev.x;
+    const v1y = curr.y - prev.y;
+    const v2x = next.x - curr.x;
+    const v2y = next.y - curr.y;
+
+    const len1 = Math.hypot(v1x, v1y);
+    const len2 = Math.hypot(v2x, v2y);
+
+    if (len1 < 0.01 || len2 < 0.01) {
+      cmds.push(`L ${curr.x.toFixed(2)} ${curr.y.toFixed(2)}`);
+      continue;
+    }
+
+    const u1x = v1x / len1;
+    const u1y = v1y / len1;
+    const u2x = v2x / len2;
+    const u2y = v2y / len2;
+
+    if (u1x * u2x + u1y * u2y > 0.999) {
+      cmds.push(`L ${curr.x.toFixed(2)} ${curr.y.toFixed(2)}`);
+      continue;
+    }
+
+    const r = Math.min(radius, len1 * 0.45, len2 * 0.45);
+    const pInX = curr.x - u1x * r;
+    const pInY = curr.y - u1y * r;
+    const pOutX = curr.x + u2x * r;
+    const pOutY = curr.y + u2y * r;
+
+    cmds.push(`L ${pInX.toFixed(2)} ${pInY.toFixed(2)}`);
+    cmds.push(
+      `Q ${curr.x.toFixed(2)} ${curr.y.toFixed(2)} ${pOutX.toFixed(2)} ${pOutY.toFixed(2)}`
+    );
+  }
+
+  const last = vertices[vertices.length - 1];
+  cmds.push(`L ${last.x.toFixed(2)} ${last.y.toFixed(2)}`);
+  return cmds.join(' ');
 }
 
 function buildFlightGeometry(items: TocItem[]): FlightGeometry {
@@ -113,7 +200,7 @@ function buildFlightGeometry(items: TocItem[]): FlightGeometry {
     return {
       nodes: [],
       pathD: '',
-      totalLength: 0,
+      approxTotalLength: 0,
       svgWidth: 48,
       svgHeight: 40,
     };
@@ -131,42 +218,36 @@ function buildFlightGeometry(items: TocItem[]): FlightGeometry {
     };
   });
 
-  // Construct exact polyline path with vertical stems and crisp diagonal bends
   const startX = rawPoints[0].x;
   const startY = Math.max(2, rawPoints[0].y - TOP_STUB - 6);
-  const commands: string[] = [`M ${startX} ${startY}`];
+  const vertices: Point2D[] = [{ x: startX, y: startY }];
   let cumulativeLen = 0;
-  let prevX = startX;
-  let prevY = startY;
 
-  const pushLine = (nx: number, ny: number) => {
-    const dx = nx - prevX;
-    const dy = ny - prevY;
-    cumulativeLen += Math.hypot(dx, dy);
-    commands.push(`L ${nx} ${ny}`);
-    prevX = nx;
-    prevY = ny;
+  const pushVertex = (nx: number, ny: number) => {
+    const prev = vertices[vertices.length - 1];
+    cumulativeLen += Math.hypot(nx - prev.x, ny - prev.y);
+    vertices.push({ x: nx, y: ny });
   };
 
   const nodes: ComputedNode[] = [];
 
   rawPoints.forEach((pt, idx) => {
     if (idx === 0) {
-      pushLine(pt.x, pt.y);
-      nodes.push({ ...pt, arcLength: cumulativeLen });
+      pushVertex(pt.x, pt.y);
+      nodes.push({ ...pt, approxArcLength: cumulativeLen });
       return;
     }
 
     const prev = rawPoints[idx - 1];
     if (pt.x === prev.x) {
-      pushLine(pt.x, pt.y);
+      pushVertex(pt.x, pt.y);
     } else {
-      pushLine(prev.x, prev.y + BEND_VERTICAL_PAD);
-      pushLine(pt.x, pt.y - BEND_VERTICAL_PAD);
-      pushLine(pt.x, pt.y);
+      pushVertex(prev.x, prev.y + BEND_VERTICAL_PAD);
+      pushVertex(pt.x, pt.y - BEND_VERTICAL_PAD);
+      pushVertex(pt.x, pt.y);
     }
 
-    nodes.push({ ...pt, arcLength: cumulativeLen });
+    nodes.push({ ...pt, approxArcLength: cumulativeLen });
   });
 
   const lastY = rawPoints[rawPoints.length - 1].y;
@@ -175,32 +256,238 @@ function buildFlightGeometry(items: TocItem[]): FlightGeometry {
 
   return {
     nodes,
-    pathD: commands.join(' '),
-    totalLength: cumulativeLen,
+    pathD: buildFilletedPath(vertices, CORNER_FILLET),
+    approxTotalLength: cumulativeLen,
     svgWidth,
     svgHeight,
   };
 }
 
-function TocHeaderIcon() {
+/** Shortest signed angular delta in [-180, 180] degrees */
+function shortestAngleDelta(fromDeg: number, toDeg: number): number {
+  let diff = ((toDeg - fromDeg + 180) % 360) - 180;
+  if (diff < -180) diff += 360;
+  return diff;
+}
+
+/** Binary-search exact arc length on a strictly monotonic-Y SVG path */
+function findArcLengthAtY(
+  pathEl: SVGPathElement,
+  targetY: number,
+  totalLength: number
+): number {
+  let lo = 0;
+  let hi = totalLength;
+  for (let i = 0; i < 16; i++) {
+    const mid = (lo + hi) * 0.5;
+    const pt = pathEl.getPointAtLength(mid);
+    if (pt.y < targetY) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return (lo + hi) * 0.5;
+}
+
+function formatTwoDigit(n: number): string {
+  return n < 10 ? `0${n}` : String(n);
+}
+
+interface FlightSvgLayerProps {
+  geometry: FlightGeometry;
+  uid: string;
+  showContrail: boolean;
+  measurePathRef: React.MutableRefObject<SVGPathElement | null>;
+  visitedPathRef: React.MutableRefObject<SVGPathElement | null>;
+  contrailPathRef: React.MutableRefObject<SVGPathElement | null>;
+  contrailGradRef: React.MutableRefObject<SVGLinearGradientElement | null>;
+  futureCutoutRef: React.MutableRefObject<SVGPathElement | null>;
+  planeGroupRef: React.MutableRefObject<SVGGElement | null>;
+  planeCutoutRef: React.MutableRefObject<SVGCircleElement | null>;
+  nodeCircleRefs: React.MutableRefObject<Array<SVGCircleElement | null>>;
+}
+
+/**
+ * Memoized static SVG canvas: React NEVER overwrites imperative spring-driven
+ * transform / stroke-dashoffset / waypoint attributes on activeId changes,
+ * completely eliminating any 1-frame teleport flash on click.
+ */
+const FlightSvgLayer = React.memo(function FlightSvgLayer({
+  geometry,
+  uid,
+  showContrail,
+  measurePathRef,
+  visitedPathRef,
+  contrailPathRef,
+  contrailGradRef,
+  futureCutoutRef,
+  planeGroupRef,
+  planeCutoutRef,
+  nodeCircleRefs,
+}: FlightSvgLayerProps) {
+  const futureMaskId = `toc-future-mask-${uid}`;
+  const visitedMaskId = `toc-visited-mask-${uid}`;
+  const contrailGradId = `toc-contrail-grad-${uid}`;
+  const contrailGlowId = `toc-contrail-glow-${uid}`;
+
   return (
     <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
       aria-hidden="true"
-      className="shrink-0"
+      width={geometry.svgWidth}
+      height={geometry.svgHeight}
+      viewBox={`0 0 ${geometry.svgWidth} ${geometry.svgHeight}`}
+      className="pointer-events-none absolute left-0 top-0 z-10 overflow-visible"
     >
+      <defs>
+        <linearGradient
+          ref={contrailGradRef}
+          id={contrailGradId}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="60"
+        >
+          <stop offset="0%" stopColor="var(--toc-contrail)" stopOpacity="0" />
+          <stop offset="100%" stopColor="var(--toc-contrail)" stopOpacity="1" />
+        </linearGradient>
+
+        <filter
+          id={contrailGlowId}
+          x="-40%"
+          y="-15%"
+          width="180%"
+          height="130%"
+        >
+          <feGaussianBlur stdDeviation="1.6" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        <mask id={futureMaskId}>
+          <rect
+            x="-20"
+            y="-20"
+            width={geometry.svgWidth + 40}
+            height={geometry.svgHeight + 40}
+            fill="white"
+          />
+          <path
+            ref={futureCutoutRef}
+            d={geometry.pathD}
+            fill="none"
+            stroke="black"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {geometry.nodes.map((node) => (
+            <circle
+              key={`fm-${node.id}`}
+              cx={node.x}
+              cy={node.y}
+              r={NODE_RADIUS + 0.5}
+              fill="black"
+            />
+          ))}
+          <circle ref={planeCutoutRef} cx="0" cy="0" r="10.5" fill="black" />
+        </mask>
+
+        <mask id={visitedMaskId}>
+          <rect
+            x="-20"
+            y="-20"
+            width={geometry.svgWidth + 40}
+            height={geometry.svgHeight + 40}
+            fill="white"
+          />
+          {geometry.nodes.map((node) => (
+            <circle
+              key={`vm-${node.id}`}
+              cx={node.x}
+              cy={node.y}
+              r={NODE_RADIUS - 0.4}
+              fill="black"
+            />
+          ))}
+        </mask>
+      </defs>
+
+      {/* Hidden geometry path used strictly for accurate getTotalLength / getPointAtLength */}
       <path
-        d="M2 4H11.5M2 8H14M2 12H8"
-        stroke="currentColor"
+        ref={measurePathRef}
+        d={geometry.pathD}
+        fill="none"
+        stroke="none"
+      />
+
+      {/* Layer 1: Future dashed flight path */}
+      <path
+        d={geometry.pathD}
+        fill="none"
+        stroke="var(--toc-line-future)"
+        strokeWidth="1.5"
+        strokeDasharray="4 4.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        mask={`url(#${futureMaskId})`}
+      />
+
+      {/* Layer 2: Flown solid flight path */}
+      <path
+        ref={visitedPathRef}
+        d={geometry.pathD}
+        fill="none"
+        stroke="var(--toc-line-visited)"
         strokeWidth="1.5"
         strokeLinecap="round"
+        strokeLinejoin="round"
+        mask={`url(#${visitedMaskId})`}
       />
+
+      {/* Layer 3: Luminous contrail with soft bloom immediately behind the airplane */}
+      {showContrail && (
+        <path
+          ref={contrailPathRef}
+          d={geometry.pathD}
+          fill="none"
+          stroke={`url(#${contrailGradId})`}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          filter={`url(#${contrailGlowId})`}
+        />
+      )}
+
+      {/* Layer 4: Waypoint circles at each heading (styled imperatively at 60fps) */}
+      {geometry.nodes.map((node, idx) => (
+        <circle
+          key={`node-${node.id}`}
+          ref={(el) => {
+            nodeCircleRefs.current[idx] = el;
+          }}
+          cx={node.x}
+          cy={node.y}
+          r={NODE_RADIUS}
+          fill="none"
+          stroke="var(--toc-node-future)"
+          strokeWidth="1.5"
+        />
+      ))}
+
+      {/* Layer 5: Top-down commercial airplane indicator */}
+      <g ref={planeGroupRef}>
+        <path
+          d="M 0 11.2 C -1.1 11.2 -1.75 10.1 -1.75 8.4 L -1.75 2.6 L -9.9 -0.9 C -10.6 -1.22 -10.85 -1.95 -10.55 -2.62 C -10.3 -3.18 -9.75 -3.4 -9.1 -3.18 L -1.75 -1.0 L -1.75 -6.3 L -4.5 -8.1 C -4.9 -8.35 -5.0 -8.82 -4.78 -9.22 C -4.58 -9.58 -4.18 -9.7 -3.78 -9.55 L 0 -8.5 L 3.78 -9.55 C 4.18 -9.7 4.58 -9.58 4.78 -9.22 C 5.0 -8.82 4.9 -8.35 4.5 -8.1 L 1.75 -6.3 L 1.75 -1.0 L 9.1 -3.18 C 9.75 -3.4 10.3 -3.18 10.55 -2.62 C 10.85 -1.95 10.6 -1.22 9.9 -0.9 L 1.75 2.6 L 1.75 8.4 C 1.75 10.1 1.1 11.2 0 11.2 Z"
+          fill="var(--toc-plane)"
+        />
+      </g>
     </svg>
   );
-}
+});
 
 const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
   (
@@ -211,8 +498,10 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
       onSelect,
       title = 'On This Page',
       showHeader = true,
+      showProgress = true,
       showContrail = true,
-      rotateAlongPath = false,
+      showActiveHighlight = true,
+      rotateAlongPath = true,
       enableScrollSpy = false,
       theme = 'auto',
       className,
@@ -233,6 +522,7 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
 
     const [internalActiveId, setInternalActiveId] =
       React.useState<string>(initialActive);
+    const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null);
     const currentActiveId = activeId ?? internalActiveId;
 
     const geometry = React.useMemo(
@@ -246,9 +536,17 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
     }, [safeItems, currentActiveId]);
 
     const targetNode = geometry.nodes[activeIndex] ?? geometry.nodes[0];
-    const targetArcLen = targetNode?.arcLength ?? 0;
 
-    // SVG imperative refs for 60fps zero-rerender flight tracking
+    // Framer Motion springs for silky flight along path & continuous nose heading
+    const targetLenMV = useMotionValue<number>(
+      targetNode?.approxArcLength ?? 0
+    );
+    const flightLenSpring = useSpring(targetLenMV, FLIGHT_SPRING);
+
+    const targetAngleMV = useMotionValue<number>(0);
+    const headingSpring = useSpring(targetAngleMV, HEADING_SPRING);
+
+    // Imperative SVG refs for 60fps zero-rerender rendering
     const measurePathRef = React.useRef<SVGPathElement | null>(null);
     const visitedPathRef = React.useRef<SVGPathElement | null>(null);
     const contrailPathRef = React.useRef<SVGPathElement | null>(null);
@@ -259,13 +557,35 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
     const nodeCircleRefs = React.useRef<Array<SVGCircleElement | null>>([]);
     const buttonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
-    const currentLenRef = React.useRef<number>(targetArcLen);
-    const velocityRef = React.useRef<number>(0);
-    const rafIdRef = React.useRef<number | null>(null);
-    const hasInitializedRef = React.useRef<boolean>(false);
+    const exactArcLengthsRef = React.useRef<number[]>(
+      geometry.nodes.map((n) => n.approxArcLength)
+    );
+    // Persistent flight direction: +1 = downward (nose down 0 deg), -1 = upward (nose up 180 deg)
+    const lastDirRef = React.useRef<1 | -1>(1);
+    const prevActiveIndexRef = React.useRef<number>(activeIndex);
+    const unwrappedAngleRef = React.useRef<number>(0);
+    const hoveredIndexRef = React.useRef<number | null>(null);
+    const hasMountedRef = React.useRef<boolean>(false);
 
-    const applyFlightFrame = React.useCallback(
-      (len: number) => {
+    hoveredIndexRef.current = hoveredIndex;
+
+    const setSmoothHeading = React.useCallback(
+      (desiredDeg: number, immediate = false) => {
+        const delta = shortestAngleDelta(unwrappedAngleRef.current, desiredDeg);
+        const nextUnwrapped = unwrappedAngleRef.current + delta;
+        unwrappedAngleRef.current = nextUnwrapped;
+        if (immediate || prefersReducedMotion) {
+          targetAngleMV.jump(nextUnwrapped);
+          headingSpring.jump(nextUnwrapped);
+        } else {
+          targetAngleMV.set(nextUnwrapped);
+        }
+      },
+      [headingSpring, prefersReducedMotion, targetAngleMV]
+    );
+
+    const renderFlightFrame = React.useCallback(
+      (len: number, angleDeg: number) => {
         const pathEl = measurePathRef.current;
         if (!pathEl) return;
 
@@ -275,25 +595,17 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
         const clamped = Math.max(0, Math.min(total, len));
         const pt = pathEl.getPointAtLength(clamped);
 
-        let angleDeg = 0;
-        if (rotateAlongPath) {
-          const ahead = pathEl.getPointAtLength(Math.min(total, clamped + 1.5));
-          const behind = pathEl.getPointAtLength(Math.max(0, clamped - 1.5));
-          const dx = ahead.x - behind.x;
-          const dy = ahead.y - behind.y;
-          if (Math.hypot(dx, dy) > 0.001) {
-            // Airplane base nose points down (+Y = 90deg)
-            angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
-          }
-        }
+        const speed = Math.abs(flightLenSpring.getVelocity());
+        const liftScale =
+          prefersReducedMotion || !rotateAlongPath
+            ? 1
+            : 1 + Math.min(0.08, (speed / 850) * 0.08);
 
         if (planeGroupRef.current) {
-          planeGroupRef.current.setAttribute(
-            'transform',
-            rotateAlongPath
-              ? `translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)}) rotate(${angleDeg.toFixed(2)})`
-              : `translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)})`
-          );
+          const transformStr = rotateAlongPath
+            ? `translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)}) rotate(${angleDeg.toFixed(2)}) scale(${liftScale.toFixed(3)})`
+            : `translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)})`;
+          planeGroupRef.current.setAttribute('transform', transformStr);
         }
 
         if (planeCutoutRef.current) {
@@ -324,84 +636,179 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
           contrailGradRef.current.setAttribute('y2', pt.y.toFixed(2));
         }
 
-        // Synchronize waypoint dot states (filled behind, hidden under plane, hollow ahead)
+        const arcLengths = exactArcLengthsRef.current;
+        const activeHover = hoveredIndexRef.current;
+
         geometry.nodes.forEach((node, idx) => {
           const circleEl = nodeCircleRefs.current[idx];
           if (!circleEl) return;
-          const dist = node.arcLength - clamped;
-          if (Math.abs(dist) < 7.5) {
+          const nodeLen = arcLengths[idx] ?? node.approxArcLength;
+          const dist = nodeLen - clamped;
+          const isHovered = activeHover === idx;
+
+          if (Math.abs(dist) < 8.5) {
             circleEl.style.opacity = '0';
           } else if (dist < 0) {
             circleEl.style.opacity = '1';
-            circleEl.setAttribute('fill', 'var(--toc-node-visited)');
+            circleEl.setAttribute(
+              'fill',
+              isHovered ? 'var(--toc-node-hover)' : 'var(--toc-node-visited)'
+            );
             circleEl.setAttribute('stroke', 'none');
-            circleEl.setAttribute('r', String(NODE_RADIUS));
+            circleEl.setAttribute(
+              'r',
+              String(isHovered ? NODE_RADIUS + 0.55 : NODE_RADIUS)
+            );
           } else {
             circleEl.style.opacity = '1';
             circleEl.setAttribute('fill', 'none');
-            circleEl.setAttribute('stroke', 'var(--toc-node-future)');
-            circleEl.setAttribute('stroke-width', '1.5');
-            circleEl.setAttribute('r', String(NODE_RADIUS));
+            circleEl.setAttribute(
+              'stroke',
+              isHovered ? 'var(--toc-node-hover)' : 'var(--toc-node-future)'
+            );
+            circleEl.setAttribute('stroke-width', isHovered ? '1.8' : '1.5');
+            circleEl.setAttribute(
+              'r',
+              String(isHovered ? NODE_RADIUS + 0.45 : NODE_RADIUS)
+            );
           }
         });
       },
-      [geometry.nodes, rotateAlongPath]
+      [flightLenSpring, geometry.nodes, prefersReducedMotion, rotateAlongPath]
     );
 
-    // Animate plane along the SVG path whenever targetArcLen changes
-    React.useEffect(() => {
-      if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
-        rafIdRef.current = null;
-      }
+    // Measure exact arc lengths on geometry mount/change and paint initial frame before browser paint
+    React.useLayoutEffect(() => {
+      const pathEl = measurePathRef.current;
+      if (!pathEl) return;
+      const total = pathEl.getTotalLength();
+      if (total <= 0) return;
 
-      if (!hasInitializedRef.current || prefersReducedMotion) {
-        hasInitializedRef.current = true;
-        currentLenRef.current = targetArcLen;
-        velocityRef.current = 0;
-        applyFlightFrame(targetArcLen);
+      exactArcLengthsRef.current = geometry.nodes.map((node) =>
+        findArcLengthAtY(pathEl, node.y, total)
+      );
+
+      if (!hasMountedRef.current) {
+        hasMountedRef.current = true;
+        const initLen = exactArcLengthsRef.current[activeIndex] ?? 0;
+        targetLenMV.jump(initLen);
+        flightLenSpring.jump(initLen);
+        renderFlightFrame(initLen, unwrappedAngleRef.current);
+      } else {
+        // Re-sync current frame cleanly if geometry or showContrail toggled
+        renderFlightFrame(flightLenSpring.get(), headingSpring.get());
+      }
+      // Intentionally excludes activeIndex so clicking items never triggers a jump/re-init
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [geometry, showContrail]);
+
+    // Subscribe to Framer Motion springs to update SVG position + aerodynamic nose heading at 60fps
+    React.useEffect(() => {
+      const updateTangentAndDraw = (len: number) => {
+        const pathEl = measurePathRef.current;
+        if (rotateAlongPath && pathEl) {
+          const total = pathEl.getTotalLength();
+          const targetLen = targetLenMV.get();
+          const distToTarget = Math.abs(targetLen - len);
+          const vel = flightLenSpring.getVelocity();
+
+          if (distToTarget > 3.5 || Math.abs(vel) > 25) {
+            // Follow exact path tangent in the direction of motion
+            const dir =
+              Math.abs(vel) > 10
+                ? Math.sign(vel)
+                : Math.sign(targetLen - len) || lastDirRef.current;
+            const lookAhead = 5;
+            const s1 = Math.max(0, Math.min(total, len - dir * lookAhead * 0.4));
+            const s2 = Math.max(0, Math.min(total, len + dir * lookAhead));
+            const p1 = pathEl.getPointAtLength(s1);
+            const p2 = pathEl.getPointAtLength(s2);
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            if (Math.hypot(dx, dy) > 0.05) {
+              const tangentDeg = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
+              setSmoothHeading(tangentDeg);
+            }
+          } else {
+            // Persist upward (180 deg) or downward (0 deg) nose orientation at rest
+            const restingDeg = lastDirRef.current === -1 ? 180 : 0;
+            setSmoothHeading(restingDeg);
+          }
+        }
+
+        renderFlightFrame(len, headingSpring.get());
+      };
+
+      const unsubLen = flightLenSpring.on('change', updateTangentAndDraw);
+      const unsubAngle = headingSpring.on('change', (ang) => {
+        renderFlightFrame(flightLenSpring.get(), ang);
+      });
+
+      return () => {
+        unsubLen();
+        unsubAngle();
+      };
+    }, [
+      flightLenSpring,
+      headingSpring,
+      renderFlightFrame,
+      rotateAlongPath,
+      setSmoothHeading,
+      targetLenMV,
+    ]);
+
+    // Trigger smooth flight from exact current position whenever activeIndex changes
+    React.useEffect(() => {
+      const targetLen =
+        exactArcLengthsRef.current[activeIndex] ??
+        geometry.nodes[activeIndex]?.approxArcLength ??
+        0;
+
+      const currentLen = flightLenSpring.get();
+      if (Math.abs(targetLen - currentLen) > 1) {
+        lastDirRef.current = targetLen < currentLen ? -1 : 1;
+      } else if (activeIndex < prevActiveIndexRef.current) {
+        lastDirRef.current = -1;
+      } else if (activeIndex > prevActiveIndexRef.current) {
+        lastDirRef.current = 1;
+      }
+      prevActiveIndexRef.current = activeIndex;
+
+      if (prefersReducedMotion) {
+        targetLenMV.jump(targetLen);
+        flightLenSpring.jump(targetLen);
+        const restingDeg =
+          rotateAlongPath && lastDirRef.current === -1 ? 180 : 0;
+        setSmoothHeading(restingDeg, true);
+        renderFlightFrame(targetLen, unwrappedAngleRef.current);
         return;
       }
 
-      let lastTime = performance.now();
+      if (rotateAlongPath) {
+        const restingDeg = lastDirRef.current === -1 ? 180 : 0;
+        setSmoothHeading(restingDeg);
+      } else {
+        setSmoothHeading(0);
+      }
 
-      const tick = (now: number) => {
-        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
+      targetLenMV.set(targetLen);
+    }, [
+      activeIndex,
+      flightLenSpring,
+      geometry.nodes,
+      prefersReducedMotion,
+      renderFlightFrame,
+      rotateAlongPath,
+      setSmoothHeading,
+      targetLenMV,
+    ]);
 
-        const displacement = currentLenRef.current - targetArcLen;
-        const springForce = -SPRING_STIFFNESS * displacement;
-        const dampingForce = -SPRING_DAMPING * velocityRef.current;
-        const accel = springForce + dampingForce;
-
-        velocityRef.current += accel * dt;
-        currentLenRef.current += velocityRef.current * dt;
-
-        applyFlightFrame(currentLenRef.current);
-
-        if (
-          Math.abs(currentLenRef.current - targetArcLen) < 0.15 &&
-          Math.abs(velocityRef.current) < 0.5
-        ) {
-          currentLenRef.current = targetArcLen;
-          velocityRef.current = 0;
-          applyFlightFrame(targetArcLen);
-          rafIdRef.current = null;
-          return;
-        }
-
-        rafIdRef.current = requestAnimationFrame(tick);
-      };
-
-      rafIdRef.current = requestAnimationFrame(tick);
-
-      return () => {
-        if (rafIdRef.current !== null) {
-          cancelAnimationFrame(rafIdRef.current);
-          rafIdRef.current = null;
-        }
-      };
-    }, [targetArcLen, prefersReducedMotion, applyFlightFrame]);
+    // Refresh waypoint hover highlight immediately when parked
+    React.useEffect(() => {
+      if (hasMountedRef.current) {
+        renderFlightFrame(flightLenSpring.get(), headingSpring.get());
+      }
+    }, [hoveredIndex, flightLenSpring, headingSpring, renderFlightFrame]);
 
     // Optional scroll-spy when matching heading ids exist in the document
     React.useEffect(() => {
@@ -481,11 +888,7 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
       [safeItems, handleSelect]
     );
 
-    const futureMaskId = `toc-future-mask-${uid}`;
-    const visitedMaskId = `toc-visited-mask-${uid}`;
-    const contrailGradId = `toc-contrail-grad-${uid}`;
-    const initialX = targetNode?.x ?? RAIL_BASE_X;
-    const initialY = targetNode?.y ?? TOP_STUB + ROW_PITCH / 2;
+    const pillLayoutId = `toc-active-pill-${uid}`;
 
     return (
       <nav
@@ -503,12 +906,52 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
         <style>{SCOPED_THEME_CSS}</style>
 
         {showHeader && (
-          <div
-            style={{ color: 'var(--toc-header)' }}
-            className="mb-3 flex items-center gap-2.5 pl-[6px] text-[14px] font-normal tracking-[-0.01em]"
-          >
-            <TocHeaderIcon />
-            <span>{title}</span>
+          <div className="mb-3 flex items-center justify-between gap-2 pl-[6px] pr-2">
+            <div
+              style={{ color: 'var(--toc-header)' }}
+              className="flex items-center gap-2.5 text-[14px] font-normal tracking-[-0.01em]"
+            >
+              <AlignLeft
+                className="h-[15px] w-[15px] shrink-0"
+                strokeWidth={1.7}
+                aria-hidden="true"
+              />
+              <span>{title}</span>
+            </div>
+
+            {showProgress && (
+              <div
+                aria-hidden="true"
+                style={{ color: 'var(--toc-counter)' }}
+                className="flex items-center gap-0.5 text-[11px] font-medium tracking-wider tabular-nums"
+              >
+                <span className="relative inline-flex h-[15px] w-[16px] justify-end overflow-hidden">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={activeIndex}
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, y: lastDirRef.current * 8 }
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, y: lastDirRef.current * -8 }
+                      }
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ color: 'var(--toc-text-active)' }}
+                      className="inline-block"
+                    >
+                      {formatTwoDigit(activeIndex + 1)}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+                <span>/</span>
+                <span>{formatTwoDigit(safeItems.length)}</span>
+              </div>
+            )}
           </div>
         )}
 
@@ -518,186 +961,20 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
             minHeight: geometry.svgHeight,
           }}
         >
-          {/* SVG Flight Path, Contrail, Waypoint Nodes & Airplane */}
-          <svg
-            aria-hidden="true"
-            width={geometry.svgWidth}
-            height={geometry.svgHeight}
-            viewBox={`0 0 ${geometry.svgWidth} ${geometry.svgHeight}`}
-            className="pointer-events-none absolute left-0 top-0 overflow-visible"
-          >
-            <defs>
-              {/* Luminous contrail gradient trailing directly behind the plane */}
-              <linearGradient
-                ref={contrailGradRef}
-                id={contrailGradId}
-                gradientUnits="userSpaceOnUse"
-                x1="0"
-                y1={initialY - CONTRAIL_SPAN}
-                x2="0"
-                y2={initialY}
-              >
-                <stop
-                  offset="0%"
-                  stopColor="var(--toc-contrail)"
-                  stopOpacity="0"
-                />
-                <stop
-                  offset="100%"
-                  stopColor="var(--toc-contrail)"
-                  stopOpacity="1"
-                />
-              </linearGradient>
-
-              {/* Mask for future dashed route: hides already-flown portion & hollow node interiors */}
-              <mask id={futureMaskId}>
-                <rect
-                  x="-20"
-                  y="-20"
-                  width={geometry.svgWidth + 40}
-                  height={geometry.svgHeight + 40}
-                  fill="white"
-                />
-                <path
-                  ref={futureCutoutRef}
-                  d={geometry.pathD}
-                  fill="none"
-                  stroke="black"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeDasharray={geometry.totalLength}
-                  strokeDashoffset={Math.max(
-                    0,
-                    geometry.totalLength - targetArcLen
-                  )}
-                />
-                {geometry.nodes.map((node) => (
-                  <circle
-                    key={`fm-${node.id}`}
-                    cx={node.x}
-                    cy={node.y}
-                    r={NODE_RADIUS + 0.5}
-                    fill="black"
-                  />
-                ))}
-                <circle
-                  ref={planeCutoutRef}
-                  cx={initialX}
-                  cy={initialY}
-                  r="10.5"
-                  fill="black"
-                />
-              </mask>
-
-              {/* Mask for solid visited route: clears interior directly under waypoint dots */}
-              <mask id={visitedMaskId}>
-                <rect
-                  x="-20"
-                  y="-20"
-                  width={geometry.svgWidth + 40}
-                  height={geometry.svgHeight + 40}
-                  fill="white"
-                />
-                {geometry.nodes.map((node) => (
-                  <circle
-                    key={`vm-${node.id}`}
-                    cx={node.x}
-                    cy={node.y}
-                    r={NODE_RADIUS - 0.4}
-                    fill="black"
-                  />
-                ))}
-              </mask>
-            </defs>
-
-            {/* Hidden geometry path used strictly for accurate getTotalLength / getPointAtLength */}
-            <path
-              ref={measurePathRef}
-              d={geometry.pathD}
-              fill="none"
-              stroke="none"
-            />
-
-            {/* Layer 1: Future dashed flight path */}
-            <path
-              d={geometry.pathD}
-              fill="none"
-              stroke="var(--toc-line-future)"
-              strokeWidth="1.5"
-              strokeDasharray="4 4.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              mask={`url(#${futureMaskId})`}
-            />
-
-            {/* Layer 2: Flown solid flight path */}
-            <path
-              ref={visitedPathRef}
-              d={geometry.pathD}
-              fill="none"
-              stroke="var(--toc-line-visited)"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray={geometry.totalLength}
-              strokeDashoffset={Math.max(
-                0,
-                geometry.totalLength - targetArcLen
-              )}
-              mask={`url(#${visitedMaskId})`}
-            />
-
-            {/* Layer 3: Luminous contrail immediately behind the airplane */}
-            {showContrail && (
-              <path
-                ref={contrailPathRef}
-                d={geometry.pathD}
-                fill="none"
-                stroke={`url(#${contrailGradId})`}
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={geometry.totalLength}
-                strokeDashoffset={Math.max(
-                  0,
-                  geometry.totalLength - targetArcLen
-                )}
-              />
-            )}
-
-            {/* Layer 4: Waypoint circles at each heading */}
-            {geometry.nodes.map((node, idx) => {
-              const isVisited = idx < activeIndex;
-              const isActive = idx === activeIndex;
-              return (
-                <circle
-                  key={`node-${node.id}`}
-                  ref={(el) => {
-                    nodeCircleRefs.current[idx] = el;
-                  }}
-                  cx={node.x}
-                  cy={node.y}
-                  r={NODE_RADIUS}
-                  fill={isVisited ? 'var(--toc-node-visited)' : 'none'}
-                  stroke={isVisited ? 'none' : 'var(--toc-node-future)'}
-                  strokeWidth={isVisited ? 0 : 1.5}
-                  style={{ opacity: isActive ? 0 : 1 }}
-                />
-              );
-            })}
-
-            {/* Layer 5: Top-down commercial airplane indicator */}
-            <g
-              ref={planeGroupRef}
-              transform={`translate(${initialX}, ${initialY})`}
-            >
-              <path
-                d="M 0 11.2 C -1.1 11.2 -1.75 10.1 -1.75 8.4 L -1.75 2.6 L -9.9 -0.9 C -10.6 -1.22 -10.85 -1.95 -10.55 -2.62 C -10.3 -3.18 -9.75 -3.4 -9.1 -3.18 L -1.75 -1.0 L -1.75 -6.3 L -4.5 -8.1 C -4.9 -8.35 -5.0 -8.82 -4.78 -9.22 C -4.58 -9.58 -4.18 -9.7 -3.78 -9.55 L 0 -8.5 L 3.78 -9.55 C 4.18 -9.7 4.58 -9.58 4.78 -9.22 C 5.0 -8.82 4.9 -8.35 4.5 -8.1 L 1.75 -6.3 L 1.75 -1.0 L 9.1 -3.18 C 9.75 -3.4 10.3 -3.18 10.55 -2.62 C 10.85 -1.95 10.6 -1.22 9.9 -0.9 L 1.75 2.6 L 1.75 8.4 C 1.75 10.1 1.1 11.2 0 11.2 Z"
-                fill="var(--toc-plane)"
-              />
-            </g>
-          </svg>
+          {/* Memoized SVG canvas isolated from activeIndex re-renders (zero 1-frame teleport flash) */}
+          <FlightSvgLayer
+            geometry={geometry}
+            uid={uid}
+            showContrail={showContrail}
+            measurePathRef={measurePathRef}
+            visitedPathRef={visitedPathRef}
+            contrailPathRef={contrailPathRef}
+            contrailGradRef={contrailGradRef}
+            futureCutoutRef={futureCutoutRef}
+            planeGroupRef={planeGroupRef}
+            planeCutoutRef={planeCutoutRef}
+            nodeCircleRefs={nodeCircleRefs}
+          />
 
           {/* Interactive Semantic Heading List */}
           <ul
@@ -708,13 +985,14 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
             {safeItems.map((item, idx) => {
               const depth = Math.max(0, Math.min(4, item.depth ?? 0));
               const isActive = item.id === currentActiveId;
+              const isHovered = hoveredIndex === idx;
               const paddingLeft = RAIL_BASE_X + depth * INDENT_STEP + 20;
 
               return (
                 <li
                   key={item.id}
                   style={{ height: ROW_PITCH }}
-                  className="flex items-center"
+                  className="relative flex items-center"
                 >
                   <button
                     ref={(el) => {
@@ -723,19 +1001,46 @@ const FlightPathToc = React.forwardRef<HTMLElement, FlightPathTocProps>(
                     type="button"
                     aria-current={isActive ? 'location' : undefined}
                     onClick={() => handleSelect(item)}
+                    onMouseEnter={() => setHoveredIndex(idx)}
+                    onMouseLeave={() => setHoveredIndex(null)}
+                    onFocus={() => setHoveredIndex(idx)}
+                    onBlur={() => setHoveredIndex(null)}
                     onKeyDown={(e) => handleKeyDown(e, idx)}
                     style={{
                       paddingLeft,
                       color: isActive
                         ? 'var(--toc-text-active)'
-                        : 'var(--toc-text-inactive)',
+                        : isHovered
+                          ? 'var(--toc-text-hover)'
+                          : 'var(--toc-text-inactive)',
                     }}
                     className={cn(
-                      'group flex h-full w-full cursor-pointer items-center rounded-md pr-2 text-left text-[15px] leading-snug tracking-[-0.012em] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                      isActive ? 'font-semibold' : 'font-normal hover:opacity-90'
+                      'group relative flex h-[34px] w-full cursor-pointer items-center rounded-lg pr-3 text-left text-[15px] leading-snug tracking-[-0.012em] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                      isActive ? 'font-semibold' : 'font-normal'
                     )}
                   >
-                    <span className="truncate">{item.label}</span>
+                    {showActiveHighlight && isActive && (
+                      <motion.span
+                        layoutId={pillLayoutId}
+                        aria-hidden="true"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : {
+                                type: 'spring',
+                                stiffness: 320,
+                                damping: 30,
+                              }
+                        }
+                        style={{
+                          left: paddingLeft - 10,
+                          backgroundColor: 'var(--toc-row-active-bg)',
+                          borderColor: 'var(--toc-row-active-border)',
+                        }}
+                        className="pointer-events-none absolute inset-y-0 right-0 rounded-lg border"
+                      />
+                    )}
+                    <span className="relative z-10 truncate">{item.label}</span>
                   </button>
                 </li>
               );

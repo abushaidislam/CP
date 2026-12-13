@@ -5,8 +5,8 @@ import { MacosMagnificationDock } from '@/components/ui/component';
 
 const settings = {
   showPreviewWindow: true,
-  magnification: 1.52,
-  magnificationDistance: 140,
+  magnification: 1.56,
+  magnificationDistance: 145,
   baseItemSize: 54,
   showTooltips: true,
   showRunningIndicators: true,

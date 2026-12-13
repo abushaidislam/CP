@@ -1,7 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+} from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 export type MorphingCreateMenuSize = 'sm' | 'md' | 'lg';
@@ -41,7 +48,7 @@ export interface MorphingCreateMenuProps
   closeOnOutsideClick?: boolean;
   /** Visual scale preset */
   size?: MorphingCreateMenuSize;
-  /** Color surface preset: 'obsidian' matches the dark slate reference, 'adaptive' follows shadcn/ui light/dark tokens */
+  /** Surface preset: 'obsidian' matches the machined dark slate reference, 'adaptive' follows shadcn/ui light/dark tokens */
   variant?: MorphingCreateMenuVariant;
   /** Disables opening and interaction */
   disabled?: boolean;
@@ -72,16 +79,16 @@ const SIZE_SPECS: Record<MorphingCreateMenuSize, SizeSpec> = {
     pillWidth: 158,
     pillHeight: 50,
     pillRadius: 25,
-    cardWidth: 308,
-    cardRadius: 18,
+    cardWidth: 312,
+    cardRadius: 19,
     headerHeight: 46,
-    headerPadX: 16,
+    headerPadX: 17,
     titleClass: 'text-[15px]',
     plusSize: 15,
     closeSize: 26,
     closeIconSize: 13,
     trayPad: 10,
-    tileHeight: 68,
+    tileHeight: 70,
     tileRadius: 12,
     iconSize: 20,
     labelClass: 'text-[12.5px]',
@@ -91,8 +98,8 @@ const SIZE_SPECS: Record<MorphingCreateMenuSize, SizeSpec> = {
     pillWidth: 184,
     pillHeight: 58,
     pillRadius: 29,
-    cardWidth: 356,
-    cardRadius: 20,
+    cardWidth: 360,
+    cardRadius: 22,
     headerHeight: 52,
     headerPadX: 20,
     titleClass: 'text-[17px]',
@@ -100,8 +107,8 @@ const SIZE_SPECS: Record<MorphingCreateMenuSize, SizeSpec> = {
     closeSize: 28,
     closeIconSize: 14,
     trayPad: 12,
-    tileHeight: 78,
-    tileRadius: 13,
+    tileHeight: 80,
+    tileRadius: 14,
     iconSize: 23,
     labelClass: 'text-[13.5px]',
     gridGap: 6,
@@ -110,8 +117,8 @@ const SIZE_SPECS: Record<MorphingCreateMenuSize, SizeSpec> = {
     pillWidth: 212,
     pillHeight: 66,
     pillRadius: 33,
-    cardWidth: 404,
-    cardRadius: 24,
+    cardWidth: 408,
+    cardRadius: 25,
     headerHeight: 58,
     headerPadX: 24,
     titleClass: 'text-[19px]',
@@ -119,15 +126,15 @@ const SIZE_SPECS: Record<MorphingCreateMenuSize, SizeSpec> = {
     closeSize: 32,
     closeIconSize: 15,
     trayPad: 14,
-    tileHeight: 88,
-    tileRadius: 15,
+    tileHeight: 90,
+    tileRadius: 16,
     iconSize: 26,
     labelClass: 'text-[15px]',
     gridGap: 8,
   },
 };
 
-function PlusIcon({ size }: { size: number }) {
+function PlusIcon({ size, className }: { size: number; className?: string }) {
   return (
     <svg
       width={size}
@@ -135,16 +142,17 @@ function PlusIcon({ size }: { size: number }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.85}
       strokeLinecap="round"
       aria-hidden="true"
+      className={className}
     >
       <path d="M12 5v14M5 12h14" />
     </svg>
   );
 }
 
-function CloseIcon({ size }: { size: number }) {
+function CloseIcon({ size, className }: { size: number; className?: string }) {
   return (
     <svg
       width={size}
@@ -155,6 +163,7 @@ function CloseIcon({ size }: { size: number }) {
       strokeWidth={2}
       strokeLinecap="round"
       aria-hidden="true"
+      className={className}
     >
       <path d="M18 6 6 18M6 6l12 12" />
     </svg>
@@ -333,12 +342,20 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
     const baseId = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
 
     const [internalOpen, setInternalOpen] = React.useState<boolean>(defaultOpen);
+    const [activeTileId, setActiveTileId] = React.useState<string | null>(null);
+    const [isTrayHovered, setIsTrayHovered] = React.useState<boolean>(false);
+
     const isControlled = controlledOpen !== undefined;
     const isOpen = !disabled && (isControlled ? controlledOpen : internalOpen);
 
     const containerRef = React.useRef<HTMLDivElement>(null);
     const triggerRef = React.useRef<HTMLButtonElement>(null);
+    const trayRef = React.useRef<HTMLDivElement>(null);
     const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+
+    const pointerX = useMotionValue(0);
+    const pointerY = useMotionValue(0);
+    const traySheen = useMotionTemplate`radial-gradient(180px circle at ${pointerX}px ${pointerY}px, rgba(255, 255, 255, 0.08), transparent 72%)`;
 
     const spec = SIZE_SPECS[size] ?? SIZE_SPECS.md;
     const isAdaptive = variant === 'adaptive';
@@ -353,6 +370,10 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
     const setOpenState = React.useCallback(
       (next: boolean, restoreFocus = false) => {
         if (disabled && next) return;
+        if (!next) {
+          setActiveTileId(null);
+          setIsTrayHovered(false);
+        }
         if (!isControlled) {
           setInternalOpen(next);
         }
@@ -397,27 +418,44 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
       ? { duration: 0.01 }
       : {
           type: 'spring' as const,
-          stiffness: 350,
-          damping: 24,
-          mass: 0.9,
+          stiffness: 360,
+          damping: 25,
+          mass: 0.88,
         };
 
     const trayTransition = prefersReducedMotion
       ? { duration: 0.01 }
       : {
           type: 'spring' as const,
-          stiffness: 370,
+          stiffness: 380,
           damping: 28,
-          mass: 0.85,
+          mass: 0.84,
+        };
+
+    const highlightSpring = prefersReducedMotion
+      ? { duration: 0.01 }
+      : {
+          type: 'spring' as const,
+          stiffness: 460,
+          damping: 34,
+          mass: 0.72,
         };
 
     const closeBtnTransition = prefersReducedMotion
       ? { duration: 0.01 }
       : {
           duration: 0.18,
-          delay: isOpen ? 0.04 : 0,
+          delay: isOpen ? 0.05 : 0,
           ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
         };
+
+    const handleTrayPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+      if (prefersReducedMotion || isAdaptive) return;
+      const rect = trayRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      pointerX.set(event.clientX - rect.left);
+      pointerY.set(event.clientY - rect.top);
+    };
 
     const handleGridKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
       const cols = 3;
@@ -437,21 +475,44 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
       }
     };
 
-    const shellSurfaceClass = isAdaptive
-      ? 'bg-card text-card-foreground border border-border shadow-sm'
-      : 'bg-[#383942] text-[#f5f5f8] border border-transparent dark:border-border';
+    const shellStyle: React.CSSProperties = isAdaptive
+      ? {}
+      : {
+          background: 'linear-gradient(180deg, #3e3f49 0%, #363740 100%)',
+          boxShadow: isOpen
+            ? 'inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 18px 40px -14px rgba(18, 19, 28, 0.42), 0 6px 16px -6px rgba(18, 19, 28, 0.24)'
+            : 'inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 10px 24px -10px rgba(18, 19, 28, 0.36), 0 3px 8px -3px rgba(18, 19, 28, 0.2)',
+        };
 
-    const traySurfaceClass = isAdaptive
-      ? 'bg-muted text-foreground border-t border-border'
-      : 'bg-[#4c4c58] text-[#e8e8f0] border-t border-[#5b5b69]';
+    const trayStyle: React.CSSProperties = isAdaptive
+      ? {
+          borderRadius: spec.cardRadius,
+          padding: spec.trayPad,
+        }
+      : {
+          borderRadius: spec.cardRadius,
+          padding: spec.trayPad,
+          background: 'linear-gradient(180deg, #50505d 0%, #484854 100%)',
+          boxShadow:
+            'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -4px 14px -6px rgba(10, 11, 16, 0.36)',
+        };
 
-    const closeBtnClass = isAdaptive
-      ? 'bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground'
-      : 'bg-[#4d4d59] text-[#dcdce6] hover:bg-[#5a5a68] hover:text-white';
+    const closeBtnStyle: React.CSSProperties = isAdaptive
+      ? { width: spec.closeSize, height: spec.closeSize }
+      : {
+          width: spec.closeSize,
+          height: spec.closeSize,
+          boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
+        };
 
-    const tileHoverClass = isAdaptive
-      ? 'hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground'
-      : 'hover:bg-[#41414d] hover:text-white focus-visible:bg-[#41414d] focus-visible:text-white';
+    const tilePillStyle: React.CSSProperties = isAdaptive
+      ? { borderRadius: spec.tileRadius }
+      : {
+          borderRadius: spec.tileRadius,
+          backgroundColor: '#3f404c',
+          boxShadow:
+            'inset 0 1px 2px rgba(0, 0, 0, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.06)',
+        };
 
     return (
       <LayoutGroup id={`${baseId}-morph-group`}>
@@ -471,13 +532,17 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
               height: isOpen ? computedCardHeight : spec.pillHeight,
               borderRadius: isOpen ? spec.cardRadius : spec.pillRadius,
             }}
+            whileTap={!isOpen && !prefersReducedMotion ? { scale: 0.97 } : undefined}
             transition={morphSpring}
+            style={shellStyle}
             className={cn(
               'relative flex max-w-[calc(100vw-2rem)] flex-col overflow-hidden',
-              shellSurfaceClass
+              isAdaptive
+                ? 'bg-card text-card-foreground border border-border shadow-md'
+                : 'text-[#f5f5f8] border border-transparent dark:border-border'
             )}
           >
-            {/* Unified Header / Collapsed Trigger */}
+            {/* Unified Header / Collapsed Pill Trigger */}
             <div
               style={{
                 height: isOpen ? spec.headerHeight : spec.pillHeight,
@@ -485,7 +550,7 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
                 paddingRight: isOpen ? spec.headerPadX : 0,
               }}
               className={cn(
-                'relative flex w-full shrink-0 items-center',
+                'group/trigger relative flex w-full shrink-0 items-center',
                 isOpen ? 'justify-start' : 'justify-center'
               )}
             >
@@ -509,11 +574,17 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
                 layout="position"
                 transition={morphSpring}
                 className={cn(
-                  'pointer-events-none inline-flex items-center gap-2 font-normal tracking-[-0.01em] whitespace-nowrap',
+                  'pointer-events-none inline-flex items-center gap-2 font-medium tracking-[-0.015em] whitespace-nowrap',
                   spec.titleClass
                 )}
               >
-                <PlusIcon size={spec.plusSize} />
+                <PlusIcon
+                  size={spec.plusSize}
+                  className={cn(
+                    'transition-transform duration-200 ease-out',
+                    !isOpen && 'group-hover/trigger:rotate-90'
+                  )}
+                />
                 <span>{triggerLabel}</span>
               </motion.span>
 
@@ -531,16 +602,21 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
                       initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.72 }}
                       animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
                       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.72 }}
-                      whileTap={prefersReducedMotion ? undefined : { scale: 0.9 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.88 }}
                       transition={closeBtnTransition}
-                      style={{ width: spec.closeSize, height: spec.closeSize }}
+                      style={closeBtnStyle}
                       className={cn(
-                        'pointer-events-auto inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 outline-none',
+                        'group/close pointer-events-auto inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 outline-none',
                         'focus-visible:ring-2 focus-visible:ring-ring',
-                        closeBtnClass
+                        isAdaptive
+                          ? 'bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground'
+                          : 'bg-[#4d4d5a] text-[#d6d6e2] hover:bg-[#5c5c6b] hover:text-white'
                       )}
                     >
-                      <CloseIcon size={spec.closeIconSize} />
+                      <CloseIcon
+                        size={spec.closeIconSize}
+                        className="transition-transform duration-200 ease-out group-hover/close:rotate-90"
+                      />
                     </motion.button>
                   )}
                 </AnimatePresence>
@@ -552,9 +628,16 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
               {isOpen && (
                 <motion.div
                   key="action-tray"
+                  ref={trayRef}
                   id={`${baseId}-panel`}
                   role="region"
                   aria-label={`${triggerLabel} options`}
+                  onPointerMove={handleTrayPointerMove}
+                  onPointerEnter={() => setIsTrayHovered(true)}
+                  onPointerLeave={() => {
+                    setIsTrayHovered(false);
+                    setActiveTileId(null);
+                  }}
                   initial={
                     prefersReducedMotion
                       ? { opacity: 0 }
@@ -571,62 +654,118 @@ export const MorphingCreateMenu = React.forwardRef<HTMLDivElement, MorphingCreat
                       : { opacity: 0, y: 8, scale: 0.96 }
                   }
                   transition={trayTransition}
-                  style={{
-                    borderRadius: spec.cardRadius,
-                    padding: spec.trayPad,
-                  }}
-                  className={cn('w-full flex-1', traySurfaceClass)}
+                  style={trayStyle}
+                  className={cn(
+                    'relative w-full flex-1 overflow-hidden',
+                    isAdaptive
+                      ? 'bg-muted text-foreground border-t border-border'
+                      : 'text-[#e4e4ee]'
+                  )}
                 >
+                  {/* Zero-rerender pointer specular sheen */}
+                  {!isAdaptive && !prefersReducedMotion && (
+                    <motion.div
+                      aria-hidden="true"
+                      style={{ background: traySheen }}
+                      animate={{ opacity: isTrayHovered ? 1 : 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="pointer-events-none absolute inset-0 z-0"
+                    />
+                  )}
+
                   <div
                     role="menu"
                     aria-label={triggerLabel}
                     style={{ gap: spec.gridGap }}
-                    className="grid grid-cols-3"
+                    className="relative z-10 grid grid-cols-3"
                   >
-                    {items.map((item, idx) => (
-                      <motion.button
-                        key={item.id}
-                        ref={(el) => {
-                          itemRefs.current[idx] = el;
-                        }}
-                        type="button"
-                        role="menuitem"
-                        disabled={item.disabled}
-                        whileTap={
-                          prefersReducedMotion || item.disabled ? undefined : { scale: 0.96 }
-                        }
-                        onKeyDown={(e) => handleGridKeyDown(e, idx)}
-                        onClick={() => {
-                          if (item.disabled) return;
-                          onSelect?.(item);
-                          if (closeOnSelect) {
-                            setOpenState(false, true);
+                    {items.map((item, idx) => {
+                      const isActive = activeTileId === item.id;
+                      return (
+                        <motion.button
+                          key={item.id}
+                          ref={(el) => {
+                            itemRefs.current[idx] = el;
+                          }}
+                          type="button"
+                          role="menuitem"
+                          disabled={item.disabled}
+                          initial={
+                            prefersReducedMotion
+                              ? { opacity: 0 }
+                              : { opacity: 0, y: 6, scale: 0.96 }
                           }
-                        }}
-                        style={{
-                          height: spec.tileHeight,
-                          borderRadius: spec.tileRadius,
-                        }}
-                        className={cn(
-                          'flex cursor-pointer flex-col items-center justify-center gap-2 px-2 outline-none transition-colors duration-150 ease-out',
-                          'focus-visible:ring-2 focus-visible:ring-ring',
-                          tileHoverClass,
-                          item.disabled && 'opacity-40 pointer-events-none'
-                        )}
-                      >
-                        <span className="flex items-center justify-center">
-                          {item.icon ?? renderDefaultIcon(item.id, spec.iconSize)}
-                        </span>
-                        <span
+                          animate={
+                            prefersReducedMotion
+                              ? { opacity: 1 }
+                              : { opacity: 1, y: 0, scale: 1 }
+                          }
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0.01 }
+                              : {
+                                  duration: 0.2,
+                                  delay: 0.03 + idx * 0.022,
+                                  ease: [0.22, 1, 0.36, 1],
+                                }
+                          }
+                          whileTap={
+                            prefersReducedMotion || item.disabled ? undefined : { scale: 0.95 }
+                          }
+                          onPointerEnter={() => !item.disabled && setActiveTileId(item.id)}
+                          onFocus={() => !item.disabled && setActiveTileId(item.id)}
+                          onKeyDown={(e) => handleGridKeyDown(e, idx)}
+                          onClick={() => {
+                            if (item.disabled) return;
+                            onSelect?.(item);
+                            if (closeOnSelect) {
+                              setOpenState(false, true);
+                            }
+                          }}
+                          style={{
+                            height: spec.tileHeight,
+                            borderRadius: spec.tileRadius,
+                          }}
                           className={cn(
-                            'font-normal leading-none tracking-[-0.01em] whitespace-nowrap',
-                            spec.labelClass
+                            'relative flex cursor-pointer flex-col items-center justify-center gap-2 px-2 outline-none',
+                            'focus-visible:ring-2 focus-visible:ring-ring',
+                            isAdaptive
+                              ? isActive
+                                ? 'text-accent-foreground'
+                                : 'text-muted-foreground'
+                              : isActive
+                                ? 'text-white'
+                                : 'text-[#dddde8]',
+                            item.disabled && 'opacity-40 pointer-events-none'
                           )}
                         >
-                          {item.label}
-                        </span>
-                      </motion.button>
-                    ))}
+                          {/* Spring-gliding recessed tile highlight */}
+                          {isActive && (
+                            <motion.span
+                              layoutId={`${baseId}-tile-highlight`}
+                              transition={highlightSpring}
+                              style={tilePillStyle}
+                              className={cn(
+                                'pointer-events-none absolute inset-0 z-0',
+                                isAdaptive && 'bg-accent'
+                              )}
+                            />
+                          )}
+
+                          <span className="relative z-10 flex items-center justify-center">
+                            {item.icon ?? renderDefaultIcon(item.id, spec.iconSize)}
+                          </span>
+                          <span
+                            className={cn(
+                              'relative z-10 font-normal leading-none tracking-[-0.01em] whitespace-nowrap',
+                              spec.labelClass
+                            )}
+                          >
+                            {item.label}
+                          </span>
+                        </motion.button>
+                      );
+                    })}
                   </div>
                 </motion.div>
               )}

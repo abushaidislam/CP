@@ -1,15 +1,21 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { PhotoStackGallery } from "@/components/ui/component";
+import {
+  PhotoStackGallery,
+  type PhotoStackScrollMode,
+} from "@/components/ui/component";
 
 const settings = {
+  scrollMode: "sticky",
   defaultOpen: false,
   title: "Field Kit",
   subtitle: "KOVA / Product photography / 2026",
-  transitionDuration: 0.55,
+  transitionDuration: 0.65,
   showCounter: true,
 };
+
+const VALID_SCROLL_MODES: PhotoStackScrollMode[] = ["sticky", "in-view", "off"];
 
 export default function PhotoStackGalleryDemo(
   props: Partial<typeof settings>
@@ -22,15 +28,22 @@ export default function PhotoStackGalleryDemo(
     setIsOpen(Boolean(config.defaultOpen));
   }, [config.defaultOpen]);
 
+  const scrollMode: PhotoStackScrollMode = VALID_SCROLL_MODES.includes(
+    config.scrollMode as PhotoStackScrollMode
+  )
+    ? (config.scrollMode as PhotoStackScrollMode)
+    : "sticky";
+
   const safeDuration =
     typeof config.transitionDuration === "number" &&
     Number.isFinite(config.transitionDuration)
-      ? Math.min(1.2, Math.max(0.2, config.transitionDuration))
-      : 0.55;
+      ? Math.min(1.4, Math.max(0.25, config.transitionDuration))
+      : 0.65;
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6">
+    <div className="w-full min-h-screen">
       <PhotoStackGallery
+        scrollMode={scrollMode}
         open={isOpen}
         onOpenChange={setIsOpen}
         title={typeof config.title === "string" ? config.title : "Field Kit"}

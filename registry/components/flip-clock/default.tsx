@@ -4,11 +4,12 @@ import type { FlipClockMode, FlipClockProps, FlipClockSize, FlipClockTheme } fro
 
 const settings = {
   mode: 'clock',
+  defaultTime: '23:28:59',
   use24Hour: false,
   showSeconds: true,
   size: 'md',
   theme: 'dark',
-  flipDurationMs: 600,
+  flipDurationMs: 540,
   paused: false,
   interactive: true,
 };
@@ -33,11 +34,12 @@ export function Demo(props: Partial<FlipClockProps> = {}) {
     <div className="flex min-h-[340px] w-full items-center justify-center p-4">
       <FlipClock
         mode={mode}
+        defaultTime={String(merged.defaultTime ?? '23:28:59')}
         use24Hour={Boolean(merged.use24Hour)}
         showSeconds={Boolean(merged.showSeconds)}
         size={size}
         theme={theme}
-        flipDurationMs={Number(merged.flipDurationMs ?? 600)}
+        flipDurationMs={Number(merged.flipDurationMs ?? 540)}
         paused={Boolean(merged.paused)}
         interactive={Boolean(merged.interactive)}
       />

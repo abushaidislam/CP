@@ -1,11 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
-  Check,
   CheckCircle2,
+  ChevronDown,
   CircleDashed,
   CircleDot,
   Eye,
@@ -60,23 +59,7 @@ export interface ShadcnTaskCardProps
   openHref?: string;
   /** Fired when the footer CTA is clicked */
   onOpen?: () => void;
-  /** Optional theme override; 'auto' inherits host shadcn/ui CSS tokens directly */
-  theme?: 'auto' | 'light' | 'dark';
 }
-
-export const DEFAULT_SHADCN_MEMBERS: ShadcnTaskMember[] = [
-  { id: 'mara', name: 'Mara', initial: 'M', role: 'Design' },
-  { id: 'jonas', name: 'Jonas', initial: 'J', role: 'Engineering' },
-  { id: 'priya', name: 'Priya', initial: 'P', role: 'Product' },
-];
-
-export const DEFAULT_SHADCN_TASKS: ShadcnChecklistTask[] = [
-  { id: 'welcome', title: 'Welcome screen', done: true, assigneeId: 'mara' },
-  { id: 'workspace', title: 'Workspace setup', done: true, assigneeId: 'jonas' },
-  { id: 'invite', title: 'Invite teammates', done: true, assigneeId: 'mara' },
-  { id: 'checklist', title: 'First-run checklist', done: false, assigneeId: 'priya' },
-  { id: 'emails', title: 'Lifecycle emails', done: false, assigneeId: 'jonas' },
-];
 
 interface StatusOption {
   id: ShadcnTaskStatus;
@@ -90,51 +73,54 @@ const STATUS_OPTIONS: StatusOption[] = [
   { id: 'done', label: 'Done' },
 ];
 
-/**
- * Only overrides shadcn/ui standard CSS tokens when theme is explicitly forced
- * to 'light' or 'dark'. In 'auto' mode, the component inherits the host app's
- * live shadcn/ui theme variables untouched.
- */
-const THEME_OVERRIDE_CSS = `
-.stc-root[data-stc-theme="light"] {
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
-  --primary: 240 5.9% 10%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
-  --border: 240 5.9% 90%;
-  --ring: 240 5.9% 10%;
-  color-scheme: light;
-}
-.stc-root[data-stc-theme="dark"] {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 240 10% 3.9%;
-  --card-foreground: 0 0% 98%;
-  --primary: 0 0% 98%;
-  --primary-foreground: 240 5.9% 10%;
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
-  color-scheme: dark;
-}
-`;
+const MAX_STAGGER_INDEX = 6;
 
-const SHADCN_EASE = [0.2, 0, 0, 1] as const;
+function AnimatedShadcnCheckbox({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-[var(--duration-quick,150ms)] ease-[var(--ease-in-out,ease-in-out)] motion-reduce:transition-none',
+        checked
+          ? 'border-primary bg-primary text-primary-foreground'
+          : 'border-muted-foreground/45 bg-transparent text-transparent group-hover:border-foreground/75'
+      )}
+    >
+      <svg
+        width={12}
+        height={12}
+        viewBox="0 0 12 12"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="overflow-visible"
+      >
+        <path
+          d="M2.5 6.2L5 8.7L9.5 3.5"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={14}
+          strokeDashoffset={checked ? 0 : 14}
+          className={cn(
+            'transition-[stroke-dashoffset] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] motion-reduce:transition-none',
+            checked
+              ? 'duration-[var(--duration-fast,250ms)] delay-[var(--duration-micro,80ms)]'
+              : 'duration-[var(--duration-quick,150ms)] delay-0'
+          )}
+        />
+      </svg>
+    </span>
+  );
+}
 
-function StatusGlyph({ status, className }: { status: ShadcnTaskStatus; className?: string }) {
+function StatusGlyph({
+  status,
+  className,
+}: {
+  status: ShadcnTaskStatus;
+  className?: string;
+}) {
   const iconClass = cn('h-3.5 w-3.5 shrink-0', className);
   switch (status) {
     case 'todo':
@@ -156,7 +142,13 @@ function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
   };
 }
 
-function describeArc(cx: number, cy: number, r: number, startAngle: number, endAngle: number) {
+function describeArc(
+  cx: number,
+  cy: number,
+  r: number,
+  startAngle: number,
+  endAngle: number
+) {
   const start = polarToCartesian(cx, cy, r, endAngle);
   const end = polarToCartesian(cx, cy, r, startAngle);
   const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
@@ -166,10 +158,9 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
 interface ProgressRingProps {
   tasks: ShadcnChecklistTask[];
   activeMemberId: string | null;
-  reducedMotion: boolean;
 }
 
-function ShadcnProgressRing({ tasks, activeMemberId, reducedMotion }: ProgressRingProps) {
+function ShadcnProgressRing({ tasks, activeMemberId }: ProgressRingProps) {
   const total = Math.max(tasks.length, 1);
   const completedCount = tasks.filter((t) => t.done).length;
   const cx = 18;
@@ -180,51 +171,57 @@ function ShadcnProgressRing({ tasks, activeMemberId, reducedMotion }: ProgressRi
 
   return (
     <div
-      className="relative flex h-9 w-9 shrink-0 items-center justify-center select-none"
+      className="relative flex h-9 w-9 shrink-0 select-none items-center justify-center"
       aria-label={`${completedCount} of ${tasks.length} tasks completed`}
     >
-      <svg viewBox="0 0 36 36" className="h-9 w-9 overflow-visible" aria-hidden="true">
-        {tasks.map((task, idx) => {
-          const start = idx * slice + gap / 2;
-          const end = (idx + 1) * slice - gap / 2;
-          const d = describeArc(cx, cy, r, start, end);
-          const matchesFilter = !activeMemberId || task.assigneeId === activeMemberId;
-          const isLit = task.done && matchesFilter;
-          const dimUnmatched = activeMemberId !== null && !matchesFilter;
+      <svg
+        viewBox="0 0 36 36"
+        className="h-9 w-9 overflow-visible"
+        aria-hidden="true"
+      >
+        {tasks.length === 0 ? (
+          <circle
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            className="text-muted-foreground/25"
+          />
+        ) : (
+          tasks.map((task, idx) => {
+            const start = idx * slice + gap / 2;
+            const end = (idx + 1) * slice - gap / 2;
+            const d = describeArc(cx, cy, r, start, end);
+            const matchesFilter =
+              !activeMemberId || task.assigneeId === activeMemberId;
+            const isLit = task.done && matchesFilter;
+            const dimUnmatched = activeMemberId !== null && !matchesFilter;
 
-          return (
-            <path
-              key={task.id}
-              d={d}
-              fill="none"
-              stroke="currentColor"
-              strokeOpacity={isLit ? 1 : dimUnmatched ? 0.14 : 0.24}
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              className="text-foreground"
-              style={{
-                transition: reducedMotion
-                  ? 'none'
-                  : 'stroke-opacity 150ms cubic-bezier(0.2, 0, 0, 1)',
-              }}
-            />
-          );
-        })}
+            return (
+              <path
+                key={task.id}
+                d={d}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                className={cn(
+                  'transition-[color,opacity] duration-[var(--duration-quick,150ms)] ease-[var(--ease-in-out,ease-in-out)] motion-reduce:transition-none',
+                  isLit ? 'text-primary' : 'text-muted-foreground/25',
+                  dimUnmatched && 'opacity-30'
+                )}
+              />
+            );
+          })
+        )}
       </svg>
 
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={completedCount}
-            initial={reducedMotion ? { opacity: 1 } : { y: -5, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { y: 5, opacity: 0 }}
-            transition={reducedMotion ? { duration: 0 } : { duration: 0.16, ease: SHADCN_EASE }}
-            className="text-xs font-semibold leading-none tracking-tight text-foreground tabular-nums"
-          >
-            {completedCount}
-          </motion.span>
-        </AnimatePresence>
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <span className="text-xs font-semibold leading-none tracking-tight text-card-foreground tabular-nums">
+          {completedCount}
+        </span>
       </div>
     </div>
   );
@@ -233,32 +230,31 @@ function ShadcnProgressRing({ tasks, activeMemberId, reducedMotion }: ProgressRi
 export const ShadcnTaskCard = React.forwardRef<HTMLDivElement, ShadcnTaskCardProps>(
   function ShadcnTaskCard(
     {
-      title = 'Onboarding flow',
-      dueDate = 'Due Oct 24',
+      title = 'Task checklist',
+      dueDate,
       status: controlledStatus,
       defaultStatus = 'in_progress',
       onStatusChange,
       tasks: controlledTasks,
-      defaultTasks = DEFAULT_SHADCN_TASKS,
+      defaultTasks = [],
       onTasksChange,
-      members = DEFAULT_SHADCN_MEMBERS,
+      members = [],
       expanded: controlledExpanded,
       defaultExpanded = true,
       onExpandedChange,
       openLabel = 'Open',
       openHref,
       onOpen,
-      theme = 'auto',
       className,
       ...rest
     },
     ref
   ) {
-    const prefersReducedMotion = useReducedMotion() ?? false;
     const rawId = React.useId();
     const uid = rawId.replace(/:/g, '');
 
-    const [uncontrolledExpanded, setUncontrolledExpanded] = React.useState(defaultExpanded);
+    const [uncontrolledExpanded, setUncontrolledExpanded] =
+      React.useState(defaultExpanded);
     const isExpanded = controlledExpanded ?? uncontrolledExpanded;
 
     const [uncontrolledStatus, setUncontrolledStatus] =
@@ -345,10 +341,11 @@ export const ShadcnTaskCard = React.forwardRef<HTMLDivElement, ShadcnTaskCardPro
       if (activeMemberId) {
         const member = memberMap.get(activeMemberId);
         if (member) {
-          const memberTasks = currentTasks.filter((t) => t.assigneeId === member.id);
+          const memberTasks = currentTasks.filter(
+            (t) => t.assigneeId === member.id
+          );
           const doneByMember = memberTasks.filter((t) => t.done).length;
           return {
-            key: `member-${member.id}-${doneByMember}-${memberTasks.length}`,
             kind: 'member' as const,
             primary: member.name,
             secondary: ` · ${doneByMember} of ${memberTasks.length} done`,
@@ -362,7 +359,6 @@ export const ShadcnTaskCard = React.forwardRef<HTMLDivElement, ShadcnTaskCardPro
           const member = memberMap.get(task.assigneeId);
           if (member) {
             return {
-              key: `task-${task.id}-${task.done ? 'done' : 'assigned'}`,
               kind: 'task' as const,
               prefix: task.done ? 'Done by ' : 'Assigned to ',
               primary: member.name,
@@ -371,85 +367,81 @@ export const ShadcnTaskCard = React.forwardRef<HTMLDivElement, ShadcnTaskCardPro
         }
       }
 
-      if (remainingCount === 0 && currentTasks.length > 0) {
+      if (currentTasks.length === 0) {
         return {
-          key: 'all-done',
+          kind: 'summary' as const,
+          text: 'No tasks',
+        };
+      }
+
+      if (remainingCount === 0) {
+        return {
           kind: 'summary' as const,
           text: 'All done',
         };
       }
 
       return {
-        key: `left-${remainingCount}`,
         kind: 'summary' as const,
         text: `${remainingCount} left`,
       };
     }, [activeMemberId, hoveredTaskId, currentTasks, memberMap, remainingCount]);
 
-    const panelTransition = prefersReducedMotion
-      ? { duration: 0 }
-      : { duration: 0.2, ease: SHADCN_EASE };
+    const showStatusPicker = isExpanded && isStatusPickerOpen;
 
     return (
       <div
         ref={ref}
-        data-stc-theme={theme}
         onKeyDown={handleKeyDown}
         className={cn(
-          'stc-root font-sans antialiased w-full max-w-[356px] rounded-2xl border border-border bg-muted p-1 text-foreground shadow-sm',
-          theme === 'auto' && 'dark:shadow-none',
+          'w-full max-w-sm rounded-2xl border border-border bg-muted/60 p-1 font-sans text-foreground shadow-sm antialiased dark:bg-muted/40 dark:shadow-none',
           className
         )}
         {...rest}
       >
-        {theme !== 'auto' && <style>{THEME_OVERRIDE_CSS}</style>}
-
         {/* Elevated Inner Card */}
-        <div className="overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm">
           {/* Header Row */}
-          <div
-            onClick={() => setExpanded(!isExpanded)}
-            className="flex items-center gap-3 px-4 py-3.5 cursor-pointer"
-          >
+          <div className="flex items-center gap-3 px-4 py-3.5">
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setExpanded(!isExpanded);
-              }}
+              onClick={() => setExpanded(!isExpanded)}
               aria-expanded={isExpanded}
               aria-controls={`stc-body-${uid}`}
               aria-label={isExpanded ? `Collapse ${title}` : `Expand ${title}`}
-              className="shrink-0 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               <ShadcnProgressRing
                 tasks={currentTasks}
                 activeMemberId={activeMemberId}
-                reducedMotion={prefersReducedMotion}
               />
             </button>
 
             <div className="min-w-0 flex-1">
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setExpanded(!isExpanded);
-                }}
+                onClick={() => setExpanded(!isExpanded)}
                 aria-expanded={isExpanded}
                 aria-controls={`stc-body-${uid}`}
-                className="block max-w-full truncate text-left text-sm font-semibold tracking-tight leading-snug text-foreground rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group/title flex max-w-full cursor-pointer items-center gap-1 rounded text-left text-sm font-semibold leading-snug tracking-tight text-card-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
-                {title}
+                <span className="truncate">{title}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-[var(--duration-fast,250ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] motion-reduce:transition-none',
+                    isExpanded && 'rotate-180'
+                  )}
+                />
               </button>
 
-              <div className="mt-1 flex items-center gap-2 flex-wrap">
+              <div className="mt-1 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  aria-expanded={isStatusPickerOpen}
+                  aria-expanded={showStatusPicker}
+                  aria-controls={`stc-status-${uid}`}
                   aria-label={`Status: ${currentStatusConfig.label}. Click to change status.`}
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() => {
                     if (!isExpanded) {
                       setExpanded(true);
                       setIsStatusPickerOpen(true);
@@ -458,7 +450,7 @@ export const ShadcnTaskCard = React.forwardRef<HTMLDivElement, ShadcnTaskCardPro
                     }
                   }}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium leading-tight cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'inline-flex cursor-pointer select-none items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium leading-tight transition-colors duration-[var(--duration-quick,150ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none',
                     currentStatus === 'done'
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground'
@@ -468,304 +460,285 @@ export const ShadcnTaskCard = React.forwardRef<HTMLDivElement, ShadcnTaskCardPro
                   <span>{currentStatusConfig.label}</span>
                 </button>
 
-                <span className="text-xs font-normal tracking-tight text-muted-foreground whitespace-nowrap">
-                  {dueDate}
-                </span>
+                {dueDate && (
+                  <span className="whitespace-nowrap text-xs font-normal tracking-tight text-muted-foreground">
+                    {dueDate}
+                  </span>
+                )}
               </div>
             </div>
 
-            {/* Monochrome Shadcn Avatar Stack */}
-            <div
-              className="flex items-center -space-x-1.5 shrink-0"
-              role="group"
-              aria-label="Filter tasks by team member"
-              onMouseLeave={() => setHoveredMemberId(null)}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {members.map((member) => {
-                const isActive = activeMemberId === member.id;
-                const isDimmed = activeMemberId !== null && !isActive;
+            {/* Monochrome Shadcn Avatar Stack — quick hover-in, bouncy avatar return on hover-out */}
+            {members.length > 0 && (
+              <div
+                className="flex shrink-0 items-center -space-x-1.5"
+                role="group"
+                aria-label="Filter tasks by team member"
+                onMouseLeave={() => setHoveredMemberId(null)}
+              >
+                {members.map((member) => {
+                  const isActive = activeMemberId === member.id;
+                  const isDimmed = activeMemberId !== null && !isActive;
 
-                return (
-                  <motion.button
-                    key={member.id}
-                    type="button"
-                    aria-label={`Filter by ${member.name}`}
-                    aria-pressed={pinnedMemberId === member.id}
-                    onMouseEnter={() => {
-                      if (isExpanded) {
-                        setHoveredMemberId(member.id);
-                      }
-                    }}
-                    onFocus={() => {
-                      if (isExpanded) {
-                        setHoveredMemberId(member.id);
-                      }
-                    }}
-                    onBlur={() => setHoveredMemberId(null)}
-                    onClick={() => {
-                      if (!isExpanded) {
-                        setExpanded(true);
-                      }
-                      setPinnedMemberId((prev) => (prev === member.id ? null : member.id));
-                    }}
-                    animate={{
-                      opacity: isDimmed ? 0.35 : 1,
-                      scale: isActive ? 1.06 : 1,
-                    }}
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { duration: 0.16, ease: SHADCN_EASE }
-                    }
-                    className={cn(
-                      'relative flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-medium leading-none select-none cursor-pointer ring-2 ring-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      isActive
-                        ? 'z-20 border-primary bg-primary text-primary-foreground'
-                        : 'z-10 border-border bg-secondary text-secondary-foreground'
-                    )}
-                  >
-                    {member.initial}
-                  </motion.button>
-                );
-              })}
+                  return (
+                    <button
+                      key={member.id}
+                      type="button"
+                      aria-label={`Filter by ${member.name}`}
+                      aria-pressed={pinnedMemberId === member.id}
+                      onMouseEnter={() => {
+                        if (isExpanded) {
+                          setHoveredMemberId(member.id);
+                        }
+                      }}
+                      onFocus={() => {
+                        if (isExpanded) {
+                          setHoveredMemberId(member.id);
+                        }
+                      }}
+                      onBlur={() => setHoveredMemberId(null)}
+                      onClick={() => {
+                        if (!isExpanded) {
+                          setExpanded(true);
+                        }
+                        setPinnedMemberId((prev) =>
+                          prev === member.id ? null : member.id
+                        );
+                      }}
+                      className={cn(
+                        'relative flex h-6 w-6 cursor-pointer select-none items-center justify-center rounded-full border text-xs font-medium leading-none ring-2 ring-card transition-[transform,opacity,background-color,color,border-color] delay-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                        isActive
+                          ? 'z-20 scale-105 border-primary bg-primary text-primary-foreground duration-[var(--duration-quick,150ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))]'
+                          : 'z-10 scale-100 border-border bg-secondary text-secondary-foreground duration-[var(--duration-fast,250ms)] ease-[var(--ease-bounce-strong,cubic-bezier(0.34,3.85,0.64,1))] hover:bg-accent hover:text-accent-foreground',
+                        isDimmed && 'opacity-35'
+                      )}
+                    >
+                      {member.initial}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Expandable Inline Status Picker Tray — open 250ms, close 150ms (dropdown asymmetry) */}
+          <div
+            id={`stc-status-${uid}`}
+            aria-hidden={!showStatusPicker}
+            className={cn(
+              'grid transition-[grid-template-rows,opacity] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] delay-0 motion-reduce:transition-none',
+              showStatusPicker
+                ? 'grid-rows-[1fr] opacity-100 duration-[var(--duration-fast,250ms)]'
+                : 'grid-rows-[0fr] opacity-0 duration-[var(--duration-quick,150ms)]'
+            )}
+          >
+            <div className="overflow-hidden">
+              <div
+                role="radiogroup"
+                aria-label="Select workflow status"
+                className={cn(
+                  'flex origin-top flex-wrap items-center gap-1.5 px-4 pb-3.5 pt-0.5 transition-transform ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] motion-reduce:transition-none',
+                  showStatusPicker
+                    ? 'scale-100 duration-[var(--duration-fast,250ms)]'
+                    : 'scale-[var(--scale-medium,0.97)] duration-[var(--duration-quick,150ms)]'
+                )}
+              >
+                {STATUS_OPTIONS.map((option) => {
+                  const isSelected = currentStatus === option.id;
+
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      tabIndex={showStatusPicker ? 0 : -1}
+                      aria-checked={isSelected}
+                      onClick={() => handleStatusSelect(option.id)}
+                      className={cn(
+                        'inline-flex cursor-pointer select-none items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium leading-none transition-colors duration-[var(--duration-quick,150ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-reduce:transition-none',
+                        isSelected
+                          ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                          : 'border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground'
+                      )}
+                    >
+                      <StatusGlyph status={option.id} className="h-3 w-3" />
+                      <span>{option.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Expandable Inline Status Picker Tray */}
-          <AnimatePresence initial={false}>
-            {isExpanded && isStatusPickerOpen && (
-              <motion.div
-                key="status-picker"
-                initial={prefersReducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                transition={panelTransition}
-                className="overflow-hidden"
-              >
-                <div
-                  role="radiogroup"
-                  aria-label="Select workflow status"
-                  className="flex flex-wrap items-center gap-1.5 px-4 pb-3.5 pt-0.5"
-                >
-                  {STATUS_OPTIONS.map((option) => {
-                    const isSelected = currentStatus === option.id;
-
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        onClick={() => handleStatusSelect(option.id)}
-                        className={cn(
-                          'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium leading-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                          isSelected
-                            ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                            : 'border-border bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground'
-                        )}
-                      >
-                        <StatusGlyph status={option.id} className="h-3 w-3" />
-                        <span>{option.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </motion.div>
+          {/* Expandable Checklist Body — symmetric 250ms accordion */}
+          <div
+            id={`stc-body-${uid}`}
+            aria-hidden={!isExpanded}
+            className={cn(
+              'grid transition-[grid-template-rows,opacity] duration-[var(--duration-fast,250ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] delay-0 motion-reduce:transition-none',
+              isExpanded
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'grid-rows-[0fr] opacity-0'
             )}
-          </AnimatePresence>
+          >
+            <div className="overflow-hidden">
+              <div className="mx-4 h-px bg-border" />
 
-          {/* Expandable Checklist Body */}
-          <AnimatePresence initial={false}>
-            {isExpanded && (
-              <motion.div
-                id={`stc-body-${uid}`}
-                key="task-list"
-                initial={prefersReducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                transition={panelTransition}
-                className="overflow-hidden"
-              >
-                <div className="mx-4 h-px bg-border" />
-
+              {currentTasks.length === 0 ? (
+                <p className="px-4 py-6 text-center text-xs text-muted-foreground">
+                  No tasks in this checklist yet.
+                </p>
+              ) : (
                 <ul
                   className="flex flex-col gap-0.5 p-2"
                   role="list"
                   onMouseLeave={() => setHoveredTaskId(null)}
                 >
-                  {currentTasks.map((task) => {
+                  {currentTasks.map((task, idx) => {
                     const member = memberMap.get(task.assigneeId);
                     const isHovered = hoveredTaskId === task.id;
                     const isDimmedByFilter =
                       activeMemberId !== null && task.assigneeId !== activeMemberId;
+                    const staggerStep = Math.min(idx, MAX_STAGGER_INDEX);
 
                     return (
-                      <li key={task.id}>
+                      <li
+                        key={task.id}
+                        style={{
+                          transitionDelay: isExpanded
+                            ? `calc(${staggerStep} * var(--duration-stagger, 40ms))`
+                            : '0ms',
+                        }}
+                        className={cn(
+                          'transition-[opacity,transform] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] motion-reduce:transition-none',
+                          isExpanded
+                            ? 'translate-y-0 opacity-100 duration-[var(--duration-fast,250ms)]'
+                            : 'translate-y-[var(--distance-micro,4px)] opacity-0 duration-[var(--duration-quick,150ms)]'
+                        )}
+                      >
                         <button
                           type="button"
                           role="checkbox"
+                          tabIndex={isExpanded ? 0 : -1}
                           aria-checked={task.done}
                           onMouseEnter={() => setHoveredTaskId(task.id)}
                           onFocus={() => setHoveredTaskId(task.id)}
                           onBlur={() => setHoveredTaskId(null)}
                           onClick={() => handleToggleTask(task.id)}
                           className={cn(
-                            'group flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                            isHovered ? 'bg-accent text-accent-foreground' : 'bg-transparent'
+                            'group flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-[background-color,opacity] duration-[var(--duration-quick,150ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card motion-reduce:transition-none',
+                            isHovered ? 'bg-accent/70' : 'bg-transparent',
+                            isDimmedByFilter && 'opacity-30'
                           )}
-                          style={{
-                            opacity: isDimmedByFilter ? 0.32 : 1,
-                            transition: prefersReducedMotion
-                              ? 'none'
-                              : 'opacity 150ms cubic-bezier(0.2, 0, 0, 1)',
-                          }}
                         >
-                          {/* Shadcn-style Crisp Checkbox */}
-                          <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-                            {task.done ? (
-                              <motion.span
-                                key="checked"
-                                initial={
-                                  prefersReducedMotion ? false : { scale: 0.82, opacity: 0.6 }
-                                }
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={
-                                  prefersReducedMotion
-                                    ? { duration: 0 }
-                                    : { duration: 0.14, ease: SHADCN_EASE }
-                                }
-                                className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground"
-                              >
-                                <Check className="h-2.5 w-2.5 stroke-[2.75]" aria-hidden="true" />
-                              </motion.span>
-                            ) : (
-                              <span
-                                className={cn(
-                                  'h-4 w-4 rounded-full border border-border bg-background',
-                                  isHovered && 'border-foreground'
-                                )}
-                              />
-                            )}
-                          </span>
+                          <AnimatedShadcnCheckbox checked={task.done} />
 
-                          {/* Task Label */}
                           <span
                             className={cn(
-                              'flex-1 truncate text-sm leading-snug tracking-tight',
-                              task.done ? 'text-muted-foreground' : 'text-foreground font-normal'
+                              'flex-1 truncate text-sm leading-snug tracking-tight transition-colors duration-[var(--duration-quick,150ms)] ease-[var(--ease-in-out,ease-in-out)] motion-reduce:transition-none',
+                              task.done
+                                ? 'text-muted-foreground line-through decoration-muted-foreground/40'
+                                : 'text-card-foreground'
                             )}
                           >
                             {task.title}
                           </span>
 
-                          {/* Hover-revealed Monochrome Assignee Badge */}
                           {member && (
-                            <motion.span
+                            <span
                               aria-hidden="true"
-                              initial={false}
-                              animate={{
-                                opacity: isHovered ? 1 : 0,
-                                x: isHovered ? 0 : 4,
-                              }}
-                              transition={
-                                prefersReducedMotion
-                                  ? { duration: 0 }
-                                  : { duration: 0.14, ease: SHADCN_EASE }
-                              }
-                              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-[10px] font-medium leading-none text-secondary-foreground select-none"
+                              className={cn(
+                                'flex h-5 w-5 shrink-0 select-none items-center justify-center rounded-full border border-border bg-secondary text-xs font-medium leading-none text-secondary-foreground transition-[opacity,transform] delay-0 motion-reduce:transition-none',
+                                isHovered
+                                  ? 'translate-x-0 scale-100 opacity-100 duration-[var(--duration-fast,250ms)] ease-[var(--ease-bounce,cubic-bezier(0.34,1.36,0.64,1))]'
+                                  : 'translate-x-[var(--distance-base,8px)] scale-95 opacity-0 duration-[var(--duration-quick,150ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))]'
+                              )}
                             >
                               {member.initial}
-                            </motion.span>
+                            </span>
                           )}
                         </button>
                       </li>
                     );
                   })}
                 </ul>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              )}
+            </div>
+          </div>
         </div>
 
-        {/* Recessed Contextual Footer Tray */}
-        <AnimatePresence initial={false}>
-          {isExpanded && (
-            <motion.div
-              key="footer-tray"
-              initial={prefersReducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              transition={panelTransition}
-              className="overflow-hidden"
-            >
-              <div className="flex items-center justify-between px-3.5 py-2.5 text-xs leading-none">
-                <div className="min-w-0 flex-1 overflow-hidden" aria-live="polite">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={footerState.key}
-                      initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 2 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -2 }}
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : { duration: 0.12, ease: SHADCN_EASE }
-                      }
-                      className="truncate tracking-tight tabular-nums"
-                    >
-                      {footerState.kind === 'member' && (
-                        <>
-                          <span className="font-medium text-foreground">
-                            {footerState.primary}
-                          </span>
-                          <span className="text-muted-foreground">{footerState.secondary}</span>
-                        </>
-                      )}
-                      {footerState.kind === 'task' && (
-                        <>
-                          <span className="text-muted-foreground">{footerState.prefix}</span>
-                          <span className="font-medium text-foreground">
-                            {footerState.primary}
-                          </span>
-                        </>
-                      )}
-                      {footerState.kind === 'summary' && (
-                        <span className="text-muted-foreground">{footerState.text}</span>
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-
-                {openHref ? (
-                  <a
-                    href={openHref}
-                    onClick={onOpen}
-                    className="group ml-3 inline-flex shrink-0 items-center gap-1 rounded text-xs font-medium tracking-tight text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <span>{openLabel}</span>
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                    />
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onOpen}
-                    className="group ml-3 inline-flex shrink-0 items-center gap-1 rounded text-xs font-medium tracking-tight text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <span>{openLabel}</span>
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                    />
-                  </button>
-                )}
-              </div>
-            </motion.div>
+        {/* Recessed Contextual Footer Tray — symmetric 250ms accordion */}
+        <div
+          aria-hidden={!isExpanded}
+          className={cn(
+            'grid transition-[grid-template-rows,opacity] duration-[var(--duration-fast,250ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] delay-0 motion-reduce:transition-none',
+            isExpanded
+              ? 'grid-rows-[1fr] opacity-100'
+              : 'grid-rows-[0fr] opacity-0'
           )}
-        </AnimatePresence>
+        >
+          <div className="overflow-hidden">
+            <div className="flex items-center justify-between px-3.5 py-2.5 text-xs leading-none">
+              <div className="min-w-0 flex-1 overflow-hidden" aria-live="polite">
+                <div className="truncate tracking-tight tabular-nums">
+                  {footerState.kind === 'member' && (
+                    <>
+                      <span className="font-medium text-foreground">
+                        {footerState.primary}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {footerState.secondary}
+                      </span>
+                    </>
+                  )}
+                  {footerState.kind === 'task' && (
+                    <>
+                      <span className="text-muted-foreground">
+                        {footerState.prefix}
+                      </span>
+                      <span className="font-medium text-foreground">
+                        {footerState.primary}
+                      </span>
+                    </>
+                  )}
+                  {footerState.kind === 'summary' && (
+                    <span className="text-muted-foreground">
+                      {footerState.text}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {openHref ? (
+                <a
+                  href={openHref}
+                  tabIndex={isExpanded ? 0 : -1}
+                  onClick={onOpen}
+                  className="group ml-3 inline-flex shrink-0 cursor-pointer items-center gap-1 rounded text-xs font-medium tracking-tight text-foreground transition-colors duration-[var(--duration-quick,150ms)] hover:text-foreground/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+                >
+                  <span>{openLabel}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 transition-transform duration-[var(--duration-quick,150ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  tabIndex={isExpanded ? 0 : -1}
+                  onClick={onOpen}
+                  className="group ml-3 inline-flex shrink-0 cursor-pointer items-center gap-1 rounded text-xs font-medium tracking-tight text-foreground transition-colors duration-[var(--duration-quick,150ms)] hover:text-foreground/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+                >
+                  <span>{openLabel}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 transition-transform duration-[var(--duration-quick,150ms)] ease-[var(--ease-smooth-out,cubic-bezier(0.22,1,0.36,1))] group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

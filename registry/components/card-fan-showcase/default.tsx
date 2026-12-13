@@ -7,9 +7,9 @@ const settings = {
   eyebrow: "SELECTS",
   title: "View a selection of my best work",
   spread: 1,
-  stiffness: 316,
-  damping: 22,
-  mass: 2,
+  stiffness: 260,
+  damping: 28,
+  mass: 1,
   alwaysExpanded: false,
 };
 
@@ -25,21 +25,21 @@ export function Demo(props: DemoProps) {
 
   const safeStiffness =
     typeof merged.stiffness === "number" && Number.isFinite(merged.stiffness)
-      ? Math.min(800, Math.max(80, merged.stiffness))
+      ? Math.min(600, Math.max(80, merged.stiffness))
       : settings.stiffness;
 
   const safeDamping =
     typeof merged.damping === "number" && Number.isFinite(merged.damping)
-      ? Math.min(60, Math.max(8, merged.damping))
+      ? Math.min(60, Math.max(12, merged.damping))
       : settings.damping;
 
   const safeMass =
     typeof merged.mass === "number" && Number.isFinite(merged.mass)
-      ? Math.min(5, Math.max(0.5, merged.mass))
+      ? Math.min(3, Math.max(0.5, merged.mass))
       : settings.mass;
 
   return (
-    <div className="flex min-h-[520px] w-full items-center justify-center p-4 sm:p-8">
+    <div className="flex min-h-screen w-full items-stretch justify-center p-3 sm:p-5">
       <CardFanShowcase
         eyebrow={String(merged.eyebrow ?? settings.eyebrow)}
         title={String(merged.title ?? settings.title)}
@@ -48,6 +48,7 @@ export function Demo(props: DemoProps) {
         damping={safeDamping}
         mass={safeMass}
         expanded={merged.alwaysExpanded ? true : undefined}
+        className="min-h-[calc(100vh-2.5rem)]"
       />
     </div>
   );

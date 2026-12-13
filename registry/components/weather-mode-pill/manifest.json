@@ -14,8 +14,8 @@
   ],
   "isBuiltIn": false,
   "createdAt": 1796278545570,
-  "updatedAt": 1796280593875,
-  "lastRepoSyncAt": 1796280604759,
+  "updatedAt": 1796651580625,
+  "lastRepoSyncAt": 1796651592430,
   "dependencies": [
     "framer-motion"
   ],
