@@ -1,25 +1,54 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-12T17:31:18.745Z",
-  "totalComponents": 164,
+  "updatedAt": "2026-12-13T07:16:40.423Z",
+  "totalComponents": 165,
   "components": [
+    {
+      "id": "equipment-product-cards",
+      "slug": "equipment-product-cards",
+      "name": "EquipmentProductCards",
+      "description": "Editorial industrial equipment showcase featuring a 3-column dark studio card grid, cursor-tracked OPEN badge, vertical rolling hover labels, in-place full-width expanding detail modal with sibling push-out motion, and a color-shifting icon-swapping CLOSE button.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "cards",
+        "interactive",
+        "framer-motion",
+        "modal",
+        "editorial"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797146198829,
+      "lastRepoSyncAt": 1797146198829,
+      "path": "registry/components/equipment-product-cards",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "floating-editor-toolbar",
       "slug": "floating-editor-toolbar",
       "name": "Floating Editor Toolbar",
-      "description": "Floating bottom document editor toolbar with table, media, list shortcuts, grouped block insert popovers, document stats with a cascading searchable font-style picker (All/Headings/Body), and an AI assistant action pill.",
+      "description": "Interactive collaborative document editor with a floating bottom toolbar, live block editing (tables, checklists, toggles, code blocks, date pickers, status chips), inline slash commands, text selection formatting bar, Editing/Suggesting/Viewing modes, threaded comments with @AI replies, Markdown export, and smooth transitions-polish motion.",
       "category": "Navigation",
       "componentType": "UI",
       "tags": [
-        "toolbar",
         "editor",
-        "dropdown",
+        "docs",
+        "toolbar",
         "framer-motion",
         "interactive"
       ],
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1797096677410,
-      "lastRepoSyncAt": 1797096677410,
+      "updatedAt": 1797099401927,
+      "lastRepoSyncAt": 1797099401927,
       "path": "registry/components/floating-editor-toolbar",
       "files": [
         "component.tsx",
@@ -4483,30 +4512,31 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "badge",
-        "icons",
+        "button",
+        "framer-motion",
         "animation",
-        "gradient",
-        "glassmorphism"
+        "icons",
+        "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
+      "path": "registry/components/shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
+        "framer-motion",
         "lucide-react"
       ]
     },
@@ -4542,31 +4572,30 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
       "tags": [
-        "button",
-        "framer-motion",
-        "animation",
+        "badge",
         "icons",
-        "hover"
+        "animation",
+        "gradient",
+        "glassmorphism"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
         "lucide-react"
       ]
     }
