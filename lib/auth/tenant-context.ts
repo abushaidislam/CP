@@ -452,6 +452,7 @@ export interface WorkspaceAuthResult {
   organizationId: string;
   workspaceId: string;
   userId: string;
+  actorUserId: string | null;
   planTier: PlanTier;
   rateLimit: RateLimitCheckResult;
 }
@@ -477,6 +478,7 @@ export async function requireWorkspaceAccessOrApiKey(
   let supabase: SupabaseClient;
   let organizationId: string;
   let userId: string;
+  let actorUserId: string | null = null;
   let planTier: PlanTier = "free";
 
   if (extractBearerApiKey(req)) {
@@ -509,6 +511,7 @@ export async function requireWorkspaceAccessOrApiKey(
     supabase = keyResult.supabase;
     organizationId = keyResult.key.organizationId;
     userId = keyResult.key.createdBy || keyResult.key.keyId;
+    actorUserId = keyResult.key.createdBy ?? null;
     planTier = keyResult.key.planTier;
   } else {
     const sessionGuard = await requireWorkspaceAccess(workspaceId, requiredRole);
@@ -520,6 +523,7 @@ export async function requireWorkspaceAccessOrApiKey(
     supabase = sessionGuard.supabase;
     organizationId = sessionGuard.organizationId;
     userId = sessionGuard.userId;
+    actorUserId = sessionGuard.userId;
     planTier = org?.planTier ?? "free";
   }
 
@@ -543,6 +547,7 @@ export async function requireWorkspaceAccessOrApiKey(
     organizationId,
     workspaceId,
     userId,
+    actorUserId,
     planTier,
     rateLimit,
   };

@@ -179,10 +179,16 @@ export function buildRateLimitHeaders(
 export function createRateLimitExceededResponse(
   result: RateLimitCheckResult
 ): NextResponse {
+  const retryAfterSeconds = Math.max(
+    1,
+    Math.ceil((result.resetAtMs - Date.now()) / 1000)
+  );
   return NextResponse.json(
     {
       success: false,
-      error: "Rate limit exceeded. Please retry shortly.",
+      rateLimited: true,
+      retryAfterSeconds,
+      error: `Rate limit exceeded (${result.limit} requests/min). Please retry in ${retryAfterSeconds}s.`,
       limit: result.limit,
       remaining: 0,
     },
