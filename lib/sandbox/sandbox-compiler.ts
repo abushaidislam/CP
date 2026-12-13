@@ -1,5 +1,6 @@
 import { transform } from "sucrase";
 import { extractCodeImports } from "@/lib/sandbox/package-utils";
+import { SANDBOX_CSP_META } from "@/lib/sandbox/sandbox-security";
 import { buildVideoStudioRuntimeScript } from "@/lib/sandbox/video-choreography-runtime";
 
 export type PreviewFitMode = "normal" | "scale" | "crop";
@@ -196,6 +197,7 @@ export function compileSandboxHtml(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="${SANDBOX_CSP_META}" />
   <title>21st.dev Component Preview</title>
   <script>
     (function() {
@@ -468,7 +470,9 @@ export function compileSandboxHtml(
   <script>
     function notifyParent(data) {
       try {
-        window.parent.postMessage(data, "*");
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(data, "*");
+        }
       } catch (e) {}
     }
 
@@ -522,7 +526,9 @@ export function compileSandboxHtml(
 
     function notifyParent(data) {
       try {
-        window.parent.postMessage(data, "*");
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(data, "*");
+        }
       } catch (e) {}
     }
 

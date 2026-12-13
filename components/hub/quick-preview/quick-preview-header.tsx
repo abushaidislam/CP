@@ -9,6 +9,7 @@ import {
   type UserComponent,
 } from "@/lib/store/studio-store";
 import { cn, formatRelativeTime } from "@/lib/utils";
+import { buildStandalonePreviewHref } from "@/lib/sandbox/sandbox-security";
 import {
   DialogClose,
   DialogDescription,
@@ -143,7 +144,7 @@ export function QuickPreviewHeader({
             className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
           >
             <a
-              href={`/preview/${encodeURIComponent(component.id)}?theme=${previewTheme}`}
+              href={buildStandalonePreviewHref(component.id, previewTheme)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open preview in new tab"
