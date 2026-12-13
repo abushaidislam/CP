@@ -1,9 +1,20 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import {
   createSupabaseServerClient,
   isServerSupabaseAuthConfigured,
 } from "@/lib/supabase/server";
+import {
+  extractBearerApiKey,
+  verifyScopedApiKeyRequest,
+  type ApiKeyScope,
+} from "./api-key-auth";
+import {
+  checkWorkspaceRateLimit,
+  createRateLimitExceededResponse,
+  type RateLimitBucketName,
+  type RateLimitCheckResult,
+} from "@/lib/security/rate-limiter";
 import {
   hasRequiredRole,
   type OrganizationInvite,
@@ -431,5 +442,113 @@ export async function requireWorkspaceAccess(
     ...orgGuard,
     organizationId: wsRow.organization_id,
     workspaceId: wsRow.id,
+  };
+}
+
+export interface WorkspaceAuthResult {
+  ok: true;
+  authMethod: "session" | "api_key";
+  supabase: SupabaseClient;
+  organizationId: string;
+  workspaceId: string;
+  userId: string;
+  actorUserId: string | null;
+  planTier: PlanTier;
+  rateLimit: RateLimitCheckResult;
+}
+
+/**
+ * Dual-mode workspace guard accepting either a `Bearer cs_live_...` API key
+ * or a Supabase SSR session cookie, plus plan-aware sliding-window rate limiting.
+ */
+export async function requireWorkspaceAccessOrApiKey(
+  req: NextRequest,
+  workspaceId: string,
+  options: {
+    requiredRole?: OrganizationRole;
+    requiredScope?: ApiKeyScope;
+    rateLimitBucket?: RateLimitBucketName;
+  } = {}
+): Promise<WorkspaceAuthResult | AuthenticatedTenantGuardFailure> {
+  const requiredRole = options.requiredRole ?? "viewer";
+  const requiredScope = options.requiredScope ?? "registry:read";
+  const bucket = options.rateLimitBucket ?? "registry";
+
+  let authMethod: "session" | "api_key" = "session";
+  let supabase: SupabaseClient;
+  let organizationId: string;
+  let userId: string;
+  let actorUserId: string | null = null;
+  let planTier: PlanTier = "free";
+
+  if (extractBearerApiKey(req)) {
+    const keyResult = await verifyScopedApiKeyRequest(
+      req,
+      requiredScope,
+      workspaceId
+    );
+    if (!keyResult.ok) return keyResult;
+
+    // Verify workspace exists and belongs to the API key's organization
+    const { data: wsRow } = await keyResult.supabase
+      .from("workspaces")
+      .select("id, organization_id")
+      .eq("id", workspaceId)
+      .eq("organization_id", keyResult.key.organizationId)
+      .maybeSingle();
+
+    if (!wsRow) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { success: false, error: "Workspace not found for this API key." },
+          { status: 404 }
+        ),
+      };
+    }
+
+    authMethod = "api_key";
+    supabase = keyResult.supabase;
+    organizationId = keyResult.key.organizationId;
+    userId = keyResult.key.createdBy || keyResult.key.keyId;
+    actorUserId = keyResult.key.createdBy ?? null;
+    planTier = keyResult.key.planTier;
+  } else {
+    const sessionGuard = await requireWorkspaceAccess(workspaceId, requiredRole);
+    if (!sessionGuard.ok) return sessionGuard;
+
+    const org = sessionGuard.snapshot.organizations.find(
+      (o) => o.id === sessionGuard.organizationId
+    );
+    supabase = sessionGuard.supabase;
+    organizationId = sessionGuard.organizationId;
+    userId = sessionGuard.userId;
+    actorUserId = sessionGuard.userId;
+    planTier = org?.planTier ?? "free";
+  }
+
+  const rateLimit = await checkWorkspaceRateLimit({
+    identifier: `ws:${workspaceId}`,
+    bucket,
+    planTier,
+  });
+
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      response: createRateLimitExceededResponse(rateLimit),
+    };
+  }
+
+  return {
+    ok: true,
+    authMethod,
+    supabase,
+    organizationId,
+    workspaceId,
+    userId,
+    actorUserId,
+    planTier,
+    rateLimit,
   };
 }

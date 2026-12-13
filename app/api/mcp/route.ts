@@ -2,6 +2,11 @@ import { createHash, randomUUID, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 import {
+  extractMcpApiKey,
+  verifyScopedApiKeyRequest,
+} from "@/lib/auth/api-key-auth";
+import { getAuthenticatedTenantContext } from "@/lib/auth/tenant-context";
+import {
   componentRegistryService,
   getRecentMcpSyncEvents,
 } from "@/lib/mcp/component-service";
@@ -12,6 +17,11 @@ import {
   getDesignGuidelinesMarkdown,
   getDesignTokensJson,
 } from "@/lib/mcp/design-context";
+import {
+  executeTenantMcpTool,
+  readTenantMcpResource,
+  type McpTenantContext,
+} from "@/lib/mcp/tenant-cloud-tools";
 import {
   createComponentSchema,
   updateComponentSchema,
@@ -27,18 +37,29 @@ import {
 } from "@/lib/mcp/schemas";
 import { normalizeMcpToolArgs } from "@/lib/mcp/normalize-args";
 import {
-  checkRateLimit,
   getClientIp,
   readJsonWithLimit,
   recordBlockedRequest,
 } from "@/lib/security/api-guard";
+import {
+  buildRateLimitHeaders,
+  checkWorkspaceRateLimit,
+  type RateLimitCheckResult,
+} from "@/lib/security/rate-limiter";
+import {
+  getSupabaseAdminClient,
+  isSupabaseStorageConfigured,
+} from "@/lib/storage/supabase-client";
+import {
+  createSupabaseServerClient,
+  isServerSupabaseAuthConfigured,
+} from "@/lib/supabase/server";
 
 export const maxDuration = 60;
 
 const SUPPORTED_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"] as const;
 const DEFAULT_PROTOCOL_VERSION = "2025-03-26";
 const MCP_MAX_BODY_BYTES = 2 * 1024 * 1024;
-const MCP_RATE_LIMIT_MAX_PER_MIN = 120;
 const MCP_SSE_MAX_LIFETIME_MS = 50_000;
 const MCP_MAX_BATCH_SIZE = 50;
 const MAX_TERMINATED_SESSIONS = 1000;
@@ -141,32 +162,202 @@ function corsHeaders(extra?: Record<string, string>): Record<string, string> {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers":
-      "Content-Type, Authorization, x-mcp-key, Mcp-Session-Id, MCP-Protocol-Version, Accept, Last-Event-ID",
-    "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
+      "Content-Type, Authorization, x-mcp-key, X-Workspace-Id, Mcp-Session-Id, MCP-Protocol-Version, Accept, Last-Event-ID",
+    "Access-Control-Expose-Headers":
+      "Mcp-Session-Id, MCP-Protocol-Version, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After",
     ...extra,
   };
 }
 
-function enforceMcpRateLimit(req: NextRequest): NextResponse | null {
-  const clientIp = getClientIp(req);
-  const rateCheck = checkRateLimit(
-    clientIp,
-    "mcp-api",
-    MCP_RATE_LIMIT_MAX_PER_MIN,
-    60_000
-  );
-  if (!rateCheck.allowed) {
-    return NextResponse.json(
-      { error: "Rate limit exceeded. Please retry shortly." },
-      {
-        status: 429,
-        headers: corsHeaders({
-          "Retry-After": String(rateCheck.retryAfterSeconds),
-        }),
-      }
-    );
+function getWorkspaceHint(req: NextRequest): string | undefined {
+  const fromHeader = req.headers.get("x-workspace-id")?.trim();
+  if (fromHeader) return fromHeader;
+  const fromQuery = req.nextUrl.searchParams.get("workspaceId")?.trim();
+  return fromQuery || undefined;
+}
+
+type McpAuthResolution =
+  | {
+      ok: true;
+      tenant: McpTenantContext | null;
+      rateLimit: RateLimitCheckResult;
+      rlHeaders: Record<string, string>;
+    }
+  | { ok: false; response: NextResponse };
+
+function attachCorsToResponse(
+  res: NextResponse,
+  extra?: Record<string, string>
+): NextResponse {
+  const headers = corsHeaders(extra);
+  for (const [k, v] of Object.entries(headers)) {
+    res.headers.set(k, v);
   }
-  return null;
+  return res;
+}
+
+async function resolveMcpAuthAndRateLimit(
+  req: NextRequest
+): Promise<McpAuthResolution> {
+  let tenant: McpTenantContext | null = null;
+  const workspaceHint = getWorkspaceHint(req);
+  const csLiveKey = extractMcpApiKey(req);
+
+  if (csLiveKey) {
+    const keyResult = await verifyScopedApiKeyRequest(
+      req,
+      "mcp:tools",
+      workspaceHint,
+      csLiveKey
+    );
+    if (!keyResult.ok) {
+      return { ok: false, response: attachCorsToResponse(keyResult.response) };
+    }
+
+    let resolvedWorkspaceId = workspaceHint || keyResult.key.workspaceId;
+    if (resolvedWorkspaceId) {
+      const { data: wsRow } = await keyResult.supabase
+        .from("workspaces")
+        .select("id")
+        .eq("id", resolvedWorkspaceId)
+        .eq("organization_id", keyResult.key.organizationId)
+        .maybeSingle();
+
+      if (!wsRow) {
+        return {
+          ok: false,
+          response: NextResponse.json(
+            { error: "Workspace not found for this API key." },
+            { status: 404, headers: corsHeaders() }
+          ),
+        };
+      }
+    } else {
+      const { data: defaultWs } = await keyResult.supabase
+        .from("workspaces")
+        .select("id")
+        .eq("organization_id", keyResult.key.organizationId)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+
+      resolvedWorkspaceId = defaultWs?.id ?? null;
+    }
+
+    if (!resolvedWorkspaceId) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: "No workspace found in this organization for the API key." },
+          { status: 404, headers: corsHeaders() }
+        ),
+      };
+    }
+
+    const { data: orgRow } = await keyResult.supabase
+      .from("organizations")
+      .select("slug")
+      .eq("id", keyResult.key.organizationId)
+      .maybeSingle();
+
+    tenant = {
+      authMethod: "api_key",
+      supabase: keyResult.supabase,
+      organizationId: keyResult.key.organizationId,
+      organizationSlug: orgRow?.slug ?? null,
+      workspaceId: resolvedWorkspaceId,
+      actorUserId: keyResult.key.createdBy ?? null,
+      planTier: keyResult.key.planTier,
+      scopes: keyResult.key.scopes,
+    };
+  } else {
+    const auth = checkAuth(req);
+    if (!auth.authorized) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: auth.reason },
+          { status: 401, headers: corsHeaders() }
+        ),
+      };
+    }
+
+    // Optional browser SSR session resolution when Supabase cookie is present
+    const cookieHeader = req.headers.get("cookie") || "";
+    if (cookieHeader.includes("sb-") && isServerSupabaseAuthConfigured()) {
+      try {
+        const snapshot = await getAuthenticatedTenantContext();
+        if (snapshot.authenticated && snapshot.user) {
+          const targetWs = workspaceHint
+            ? snapshot.workspaces.find((w) => w.id === workspaceHint)
+            : snapshot.activeWorkspace;
+          if (workspaceHint && !targetWs) {
+            return {
+              ok: false,
+              response: NextResponse.json(
+                { error: "Workspace not found or access denied." },
+                { status: 403, headers: corsHeaders() }
+              ),
+            };
+          }
+          const targetOrg =
+            (targetWs
+              ? snapshot.organizations.find(
+                  (o) => o.id === targetWs.organizationId
+                )
+              : snapshot.activeOrganization) ?? snapshot.organizations[0];
+
+          if (targetWs && targetOrg) {
+            const dbClient = isSupabaseStorageConfigured()
+              ? getSupabaseAdminClient()
+              : await createSupabaseServerClient();
+
+            tenant = {
+              authMethod: "session",
+              supabase: dbClient,
+              organizationId: targetOrg.id,
+              organizationSlug: targetOrg.slug,
+              workspaceId: targetWs.id,
+              actorUserId: snapshot.user.id,
+              planTier: targetOrg.planTier,
+              scopes: ["mcp:tools", "registry:read", "registry:write"],
+              role: targetOrg.role,
+            };
+          }
+        }
+      } catch {
+        // Ignore cookie lookup failures in non-browser/test contexts
+      }
+    }
+  }
+
+  const rateLimit = await checkWorkspaceRateLimit({
+    identifier: tenant
+      ? `org:${tenant.organizationId}`
+      : `ip:${getClientIp(req)}`,
+    bucket: "mcp",
+    planTier: tenant?.planTier ?? "free",
+  });
+  const rlHeaders = buildRateLimitHeaders(rateLimit);
+
+  if (!rateLimit.allowed) {
+    recordBlockedRequest();
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          error: `MCP rate limit exceeded (${rateLimit.limit} req/min). Please retry shortly.`,
+          rateLimited: true,
+        },
+        {
+          status: 429,
+          headers: corsHeaders(rlHeaders),
+        }
+      ),
+    };
+  }
+
+  return { ok: true, tenant, rateLimit, rlHeaders };
 }
 
 function negotiateProtocolVersion(requested?: unknown): string {
@@ -195,13 +386,8 @@ export async function OPTIONS() {
  * Terminates an MCP Streamable HTTP session identified by `Mcp-Session-Id`.
  */
 export async function DELETE(req: NextRequest) {
-  const rateLimited = enforceMcpRateLimit(req);
-  if (rateLimited) return rateLimited;
-
-  const auth = checkAuth(req);
-  if (!auth.authorized) {
-    return NextResponse.json({ error: auth.reason }, { status: 401, headers: corsHeaders() });
-  }
+  const resolved = await resolveMcpAuthAndRateLimit(req);
+  if (!resolved.ok) return resolved.response;
 
   const { searchParams } = new URL(req.url);
   const sessionId =
@@ -212,7 +398,7 @@ export async function DELETE(req: NextRequest) {
   if (!sessionId) {
     return NextResponse.json(
       { error: "Missing Mcp-Session-Id header." },
-      { status: 400, headers: corsHeaders() }
+      { status: 400, headers: corsHeaders(resolved.rlHeaders) }
     );
   }
 
@@ -223,6 +409,7 @@ export async function DELETE(req: NextRequest) {
     {
       status: 200,
       headers: corsHeaders({
+        ...resolved.rlHeaders,
         "Mcp-Session-Id": sessionId,
         "MCP-Protocol-Version": negotiateProtocolVersion(
           req.headers.get("mcp-protocol-version")
@@ -241,19 +428,15 @@ export async function DELETE(req: NextRequest) {
  * - Otherwise: Returns MCP Server Manifest and available tools/resources metadata.
  */
 export async function GET(req: NextRequest) {
-  const rateLimited = enforceMcpRateLimit(req);
-  if (rateLimited) return rateLimited;
-
-  const auth = checkAuth(req);
-  if (!auth.authorized) {
-    return NextResponse.json({ error: auth.reason }, { status: 401, headers: corsHeaders() });
-  }
+  const resolved = await resolveMcpAuthAndRateLimit(req);
+  if (!resolved.ok) return resolved.response;
+  const { rlHeaders, tenant } = resolved;
 
   const incomingSessionId = req.headers.get("mcp-session-id")?.trim();
   if (incomingSessionId && terminatedSessions.has(incomingSessionId)) {
     return NextResponse.json(
       { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Session terminated." } },
-      { status: 404, headers: corsHeaders() }
+      { status: 404, headers: corsHeaders(rlHeaders) }
     );
   }
 
@@ -273,11 +456,22 @@ export async function GET(req: NextRequest) {
         events,
         serverTime: Date.now(),
       },
-      { headers: corsHeaders() }
+      { headers: corsHeaders(rlHeaders) }
     );
   }
 
   const toolsMetadata = getMcpToolsMetadata();
+  const tenantPayload = tenant
+    ? {
+        tenant: {
+          authMethod: tenant.authMethod,
+          organizationId: tenant.organizationId,
+          namespace: tenant.organizationSlug,
+          workspaceId: tenant.workspaceId,
+          planTier: tenant.planTier,
+        },
+      }
+    : {};
 
   // 1. Gemini Function Declarations format (?format=gemini)
   if (format === "gemini") {
@@ -290,9 +484,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         server: MCP_SERVER_INFO,
+        ...tenantPayload,
         functionDeclarations,
       },
-      { headers: corsHeaders() }
+      { headers: corsHeaders(rlHeaders) }
     );
   }
 
@@ -301,12 +496,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         server: MCP_SERVER_INFO,
+        ...tenantPayload,
         tools: toolsMetadata,
         resources: MCP_RESOURCES_METADATA,
         resourceTemplates: MCP_RESOURCE_TEMPLATES_METADATA,
         prompts: MCP_PROMPTS_METADATA,
       },
-      { headers: corsHeaders() }
+      { headers: corsHeaders(rlHeaders) }
     );
   }
 
@@ -386,6 +582,7 @@ export async function GET(req: NextRequest) {
     return new Response(stream, {
       headers: {
         ...corsHeaders({
+          ...rlHeaders,
           "Mcp-Session-Id": sessionId,
           "MCP-Protocol-Version": protocolVersion,
         }),
@@ -400,12 +597,13 @@ export async function GET(req: NextRequest) {
   return NextResponse.json(
     {
       server: MCP_SERVER_INFO,
+      ...tenantPayload,
       tools: toolsMetadata,
       resources: MCP_RESOURCES_METADATA,
       resourceTemplates: MCP_RESOURCE_TEMPLATES_METADATA,
       prompts: MCP_PROMPTS_METADATA,
     },
-    { headers: corsHeaders() }
+    { headers: corsHeaders(rlHeaders) }
   );
 }
 
@@ -423,7 +621,8 @@ interface ProcessedJsonRpcMessage {
 
 async function processJsonRpcMessage(
   rawMsg: unknown,
-  req: NextRequest
+  req: NextRequest,
+  tenant: McpTenantContext | null
 ): Promise<ProcessedJsonRpcMessage> {
   if (!rawMsg || typeof rawMsg !== "object" || Array.isArray(rawMsg)) {
     return {
@@ -531,7 +730,7 @@ async function processJsonRpcMessage(
             : {};
 
         try {
-          const toolResult = await executeTool(toolName, toolArgs);
+          const toolResult = await executeTool(toolName, toolArgs, tenant);
           return {
             response: {
               jsonrpc: "2.0",
@@ -596,6 +795,38 @@ async function processJsonRpcMessage(
 
       case "resources/read": {
         const uri = String(params.uri || "").trim();
+        if (tenant) {
+          try {
+            const tenantResource = await readTenantMcpResource(tenant, uri);
+            if (tenantResource) {
+              return {
+                response: {
+                  jsonrpc: "2.0",
+                  id,
+                  result: {
+                    contents: [
+                      {
+                        uri,
+                        text: tenantResource.text,
+                        mimeType: tenantResource.mimeType,
+                      },
+                    ],
+                  },
+                },
+              };
+            }
+          } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : String(err);
+            return {
+              response: {
+                jsonrpc: "2.0",
+                id,
+                error: { code: -32602, message: msg },
+              },
+            };
+          }
+        }
+
         if (uri === "registry://index") {
           const list = await componentRegistryService.listComponents({ limit: 1000 });
           return {
@@ -766,33 +997,29 @@ async function processJsonRpcMessage(
  * 2. Direct Gemini function call payloads ({ functionCall: { name, args } }).
  */
 export async function POST(req: NextRequest) {
-  const rateLimited = enforceMcpRateLimit(req);
-  if (rateLimited) return rateLimited;
-
-  const auth = checkAuth(req);
-  if (!auth.authorized) {
-    return NextResponse.json({ error: auth.reason }, { status: 401, headers: corsHeaders() });
-  }
+  const resolved = await resolveMcpAuthAndRateLimit(req);
+  if (!resolved.ok) return resolved.response;
+  const { rlHeaders, tenant } = resolved;
 
   const incomingSessionId = req.headers.get("mcp-session-id")?.trim();
   if (incomingSessionId && terminatedSessions.has(incomingSessionId)) {
     return NextResponse.json(
       { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Session terminated." } },
-      { status: 404, headers: corsHeaders() }
+      { status: 404, headers: corsHeaders(rlHeaders) }
     );
   }
 
   const parsed = await readJsonWithLimit<unknown>(req, MCP_MAX_BODY_BYTES);
   if (!parsed.ok) {
     if (parsed.errorResponse.status === 413) {
-      for (const [k, v] of Object.entries(corsHeaders())) {
+      for (const [k, v] of Object.entries(corsHeaders(rlHeaders))) {
         parsed.errorResponse.headers.set(k, v);
       }
       return parsed.errorResponse;
     }
     return NextResponse.json(
       { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error: Invalid JSON." } },
-      { status: 400, headers: corsHeaders() }
+      { status: 400, headers: corsHeaders(rlHeaders) }
     );
   }
 
@@ -807,7 +1034,7 @@ export async function POST(req: NextRequest) {
           id: null,
           error: { code: -32600, message: "Invalid Request: Empty batch." },
         },
-        { status: 400, headers: corsHeaders() }
+        { status: 400, headers: corsHeaders(rlHeaders) }
       );
     }
 
@@ -821,12 +1048,12 @@ export async function POST(req: NextRequest) {
             message: `Invalid Request: Batch size exceeds maximum (${MCP_MAX_BATCH_SIZE}).`,
           },
         },
-        { status: 400, headers: corsHeaders() }
+        { status: 400, headers: corsHeaders(rlHeaders) }
       );
     }
 
     const responses: JsonRpcResultPayload[] = [];
-    const extraHeaders: Record<string, string> = {};
+    const extraHeaders: Record<string, string> = { ...rlHeaders };
     if (incomingSessionId) {
       extraHeaders["Mcp-Session-Id"] = incomingSessionId;
     }
@@ -837,7 +1064,7 @@ export async function POST(req: NextRequest) {
     }
 
     for (const item of body) {
-      const processed = await processJsonRpcMessage(item, req);
+      const processed = await processJsonRpcMessage(item, req, tenant);
       if (processed.headers) {
         Object.assign(extraHeaders, processed.headers);
       }
@@ -862,7 +1089,7 @@ export async function POST(req: NextRequest) {
   if (!body || typeof body !== "object") {
     return NextResponse.json(
       { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request." } },
-      { status: 400, headers: corsHeaders() }
+      { status: 400, headers: corsHeaders(rlHeaders) }
     );
   }
 
@@ -874,7 +1101,7 @@ export async function POST(req: NextRequest) {
     try {
       const toolName = fc.name;
       const toolArgs = fc.args || {};
-      const result = await executeTool(toolName, toolArgs);
+      const result = await executeTool(toolName, toolArgs, tenant);
       return NextResponse.json(
         {
           functionResponse: {
@@ -882,7 +1109,7 @@ export async function POST(req: NextRequest) {
             response: result,
           },
         },
-        { headers: corsHeaders() }
+        { headers: corsHeaders(rlHeaders) }
       );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -893,13 +1120,13 @@ export async function POST(req: NextRequest) {
             response: { success: false, error: msg },
           },
         },
-        { headers: corsHeaders() }
+        { headers: corsHeaders(rlHeaders) }
       );
     }
   }
 
   // C. Standard MCP Streamable HTTP / JSON-RPC 2.0 Single Message
-  const extraHeaders: Record<string, string> = {};
+  const extraHeaders: Record<string, string> = { ...rlHeaders };
   if (incomingSessionId) {
     extraHeaders["Mcp-Session-Id"] = incomingSessionId;
   }
@@ -909,7 +1136,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const processed = await processJsonRpcMessage(payload, req);
+  const processed = await processJsonRpcMessage(payload, req, tenant);
   if (processed.headers) {
     Object.assign(extraHeaders, processed.headers);
   }
@@ -927,7 +1154,22 @@ export async function POST(req: NextRequest) {
   });
 }
 
-async function executeTool(name: string, rawArgs: Record<string, unknown>): Promise<unknown> {
+async function executeTool(
+  name: string,
+  rawArgs: Record<string, unknown>,
+  tenant: McpTenantContext | null
+): Promise<unknown> {
+  if (tenant) {
+    try {
+      return await executeTenantMcpTool(tenant, name, rawArgs);
+    } catch (err: unknown) {
+      if (err instanceof ZodError) {
+        throw new Error(`Invalid arguments for "${name}": ${formatZodErrorForLlm(err)}`);
+      }
+      throw err;
+    }
+  }
+
   const normalized = normalizeMcpToolArgs(name, rawArgs);
   try {
     switch (name) {

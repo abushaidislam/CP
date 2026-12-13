@@ -413,3 +413,145 @@ export async function publishComponentToCloudRegistry(params: {
     findings: scan.findings,
   };
 }
+
+export interface CloudComponentVersionSummary {
+  id: string;
+  version: string;
+  contentHash: string;
+  securityScanStatus: "passed" | "flagged" | "rejected";
+  createdAt: string;
+}
+
+export interface CloudComponentDetail {
+  component: CloudComponentSummary;
+  version: string;
+  contentHash: string;
+  securityScanStatus: "passed" | "flagged" | "rejected";
+  source: string;
+  demoSource: string;
+  cssSource: string;
+  versions: CloudComponentVersionSummary[];
+}
+
+/**
+ * Fetches a cloud component's version history and source payload from Postgres + Storage.
+ */
+export async function getCloudComponentDetails(
+  supabase: SupabaseClient,
+  workspaceId: string,
+  rawSlug: string,
+  requestedVersion?: string
+): Promise<CloudComponentDetail | null> {
+  const slug = toComponentSlug(rawSlug);
+  const registries = await getWorkspaceRegistries(supabase, workspaceId);
+  const registryIds = registries.map((r) => r.id);
+  if (registryIds.length === 0) return null;
+
+  const { data: compRow } = await supabase
+    .from("components")
+    .select(
+      "id, registry_id, organization_id, slug, title, description, category, component_type, tags, dependencies, latest_version, thumbnail_url, updated_at"
+    )
+    .in("registry_id", registryIds)
+    .eq("slug", slug)
+    .is("deprecated_at", null)
+    .maybeSingle();
+
+  if (!compRow) return null;
+
+  const { data: versionRows, error: verErr } = await supabase
+    .from("component_versions")
+    .select(
+      "id, version, bundle_key, registry_item_key, content_hash, security_scan_status, created_at"
+    )
+    .eq("component_id", compRow.id)
+    .order("created_at", { ascending: false });
+
+  if (verErr || !versionRows || versionRows.length === 0) {
+    return null;
+  }
+
+  const cleanRequested = requestedVersion?.trim().replace(/^v/i, "");
+  const targetVer = cleanRequested
+    ? versionRows.find((v) => v.version === cleanRequested)
+    : versionRows[0];
+
+  if (!targetVer) return null;
+
+  if (!isSupabaseStorageConfigured()) {
+    throw new Error(
+      "Supabase Storage secret key (SUPABASE_SECRET_KEY) is not configured."
+    );
+  }
+
+  const storage = getBlobStorage();
+  let source = "";
+  let demoSource = "";
+  let cssSource = "";
+
+  if (targetVer.registry_item_key) {
+    try {
+      const itemRaw = await storage.downloadText(
+        STORAGE_BUCKETS.BUNDLES,
+        targetVer.registry_item_key
+      );
+      const parsedItem = JSON.parse(itemRaw) as {
+        files?: Array<{ path?: string; type?: string; content?: string }>;
+      };
+      for (const file of parsedItem.files || []) {
+        if (file.type === "registry:ui" || file.path?.endsWith(`${slug}.tsx`)) {
+          source = file.content || source;
+        } else if (
+          file.type === "registry:component" ||
+          file.path?.includes("-demo.tsx")
+        ) {
+          demoSource = file.content || demoSource;
+        } else if (file.type === "registry:style" || file.path?.endsWith(".css")) {
+          cssSource = file.content || cssSource;
+        }
+      }
+    } catch {
+      // Fall back to direct source.tsx download below
+    }
+  }
+
+  if (!source && targetVer.bundle_key) {
+    source = await storage.downloadText(
+      STORAGE_BUCKETS.BUNDLES,
+      targetVer.bundle_key
+    );
+  }
+
+  return {
+    component: {
+      id: compRow.id,
+      registryId: compRow.registry_id,
+      organizationId: compRow.organization_id,
+      slug: compRow.slug,
+      title: compRow.title,
+      description: compRow.description || "",
+      category: compRow.category || "Custom",
+      componentType: compRow.component_type || "UI",
+      tags: Array.isArray(compRow.tags) ? compRow.tags : [],
+      dependencies: Array.isArray(compRow.dependencies)
+        ? compRow.dependencies
+        : [],
+      latestVersion: compRow.latest_version,
+      thumbnailUrl: compRow.thumbnail_url ?? null,
+      updatedAt: compRow.updated_at,
+    },
+    version: targetVer.version,
+    contentHash: targetVer.content_hash,
+    securityScanStatus: targetVer.security_scan_status,
+    source,
+    demoSource,
+    cssSource,
+    versions: versionRows.map((v) => ({
+      id: v.id,
+      version: v.version,
+      contentHash: v.content_hash,
+      securityScanStatus: v.security_scan_status,
+      createdAt: v.created_at,
+    })),
+  };
+}
