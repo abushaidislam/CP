@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import dynamic from "next/dynamic";
 import { useShallow } from "zustand/react/shallow";
 import {
   createInitialUserComponents,
@@ -43,7 +44,22 @@ import { SecurityShieldModal } from "@/components/studio/security-shield-modal";
 import { RepoSyncModal } from "@/components/studio/repo-sync-modal";
 import { McpConnectDialog } from "@/components/mcp/mcp-connect-dialog";
 import { CommandPaletteDialog } from "./command-palette-dialog";
+import { WorkspaceSwitcher } from "@/components/account/workspace-switcher";
+import type { WorkspaceSettingsTab } from "@/components/account/workspace-settings-panel";
+import { useTenantSession } from "@/lib/hooks/use-tenant-session";
 import { useMcpLiveSync } from "@/lib/hooks/use-mcp-live-sync";
+
+const AuthDialog = dynamic(
+  () => import("@/components/auth/auth-dialog").then((m) => m.AuthDialog),
+  { ssr: false }
+);
+const WorkspaceSettingsDialog = dynamic(
+  () =>
+    import("@/components/account/workspace-settings-dialog").then(
+      (m) => m.WorkspaceSettingsDialog
+    ),
+  { ssr: false }
+);
 import { SoundToggle } from "@/components/ui/sound-toggle";
 import { playStudioSound } from "@/lib/sound/studio-sounds";
 import {
@@ -177,6 +193,23 @@ export function ComponentHub({
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isMcpConnectOpen, setIsMcpConnectOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+  const [isWorkspaceSettingsOpen, setIsWorkspaceSettingsOpen] = useState(false);
+  const [workspaceSettingsTab, setWorkspaceSettingsTab] =
+    useState<WorkspaceSettingsTab>("general");
+  const {
+    snapshot: tenantSnapshot,
+    isLoading: isTenantLoading,
+    isMutating: isTenantMutating,
+    refresh: refreshTenantSession,
+    switchOrganization,
+    switchWorkspace,
+    updateProfile,
+    acceptInvite,
+    createOrganization,
+    createWorkspace,
+    signOut,
+  } = useTenantSession();
   useMcpLiveSync();
 
   useEffect(() => {
@@ -635,6 +668,21 @@ export function ComponentHub({
         onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
         onOpenSecurity={() => setSecurityModalOpen(true)}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
+        workspaceSwitcher={
+          <WorkspaceSwitcher
+            snapshot={tenantSnapshot}
+            isLoading={isTenantLoading}
+            onOpenAuth={() => setIsAuthDialogOpen(true)}
+            onOpenSettings={(tab = "general") => {
+              setWorkspaceSettingsTab(tab);
+              setIsWorkspaceSettingsOpen(true);
+            }}
+            onSwitchOrganization={switchOrganization}
+            onSwitchWorkspace={switchWorkspace}
+            onAcceptInvite={acceptInvite}
+            onSignOut={signOut}
+          />
+        }
       />
 
       <SidebarInset id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
@@ -886,6 +934,27 @@ export function ComponentHub({
           onOpenChange={setIsCommandPaletteOpen}
           onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
           onOpenCreateComponent={() => setCreateComponentDialogOpen(true)}
+        />
+      )}
+      {isAuthDialogOpen && (
+        <AuthDialog
+          open={isAuthDialogOpen}
+          onOpenChange={setIsAuthDialogOpen}
+          onAuthenticated={refreshTenantSession}
+        />
+      )}
+      {isWorkspaceSettingsOpen && (
+        <WorkspaceSettingsDialog
+          open={isWorkspaceSettingsOpen}
+          onOpenChange={setIsWorkspaceSettingsOpen}
+          defaultTab={workspaceSettingsTab}
+          snapshot={tenantSnapshot}
+          isMutating={isTenantMutating}
+          onUpdateProfile={updateProfile}
+          onCreateOrganization={createOrganization}
+          onCreateWorkspace={createWorkspace}
+          onSwitchWorkspace={switchWorkspace}
+          onAcceptInvite={acceptInvite}
         />
       )}
     </SidebarProvider>

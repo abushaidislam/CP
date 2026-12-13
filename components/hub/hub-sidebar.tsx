@@ -62,6 +62,7 @@ export interface HubSidebarProps {
   onOpenMcpConnect: () => void;
   onOpenSecurity: () => void;
   onOpenShortcuts: () => void;
+  workspaceSwitcher?: React.ReactNode;
 }
 
 const DEFAULT_VISIBLE_TAGS = 12;
@@ -88,6 +89,7 @@ export function HubSidebar({
   onOpenMcpConnect,
   onOpenSecurity,
   onOpenShortcuts,
+  workspaceSwitcher,
 }: HubSidebarProps) {
   const [tagFilter, setTagFilter] = useState("");
   const [showAllTags, setShowAllTags] = useState(false);
@@ -136,6 +138,7 @@ export function HubSidebar({
       </SidebarHeader>
 
       <SidebarContent>
+        {workspaceSwitcher}
         <SidebarGroup>
           <SidebarGroupLabel className="font-sans">Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
