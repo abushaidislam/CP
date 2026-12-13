@@ -387,3 +387,49 @@ export async function requireOrganizationAccess(
     role: org.role,
   };
 }
+
+/**
+ * Route-handler guard resolving a workspace by ID and enforcing org RBAC.
+ */
+export async function requireWorkspaceAccess(
+  workspaceId: string,
+  requiredRole: OrganizationRole = "viewer"
+): Promise<
+  | (AuthenticatedTenantGuardSuccess & {
+      organizationId: string;
+      workspaceId: string;
+      role: OrganizationRole;
+    })
+  | AuthenticatedTenantGuardFailure
+> {
+  const authResult = await requireAuthenticatedUser();
+  if (!authResult.ok) return authResult;
+
+  const { data: wsRow } = await authResult.supabase
+    .from("workspaces")
+    .select("id, organization_id")
+    .eq("id", workspaceId)
+    .maybeSingle();
+
+  if (!wsRow) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { success: false, error: "Workspace not found or access denied." },
+        { status: 404 }
+      ),
+    };
+  }
+
+  const orgGuard = await requireOrganizationAccess(
+    wsRow.organization_id,
+    requiredRole
+  );
+  if (!orgGuard.ok) return orgGuard;
+
+  return {
+    ...orgGuard,
+    organizationId: wsRow.organization_id,
+    workspaceId: wsRow.id,
+  };
+}

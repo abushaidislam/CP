@@ -28,8 +28,10 @@ import {
 import {
   Building2,
   Check,
+  Copy,
   FolderKanban,
   Globe,
+  KeyRound,
   Loader2,
   Plus,
   Trash2,
@@ -37,7 +39,16 @@ import {
   Users,
 } from "lucide-react";
 
-export type WorkspaceSettingsTab = "general" | "workspaces" | "members";
+export type WorkspaceSettingsTab = "general" | "workspaces" | "members" | "keys";
+
+interface OrgApiKeySummary {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  scopes: string[];
+  createdAt: string;
+  lastUsedAt: string | null;
+}
 
 export interface WorkspaceSettingsPanelProps {
   snapshot: TenantContextSnapshot;
@@ -85,6 +96,14 @@ export function WorkspaceSettingsPanel({
     useState<Exclude<OrganizationRole, "owner">>("editor");
   const [memberActionId, setMemberActionId] = useState<string | null>(null);
 
+  const [apiKeys, setApiKeys] = useState<OrgApiKeySummary[]>([]);
+  const [apiKeysLoading, setApiKeysLoading] = useState(false);
+  const [newKeyName, setNewKeyName] = useState("");
+  const [createdPlaintextKey, setCreatedPlaintextKey] = useState<string | null>(
+    null
+  );
+  const [apiKeyActionId, setApiKeyActionId] = useState<string | null>(null);
+
   useEffect(() => {
     setActiveTab(defaultTab);
   }, [defaultTab]);
@@ -123,6 +142,93 @@ export function WorkspaceSettingsPanel({
       loadMembers(activeOrg.id);
     }
   }, [activeOrg?.id, activeTab, loadMembers]);
+
+  const loadApiKeys = useCallback(async (orgId: string) => {
+    setApiKeysLoading(true);
+    try {
+      const res = await fetch(`/api/v1/orgs/${orgId}/api-keys`, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.success) {
+        setApiKeys(Array.isArray(data.apiKeys) ? data.apiKeys : []);
+      }
+    } catch {
+      // Ignore transient fetch errors
+    } finally {
+      setApiKeysLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeOrg?.id && activeTab === "keys" && canAdminOrg) {
+      loadApiKeys(activeOrg.id);
+    }
+  }, [activeOrg?.id, activeTab, canAdminOrg, loadApiKeys]);
+
+  const handleCreateApiKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeOrg || !canAdminOrg) return;
+    const cleanName = newKeyName.trim();
+    if (cleanName.length < 2) {
+      toast.error("Key name must be at least 2 characters.");
+      return;
+    }
+    setApiKeyActionId("create");
+    try {
+      const res = await fetch(`/api/v1/orgs/${activeOrg.id}/api-keys`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          name: cleanName,
+          workspaceId: activeWs?.id,
+          scopes: ["registry:read", "registry:write", "cli:sync", "mcp:tools"],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "Failed to generate API key.");
+        return;
+      }
+      setCreatedPlaintextKey(data.plaintextKey || null);
+      setNewKeyName("");
+      toast.success("API key generated. Copy it now—it will not be shown again.");
+      await loadApiKeys(activeOrg.id);
+    } catch {
+      toast.error("Network error while creating API key.");
+    } finally {
+      setApiKeyActionId(null);
+    }
+  };
+
+  const handleRevokeApiKey = async (keyId: string) => {
+    if (!activeOrg || !canAdminOrg) return;
+    setApiKeyActionId(keyId);
+    try {
+      const res = await fetch(
+        `/api/v1/orgs/${activeOrg.id}/api-keys?keyId=${encodeURIComponent(keyId)}`,
+        {
+          method: "DELETE",
+          credentials: "same-origin",
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "Failed to revoke API key.");
+        return;
+      }
+      toast.success("API key revoked.");
+      await loadApiKeys(activeOrg.id);
+    } catch {
+      toast.error("Network error while revoking API key.");
+    } finally {
+      setApiKeyActionId(null);
+    }
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -276,7 +382,7 @@ export function WorkspaceSettingsPanel({
       onValueChange={(val) => setActiveTab(val as WorkspaceSettingsTab)}
       className="w-full font-sans"
     >
-      <TabsList className="grid w-full grid-cols-3 h-9 rounded-md bg-muted/60 p-1">
+      <TabsList className="grid w-full grid-cols-4 h-9 rounded-md bg-muted/60 p-1">
         <TabsTrigger
           value="general"
           className="h-7 rounded-sm font-sans text-xs gap-1.5"
@@ -297,6 +403,13 @@ export function WorkspaceSettingsPanel({
         >
           <Users className="size-3.5" aria-hidden="true" />
           <span>Members</span>
+        </TabsTrigger>
+        <TabsTrigger
+          value="keys"
+          className="h-7 rounded-sm font-sans text-xs gap-1.5"
+        >
+          <KeyRound className="size-3.5" aria-hidden="true" />
+          <span>API Keys</span>
         </TabsTrigger>
       </TabsList>
 
@@ -818,6 +931,143 @@ export function WorkspaceSettingsPanel({
               ))}
             </div>
           </div>
+        )}
+      </TabsContent>
+
+      {/* TAB 4: Scoped API Keys */}
+      <TabsContent value="keys" className="mt-4 flex flex-col gap-4">
+        {!canAdminOrg ? (
+          <div className="rounded-lg border border-dashed border-border bg-muted/20 p-5 text-center font-sans">
+            <p className="text-xs font-medium text-foreground">
+              Admin or Owner access required
+            </p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Only organization owners and admins can manage CLI and CI API
+              keys.
+            </p>
+          </div>
+        ) : (
+          <>
+            {createdPlaintextKey && (
+              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3.5 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-wider font-medium text-emerald-700 dark:text-emerald-400">
+                    New API Key (Shown Once)
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={async () => {
+                      await navigator.clipboard?.writeText(createdPlaintextKey);
+                      toast.success("API key copied.");
+                    }}
+                    className="h-6 px-2 rounded-sm font-sans text-[11px] gap-1"
+                  >
+                    <Copy className="size-3" aria-hidden="true" />
+                    <span>Copy</span>
+                  </Button>
+                </div>
+                <code className="block break-all rounded-md border border-border bg-background px-2.5 py-1.5 font-mono text-xs text-foreground">
+                  {createdPlaintextKey}
+                </code>
+              </div>
+            )}
+
+            <form onSubmit={handleCreateApiKey} className="flex flex-col gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider font-medium text-muted-foreground">
+                Create CLI / MCP Key
+              </span>
+              <div className="flex gap-2">
+                <Input
+                  value={newKeyName}
+                  onChange={(e) => setNewKeyName(e.target.value)}
+                  placeholder="cstudio CI / GitHub Actions"
+                  aria-label="API key label"
+                  className="h-9 flex-1 rounded-md font-sans text-xs"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={
+                    apiKeyActionId === "create" || newKeyName.trim().length < 2
+                  }
+                  className="h-9 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none shrink-0"
+                >
+                  {apiKeyActionId === "create" ? (
+                    <Loader2
+                      className="size-3.5 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Plus className="size-3.5" aria-hidden="true" />
+                  )}
+                  <span>Generate</span>
+                </Button>
+              </div>
+            </form>
+
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-wider font-medium text-muted-foreground">
+                  Active Keys ({apiKeys.length})
+                </span>
+                {apiKeysLoading && (
+                  <Loader2
+                    className="size-3.5 animate-spin text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+
+              {apiKeys.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center font-sans text-xs text-muted-foreground">
+                  No active API keys yet. Generate one for{" "}
+                  <code className="font-mono text-[11px]">cstudio</code> CLI or
+                  CI/CD sync.
+                </div>
+              ) : (
+                <div className="divide-y divide-border rounded-lg border border-border bg-background overflow-hidden">
+                  {apiKeys.map((key) => (
+                    <div
+                      key={key.id}
+                      className="flex items-center justify-between gap-3 px-3.5 py-2.5"
+                    >
+                      <div className="min-w-0 flex flex-col gap-1">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate font-sans text-xs font-medium text-foreground">
+                            {key.name}
+                          </span>
+                          <Badge variant="eyebrow">{key.keyPrefix}•••</Badge>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {key.scopes.map((scope) => (
+                            <Badge
+                              key={scope}
+                              variant="secondary"
+                              className="rounded-sm px-1.5 py-0 text-[10px] font-sans"
+                            >
+                              {scope}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={apiKeyActionId === key.id}
+                        onClick={() => handleRevokeApiKey(key.id)}
+                        className="h-7 rounded-md px-2 font-sans text-xs text-muted-foreground hover:text-destructive shrink-0"
+                      >
+                        Revoke
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
         )}
       </TabsContent>
     </Tabs>

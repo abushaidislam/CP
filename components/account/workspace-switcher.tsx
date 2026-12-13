@@ -18,11 +18,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { TenantContextSnapshot } from "@/lib/auth/types";
+import type { WorkspaceSettingsTab } from "./workspace-settings-panel";
 import {
   Building2,
   Check,
   ChevronsUpDown,
   FolderKanban,
+  KeyRound,
   LogIn,
   LogOut,
   Plus,
@@ -34,7 +36,7 @@ export interface WorkspaceSwitcherProps {
   snapshot: TenantContextSnapshot;
   isLoading?: boolean;
   onOpenAuth: () => void;
-  onOpenSettings: (initialTab?: "general" | "workspaces" | "members") => void;
+  onOpenSettings: (initialTab?: WorkspaceSettingsTab) => void;
   onSwitchOrganization: (orgId: string) => void;
   onSwitchWorkspace: (workspaceId: string) => void;
   onAcceptInvite: (inviteId: string) => void;
@@ -313,6 +315,16 @@ export function WorkspaceSwitcher({
               aria-hidden="true"
             />
             <span>Workspace &amp; team settings</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => onOpenSettings("keys")}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer"
+          >
+            <KeyRound
+              className="size-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span>API keys</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
