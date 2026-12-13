@@ -29,7 +29,9 @@ import {
   Sparkles,
   Code,
   Rocket,
+  Cloud,
 } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   RepoSyncTab,
@@ -42,6 +44,15 @@ import {
   type FallbackPublishJobInfo,
   type PublishLogEntry,
 } from "./repo-sync/publish-export-tab";
+import {
+  CloudPublishTab,
+  type CloudPublishResultInfo,
+} from "./repo-sync/cloud-publish-tab";
+import { AuthDialog } from "@/components/auth/auth-dialog";
+import { useTenantSession } from "@/lib/hooks/use-tenant-session";
+import { hasRequiredRole } from "@/lib/auth/types";
+import type { CloudComponentVersionSummary } from "@/lib/registry/cloud-registry";
+import { scanComponentSourceSecurity } from "@/lib/security/component-scanner";
 import {
   buildPublishDependencyMap,
   ensurePublishDescription,
@@ -117,7 +128,14 @@ export function RepoSyncModal() {
   );
 
   const isOpen = Boolean(isRepoSyncModalOpen || isPublishModalOpen);
-  const [activeTab, setActiveTab] = useState<"repo" | "publish">("repo");
+  const [activeTab, setActiveTab] = useState<"repo" | "cloud" | "publish">("repo");
+
+  const {
+    snapshot: tenantSnapshot,
+    isLoading: isTenantLoading,
+    refresh: refreshTenantSession,
+  } = useTenantSession();
+  const [isCloudAuthOpen, setIsCloudAuthOpen] = useState(false);
 
   const activeComponent = userComponents?.[currentTemplateId];
   const allComponentsCount = Object.keys(userComponents || {}).length;
@@ -205,15 +223,163 @@ export function RepoSyncModal() {
   const [bundleStatus, setBundleStatus] = useState<BundleStatus | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
+  // Cloud Workspace Publish state
+  const [cloudTitle, setCloudTitle] = useState("");
+  const [cloudSlug, setCloudSlug] = useState("");
+  const [cloudVersion, setCloudVersion] = useState("1.0.0");
+  const [cloudCategory, setCloudCategory] = useState("");
+  const [cloudDescription, setCloudDescription] = useState("");
+  const [cloudIncludeThumb, setCloudIncludeThumb] = useState(true);
+  const [cloudVersions, setCloudVersions] = useState<
+    CloudComponentVersionSummary[]
+  >([]);
+  const [isLoadingCloudVersions, setIsLoadingCloudVersions] = useState(false);
+  const [isPublishingCloud, setIsPublishingCloud] = useState(false);
+  const [cloudPublishError, setCloudPublishError] = useState<string | null>(
+    null
+  );
+  const [cloudPublishResult, setCloudPublishResult] =
+    useState<CloudPublishResultInfo | null>(null);
+
   useEffect(() => {
     if (isOpen) {
       hydrateFromProjectRepo();
       setActionResult(null);
+      setCloudPublishError(null);
+      setCloudPublishResult(null);
       if (isPublishModalOpen) {
         setActiveTab("publish");
       }
     }
   }, [isOpen, isPublishModalOpen, hydrateFromProjectRepo]);
+
+  const effectiveCloudTitle = cloudTitle.trim() || repoComponentName;
+  const effectiveCloudSlug = toCleanSlug(cloudSlug.trim() || repoSlug);
+  const effectiveCloudCategory =
+    cloudCategory.trim() || activeComponent?.category || "Custom";
+  const effectiveCloudDescription =
+    cloudDescription.trim() || activeComponent?.description || "";
+  const cloudSecurityScan = useMemo(
+    () => scanComponentSourceSecurity(files["component.tsx"] || ""),
+    [files]
+  );
+
+  const loadCloudComponentVersions = React.useCallback(
+    async (workspaceId: string, slug: string) => {
+      setIsLoadingCloudVersions(true);
+      try {
+        const res = await fetch(
+          `/api/v1/workspaces/${workspaceId}/registries/${encodeURIComponent(slug)}`,
+          { method: "GET", cache: "no-store", credentials: "same-origin" }
+        );
+        if (!res.ok) {
+          setCloudVersions([]);
+          return;
+        }
+        const data = await res.json();
+        const versions = Array.isArray(data.versions)
+          ? (data.versions as CloudComponentVersionSummary[])
+          : [];
+        setCloudVersions(versions);
+        if (versions.length > 0) {
+          const parts = versions[0].version.split(".").map((n) => Number(n));
+          if (parts.length === 3 && parts.every((n) => Number.isInteger(n) && n >= 0)) {
+            setCloudVersion(`${parts[0]}.${parts[1]}.${parts[2] + 1}`);
+          }
+        } else {
+          setCloudVersion("1.0.0");
+        }
+      } catch {
+        setCloudVersions([]);
+      } finally {
+        setIsLoadingCloudVersions(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    const wsId = tenantSnapshot.activeWorkspace?.id;
+    if (isOpen && activeTab === "cloud" && tenantSnapshot.authenticated && wsId) {
+      loadCloudComponentVersions(wsId, effectiveCloudSlug);
+    }
+  }, [
+    isOpen,
+    activeTab,
+    tenantSnapshot.authenticated,
+    tenantSnapshot.activeWorkspace?.id,
+    effectiveCloudSlug,
+    loadCloudComponentVersions,
+  ]);
+
+  const handlePublishToCloud = async () => {
+    const wsId = tenantSnapshot.activeWorkspace?.id;
+    if (!wsId) {
+      setIsCloudAuthOpen(true);
+      return;
+    }
+
+    setCloudPublishError(null);
+    setCloudPublishResult(null);
+    setIsPublishingCloud(true);
+
+    try {
+      const thumb = activeComponent?.previewImage;
+      const thumbnailBase64 =
+        cloudIncludeThumb &&
+        typeof thumb === "string" &&
+        thumb.startsWith("data:image/png;base64,")
+          ? thumb
+          : undefined;
+
+      const res = await fetch(`/api/v1/workspaces/${wsId}/registries/publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          slug: effectiveCloudSlug,
+          title: effectiveCloudTitle,
+          description: effectiveCloudDescription,
+          category: effectiveCloudCategory,
+          version: cloudVersion.trim() || "1.0.0",
+          source: files["component.tsx"] || "",
+          demoSource: files["default.tsx"] || files["demo.tsx"] || "",
+          cssSource: files["index.css"] || "",
+          dependencies,
+          thumbnailBase64,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        const errMsg = data.error || "Failed to publish to Cloud Workspace.";
+        setCloudPublishError(errMsg);
+        toast.error(errMsg);
+        return;
+      }
+
+      setCloudPublishResult({
+        slug: data.component?.slug || effectiveCloudSlug,
+        version: data.version,
+        contentHash: data.contentHash,
+        thumbnailUrl: data.thumbnailUrl ?? null,
+      });
+      toast.success(
+        `Published ${data.component?.slug || effectiveCloudSlug}@${data.version} to Cloud Workspace.`
+      );
+      confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+      await loadCloudComponentVersions(wsId, effectiveCloudSlug);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Network error while publishing to Cloud Workspace.";
+      setCloudPublishError(msg);
+      toast.error(msg);
+    } finally {
+      setIsPublishingCloud(false);
+    }
+  };
 
   // Hydrate pairing code from localStorage once on mount
   useEffect(() => {
@@ -954,7 +1120,13 @@ export function RepoSyncModal() {
     : `Sync All (${allComponentsCount}) to Repo`;
 
   const tabBarPathLabel =
-    activeTab === "repo" ? `${repoTargetDir}/` : compPath;
+    activeTab === "repo"
+      ? `${repoTargetDir}/`
+      : activeTab === "cloud"
+      ? tenantSnapshot.activeOrganization
+        ? `@${tenantSnapshot.activeOrganization.slug}/${effectiveCloudSlug}`
+        : "Cloud Workspace"
+      : compPath;
 
   return (
     <Dialog open={isOpen} onOpenChange={setRepoSyncModalOpen}>
@@ -992,7 +1164,7 @@ export function RepoSyncModal() {
 
         <Tabs
           value={activeTab}
-          onValueChange={(v) => setActiveTab(v as "repo" | "publish")}
+          onValueChange={(v) => setActiveTab(v as "repo" | "cloud" | "publish")}
           className="flex flex-1 min-h-0 flex-col overflow-hidden"
         >
           {/* Mode Switcher Strip (Fixed) */}
@@ -1003,14 +1175,21 @@ export function RepoSyncModal() {
                 className="rounded-sm h-7 px-3 text-xs font-sans gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
               >
                 <FolderGit2 className="size-3.5 text-muted-foreground" strokeWidth={1.5} />
-                <span>Project Repo &amp; Export</span>
+                <span>Project Repo</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="cloud"
+                className="rounded-sm h-7 px-3 text-xs font-sans gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
+              >
+                <Cloud className="size-3.5 text-muted-foreground" strokeWidth={1.5} />
+                <span>Cloud Workspace</span>
               </TabsTrigger>
               <TabsTrigger
                 value="publish"
                 className="rounded-sm h-7 px-3 text-xs font-sans gap-1.5 data-[state=active]:bg-background data-[state=active]:shadow-xs"
               >
                 <UploadCloud className="size-3.5 text-muted-foreground" strokeWidth={1.5} />
-                <span>CLI Publish (21st.dev)</span>
+                <span>CLI (21st.dev)</span>
               </TabsTrigger>
             </TabsList>
 
@@ -1067,7 +1246,39 @@ export function RepoSyncModal() {
             />
           </TabsContent>
 
-          {/* TAB 2: CLI Publish & Metadata (Scrollable Body) */}
+          {/* TAB 2: Cloud Workspace Publish & Versions (Scrollable Body) */}
+          <TabsContent
+            value="cloud"
+            className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-6 py-4 m-0"
+          >
+            <CloudPublishTab
+              tenantSnapshot={tenantSnapshot}
+              isTenantLoading={isTenantLoading}
+              onOpenAuth={() => setIsCloudAuthOpen(true)}
+              title={cloudTitle || repoComponentName}
+              onTitleChange={setCloudTitle}
+              slug={cloudSlug || repoSlug}
+              onSlugChange={setCloudSlug}
+              version={cloudVersion}
+              onVersionChange={setCloudVersion}
+              category={cloudCategory || activeComponent?.category || "Custom"}
+              onCategoryChange={setCloudCategory}
+              description={cloudDescription || activeComponent?.description || ""}
+              onDescriptionChange={setCloudDescription}
+              includeThumbnail={cloudIncludeThumb}
+              onIncludeThumbnailChange={setCloudIncludeThumb}
+              hasThumbnailData={Boolean(
+                activeComponent?.previewImage?.startsWith("data:image/png;base64,")
+              )}
+              securityScan={cloudSecurityScan}
+              existingVersions={cloudVersions}
+              isLoadingVersions={isLoadingCloudVersions}
+              publishError={cloudPublishError}
+              publishResult={cloudPublishResult}
+            />
+          </TabsContent>
+
+          {/* TAB 3: CLI Publish & Metadata (Scrollable Body) */}
           <TabsContent
             value="publish"
             className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-6 py-4 m-0"
@@ -1126,7 +1337,56 @@ export function RepoSyncModal() {
 
         {/* Fixed Footer Bar */}
         <DialogFooter className="shrink-0 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between sm:space-x-0 gap-2 border-t border-border px-6 py-3.5 bg-card font-sans">
-          {activeTab === "repo" ? (
+          {activeTab === "cloud" ? (
+            <>
+              <span className="font-sans text-[11px] text-muted-foreground">
+                {tenantSnapshot.authenticated && tenantSnapshot.activeWorkspace
+                  ? `Target: ${tenantSnapshot.activeWorkspace.name}`
+                  : "Sign in required to publish"}
+              </span>
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setRepoSyncModalOpen(false)}
+                  className="rounded-md h-8 px-3.5 text-xs font-sans"
+                >
+                  Close
+                </Button>
+                <Button
+                  variant="default"
+                  size="sm"
+                  disabled={
+                    isPublishingCloud ||
+                    !cloudSecurityScan.passed ||
+                    (tenantSnapshot.authenticated &&
+                      !hasRequiredRole(
+                        tenantSnapshot.activeOrganization?.role,
+                        "editor"
+                      ))
+                  }
+                  onClick={handlePublishToCloud}
+                  className="rounded-md h-8 gap-1.5 px-4 font-medium text-xs font-sans"
+                >
+                  {isPublishingCloud ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" />
+                      <span>Publishing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Cloud className="size-3.5" strokeWidth={1.5} />
+                      <span>
+                        {tenantSnapshot.authenticated
+                          ? `Publish v${cloudVersion.trim() || "1.0.0"}`
+                          : "Sign in to Publish"}
+                      </span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            </>
+          ) : activeTab === "repo" ? (
             <>
               <Button
                 variant="outline"
@@ -1253,6 +1513,13 @@ export function RepoSyncModal() {
           )}
         </DialogFooter>
       </DialogContent>
+      {isCloudAuthOpen && (
+        <AuthDialog
+          open={isCloudAuthOpen}
+          onOpenChange={setIsCloudAuthOpen}
+          onAuthenticated={refreshTenantSession}
+        />
+      )}
     </Dialog>
   );
 }

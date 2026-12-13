@@ -1,8 +1,63 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-13T09:20:27.575Z",
-  "totalComponents": 164,
+  "updatedAt": "2026-12-13T17:40:37.444Z",
+  "totalComponents": 168,
   "components": [
+    {
+      "id": "ruler-scrub-slider",
+      "slug": "ruler-scrub-slider",
+      "name": "RulerScrubSlider",
+      "description": "Tactile horizontal ruler scrub slider with a fixed concave-fillet indicator pin, per-digit rolling odometer readout, and tent-curved ruler ticks with momentum snap physics.",
+      "category": "Forms",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "slider",
+        "tactile",
+        "odometer",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797183636418,
+      "lastRepoSyncAt": 1797183636418,
+      "path": "registry/components/ruler-scrub-slider",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "parallax-testimonial-showcase",
+      "slug": "parallax-testimonial-showcase",
+      "name": "Parallax Testimonial Showcase",
+      "description": "Scroll-linked parallax testimonial showcase featuring stacked full-bleed rounded photo banners and centered square quote cards that glide smoothly across each viewport mask with opposing background depth.",
+      "category": "Testimonials",
+      "componentType": "Block",
+      "tags": [
+        "parallax",
+        "scroll",
+        "testimonials",
+        "framer-motion",
+        "editorial"
+      ],
+      "version": "v5",
+      "isBuiltIn": false,
+      "updatedAt": 1797148663078,
+      "lastRepoSyncAt": 1797148663078,
+      "path": "registry/components/parallax-testimonial-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "photo-stack-gallery",
       "slug": "photo-stack-gallery",
@@ -25,9 +80,65 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "equipment-product-cards",
+      "slug": "equipment-product-cards",
+      "name": "EquipmentProductCards",
+      "description": "Editorial industrial equipment showcase featuring a 3-column dark studio card grid, cursor-tracked OPEN badge, vertical rolling hover labels, in-place full-width expanding detail modal with sibling push-out motion, and a color-shifting icon-swapping CLOSE button.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "cards",
+        "interactive",
+        "framer-motion",
+        "modal",
+        "editorial"
+      ],
+      "version": "v7",
+      "isBuiltIn": false,
+      "updatedAt": 1797148292053,
+      "lastRepoSyncAt": 1797148292053,
+      "path": "registry/components/equipment-product-cards",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "floating-editor-toolbar",
+      "slug": "floating-editor-toolbar",
+      "name": "Floating Editor Toolbar",
+      "description": "Interactive collaborative document editor with a floating bottom toolbar, live block editing (tables, checklists, toggles, code blocks, date pickers, status chips), inline slash commands, text selection formatting bar, Editing/Suggesting/Viewing modes, threaded comments with @AI replies, Markdown export, and smooth transitions-polish motion.",
+      "category": "Navigation",
+      "componentType": "UI",
+      "tags": [
+        "editor",
+        "docs",
+        "toolbar",
+        "framer-motion",
+        "interactive"
+      ],
+      "version": "v4",
+      "isBuiltIn": false,
+      "updatedAt": 1797099401927,
+      "lastRepoSyncAt": 1797099401927,
+      "path": "registry/components/floating-editor-toolbar",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -56,9 +167,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -87,9 +196,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "lucide-react"
@@ -117,7 +224,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": []
@@ -138,18 +244,43 @@
       ],
       "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797006292454,
-      "lastRepoSyncAt": 1797006306166,
+      "updatedAt": 1797007008017,
+      "lastRepoSyncAt": 1797007008017,
       "path": "registry/components/card-fan-showcase",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
       ]
+    },
+    {
+      "id": "chromatic-lens-countdown",
+      "slug": "chromatic-lens-countdown",
+      "name": "ChromaticLensCountdown",
+      "description": "WebGL2/WebGL 3D chromatic glass lens countdown featuring a rotating polar numeral dial refracted through 20-band CIE spectral dispersion, continuous spherical-aberration optics, razor-thin dark-separated outer meniscus rings, and pointer-reactive parallax.",
+      "category": "Effects",
+      "componentType": "Effect",
+      "tags": [
+        "effect",
+        "canvas",
+        "animation",
+        "3d",
+        "glassmorphism"
+      ],
+      "version": "v3",
+      "isBuiltIn": false,
+      "updatedAt": 1797006733182,
+      "lastRepoSyncAt": 1797006733182,
+      "path": "registry/components/chromatic-lens-countdown",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
     },
     {
       "id": "luminous-leaf-button",
@@ -173,40 +304,11 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
       ]
-    },
-    {
-      "id": "chromatic-lens-countdown",
-      "slug": "chromatic-lens-countdown",
-      "name": "ChromaticLensCountdown",
-      "description": "WebGL-powered 3D chromatic glass lens countdown that refracts scrolling numerals through 7-band spectral dispersion, beat-synchronized focal zoom, concentric prismatic meniscus rings, pointer-reactive parallax tilt, and reduced-motion accessibility.",
-      "category": "Effects",
-      "componentType": "Effect",
-      "tags": [
-        "effect",
-        "canvas",
-        "animation",
-        "3d",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1797004688326,
-      "lastRepoSyncAt": 1797004688326,
-      "path": "registry/components/chromatic-lens-countdown",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": []
     },
     {
       "id": "workspace-sprint-dashboard",
@@ -230,9 +332,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "@radix-ui/react-collapsible",
@@ -266,9 +366,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -288,24 +386,51 @@
         "retro",
         "effect"
       ],
-      "version": "v1",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796953387150,
-      "lastRepoSyncAt": 1796953387150,
+      "updatedAt": 1796953716932,
+      "lastRepoSyncAt": 1796953716932,
       "path": "registry/components/pixel-leaf-tree",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": []
     },
     {
+      "id": "sandbox-step-loader",
+      "slug": "sandbox-step-loader",
+      "name": "Sandbox Step Loader",
+      "description": "Reusable shadcn/ui step loader blending v5/v6 3D flip-and-blur aesthetics with self-contained Transitions.dev physics-sampled CSS line-by-line spring transitions, controlled/uncontrolled playback, vertical/horizontal layouts, custom icon slot, and reduced-motion accessibility.",
+      "category": "Loaders",
+      "componentType": "UI",
+      "tags": [
+        "loader",
+        "animation",
+        "transitions",
+        "developer-tools",
+        "accessible"
+      ],
+      "version": "v9",
+      "isBuiltIn": false,
+      "updatedAt": 1796953115421,
+      "lastRepoSyncAt": 1796953115421,
+      "path": "registry/components/sandbox-step-loader",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
       "id": "baseline-photo-marquee",
       "slug": "baseline-photo-marquee",
       "name": "BaselinePhotoMarquee",
-      "description": "Bottom-aligned editorial photo marquee where varied-size images glide seamlessly along a crisp 1px baseline without ever crossing below it, preserving exact equal spacing across every frame and loop seam.",
+      "description": "Architectural monochrome bottom-aligned photo marquee where varied-size images glide seamlessly along a crisp 1px baseline and 45-degree diagonal hatched blueprint rail, with hover lift, dimension tags, and a spring-animated lightbox preview.",
       "category": "Cards",
       "componentType": "UI",
       "tags": [
@@ -315,18 +440,19 @@
         "editorial",
         "responsive"
       ],
-      "version": "v1",
+      "version": "v6",
       "isBuiltIn": false,
-      "updatedAt": 1796891644784,
-      "lastRepoSyncAt": 1796891644784,
+      "updatedAt": 1796892520801,
+      "lastRepoSyncAt": 1796892520801,
       "path": "registry/components/baseline-photo-marquee",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion"
+      ]
     },
     {
       "id": "morphing-create-menu",
@@ -350,9 +476,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -380,9 +504,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -403,19 +525,47 @@
         "interactive",
         "form"
       ],
-      "version": "v1",
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1796887856882,
-      "lastRepoSyncAt": 1796887856882,
+      "updatedAt": 1796888392469,
+      "lastRepoSyncAt": 1796888392469,
       "path": "registry/components/inline-duration-input",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
+      ]
+    },
+    {
+      "id": "comp-1794928292961-lnv9u",
+      "slug": "legal-bento-showcase",
+      "name": "LegalBentoShowcase",
+      "description": "Asymmetric 5-card editorial bento showcase for AI legal and compliance research platforms, featuring an interactive citation stack, document category matrix, batch deal-room download panel, natural-language command overlay, and AI Q&A file drawer.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "editorial",
+        "framer-motion",
+        "interactive",
+        "saas"
+      ],
+      "version": "v4",
+      "isBuiltIn": false,
+      "updatedAt": 1796887395723,
+      "lastRepoSyncAt": 1796887395723,
+      "path": "registry/components/legal-bento-showcase",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -440,9 +590,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -465,23 +613,24 @@
       ],
       "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1796832846365,
-      "lastRepoSyncAt": 1796832860725,
+      "updatedAt": 1796833489850,
+      "lastRepoSyncAt": 1796833489850,
       "path": "registry/components/ascii-spotlight-error",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     },
     {
       "id": "sortable-leaderboard-table",
       "slug": "sortable-leaderboard-table",
       "name": "SortableLeaderboardTable",
-      "description": "Interactive multi-column sortable sales leaderboard table with spring-animated row reordering, rolling KPI summary bar, live search, gliding region filter pills, and Shift-click priority sorting.",
+      "description": "Interactive multi-column sortable sales leaderboard table with spring-animated row reordering, inline SVG trend sparklines, expandable row detail drawers, one-click CSV export, Top-3 podium badges, rolling KPI summary bar, live search, and gliding region filter pills.",
       "category": "Widgets",
       "componentType": "UI",
       "tags": [
@@ -493,15 +642,13 @@
       ],
       "version": "v12",
       "isBuiltIn": false,
-      "updatedAt": 1796829628392,
-      "lastRepoSyncAt": 1796829641895,
+      "updatedAt": 1796831001023,
+      "lastRepoSyncAt": 1796831001023,
       "path": "registry/components/sortable-leaderboard-table",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -524,48 +671,16 @@
       ],
       "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1796827710590,
-      "lastRepoSyncAt": 1796827723209,
+      "updatedAt": 1796827952581,
+      "lastRepoSyncAt": 1796827952581,
       "path": "registry/components/macos-magnification-dock",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
-      "id": "sandbox-step-loader",
-      "slug": "sandbox-step-loader",
-      "name": "Sandbox Step Loader",
-      "description": "Minimalist shadcn/ui sandbox loading spinner with smooth 3D flip-out and fade-out step transitions, monochrome progress bars, and full light/dark mode and reduced-motion support.",
-      "category": "Loaders",
-      "componentType": "UI",
-      "tags": [
-        "loader",
-        "animation",
-        "framer-motion",
-        "icons",
-        "developer-tools"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1796795257359,
-      "lastRepoSyncAt": 1796795257359,
-      "path": "registry/components/sandbox-step-loader",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
@@ -590,9 +705,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -621,7 +734,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -651,9 +763,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -682,9 +792,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -712,9 +820,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -742,9 +848,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -772,11 +876,38 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
+    },
+    {
+      "id": "architectural-scroll-hero",
+      "slug": "architectural-scroll-hero",
+      "name": "ArchitecturalScrollHero",
+      "description": "Scroll-driven architectural editorial hero with split-velocity headline motion, sticky monogram header morph, full-bleed triptych expansion with project caption hold, manifesto & impact metrics reveal, and a filterable Selected Works showcase.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "scroll",
+        "editorial",
+        "framer-motion"
+      ],
+      "version": "v2",
+      "isBuiltIn": false,
+      "updatedAt": 1796664013288,
+      "lastRepoSyncAt": 1796664013288,
+      "path": "registry/components/architectural-scroll-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     },
     {
       "id": "brand-value-cards",
@@ -800,42 +931,10 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
-      "id": "architectural-scroll-hero",
-      "slug": "architectural-scroll-hero",
-      "name": "ArchitecturalScrollHero",
-      "description": "Scroll-driven architectural editorial hero where a sticky header collapses into a compact SVG monogram, centered display typography fades out, and the center panel of a three-image triptych expands seamlessly to full-bleed before revealing an asymmetric two-column studio statement.",
-      "category": "Hero",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "scroll",
-        "editorial",
-        "framer-motion"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1796663360340,
-      "lastRepoSyncAt": 1796663360340,
-      "path": "registry/components/architectural-scroll-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
@@ -852,15 +951,14 @@
         "framer-motion",
         "card"
       ],
-      "version": "v1",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1796656319802,
-      "lastRepoSyncAt": 1796656319802,
+      "updatedAt": 1796657095766,
+      "lastRepoSyncAt": 1796657095766,
       "path": "registry/components/designer-portfolio-hero",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -890,9 +988,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -918,9 +1014,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -948,9 +1042,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -978,7 +1070,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -1008,9 +1099,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1039,12 +1128,43 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
+      ]
+    },
+    {
+      "id": "cloud-dashboard-shell",
+      "slug": "cloud-dashboard-shell",
+      "name": "CloudDashboardShell",
+      "description": "Pitch-black developer cloud dashboard shell with horizontal drill-down sidebar sub-views, contextual Traces/Logs filter panels, grouped Observability navigation, F-shortcut search, workspace/project switchers, and Agent drawer.",
+      "category": "Navigation",
+      "componentType": "Block",
+      "tags": [
+        "navigation",
+        "block",
+        "radix",
+        "framer-motion",
+        "animation"
+      ],
+      "version": "v5",
+      "isBuiltIn": false,
+      "updatedAt": 1796569699701,
+      "lastRepoSyncAt": 1796569699701,
+      "path": "registry/components/cloud-dashboard-shell",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "@radix-ui/react-collapsible",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-popover",
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -1069,9 +1189,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1099,9 +1217,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1130,9 +1246,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1160,9 +1274,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1191,9 +1303,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1222,9 +1332,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -1250,9 +1358,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1280,9 +1386,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1311,9 +1415,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -1339,9 +1441,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1371,9 +1471,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1404,9 +1502,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1434,9 +1530,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1464,9 +1558,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1495,9 +1587,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1526,9 +1616,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1557,9 +1645,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1587,9 +1673,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1618,9 +1702,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1648,9 +1730,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -1676,9 +1756,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1707,9 +1785,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1738,9 +1814,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1770,9 +1844,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1802,9 +1874,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1832,9 +1902,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1862,9 +1930,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1893,9 +1959,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1923,9 +1987,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -1954,9 +2016,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -1984,7 +2044,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -2013,9 +2072,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2044,9 +2101,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2074,9 +2129,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2104,7 +2157,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -2134,9 +2186,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -2162,9 +2212,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2193,9 +2241,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2223,9 +2269,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2254,9 +2298,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2285,9 +2327,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2316,9 +2356,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -2344,9 +2382,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2375,9 +2411,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2405,9 +2439,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2435,9 +2467,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2465,9 +2495,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -2493,9 +2521,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2523,9 +2549,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2553,9 +2577,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2583,9 +2605,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2614,9 +2634,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2644,47 +2662,10 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "cloud-dashboard-shell",
-      "slug": "cloud-dashboard-shell",
-      "name": "CloudDashboardShell",
-      "description": "Pitch-black developer cloud dashboard shell with workspace and project switchers, F-shortcut navigation filtering, expandable route groups, and a contextual Agent drawer.",
-      "category": "Navigation",
-      "componentType": "Block",
-      "tags": [
-        "navigation",
-        "block",
-        "radix",
-        "framer-motion",
-        "animation"
-      ],
-      "version": "v5",
-      "isBuiltIn": false,
-      "updatedAt": 1795875941115,
-      "lastRepoSyncAt": 1795875941201,
-      "path": "registry/components/cloud-dashboard-shell",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": [
-        "@radix-ui/react-collapsible",
-        "@radix-ui/react-dialog",
-        "@radix-ui/react-dropdown-menu",
-        "@radix-ui/react-popover",
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
@@ -2709,9 +2690,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2739,9 +2718,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2771,9 +2748,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2802,9 +2777,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2833,9 +2806,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "lucide-react"
@@ -2863,9 +2834,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2893,9 +2862,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -2921,9 +2888,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -2951,9 +2916,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -2982,9 +2945,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3013,9 +2974,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3044,9 +3003,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3075,9 +3032,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3106,9 +3061,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3137,9 +3090,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "clsx",
@@ -3170,9 +3121,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3201,9 +3150,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -3231,9 +3178,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3262,9 +3207,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3290,9 +3233,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3318,9 +3259,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -3348,9 +3287,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3379,9 +3316,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3410,9 +3345,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3438,9 +3371,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3466,9 +3397,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3494,7 +3423,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": []
@@ -3521,7 +3449,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": []
@@ -3548,9 +3475,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3576,9 +3501,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3604,9 +3527,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3637,9 +3558,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -3669,9 +3588,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3697,9 +3614,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3725,9 +3640,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3753,9 +3666,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3781,9 +3692,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3809,9 +3718,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3837,9 +3744,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3865,9 +3770,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -3895,9 +3798,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3923,37 +3824,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "comp-1794928292961-lnv9u",
-      "slug": "legal-bento-showcase",
-      "name": "LegalBentoShowcase",
-      "description": "Asymmetric 5-card editorial bento showcase for AI legal and compliance research platforms, featuring an interactive document-action stack, staggered category grid, and natural-language download comman",
-      "category": "Custom",
-      "componentType": "UI",
-      "tags": [
-        "framer-motion",
-        "animation",
-        "bento",
-        "interactive",
-        "card"
-      ],
-      "version": "v4",
-      "isBuiltIn": false,
-      "updatedAt": 1794928473522,
-      "lastRepoSyncAt": 1794928483637,
-      "path": "registry/components/legal-bento-showcase",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -3979,9 +3850,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4007,9 +3876,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4035,7 +3902,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -4064,9 +3930,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4092,9 +3956,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4120,9 +3982,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4148,9 +4008,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion"
@@ -4178,7 +4036,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": []
@@ -4205,9 +4062,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4233,9 +4088,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4261,9 +4114,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4289,9 +4140,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4317,9 +4166,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4345,9 +4192,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4373,9 +4218,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4401,9 +4244,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4429,9 +4270,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4457,9 +4296,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4485,9 +4322,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4513,9 +4348,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4541,9 +4374,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4569,9 +4400,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4597,9 +4426,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -4630,9 +4457,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4658,7 +4483,6 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": []
@@ -4685,9 +4509,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": []
     },
@@ -4713,9 +4535,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "clsx",
@@ -4737,102 +4557,13 @@
         "glassmorphism"
       ],
       "version": "v1",
-      "isBuiltIn": true,
+      "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
       "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "framer-motion",
-        "animation",
-        "icons",
-        "tailwind"
-      ],
-      "version": "v1",
-      "isBuiltIn": true,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/spotlight-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
-    },
-    {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": true,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": true,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
@@ -4854,20 +4585,104 @@
         "hover"
       ],
       "version": "v1",
-      "isBuiltIn": true,
+      "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
       "path": "registry/components/shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
-        "index.css",
         "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
         "lucide-react"
       ]
+    },
+    {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797165097212,
+      "path": "registry/components/spotlight-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797165097212,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
     }
   ]
 }

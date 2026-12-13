@@ -38,6 +38,8 @@ import {
   RotateCcw,
   ArrowLeft,
   X,
+  Cloud,
+  RefreshCw,
 } from "lucide-react";
 import { KeyboardShortcutsDialog } from "@/components/studio/keyboard-shortcuts-dialog";
 import { SecurityShieldModal } from "@/components/studio/security-shield-modal";
@@ -47,6 +49,7 @@ import { CommandPaletteDialog } from "./command-palette-dialog";
 import { WorkspaceSwitcher } from "@/components/account/workspace-switcher";
 import type { WorkspaceSettingsTab } from "@/components/account/workspace-settings-panel";
 import { useTenantSession } from "@/lib/hooks/use-tenant-session";
+import type { CloudComponentSummary } from "@/lib/registry/cloud-registry";
 import { useMcpLiveSync } from "@/lib/hooks/use-mcp-live-sync";
 
 const AuthDialog = dynamic(
@@ -197,6 +200,9 @@ export function ComponentHub({
   const [isWorkspaceSettingsOpen, setIsWorkspaceSettingsOpen] = useState(false);
   const [workspaceSettingsTab, setWorkspaceSettingsTab] =
     useState<WorkspaceSettingsTab>("general");
+  const [cloudComponents, setCloudComponents] = useState<CloudComponentSummary[]>([]);
+  const [isLoadingCloudComponents, setIsLoadingCloudComponents] = useState(false);
+  const [showCloudOnly, setShowCloudOnly] = useState(false);
   const {
     snapshot: tenantSnapshot,
     isLoading: isTenantLoading,
@@ -211,6 +217,40 @@ export function ComponentHub({
     signOut,
   } = useTenantSession();
   useMcpLiveSync();
+
+  const loadCloudComponents = useCallback(async (workspaceId: string) => {
+    setIsLoadingCloudComponents(true);
+    try {
+      const res = await fetch(`/api/v1/workspaces/${workspaceId}/registries`, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.success && Array.isArray(data.components)) {
+        setCloudComponents(data.components);
+      }
+    } catch {
+      // Ignore transient network errors
+    } finally {
+      setIsLoadingCloudComponents(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const wsId = tenantSnapshot.activeWorkspace?.id;
+    if (tenantSnapshot.authenticated && wsId) {
+      loadCloudComponents(wsId);
+    } else {
+      setCloudComponents([]);
+      setShowCloudOnly(false);
+    }
+  }, [
+    tenantSnapshot.authenticated,
+    tenantSnapshot.activeWorkspace?.id,
+    loadCloudComponents,
+  ]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -453,14 +493,66 @@ export function ComponentHub({
   }, [componentsBeforeTypeFilter, resolvedTaxonomyById]);
 
   // Final filtered components list after applying structural Type filter
+  const cloudUserComponents = useMemo<UserComponent[]>(() => {
+    return cloudComponents.map((c) => ({
+      id: `cloud:${c.slug}`,
+      name: c.title,
+      description: c.description,
+      category: c.category || "Custom",
+      componentType: normalizeComponentType(c.componentType),
+      tags: c.tags || [],
+      version: c.latestVersion.startsWith("v")
+        ? c.latestVersion
+        : `v${c.latestVersion}`,
+      isBuiltIn: false,
+      createdAt: new Date(c.updatedAt).getTime() || Date.now(),
+      updatedAt: new Date(c.updatedAt).getTime() || Date.now(),
+      files: {
+        "component.tsx": "",
+        "default.tsx": "",
+        "demo.tsx": "",
+        "index.css": "",
+      },
+      dependencies: c.dependencies || [],
+      previewImage: c.thumbnailUrl ?? undefined,
+      repoSlug: c.slug,
+      savedInRepo: false,
+      filesLoaded: false,
+    }));
+  }, [cloudComponents]);
+
   const filteredComponents = useMemo(() => {
+    if (showCloudOnly) {
+      let list = cloudUserComponents;
+      if (selectedType !== "All") {
+        list = list.filter((c) => c.componentType === selectedType);
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        list = list.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            c.description.toLowerCase().includes(q) ||
+            (c.repoSlug && c.repoSlug.toLowerCase().includes(q)) ||
+            (c.tags || []).some((t) => t.toLowerCase().includes(q))
+        );
+      }
+      return list;
+    }
     if (selectedType === "All") {
       return componentsBeforeTypeFilter;
     }
     return componentsBeforeTypeFilter.filter(
       (c) => (resolvedTaxonomyById.get(c.id)?.type || "UI") === selectedType
     );
-  }, [componentsBeforeTypeFilter, selectedType, resolvedTaxonomyById]);
+  }, [
+    showCloudOnly,
+    cloudUserComponents,
+    searchQuery,
+    componentsBeforeTypeFilter,
+    selectedType,
+    resolvedTaxonomyById,
+  ]);
 
   const orderedComponentIds = useMemo(
     () => filteredComponents.map((c) => c.id),
@@ -495,12 +587,75 @@ export function ComponentHub({
     return () => observer.disconnect();
   }, [filteredComponents.length, visibleComponentCount]);
 
+  const hydrateCloudComponentIntoStore = useCallback(
+    async (cloudId: string): Promise<string | null> => {
+      const slug = cloudId.replace(/^cloud:/, "");
+      const wsId = tenantSnapshot.activeWorkspace?.id;
+      if (!wsId) return null;
+
+      const res = await fetch(
+        `/api/v1/workspaces/${wsId}/registries/${encodeURIComponent(slug)}`,
+        { method: "GET", cache: "no-store", credentials: "same-origin" }
+      );
+      if (!res.ok) {
+        toast.error("Failed to fetch component source from Cloud Workspace.");
+        return null;
+      }
+      const data = await res.json();
+      const comp = data.component as CloudComponentSummary | undefined;
+      if (!comp) return null;
+
+      const localId = `cloud-${comp.slug}`;
+      const now = new Date(comp.updatedAt).getTime() || Date.now();
+      const nextComp: UserComponent = {
+        id: localId,
+        name: comp.title,
+        description: comp.description || "",
+        category: comp.category || "Custom",
+        componentType: normalizeComponentType(comp.componentType),
+        tags: comp.tags || [],
+        version: `v${data.version || comp.latestVersion}`,
+        isBuiltIn: false,
+        createdAt: now,
+        updatedAt: now,
+        files: {
+          "component.tsx": data.source || "",
+          "default.tsx": data.demoSource || "",
+          "demo.tsx": data.demoSource || "",
+          "index.css": data.cssSource || "",
+        },
+        dependencies: comp.dependencies || [],
+        previewImage: comp.thumbnailUrl ?? undefined,
+        repoSlug: comp.slug,
+        savedInRepo: false,
+        filesLoaded: true,
+      };
+
+      useStudioStore.setState((state) => ({
+        userComponents: {
+          ...state.userComponents,
+          [localId]: nextComp,
+        },
+      }));
+
+      return localId;
+    },
+    [tenantSnapshot.activeWorkspace?.id]
+  );
+
   const handleOpenStudio = useCallback(
-    (id: string) => {
+    async (id: string) => {
+      if (id.startsWith("cloud:")) {
+        const localId = await hydrateCloudComponentIntoStore(id);
+        if (!localId) return;
+        loadComponent(localId);
+        onNavigateStudio?.(localId);
+        return;
+      }
       loadComponent(id);
       onNavigateStudio?.(id);
     },
-    [loadComponent, onNavigateStudio]
+    [hydrateCloudComponentIntoStore, loadComponent, onNavigateStudio]
   );
 
   const handleCreated = useCallback(
@@ -512,10 +667,17 @@ export function ComponentHub({
   );
 
   const handlePreview = useCallback(
-    (id: string) => {
+    async (id: string) => {
+      if (id.startsWith("cloud:")) {
+        const localId = await hydrateCloudComponentIntoStore(id);
+        if (localId) {
+          setQuickPreviewComponentId(localId);
+        }
+        return;
+      }
       setQuickPreviewComponentId(id);
     },
-    [setQuickPreviewComponentId]
+    [hydrateCloudComponentIntoStore, setQuickPreviewComponentId]
   );
 
   const handleDuplicate = useCallback(
@@ -601,24 +763,28 @@ export function ComponentHub({
     setSelectedTag(null);
     setSelectedType("All");
     setSelectedLegacyCategory(null);
+    setShowCloudOnly(false);
   }, []);
 
   const hasActiveFilter =
+    showCloudOnly ||
     selectedQuickView !== "All" ||
     selectedTag !== null ||
     selectedType !== "All" ||
     selectedLegacyCategory !== null ||
     searchQuery.trim().length > 0;
 
-  const headerTitle = searchQuery.trim()
-    ? "Search results"
-    : selectedTag
-      ? `#${selectedTag}`
-      : selectedLegacyCategory
-        ? selectedLegacyCategory
-        : selectedQuickView === "All"
-          ? "All Components"
-          : selectedQuickView;
+  const headerTitle = showCloudOnly
+    ? tenantSnapshot.activeWorkspace?.name || "Cloud Workspace"
+    : searchQuery.trim()
+      ? "Search results"
+      : selectedTag
+        ? `#${selectedTag}`
+        : selectedLegacyCategory
+          ? selectedLegacyCategory
+          : selectedQuickView === "All"
+            ? "All Components"
+            : selectedQuickView;
 
   const renderCardGrid = (items: UserComponent[], prioritizeFirstRow = false) => (
     <div className="overflow-hidden bg-transparent">
@@ -831,28 +997,75 @@ export function ComponentHub({
               })}
             </div>
 
-            {selectedTag && (() => {
-              const SelectedTagIcon = getTagIcon(selectedTag);
-              return (
-                <div className="flex items-center gap-1.5">
-                  <span className="font-sans text-xs text-muted-foreground">
-                    Tag:
-                  </span>
+            <div className="flex items-center gap-1.5">
+              {tenantSnapshot.authenticated && tenantSnapshot.activeWorkspace && (
+                <div className="flex items-center gap-1">
                   <Button
                     type="button"
-                    variant="secondary"
+                    variant={showCloudOnly ? "default" : "outline"}
                     size="sm"
-                    onClick={() => setSelectedTag(null)}
-                    aria-label={`Remove tag filter ${selectedTag}`}
-                    className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
+                    onClick={() => setShowCloudOnly((prev) => !prev)}
+                    aria-pressed={showCloudOnly}
+                    className="h-7 rounded-md px-2.5 font-sans text-xs gap-1.5 shadow-none"
                   >
-                    <SelectedTagIcon className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                    <span>{selectedTag}</span>
-                    <X className="size-3" aria-hidden="true" />
+                    <Cloud className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    <span>Cloud Workspace</span>
+                    <Badge
+                      variant={showCloudOnly ? "secondary" : "outline"}
+                      className="rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums"
+                    >
+                      {cloudComponents.length}
+                    </Badge>
                   </Button>
+                  {showCloudOnly && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={isLoadingCloudComponents}
+                      onClick={() =>
+                        tenantSnapshot.activeWorkspace?.id &&
+                        loadCloudComponents(tenantSnapshot.activeWorkspace.id)
+                      }
+                      aria-label="Refresh Cloud Workspace components"
+                      className="size-7 rounded-md text-muted-foreground hover:text-foreground"
+                    >
+                      <RefreshCw
+                        className={
+                          isLoadingCloudComponents
+                            ? "size-3.5 animate-spin"
+                            : "size-3.5"
+                        }
+                        aria-hidden="true"
+                      />
+                    </Button>
+                  )}
                 </div>
-              );
-            })()}
+              )}
+
+              {selectedTag && (() => {
+                const SelectedTagIcon = getTagIcon(selectedTag);
+                return (
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-sans text-xs text-muted-foreground">
+                      Tag:
+                    </span>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setSelectedTag(null)}
+                      aria-label={`Remove tag filter ${selectedTag}`}
+                      className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
+                    >
+                      <SelectedTagIcon className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      <span>{selectedTag}</span>
+                      <X className="size-3" aria-hidden="true" />
+                    </Button>
+                  </div>
+                );
+              })()}
+            </div>
           </div>
 
           {/* Screen-reader live region announcing filter/search result count */}

@@ -25,6 +25,9 @@ import {
   type OrganizationRole,
   type TenantContextSnapshot,
 } from "@/lib/auth/types";
+import type { UsageLedgerEventSummary } from "@/app/api/v1/orgs/[orgId]/usage/route";
+import type { AiMonthlyQuotaSummary } from "@/lib/security/ai-quota";
+import { AiUsageCard } from "./ai-usage-card";
 import {
   Building2,
   Check,
@@ -104,6 +107,17 @@ export function WorkspaceSettingsPanel({
   );
   const [apiKeyActionId, setApiKeyActionId] = useState<string | null>(null);
 
+  const [usageQuota, setUsageQuota] = useState<AiMonthlyQuotaSummary | null>(
+    null
+  );
+  const [usageRateLimits, setUsageRateLimits] = useState<{
+    aiPerMin: number;
+    mcpPerMin: number;
+    registryPerMin: number;
+  } | null>(null);
+  const [usageEvents, setUsageEvents] = useState<UsageLedgerEventSummary[]>([]);
+  const [usageLoading, setUsageLoading] = useState(false);
+
   useEffect(() => {
     setActiveTab(defaultTab);
   }, [defaultTab]);
@@ -115,6 +129,38 @@ export function WorkspaceSettingsPanel({
   const activeOrg = snapshot.activeOrganization;
   const activeWs = snapshot.activeWorkspace;
   const canAdminOrg = hasRequiredRole(activeOrg?.role, "admin");
+
+  const loadUsage = useCallback(async (orgId: string) => {
+    setUsageLoading(true);
+    try {
+      const res = await fetch(`/api/v1/orgs/${orgId}/usage`, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.success) {
+        setUsageQuota(data.quota ?? null);
+        setUsageRateLimits(data.rateLimits ?? null);
+        setUsageEvents(
+          Array.isArray(data.recentEvents) ? data.recentEvents : []
+        );
+      }
+    } catch {
+      // Ignore transient fetch errors
+    } finally {
+      setUsageLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!activeOrg?.id || activeTab !== "general") return;
+    loadUsage(activeOrg.id);
+    const onFocus = () => loadUsage(activeOrg.id);
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [activeOrg?.id, activeTab, loadUsage]);
 
   const loadMembers = useCallback(async (orgId: string) => {
     setMembersLoading(true);
@@ -507,6 +553,16 @@ export function WorkspaceSettingsPanel({
             </Button>
           </div>
         </form>
+
+        <Separator />
+
+        <AiUsageCard
+          quota={usageQuota}
+          rateLimits={usageRateLimits}
+          recentEvents={usageEvents}
+          isLoading={usageLoading}
+          onRefresh={activeOrg ? () => loadUsage(activeOrg.id) : undefined}
+        />
 
         <Separator />
 

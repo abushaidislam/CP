@@ -111,6 +111,7 @@ export interface ChatHistoryItem {
 export interface AiAssistantRequestBody {
   prompt?: string;
   action?: "audit" | "chat" | "autofix";
+  workspaceId?: string;
   componentCode: string;
   defaultCode?: string;
   demoCode?: string;

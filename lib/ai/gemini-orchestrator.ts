@@ -435,6 +435,10 @@ export interface CopilotOrchestrationResult {
   followUpSuggestions: string[];
   changedFiles: Partial<Record<string, string>>;
   checks: GuidelineCheckItem[];
+  tokenUsage?: {
+    tokensIn: number;
+    tokensOut: number;
+  };
 }
 
 export async function runAiCopilotPipeline(
@@ -761,6 +765,8 @@ ${userPrompt}${designLockReminder}`;
   let textOutput = "";
   let resolvedModel = activeModel;
   let lastModelError: unknown = null;
+  let totalTokensIn = 0;
+  let totalTokensOut = 0;
 
   for (const candidateModel of candidateModels) {
     try {
@@ -775,6 +781,13 @@ ${userPrompt}${designLockReminder}`;
           ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
         },
       });
+
+      const meta = response.usageMetadata;
+      if (meta) {
+        totalTokensIn += meta.promptTokenCount ?? 0;
+        totalTokensOut +=
+          (meta.candidatesTokenCount ?? 0) + (meta.thoughtsTokenCount ?? 0);
+      }
 
       const candidateText = (response.text || "").trim();
       if (candidateText.length > 0) {
@@ -847,6 +860,14 @@ ${sanitizedFiles["default.tsx"] ?? activeDemoCode}`;
             responseSchema: REPAIR_RESPONSE_SCHEMA,
           },
         });
+
+        const repairMeta = repairResponse.usageMetadata;
+        if (repairMeta) {
+          totalTokensIn += repairMeta.promptTokenCount ?? 0;
+          totalTokensOut +=
+            (repairMeta.candidatesTokenCount ?? 0) +
+            (repairMeta.thoughtsTokenCount ?? 0);
+        }
 
         const repairParsed = parseJsonResponseSafely(repairResponse.text || "");
         const repairedFiles = sanitizeChangedFiles(
@@ -1077,5 +1098,9 @@ ${sanitizedFiles["default.tsx"] ?? activeDemoCode}`;
         : defaultFollowUps,
     changedFiles: sanitizedFiles,
     checks: dossier.audit.checks,
+    tokenUsage: {
+      tokensIn: totalTokensIn,
+      tokensOut: totalTokensOut,
+    },
   };
 }

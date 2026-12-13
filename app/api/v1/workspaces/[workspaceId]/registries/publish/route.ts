@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireWorkspaceAccess } from "@/lib/auth/tenant-context";
+import { requireWorkspaceAccessOrApiKey } from "@/lib/auth/tenant-context";
 import {
   getWorkspaceRegistries,
   publishComponentToCloudRegistry,
 } from "@/lib/registry/cloud-registry";
+import { buildRateLimitHeaders } from "@/lib/security/rate-limiter";
 
 const publishSchema = z.object({
   registryId: z.string().uuid().optional(),
@@ -34,8 +35,14 @@ export async function POST(
   context: { params: Promise<{ workspaceId: string }> }
 ) {
   const { workspaceId } = await context.params;
-  const guard = await requireWorkspaceAccess(workspaceId, "editor");
+  const guard = await requireWorkspaceAccessOrApiKey(req, workspaceId, {
+    requiredRole: "editor",
+    requiredScope: "registry:write",
+    rateLimitBucket: "registry",
+  });
   if (!guard.ok) return guard.response;
+
+  const rlHeaders = buildRateLimitHeaders(guard.rateLimit);
 
   let rawBody: unknown;
   try {
@@ -43,7 +50,7 @@ export async function POST(
   } catch {
     return NextResponse.json(
       { success: false, error: "Invalid JSON payload." },
-      { status: 400 }
+      { status: 400, headers: rlHeaders }
     );
   }
 
@@ -54,7 +61,7 @@ export async function POST(
         success: false,
         error: parsed.error.issues[0]?.message || "Invalid publish payload.",
       },
-      { status: 400 }
+      { status: 400, headers: rlHeaders }
     );
   }
 
@@ -70,7 +77,7 @@ export async function POST(
           success: false,
           error: "No registry found in this workspace.",
         },
-        { status: 404 }
+        { status: 404, headers: rlHeaders }
       );
     }
 
@@ -97,7 +104,7 @@ export async function POST(
 
     return NextResponse.json(
       { success: true, ...result },
-      { status: 201 }
+      { status: 201, headers: rlHeaders }
     );
   } catch (err) {
     const statusCode =
@@ -109,7 +116,7 @@ export async function POST(
       err instanceof Error ? err.message : "Failed to publish component.";
     return NextResponse.json(
       { success: false, error: message },
-      { status: statusCode }
+      { status: statusCode, headers: rlHeaders }
     );
   }
 }
