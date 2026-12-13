@@ -4,6 +4,12 @@ import packageJson from "./package.json";
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,
+    NEXT_PUBLIC_SUPABASE_URL:
+      process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      "https://mnjgohqodkrufvmicwhs.supabase.co",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      "sb_publishable_4vbdqr0F03ZHEql2cPpMkg_Xe0ISx-L",
   },
   output: "standalone",
   transpilePackages: ["typescript"],

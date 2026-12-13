@@ -18,5 +18,18 @@
       "pattern": "cp.flinkeo.online",
       "custom_domain": true
     }
-  ]
+  ],
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://mnjgohqodkrufvmicwhs.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_4vbdqr0F03ZHEql2cPpMkg_Xe0ISx-L"
+  },
+  "previews": {
+    "observability": {
+      "enabled": true
+    },
+    "vars": {
+      "NEXT_PUBLIC_SUPABASE_URL": "https://mnjgohqodkrufvmicwhs.supabase.co",
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_4vbdqr0F03ZHEql2cPpMkg_Xe0ISx-L"
+    }
+  }
 }
