@@ -12,6 +12,6 @@ export const config = {
      * binary preview images, and isolated /preview pages so preview sandboxes
      * never receive or refresh primary auth cookies.
      */
-    "/((?!_next/static|_next/image|favicon.ico|preview/|\\.well-known/|api/repo-sync/preview/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|preview/|\\.well-known/|api/version|api/repo-sync/preview/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
