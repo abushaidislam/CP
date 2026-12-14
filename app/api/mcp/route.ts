@@ -5,6 +5,11 @@ import {
   extractMcpApiKey,
   verifyScopedApiKeyRequest,
 } from "@/lib/auth/api-key-auth";
+import {
+  buildMcpOAuthChallengeHeader,
+  verifyOAuthAccessToken,
+} from "@/lib/auth/oauth-pkce";
+import type { OrganizationRole, PlanTier } from "@/lib/auth/types";
 import { getAuthenticatedTenantContext } from "@/lib/auth/tenant-context";
 import {
   componentRegistryService,
@@ -164,9 +169,18 @@ function corsHeaders(extra?: Record<string, string>): Record<string, string> {
     "Access-Control-Allow-Headers":
       "Content-Type, Authorization, x-mcp-key, X-Workspace-Id, Mcp-Session-Id, MCP-Protocol-Version, Accept, Last-Event-ID",
     "Access-Control-Expose-Headers":
-      "Mcp-Session-Id, MCP-Protocol-Version, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After",
+      "Mcp-Session-Id, MCP-Protocol-Version, WWW-Authenticate, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, Retry-After",
     ...extra,
   };
+}
+
+function extractOAuthBearerToken(req: NextRequest): string | null {
+  const authHeader = req.headers.get("authorization");
+  if (!authHeader) return null;
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match) return null;
+  const token = match[1].trim();
+  return token.startsWith("cs_oauth_") ? token : null;
 }
 
 function getWorkspaceHint(req: NextRequest): string | undefined {
@@ -202,8 +216,95 @@ async function resolveMcpAuthAndRateLimit(
   let tenant: McpTenantContext | null = null;
   const workspaceHint = getWorkspaceHint(req);
   const csLiveKey = extractMcpApiKey(req);
+  const oauthToken = !csLiveKey ? extractOAuthBearerToken(req) : null;
+  const challengeHeader = {
+    "WWW-Authenticate": buildMcpOAuthChallengeHeader(req.nextUrl.origin),
+  };
 
-  if (csLiveKey) {
+  if (oauthToken) {
+    const expectedAudience = `${req.nextUrl.origin}/api/mcp`;
+    const verified = verifyOAuthAccessToken(oauthToken, expectedAudience);
+    if (!verified.ok) {
+      recordBlockedRequest();
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: verified.reason },
+          { status: 401, headers: corsHeaders(challengeHeader) }
+        ),
+      };
+    }
+    if (!verified.claims.scopes.includes("mcp:tools")) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: 'OAuth token missing required "mcp:tools" scope.' },
+          { status: 403, headers: corsHeaders() }
+        ),
+      };
+    }
+    if (!isSupabaseStorageConfigured()) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: "Server storage key missing for OAuth workspace lookup." },
+          { status: 503, headers: corsHeaders() }
+        ),
+      };
+    }
+
+    const adminClient = getSupabaseAdminClient();
+    const resolvedWorkspaceId = workspaceHint || verified.claims.wsId;
+    const { data: memberRow } = await adminClient
+      .from("organization_members")
+      .select("role, organizations ( slug, plan_tier )")
+      .eq("organization_id", verified.claims.orgId)
+      .eq("user_id", verified.claims.sub)
+      .maybeSingle();
+
+    if (!memberRow) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: "OAuth user is no longer a member of this organization." },
+          { status: 403, headers: corsHeaders() }
+        ),
+      };
+    }
+
+    const { data: wsRow } = await adminClient
+      .from("workspaces")
+      .select("id")
+      .eq("id", resolvedWorkspaceId)
+      .eq("organization_id", verified.claims.orgId)
+      .maybeSingle();
+
+    if (!wsRow) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: "Workspace not found in authorized organization." },
+          { status: 404, headers: corsHeaders() }
+        ),
+      };
+    }
+
+    const orgRel = Array.isArray(memberRow.organizations)
+      ? memberRow.organizations[0]
+      : memberRow.organizations;
+
+    tenant = {
+      authMethod: "api_key",
+      supabase: adminClient,
+      organizationId: verified.claims.orgId,
+      organizationSlug: (orgRel?.slug as string | undefined) ?? null,
+      workspaceId: wsRow.id,
+      actorUserId: verified.claims.sub,
+      planTier: (orgRel?.plan_tier as PlanTier | undefined) ?? "free",
+      scopes: verified.claims.scopes,
+      role: memberRow.role as OrganizationRole,
+    };
+  } else if (csLiveKey) {
     const keyResult = await verifyScopedApiKeyRequest(
       req,
       "mcp:tools",
@@ -211,7 +312,11 @@ async function resolveMcpAuthAndRateLimit(
       csLiveKey
     );
     if (!keyResult.ok) {
-      return { ok: false, response: attachCorsToResponse(keyResult.response) };
+      const failedRes = attachCorsToResponse(
+        keyResult.response,
+        keyResult.response.status === 401 ? challengeHeader : undefined
+      );
+      return { ok: false, response: failedRes };
     }
 
     let resolvedWorkspaceId = workspaceHint || keyResult.key.workspaceId;
@@ -277,7 +382,7 @@ async function resolveMcpAuthAndRateLimit(
         ok: false,
         response: NextResponse.json(
           { error: auth.reason },
-          { status: 401, headers: corsHeaders() }
+          { status: 401, headers: corsHeaders(challengeHeader) }
         ),
       };
     }
