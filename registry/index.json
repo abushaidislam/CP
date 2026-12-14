@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-13T17:41:51.734Z",
+  "updatedAt": "2026-12-14T20:31:25.775Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "ruler-scrub-slider",
-      "slug": "ruler-scrub-slider",
-      "name": "RulerScrubSlider",
-      "description": "Tactile horizontal ruler scrub slider with a fixed concave-fillet indicator pin, per-digit rolling odometer readout, and tent-curved ruler ticks with momentum snap physics.",
-      "category": "Forms",
-      "componentType": "UI",
+      "id": "equipment-product-cards",
+      "slug": "equipment-product-cards",
+      "name": "EquipmentProductCards",
+      "description": "Editorial industrial equipment showcase featuring a 3-column dark studio card grid, cursor-tracked OPEN badge, vertical rolling hover labels, in-place full-width expanding detail modal with sibling push-out motion, and a color-shifting icon-swapping CLOSE button.",
+      "category": "Cards",
+      "componentType": "Block",
       "tags": [
+        "cards",
+        "interactive",
         "framer-motion",
-        "slider",
-        "tactile",
-        "odometer",
-        "interactive"
+        "modal",
+        "editorial"
       ],
-      "version": "v1",
+      "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1797183708579,
-      "lastRepoSyncAt": 1797183711214,
-      "path": "registry/components/ruler-scrub-slider",
+      "updatedAt": 1797280280995,
+      "lastRepoSyncAt": 1797280285159,
+      "path": "registry/components/equipment-product-cards",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,7 +30,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     }
   ]
