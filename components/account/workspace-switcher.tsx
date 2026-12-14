@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { TenantContextSnapshot } from "@/lib/auth/types";
-import type { WorkspaceSettingsTab } from "./workspace-settings-panel";
 import {
+  Activity,
   Building2,
   Check,
   ChevronsUpDown,
@@ -29,14 +30,15 @@ import {
   LogOut,
   Plus,
   Settings,
+  User,
   UserPlus,
+  Users,
 } from "lucide-react";
 
 export interface WorkspaceSwitcherProps {
   snapshot: TenantContextSnapshot;
   isLoading?: boolean;
   onOpenAuth: () => void;
-  onOpenSettings: (initialTab?: WorkspaceSettingsTab) => void;
   onSwitchOrganization: (orgId: string) => void;
   onSwitchWorkspace: (workspaceId: string) => void;
   onAcceptInvite: (inviteId: string) => void;
@@ -56,7 +58,6 @@ export function WorkspaceSwitcher({
   snapshot,
   isLoading = false,
   onOpenAuth,
-  onOpenSettings,
   onSwitchOrganization,
   onSwitchWorkspace,
   onAcceptInvite,
@@ -299,32 +300,44 @@ export function WorkspaceSwitcher({
           )}
 
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={() => onOpenSettings("workspaces")}
-            className="flex items-center gap-2 rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer"
-          >
-            <Plus className="size-3.5 text-muted-foreground" aria-hidden="true" />
-            <span>New workspace or organization</span>
+          <DropdownMenuLabel className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground px-2 py-1">
+            Portal Settings
+          </DropdownMenuLabel>
+          <DropdownMenuItem asChild className="rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer">
+            <Link href="/settings/profile" className="flex items-center gap-2">
+              <User className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <span>Profile &amp; account</span>
+            </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => onOpenSettings("general")}
-            className="flex items-center gap-2 rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer"
-          >
-            <Settings
-              className="size-3.5 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <span>Workspace &amp; team settings</span>
+          <DropdownMenuItem asChild className="rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer">
+            <Link href="/settings/workspaces" className="flex items-center gap-2">
+              <Plus className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <span>Workspaces &amp; portals</span>
+            </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => onOpenSettings("keys")}
-            className="flex items-center gap-2 rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer"
-          >
-            <KeyRound
-              className="size-3.5 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <span>API keys</span>
+          <DropdownMenuItem asChild className="rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer">
+            <Link href="/settings" className="flex items-center gap-2">
+              <Settings className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <span>Organization settings</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild className="rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer">
+            <Link href="/settings/members" className="flex items-center gap-2">
+              <Users className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <span>Members &amp; roles</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild className="rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer">
+            <Link href="/settings/usage" className="flex items-center gap-2">
+              <Activity className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <span>Usage &amp; credits</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild className="rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer">
+            <Link href="/settings/api-keys" className="flex items-center gap-2">
+              <KeyRound className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <span>API keys</span>
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem

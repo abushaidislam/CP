@@ -36,7 +36,6 @@ describe("WorkspaceSwitcher", () => {
           pendingInvitesForUser: [],
         }}
         onOpenAuth={() => {}}
-        onOpenSettings={() => {}}
         onSwitchOrganization={() => {}}
         onSwitchWorkspace={() => {}}
         onAcceptInvite={() => {}}
@@ -48,7 +47,7 @@ describe("WorkspaceSwitcher", () => {
     expect(html).toContain("Sign in");
   });
 
-  it("renders active organization, workspace, and pending invite count when signed in", () => {
+  it("renders active organization, workspace, pending invites, and portal settings links when signed in", () => {
     const snapshot: TenantContextSnapshot = {
       authenticated: true,
       configured: true,
@@ -118,7 +117,6 @@ describe("WorkspaceSwitcher", () => {
       <WorkspaceSwitcher
         snapshot={snapshot}
         onOpenAuth={() => {}}
-        onOpenSettings={() => {}}
         onSwitchOrganization={() => {}}
         onSwitchWorkspace={() => {}}
         onAcceptInvite={() => {}}
@@ -131,5 +129,11 @@ describe("WorkspaceSwitcher", () => {
     expect(html).toContain("alex@acme.dev");
     expect(html).toContain("Pending Invites");
     expect(html).toContain("Beta Agency");
+    expect(html).toContain('href="/settings/profile"');
+    expect(html).toContain('href="/settings/workspaces"');
+    expect(html).toContain('href="/settings"');
+    expect(html).toContain('href="/settings/members"');
+    expect(html).toContain('href="/settings/usage"');
+    expect(html).toContain('href="/settings/api-keys"');
   });
 });

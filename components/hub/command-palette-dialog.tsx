@@ -22,12 +22,18 @@ import {
   normalizeTags,
 } from "@/lib/registry/taxonomy";
 import {
+  Activity,
   ArrowRight,
   Check,
   Cpu,
+  FolderKanban,
+  KeyRound,
   Plus,
+  Settings,
   Terminal,
   Layers,
+  User,
+  Users,
 } from "lucide-react";
 
 function toClientSlug(nameOrId: string, fallbackId?: string): string {
@@ -155,6 +161,72 @@ export function CommandPaletteDialog({
           >
             <Layers className="size-3.5" />
             <span>Component Hub</span>
+          </CommandItem>
+          <CommandItem
+            value="workspace organization settings portal"
+            onSelect={() => {
+              onOpenChange(false);
+              router.push("/settings");
+            }}
+            className="gap-2 text-xs font-sans cursor-pointer"
+          >
+            <Settings className="size-3.5" />
+            <span>Workspace &amp; Organization Settings</span>
+          </CommandItem>
+          <CommandItem
+            value="account profile settings"
+            onSelect={() => {
+              onOpenChange(false);
+              router.push("/settings/profile");
+            }}
+            className="gap-2 text-xs font-sans cursor-pointer"
+          >
+            <User className="size-3.5" />
+            <span>Account Profile</span>
+          </CommandItem>
+          <CommandItem
+            value="workspaces client portals switch"
+            onSelect={() => {
+              onOpenChange(false);
+              router.push("/settings/workspaces");
+            }}
+            className="gap-2 text-xs font-sans cursor-pointer"
+          >
+            <FolderKanban className="size-3.5" />
+            <span>Workspaces &amp; Client Portals</span>
+          </CommandItem>
+          <CommandItem
+            value="team members roles invite"
+            onSelect={() => {
+              onOpenChange(false);
+              router.push("/settings/members");
+            }}
+            className="gap-2 text-xs font-sans cursor-pointer"
+          >
+            <Users className="size-3.5" />
+            <span>Team Members &amp; Roles</span>
+          </CommandItem>
+          <CommandItem
+            value="ai usage credits billing ledger"
+            onSelect={() => {
+              onOpenChange(false);
+              router.push("/settings/usage");
+            }}
+            className="gap-2 text-xs font-sans cursor-pointer"
+          >
+            <Activity className="size-3.5" />
+            <span>AI Usage &amp; Credits</span>
+          </CommandItem>
+          <CommandItem
+            value="api keys tokens cli mcp"
+            onSelect={() => {
+              onOpenChange(false);
+              router.push("/settings/api-keys");
+            }}
+            className="gap-2 text-xs font-sans cursor-pointer"
+          >
+            <KeyRound className="size-3.5" />
+            <span>Scoped API Keys</span>
           </CommandItem>
         </CommandGroup>
 
