@@ -47,20 +47,12 @@ import { RepoSyncModal } from "@/components/studio/repo-sync-modal";
 import { McpConnectDialog } from "@/components/mcp/mcp-connect-dialog";
 import { CommandPaletteDialog } from "./command-palette-dialog";
 import { WorkspaceSwitcher } from "@/components/account/workspace-switcher";
-import type { WorkspaceSettingsTab } from "@/components/account/workspace-settings-panel";
 import { useTenantSession } from "@/lib/hooks/use-tenant-session";
 import type { CloudComponentSummary } from "@/lib/registry/cloud-registry";
 import { useMcpLiveSync } from "@/lib/hooks/use-mcp-live-sync";
 
 const AuthDialog = dynamic(
   () => import("@/components/auth/auth-dialog").then((m) => m.AuthDialog),
-  { ssr: false }
-);
-const WorkspaceSettingsDialog = dynamic(
-  () =>
-    import("@/components/account/workspace-settings-dialog").then(
-      (m) => m.WorkspaceSettingsDialog
-    ),
   { ssr: false }
 );
 import { SoundToggle } from "@/components/ui/sound-toggle";
@@ -197,23 +189,16 @@ export function ComponentHub({
   const [isMcpConnectOpen, setIsMcpConnectOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
-  const [isWorkspaceSettingsOpen, setIsWorkspaceSettingsOpen] = useState(false);
-  const [workspaceSettingsTab, setWorkspaceSettingsTab] =
-    useState<WorkspaceSettingsTab>("general");
   const [cloudComponents, setCloudComponents] = useState<CloudComponentSummary[]>([]);
   const [isLoadingCloudComponents, setIsLoadingCloudComponents] = useState(false);
   const [showCloudOnly, setShowCloudOnly] = useState(false);
   const {
     snapshot: tenantSnapshot,
     isLoading: isTenantLoading,
-    isMutating: isTenantMutating,
     refresh: refreshTenantSession,
     switchOrganization,
     switchWorkspace,
-    updateProfile,
     acceptInvite,
-    createOrganization,
-    createWorkspace,
     signOut,
   } = useTenantSession();
   useMcpLiveSync();
@@ -839,10 +824,6 @@ export function ComponentHub({
             snapshot={tenantSnapshot}
             isLoading={isTenantLoading}
             onOpenAuth={() => setIsAuthDialogOpen(true)}
-            onOpenSettings={(tab = "general") => {
-              setWorkspaceSettingsTab(tab);
-              setIsWorkspaceSettingsOpen(true);
-            }}
             onSwitchOrganization={switchOrganization}
             onSwitchWorkspace={switchWorkspace}
             onAcceptInvite={acceptInvite}
@@ -1154,20 +1135,6 @@ export function ComponentHub({
           open={isAuthDialogOpen}
           onOpenChange={setIsAuthDialogOpen}
           onAuthenticated={refreshTenantSession}
-        />
-      )}
-      {isWorkspaceSettingsOpen && (
-        <WorkspaceSettingsDialog
-          open={isWorkspaceSettingsOpen}
-          onOpenChange={setIsWorkspaceSettingsOpen}
-          defaultTab={workspaceSettingsTab}
-          snapshot={tenantSnapshot}
-          isMutating={isTenantMutating}
-          onUpdateProfile={updateProfile}
-          onCreateOrganization={createOrganization}
-          onCreateWorkspace={createWorkspace}
-          onSwitchWorkspace={switchWorkspace}
-          onAcceptInvite={acceptInvite}
         />
       )}
     </SidebarProvider>

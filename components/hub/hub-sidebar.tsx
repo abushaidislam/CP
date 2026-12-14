@@ -37,6 +37,7 @@ import {
   Lock,
   Palette,
   Search,
+  Settings,
   ShieldCheck,
   Sparkles,
   X,
@@ -162,6 +163,14 @@ export function HubSidebar({
                   <Link href="/design-system">
                     <Palette className="size-4" strokeWidth={1.5} aria-hidden="true" />
                     <span>Design System</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Workspace Settings" className="font-sans">
+                  <Link href="/settings">
+                    <Settings className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                    <span>Workspace Settings</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
