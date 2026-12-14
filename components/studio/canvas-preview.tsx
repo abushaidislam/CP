@@ -16,6 +16,10 @@ import {
   type PreviewFitMode,
 } from "@/lib/sandbox/sandbox-compiler";
 import {
+  isTrustedSandboxEventOrigin,
+  parseSandboxInboundMessage,
+} from "@/lib/sandbox/sandbox-security";
+import {
   parseDemoControls,
   bakeSettingsIntoDemoCode,
   scaffoldSettingsDemo,
@@ -543,176 +547,171 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
       if (!iframeRef.current || event.source !== iframeRef.current.contentWindow) {
         return;
       }
-      if (event.data) {
-        if (event.data.type === "TRIGGER_SIMULATED_HOVER") {
-          setIsSimulatingHover(true);
-          setTimeout(
-            () => setIsSimulatingHover(false),
-            event.data.durationMs || 4000
+      const winOrigin =
+        typeof window !== "undefined" ? window.location?.origin : undefined;
+      if (!isTrustedSandboxEventOrigin(event.origin, winOrigin)) {
+        return;
+      }
+      const msg = parseSandboxInboundMessage(event.data);
+      if (!msg) {
+        return;
+      }
+      if (msg.type === "TRIGGER_SIMULATED_HOVER") {
+        setIsSimulatingHover(true);
+        setTimeout(() => setIsSimulatingHover(false), msg.durationMs || 4000);
+      }
+      if (msg.type === "SANDBOX_STAGE") {
+        setHydrationStage(msg.stage);
+        if (Array.isArray(msg.packages) && msg.packages.length > 0) {
+          setRuntimePackages(msg.packages);
+        }
+      }
+      if (msg.type === "RENDER_SUCCESS") {
+        if (debouncedFilesRef.current["component.tsx"]?.trim()) {
+          renderedColdSignatureRef.current = coldSignatureRef.current;
+        }
+        setHydrationStage("ready");
+        setIsSandboxLoading(false);
+        setIsHydrationSlow(false);
+        if (iframeRef.current?.contentWindow) {
+          iframeRef.current.contentWindow.postMessage(
+            { type: "SET_PREVIEW_THEME", theme: previewThemeRef.current },
+            "*"
+          );
+          iframeRef.current.contentWindow.postMessage(
+            { type: "SET_CANVAS_BG", canvasBg: canvasBgRef.current },
+            "*"
+          );
+          iframeRef.current.contentWindow.postMessage(
+            { type: "SET_FIT_MODE", fitMode: fitModeRef.current },
+            "*"
           );
         }
-        if (event.data.type === "SANDBOX_STAGE") {
-          if (
-            event.data.stage === "hydrating-deps" ||
-            event.data.stage === "mounting"
-          ) {
-            setHydrationStage(event.data.stage);
-          }
-          if (
-            Array.isArray(event.data.packages) &&
-            event.data.packages.length > 0
-          ) {
-            setRuntimePackages(event.data.packages);
-          }
+        if (Object.keys(controlOverridesRef.current).length > 0) {
+          pushDemoPropsToIframe(controlOverridesRef.current);
         }
-        if (event.data.type === "RENDER_SUCCESS") {
-          if (debouncedFilesRef.current["component.tsx"]?.trim()) {
-            renderedColdSignatureRef.current = coldSignatureRef.current;
-          }
-          setHydrationStage("ready");
-          setIsSandboxLoading(false);
-          setIsHydrationSlow(false);
-          if (iframeRef.current?.contentWindow) {
-            iframeRef.current.contentWindow.postMessage(
-              { type: "SET_PREVIEW_THEME", theme: previewThemeRef.current },
-              "*"
+      }
+      if (msg.type === "RUNTIME_ERROR") {
+        setHydrationStage("error");
+        setIsSandboxLoading(false);
+        setIsHydrationSlow(false);
+        setCompilerState(false, msg.message);
+      }
+      if (msg.type === "SANDBOX_CONSOLE") {
+        addTerminalLog({
+          type: msg.level,
+          message: msg.message,
+        });
+      }
+      if (msg.type === "PREVIEW_CAPTURED") {
+        if (captureTimeoutRef.current) {
+          clearTimeout(captureTimeoutRef.current);
+          captureTimeoutRef.current = null;
+        }
+        setIsCapturingSnapshot(false);
+
+        if (msg.dataUrl) {
+          const dataUrl = msg.dataUrl;
+          const targetId = msg.componentId || currentTemplateId;
+          const requestedAction =
+            pendingCaptureActionRef.current || "thumbnail";
+          pendingCaptureActionRef.current = null;
+
+          if (requestedAction === "thumbnail") {
+            const staged = { id: targetId, image: dataUrl };
+            pendingThumbnailRef.current = staged;
+            setPendingThumbnail(staged);
+            showQuickToast(
+              <>
+                Select the <ToastDashed>crop area</ToastDashed> for your thumbnail.
+              </>,
+              {
+                variant: "info",
+                durationMs: 2600,
+              }
             );
-            iframeRef.current.contentWindow.postMessage(
-              { type: "SET_CANVAS_BG", canvasBg: canvasBgRef.current },
-              "*"
+            window.dispatchEvent(
+              new CustomEvent("studio:preview-captured", {
+                detail: {
+                  componentId: targetId,
+                  dataUrl: null,
+                  pendingSelection: true,
+                },
+              })
             );
-            iframeRef.current.contentWindow.postMessage(
-              { type: "SET_FIT_MODE", fitMode: fitModeRef.current },
-              "*"
-            );
-          }
-          if (Object.keys(controlOverridesRef.current).length > 0) {
-            pushDemoPropsToIframe(controlOverridesRef.current);
+            return;
           }
 
-        }
-        if (event.data.type === "RUNTIME_ERROR") {
-          setHydrationStage("error");
-          setIsSandboxLoading(false);
-          setIsHydrationSlow(false);
-          setCompilerState(false, event.data.message);
-        }
-        if (event.data.type === "SANDBOX_CONSOLE") {
-          addTerminalLog({
-            type: event.data.level,
-            message: event.data.message,
+          updateComponentPreview(targetId, dataUrl);
+
+          if (requestedAction === "both" || requestedAction === "download") {
+            try {
+              const downloadAnchor = document.createElement("a");
+              downloadAnchor.href = dataUrl;
+              downloadAnchor.download = `${
+                msg.componentId || currentTemplateId || "component"
+              }-preview.png`;
+              document.body.appendChild(downloadAnchor);
+              downloadAnchor.click();
+              document.body.removeChild(downloadAnchor);
+            } catch {
+              // Ignore download trigger errors in restricted contexts
+            }
+          }
+
+          if (requestedAction === "both" || requestedAction === "copy") {
+            if (typeof window !== "undefined" && navigator.clipboard) {
+              fetch(dataUrl)
+                .then((res) => res.blob())
+                .then((blob) => {
+                  if (window.ClipboardItem && navigator.clipboard.write) {
+                    const item = new ClipboardItem({ "image/png": blob });
+                    navigator.clipboard.write([item]).catch(() => {
+                      navigator.clipboard.writeText(dataUrl);
+                    });
+                  } else {
+                    navigator.clipboard.writeText(dataUrl);
+                  }
+                })
+                .catch(() => {
+                  navigator.clipboard.writeText(dataUrl);
+                });
+            }
+          }
+
+          const message =
+            requestedAction === "both" ? (
+              <>
+                Snapshot <ToastCode>PNG</ToastCode> downloaded &amp; copied.
+              </>
+            ) : requestedAction === "download" ? (
+              <>
+                Snapshot <ToastCode>PNG</ToastCode> downloaded.
+              </>
+            ) : (
+              <>Snapshot copied to clipboard.</>
+            );
+          showQuickToast(message, {
+            markCaptureSuccess: true,
+            durationMs: 2600,
           });
         }
-        if (event.data.type === "PREVIEW_CAPTURED") {
-          if (captureTimeoutRef.current) {
-            clearTimeout(captureTimeoutRef.current);
-            captureTimeoutRef.current = null;
-          }
-          setIsCapturingSnapshot(false);
 
-          if (event.data.dataUrl) {
-            const dataUrl = event.data.dataUrl as string;
-            const targetId = event.data.componentId || currentTemplateId;
-            const requestedAction =
-              pendingCaptureActionRef.current || "thumbnail";
-            pendingCaptureActionRef.current = null;
-
-            if (requestedAction === "thumbnail") {
-              const staged = { id: targetId, image: dataUrl };
-              pendingThumbnailRef.current = staged;
-              setPendingThumbnail(staged);
-              showQuickToast(
-                <>
-                  Select the <ToastDashed>crop area</ToastDashed> for your thumbnail.
-                </>,
-                {
-                  variant: "info",
-                  durationMs: 2600,
-                }
-              );
-              window.dispatchEvent(
-                new CustomEvent("studio:preview-captured", {
-                  detail: {
-                    componentId: targetId,
-                    dataUrl: null,
-                    pendingSelection: true,
-                  },
-                })
-              );
-              return;
-            }
-
-            updateComponentPreview(targetId, dataUrl);
-
-            if (requestedAction === "both" || requestedAction === "download") {
-              try {
-                const downloadAnchor = document.createElement("a");
-                downloadAnchor.href = dataUrl;
-                downloadAnchor.download = `${
-                  event.data.componentId || currentTemplateId || "component"
-                }-preview.png`;
-                document.body.appendChild(downloadAnchor);
-                downloadAnchor.click();
-                document.body.removeChild(downloadAnchor);
-              } catch {
-                // Ignore download trigger errors in restricted contexts
-              }
-            }
-
-            if (requestedAction === "both" || requestedAction === "copy") {
-              if (typeof window !== "undefined" && navigator.clipboard) {
-                fetch(dataUrl)
-                  .then((res) => res.blob())
-                  .then((blob) => {
-                    if (window.ClipboardItem && navigator.clipboard.write) {
-                      const item = new ClipboardItem({ "image/png": blob });
-                      navigator.clipboard.write([item]).catch(() => {
-                        navigator.clipboard.writeText(dataUrl);
-                      });
-                    } else {
-                      navigator.clipboard.writeText(dataUrl);
-                    }
-                  })
-                  .catch(() => {
-                    navigator.clipboard.writeText(dataUrl);
-                  });
-              }
-            }
-
-            const message =
-              requestedAction === "both" ? (
-                <>
-                  Snapshot <ToastCode>PNG</ToastCode> downloaded &amp; copied.
-                </>
-              ) : requestedAction === "download" ? (
-                <>
-                  Snapshot <ToastCode>PNG</ToastCode> downloaded.
-                </>
-              ) : (
-                <>Snapshot copied to clipboard.</>
-              );
-            showQuickToast(message, {
-              markCaptureSuccess: true,
-              durationMs: 2600,
-            });
-          }
-
-          window.dispatchEvent(
-            new CustomEvent("studio:preview-captured", { detail: event.data })
-          );
-        }
-        if (event.data.type === "COMMAND_RESULT") {
-          if (event.data.success) {
-            addTerminalLog({
-              type: "result",
-              message: event.data.result,
-            });
-          } else {
-            addTerminalLog({
-              type: "error",
-              message: `Error: ${event.data.error}`,
-            });
-          }
+        window.dispatchEvent(
+          new CustomEvent("studio:preview-captured", { detail: msg })
+        );
+      }
+      if (msg.type === "COMMAND_RESULT") {
+        if (msg.success) {
+          addTerminalLog({
+            type: "result",
+            message: msg.result || "",
+          });
+        } else {
+          addTerminalLog({
+            type: "error",
+            message: `Error: ${msg.error || "Unknown error"}`,
+          });
         }
       }
     }

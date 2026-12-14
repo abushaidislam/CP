@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PreviewTheme, UserComponent } from "@/lib/store/studio-store";
 import { compileSandboxHtml } from "@/lib/sandbox/sandbox-compiler";
+import {
+  isTrustedSandboxEventOrigin,
+  parseSandboxInboundMessage,
+} from "@/lib/sandbox/sandbox-security";
 import type { DemoControlValue } from "@/lib/sandbox/demo-controls";
 
 export type SandboxPreviewStage = "compiling" | "hydrating-deps" | "mounting";
@@ -175,20 +179,23 @@ export function useSandboxPreview({
       if (iframeRef.current && e.source !== iframeRef.current.contentWindow) {
         return;
       }
-      if (
-        e.data?.type === "SANDBOX_STAGE" &&
-        (e.data.stage === "hydrating-deps" || e.data.stage === "mounting")
-      ) {
-        setHydrationStage(e.data.stage);
+      const winOrigin =
+        typeof window !== "undefined" ? window.location?.origin : undefined;
+      if (!isTrustedSandboxEventOrigin(e.origin, winOrigin)) {
+        return;
       }
-      if (
-        e.data?.type === "RENDER_SUCCESS" ||
-        e.data?.type === "RUNTIME_ERROR"
-      ) {
+      const msg = parseSandboxInboundMessage(e.data);
+      if (!msg) {
+        return;
+      }
+      if (msg.type === "SANDBOX_STAGE") {
+        setHydrationStage(msg.stage);
+      }
+      if (msg.type === "RENDER_SUCCESS" || msg.type === "RUNTIME_ERROR") {
         clearTimeout(slowTimer);
         setIsIframeLoading(false);
         setIsPreviewSlow(false);
-        if (e.data?.type === "RENDER_SUCCESS") {
+        if (msg.type === "RENDER_SUCCESS") {
           syncThemeToIframe(themeRef.current);
           if (Object.keys(controlOverridesRef.current).length > 0) {
             pushDemoProps(controlOverridesRef.current);

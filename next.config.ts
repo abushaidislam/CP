@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PREVIEW_ROUTE_CSP } from "./lib/sandbox/sandbox-security";
 import packageJson from "./package.json";
 
 const nextConfig: NextConfig = {
@@ -51,6 +52,31 @@ const nextConfig: NextConfig = {
           {
             key: "X-DNS-Prefetch-Control",
             value: "on",
+          },
+        ],
+      },
+      {
+        source: "/preview/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: PREVIEW_ROUTE_CSP,
+          },
+          {
+            key: "Cross-Origin-Opener-Policy",
+            value: "same-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
           },
         ],
       },
