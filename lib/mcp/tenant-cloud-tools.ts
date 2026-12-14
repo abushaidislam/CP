@@ -6,6 +6,7 @@ import {
   componentRegistryService,
 } from "@/lib/mcp/component-service";
 import { getDesignTokensJson } from "@/lib/mcp/design-context";
+import { sanitizeUntrustedMcpText } from "@/lib/mcp/prompt-sanitizer";
 import { normalizeMcpToolArgs } from "@/lib/mcp/normalize-args";
 import {
   createComponentSchema,
@@ -265,8 +266,8 @@ export async function executeTenantMcpTool(
         components: paged.map((c) => ({
           id: c.id,
           slug: c.slug,
-          name: c.title,
-          description: c.description,
+          name: sanitizeUntrustedMcpText(c.title, 120),
+          description: sanitizeUntrustedMcpText(c.description, 500),
           category: c.category,
           componentType: c.componentType,
           tags: c.tags,
@@ -293,8 +294,8 @@ export async function executeTenantMcpTool(
       const urls = buildRegistryUrls(tenant, detail.component.slug);
       return {
         slug: detail.component.slug,
-        name: detail.component.title,
-        description: detail.component.description,
+        name: sanitizeUntrustedMcpText(detail.component.title, 120),
+        description: sanitizeUntrustedMcpText(detail.component.description, 500),
         category: detail.component.category,
         componentType: detail.component.componentType,
         tags: detail.component.tags,
