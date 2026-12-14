@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-14T20:31:25.775Z",
+  "updatedAt": "2026-12-14T20:31:43.404Z",
   "totalComponents": 1,
   "components": [
     {
@@ -19,15 +19,14 @@
       ],
       "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1797280280995,
-      "lastRepoSyncAt": 1797280285159,
+      "updatedAt": 1797280299147,
+      "lastRepoSyncAt": 1797280302975,
       "path": "registry/components/equipment-product-cards",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
