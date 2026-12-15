@@ -24,7 +24,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { APP_VERSION_LABEL } from "@/lib/app-version";
+import { useAppVersionLabel } from "@/components/app-version-provider";
 import { cn } from "@/lib/utils";
 import {
   ChevronDown,
@@ -34,7 +34,6 @@ import {
   Layers,
   LayoutGrid,
   Palette,
-  Plus,
   Search,
   Sparkles,
   X,
@@ -56,7 +55,6 @@ export interface HubSidebarProps {
   selectedTag: string | null;
   onSelectTag: (tag: string | null) => void;
   onOpenCommandPalette?: () => void;
-  onOpenCreateComponent?: () => void;
   isOwnerAuthenticated?: boolean;
   onOpenRepoSync?: () => void;
   onOpenMcpConnect?: () => void;
@@ -85,9 +83,9 @@ export function HubSidebar({
   selectedTag,
   onSelectTag,
   onOpenCommandPalette,
-  onOpenCreateComponent,
   workspaceSwitcher,
 }: HubSidebarProps) {
+  const appVersionLabel = useAppVersionLabel();
   const [tagFilter, setTagFilter] = useState("");
   const [showAllTags, setShowAllTags] = useState(false);
   const [isTagsOpen, setIsTagsOpen] = useState(true);
@@ -136,9 +134,9 @@ export function HubSidebar({
             <Badge
               variant="eyebrow"
               className="rounded-md font-sans tabular-nums"
-              title={`App version ${APP_VERSION_LABEL}`}
+              title={`App version ${appVersionLabel}`}
             >
-              {APP_VERSION_LABEL}
+              {appVersionLabel}
             </Badge>
           </div>
         </div>
@@ -177,29 +175,7 @@ export function HubSidebar({
         )}
 
         {/* Primary Navigation */}
-        <SidebarGroup>
-          <div className="flex items-center justify-between pr-2">
-            <SidebarGroupLabel className="font-sans">Navigation</SidebarGroupLabel>
-            {onOpenCreateComponent && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={onOpenCreateComponent}
-                    aria-label="Create new component"
-                    className="size-5 rounded-md text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:hidden"
-                  >
-                    <Plus className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right" className="font-sans text-xs">
-                  Create component
-                </TooltipContent>
-              </Tooltip>
-            )}
-          </div>
+        <SidebarGroup className="pt-1">
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>

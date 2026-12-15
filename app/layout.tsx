@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { AppUpdateNotifier } from "@/components/app-update-notifier";
+import { AppVersionProvider } from "@/components/app-version-provider";
+import { resolveServerAppVersion } from "@/lib/server-version";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_OG_IMAGE,
@@ -178,11 +180,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const serverVersion = await resolveServerAppVersion();
+
   return (
     <html
       lang="en"
@@ -209,11 +213,13 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <TooltipProvider delayDuration={300}>
-          {children}
-        </TooltipProvider>
-        <AppUpdateNotifier />
-        <Toaster position="bottom-right" closeButton />
+        <AppVersionProvider version={serverVersion}>
+          <TooltipProvider delayDuration={300}>
+            {children}
+          </TooltipProvider>
+          <AppUpdateNotifier currentVersion={serverVersion} />
+          <Toaster position="bottom-right" closeButton />
+        </AppVersionProvider>
       </body>
     </html>
   );

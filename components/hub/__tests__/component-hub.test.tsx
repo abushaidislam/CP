@@ -527,7 +527,8 @@ describe("ComponentCard & ComponentHub", () => {
     it("should render Search, Dynamic Tag-wise Sidebar, and Type Filter Bar with counts", () => {
       const html = renderToString(<ComponentHub />);
 
-      expect(html).toContain("Search components...");
+      expect(html).toContain("Search...");
+      expect(html).toContain("⌘K");
       // Quick views at top of sidebar
       expect(html).toContain("Views");
       expect(html).toContain("All");

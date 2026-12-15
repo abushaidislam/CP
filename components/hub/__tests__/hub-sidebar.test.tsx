@@ -39,6 +39,7 @@ mock.module("@/components/ui/tooltip", () => ({
   TooltipContent: ({ children }: any) => <div>{children}</div>,
 }));
 
+const { AppVersionProvider } = await import("@/components/app-version-provider");
 const { HubSidebar } = await import("../hub-sidebar");
 
 describe("HubSidebar", () => {
@@ -58,15 +59,14 @@ describe("HubSidebar", () => {
         selectedTag={null}
         onSelectTag={() => {}}
         onOpenCommandPalette={() => {}}
-        onOpenCreateComponent={() => {}}
         workspaceSwitcher={<div>Workspace Footer Card</div>}
       />
     );
 
-    // Search trigger & Create action
+    // Search trigger
     expect(html).toContain("Search...");
     expect(html).toContain("⌘K");
-    expect(html).toContain('aria-label="Create new component"');
+    expect(html).not.toContain(">Navigation<");
 
     // Navigation contains Component Library + total count, Design System, and Studio Editor
     expect(html).toContain("Component Library");
@@ -91,5 +91,23 @@ describe("HubSidebar", () => {
     // Bottom footer slot rendered
     expect(html).toContain('data-slot="sidebar-footer"');
     expect(html).toContain("Workspace Footer Card");
+  });
+
+  it("displays live version injected by AppVersionProvider", () => {
+    const html = renderToStaticMarkup(
+      <AppVersionProvider version="9.8.7">
+        <HubSidebar
+          quickViews={["All", "Newest", "Recent Work"]}
+          selectedQuickView="All"
+          quickViewCounts={{ All: 1, Newest: 1, "Recent Work": 0 }}
+          onSelectQuickView={() => {}}
+          tags={[]}
+          selectedTag={null}
+          onSelectTag={() => {}}
+        />
+      </AppVersionProvider>
+    );
+
+    expect(html).toContain("v9.8.7");
   });
 });

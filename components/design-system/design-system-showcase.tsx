@@ -117,7 +117,7 @@ import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { AppLogo } from "@/components/ui/app-logo";
 import { useAppTheme } from "@/lib/hooks/use-app-theme";
-import { APP_VERSION_LABEL } from "@/lib/app-version";
+import { useAppVersionLabel } from "@/components/app-version-provider";
 import {
   ArrowLeft,
   Palette,
@@ -224,6 +224,7 @@ const PRIMITIVES_TABLE = [
 ] as const;
 
 export function DesignSystemShowcase() {
+  const appVersionLabel = useAppVersionLabel();
   const { isDark, toggleTheme } = useAppTheme();
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [commandDialogOpen, setCommandDialogOpen] = useState(false);
@@ -250,7 +251,7 @@ export function DesignSystemShowcase() {
                 Design System
               </span>
               <span className="font-sans text-[10px] tabular-nums text-muted-foreground truncate">
-                {APP_VERSION_LABEL} · Neutral
+                {appVersionLabel} · Neutral
               </span>
             </div>
           </div>

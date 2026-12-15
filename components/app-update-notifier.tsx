@@ -560,6 +560,35 @@ export interface AppUpdateNotifierProps {
   onReload?: () => void;
 }
 
+async function performHardReload(): Promise<void> {
+  try {
+    const cleanupTasks: Promise<unknown>[] = [];
+    if (typeof window !== "undefined" && "caches" in window) {
+      cleanupTasks.push(
+        window.caches
+          .keys()
+          .then((keys) =>
+            Promise.all(keys.map((key) => window.caches.delete(key)))
+          )
+          .catch(() => {})
+      );
+    }
+    cleanupTasks.push(
+      fetch(window.location.href, {
+        cache: "reload",
+        credentials: "same-origin",
+      }).catch(() => {})
+    );
+    await Promise.race([
+      Promise.allSettled(cleanupTasks),
+      new Promise((resolve) => window.setTimeout(resolve, 750)),
+    ]);
+  } catch {
+    // Proceed with browser reload even if cache revalidation fails.
+  }
+  window.location.reload();
+}
+
 /**
  * Polls `/api/version` in the background and surfaces a smart dual-mode
  * release notifier: a quiet corner pill in `/studio/*` and a centered
@@ -607,14 +636,20 @@ export function AppUpdateNotifier({
   }, [isStudioRoute]);
 
   // Show confirmation toast once after completing an update reload, and restore
-  // any dismissed version for this session.
+  // (or prune) any dismissed version for this session.
   useEffect(() => {
     try {
       const storedDismissed = window.sessionStorage.getItem(
         DISMISSED_STORAGE_KEY
       );
       if (storedDismissed) {
-        setDismissedVersion(storedDismissed);
+        const cmp = compareSemver(currentVersion, storedDismissed);
+        if (cmp !== null && cmp >= 0) {
+          window.sessionStorage.removeItem(DISMISSED_STORAGE_KEY);
+          setDismissedVersion(null);
+        } else {
+          setDismissedVersion(storedDismissed);
+        }
       }
 
       const updatedTarget = window.sessionStorage.getItem(
@@ -656,7 +691,7 @@ export function AppUpdateNotifier({
           // Ignore storage failures.
         }
       } else if (payload.type === "reload") {
-        window.location.reload();
+        void performHardReload();
       }
     };
 
@@ -693,6 +728,8 @@ export function AppUpdateNotifier({
               data.highlights.filter((item): item is string => typeof item === "string")
             );
           }
+        } else {
+          setAvailableVersion(null);
         }
       } catch {
         // Ignore transient network errors during background version checks.
@@ -722,13 +759,21 @@ export function AppUpdateNotifier({
       }
     };
 
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted && document.visibilityState === "visible") {
+        void checkForUpdate(true);
+      }
+    };
+
     window.addEventListener("focus", handleVisibilityOrFocus);
+    window.addEventListener("pageshow", handlePageShow);
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
 
     return () => {
       window.clearTimeout(initialTimer);
       window.clearInterval(intervalId);
       window.removeEventListener("focus", handleVisibilityOrFocus);
+      window.removeEventListener("pageshow", handlePageShow);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
   }, [checkForUpdate, initialDelayMs, isPreviewRoute, pollIntervalMs]);
@@ -756,7 +801,7 @@ export function AppUpdateNotifier({
       onReload();
       return;
     }
-    window.location.reload();
+    void performHardReload();
   }, [availableVersion, onReload]);
 
   const handleDismiss = useCallback(() => {

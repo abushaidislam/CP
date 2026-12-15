@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { AppLogo } from "@/components/ui/app-logo";
-import { APP_VERSION_LABEL } from "@/lib/app-version";
+import { useAppVersionLabel } from "@/components/app-version-provider";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SoundToggle } from "@/components/ui/sound-toggle";
 import { useAppTheme } from "@/lib/hooks/use-app-theme";
@@ -141,6 +141,7 @@ export function StudioHeader() {
   const [capturedSuccess, setCapturedSuccess] = useState(false);
   const [isMcpConnectOpen, setIsMcpConnectOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const appVersionLabel = useAppVersionLabel();
   const [isTemplateMenuOpen, setIsTemplateMenuOpen] = useState(false);
   const [isVariantMenuOpen, setIsVariantMenuOpen] = useState(false);
   const [confirmDeleteVariantId, setConfirmDeleteVariantId] = useState<string | null>(null);
@@ -307,9 +308,9 @@ export function StudioHeader() {
           <Badge
             variant="eyebrow"
             className="hidden lg:inline-flex rounded-md font-sans tabular-nums shrink-0"
-            title={`App version ${APP_VERSION_LABEL}`}
+            title={`App version ${appVersionLabel}`}
           >
-            {APP_VERSION_LABEL}
+            {appVersionLabel}
           </Badge>
           <span className="text-muted-foreground/40 font-sans text-xs hidden md:inline">/</span>
 
