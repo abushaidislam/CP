@@ -15,7 +15,11 @@ import { cn } from "@/lib/utils";
 export type NewsletterAccentPreset =
   | "electric-violet"
   | "cobalt-sky"
-  | "obsidian-indigo";
+  | "obsidian-indigo"
+  | "emerald-aurora"
+  | "sunset-coral"
+  | "crimson-rose"
+  | "midnight-noir";
 
 export interface NewsletterBannerProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onSubmit"> {
@@ -47,6 +51,8 @@ export interface NewsletterBannerProps
   successMessage?: string;
   /** Color atmosphere preset for the luminous gradient backdrop */
   accentPreset?: NewsletterAccentPreset;
+  /** Corner border radius in pixels for the banner container (0–48) */
+  borderRadius?: number;
   /** When true, clicking the CTA opens both side envelopes and morphs symmetrically into a white glass email capsule */
   interactiveForm?: boolean;
   /** Optional external link when interactiveForm is false */
@@ -107,6 +113,58 @@ const PRESET_STYLES: Record<
       "0 44px 96px -22px rgba(16, 12, 42, 0.46), 0 18px 38px -14px rgba(16, 12, 42, 0.26)",
     envelopeShadowColor: "#201A46",
     submitInk: "#161233",
+  },
+  "emerald-aurora": {
+    baseBg: "#057A55",
+    gradientLayers: [
+      "radial-gradient(46% 78% at 3% 24%, rgba(212, 255, 236, 0.92) 0%, rgba(110, 231, 183, 0.64) 30%, rgba(16, 163, 115, 0.2) 56%, rgba(5, 122, 85, 0) 78%)",
+      "linear-gradient(180deg, rgba(158, 245, 208, 0.82) 0%, rgba(52, 204, 148, 0.4) 18%, rgba(5, 122, 85, 0) 52%)",
+      "radial-gradient(50% 60% at 92% 6%, rgba(124, 240, 198, 0.48) 0%, rgba(5, 122, 85, 0) 68%)",
+      "radial-gradient(72% 84% at 54% 94%, #035E42 0%, #057A55 48%, #0D9468 100%)",
+    ].join(", "),
+    ambientShadow:
+      "0 44px 96px -22px rgba(5, 122, 85, 0.34), 0 18px 38px -14px rgba(5, 122, 85, 0.2)",
+    envelopeShadowColor: "#0F4C3A",
+    submitInk: "#044732",
+  },
+  "sunset-coral": {
+    baseBg: "#E83D25",
+    gradientLayers: [
+      "radial-gradient(46% 78% at 3% 24%, rgba(255, 234, 214, 0.94) 0%, rgba(255, 174, 138, 0.68) 30%, rgba(238, 92, 58, 0.22) 56%, rgba(232, 61, 37, 0) 78%)",
+      "linear-gradient(180deg, rgba(255, 198, 168, 0.86) 0%, rgba(246, 122, 84, 0.44) 18%, rgba(232, 61, 37, 0) 52%)",
+      "radial-gradient(50% 60% at 92% 6%, rgba(255, 186, 142, 0.5) 0%, rgba(232, 61, 37, 0) 68%)",
+      "radial-gradient(72% 84% at 54% 94%, #C92818 0%, #E83D25 48%, #F55B34 100%)",
+    ].join(", "),
+    ambientShadow:
+      "0 44px 96px -22px rgba(232, 61, 37, 0.34), 0 18px 38px -14px rgba(232, 61, 37, 0.2)",
+    envelopeShadowColor: "#8A281A",
+    submitInk: "#7A180D",
+  },
+  "crimson-rose": {
+    baseBg: "#C81663",
+    gradientLayers: [
+      "radial-gradient(46% 78% at 3% 24%, rgba(255, 224, 240, 0.94) 0%, rgba(248, 152, 198, 0.68) 30%, rgba(212, 52, 124, 0.22) 56%, rgba(200, 22, 99, 0) 78%)",
+      "linear-gradient(180deg, rgba(252, 184, 218, 0.86) 0%, rgba(226, 86, 152, 0.44) 18%, rgba(200, 22, 99, 0) 52%)",
+      "radial-gradient(50% 60% at 92% 6%, rgba(246, 162, 206, 0.52) 0%, rgba(200, 22, 99, 0) 68%)",
+      "radial-gradient(72% 84% at 54% 94%, #9E0D4D 0%, #C81663 48%, #E12B79 100%)",
+    ].join(", "),
+    ambientShadow:
+      "0 44px 96px -22px rgba(200, 22, 99, 0.34), 0 18px 38px -14px rgba(200, 22, 99, 0.2)",
+    envelopeShadowColor: "#781945",
+    submitInk: "#6B0A35",
+  },
+  "midnight-noir": {
+    baseBg: "#111114",
+    gradientLayers: [
+      "radial-gradient(46% 78% at 3% 24%, rgba(255, 255, 255, 0.26) 0%, rgba(161, 161, 178, 0.16) 32%, rgba(17, 17, 20, 0) 76%)",
+      "linear-gradient(180deg, rgba(228, 228, 238, 0.24) 0%, rgba(113, 113, 128, 0.12) 20%, rgba(17, 17, 20, 0) 52%)",
+      "radial-gradient(50% 60% at 92% 6%, rgba(212, 212, 224, 0.2) 0%, rgba(17, 17, 20, 0) 68%)",
+      "radial-gradient(72% 84% at 54% 94%, #08080A 0%, #121216 52%, #1F1F26 100%)",
+    ].join(", "),
+    ambientShadow:
+      "0 44px 96px -22px rgba(0, 0, 0, 0.52), 0 18px 38px -14px rgba(0, 0, 0, 0.32)",
+    envelopeShadowColor: "#18181F",
+    submitInk: "#111114",
   },
 };
 
@@ -1017,6 +1075,7 @@ export const NewsletterBanner = React.forwardRef<
     successDescription,
     successMessage,
     accentPreset = "electric-violet",
+    borderRadius = 26,
     interactiveForm = true,
     allowReset = true,
     href,
@@ -1051,6 +1110,10 @@ export const NewsletterBanner = React.forwardRef<
 
   const preset =
     PRESET_STYLES[accentPreset] ?? PRESET_STYLES["electric-violet"];
+  const resolvedRadius = Math.max(
+    0,
+    Math.min(48, Number.isFinite(borderRadius) ? borderRadius : 26)
+  );
 
   useEffect(() => {
     if (formState === "open") {
@@ -1254,7 +1317,7 @@ export const NewsletterBanner = React.forwardRef<
       onMouseLeave={() => setIsHovered(false)}
       onMouseMove={handleMouseMove}
       className={cn(
-        "relative min-h-[360px] w-full max-w-[960px] overflow-hidden rounded-[26px] px-6 py-12 sm:min-h-[400px] sm:px-12 sm:py-16 md:min-h-[428px] md:pt-[64px] md:pb-[58px]",
+        "relative min-h-[360px] w-full max-w-[960px] overflow-hidden px-6 py-12 sm:min-h-[400px] sm:px-12 sm:py-16 md:min-h-[428px] md:pt-[64px] md:pb-[58px]",
         "text-white antialiased tabular-nums dark:ring-1 dark:ring-white/15",
         className
       )}
@@ -1262,6 +1325,7 @@ export const NewsletterBanner = React.forwardRef<
         backgroundColor: preset.baseBg,
         backgroundImage: preset.gradientLayers,
         boxShadow: preset.ambientShadow,
+        borderRadius: resolvedRadius,
         ...style,
       }}
       {...props}
@@ -1329,7 +1393,8 @@ export const NewsletterBanner = React.forwardRef<
       {/* Crisp luminous inner bevel rim */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[3] rounded-[26px] ring-1 ring-inset ring-white/35 dark:ring-white/25"
+        className="pointer-events-none absolute inset-0 z-[3] ring-1 ring-inset ring-white/35 dark:ring-white/25"
+        style={{ borderRadius: resolvedRadius }}
       />
 
       {/* Left 3D Studio Paper Envelope — opens flap while writing email */}

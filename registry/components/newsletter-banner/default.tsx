@@ -7,14 +7,8 @@ import {
 } from "@/components/ui/component";
 
 const settings = {
-  headlineTop: "Join Our Newsletter",
-  headlineLead: "and",
-  headlineItalic: "Stay",
-  headlineSuffix: "Updated",
-  description:
-    "Get the latest insights, updates, and strategies delivered to your inbox.",
-  ctaLabel: "Join Newsletter",
   accentPreset: "electric-violet",
+  borderRadius: 10,
   interactiveForm: true,
 };
 
@@ -22,6 +16,10 @@ const VALID_PRESETS: NewsletterAccentPreset[] = [
   "electric-violet",
   "cobalt-sky",
   "obsidian-indigo",
+  "emerald-aurora",
+  "sunset-coral",
+  "crimson-rose",
+  "midnight-noir",
 ];
 
 export default function NewsletterBannerDemo(
@@ -35,17 +33,22 @@ export default function NewsletterBannerDemo(
     ? (config.accentPreset as NewsletterAccentPreset)
     : "electric-violet";
 
+  const borderRadius =
+    typeof config.borderRadius === "number" && Number.isFinite(config.borderRadius)
+      ? config.borderRadius
+      : 26;
+
+  const handleDemoSubscribe = React.useCallback(async () => {
+    await new Promise((resolve) => window.setTimeout(resolve, 650));
+  }, []);
+
   return (
     <div className="flex min-h-[420px] w-full items-center justify-center p-4 sm:p-8">
       <NewsletterBanner
-        headlineTop={config.headlineTop}
-        headlineLead={config.headlineLead}
-        headlineItalic={config.headlineItalic}
-        headlineSuffix={config.headlineSuffix}
-        description={config.description}
-        ctaLabel={config.ctaLabel}
         accentPreset={accentPreset}
+        borderRadius={borderRadius}
         interactiveForm={Boolean(config.interactiveForm)}
+        onSubscribe={handleDemoSubscribe}
       />
     </div>
   );
