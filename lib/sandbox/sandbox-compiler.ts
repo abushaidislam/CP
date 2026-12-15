@@ -862,7 +862,18 @@ export function compileSandboxHtml(
       if (event.data && event.data.type === "CAPTURE_PREVIEW") {
         captureLivePreview(event.data.componentId);
       }
+      if (event.data && event.data.type === "CAPTURE_IMAGES_RESOLVED") {
+        const reqId = event.data.requestId;
+        const resolver = pendingImageResolveMap.get(reqId);
+        if (resolver) {
+          pendingImageResolveMap.delete(reqId);
+          resolver(event.data.resolved || {});
+        }
+      }
     });
+
+    const pendingImageResolveMap = new Map();
+    const captureExternalImageCache = new Map();
 
     function getCaptureScale(width) {
       const targetScale = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
@@ -965,6 +976,147 @@ export function compileSandboxHtml(
       }
 
       return { normalizeColor, normalizeValue };
+    }
+
+    function extractExternalCssUrls(bgVal, outSet) {
+      if (!bgVal || bgVal === "none" || bgVal.indexOf("url(") === -1) return;
+      const re = /url\\(\\s*['"]?([^'")]+)['"]?\\s*\\)/gi;
+      let m;
+      while ((m = re.exec(bgVal)) !== null) {
+        const raw = (m[1] || "").trim();
+        if (raw && !raw.startsWith("data:") && !raw.startsWith("#")) {
+          outSet.add(raw);
+        }
+      }
+    }
+
+    function replaceCssUrlsWithData(val, urlMap) {
+      if (!val || val === "none" || val.indexOf("url(") === -1) return val;
+      return val.replace(/url\\(\\s*['"]?([^'")]+)['"]?\\s*\\)/gi, function (full, inner) {
+        const raw = (inner || "").trim();
+        if (!raw || raw.startsWith("data:") || raw.startsWith("#")) return full;
+        const resolved = urlMap && urlMap.get(raw);
+        if (resolved && resolved.startsWith("data:image/")) {
+          return 'url("' + resolved + '")';
+        }
+        return "none";
+      });
+    }
+
+    function rasterizeImgElementToDataUrl(imgEl) {
+      if (!imgEl || !imgEl.complete || !(imgEl.naturalWidth > 0)) return null;
+      try {
+        const c = document.createElement("canvas");
+        const ctx = c.getContext("2d");
+        if (!ctx) return null;
+        const natW = imgEl.naturalWidth;
+        const natH = imgEl.naturalHeight;
+        const imgScale = Math.min(1, 800 / Math.max(natW, natH));
+        const iw = Math.max(16, Math.round(natW * imgScale));
+        const ih = Math.max(16, Math.round(natH * imgScale));
+        c.width = iw;
+        c.height = ih;
+        ctx.clearRect(0, 0, iw, ih);
+        ctx.drawImage(imgEl, 0, 0, iw, ih);
+        const out = c.toDataURL("image/png");
+        return out && out.startsWith("data:image/") ? out : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadCorsImageInSandbox(url) {
+      return new Promise((resolve) => {
+        if (!url || (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("//"))) {
+          resolve(null);
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        const timer = setTimeout(() => {
+          img.onload = null;
+          img.onerror = null;
+          resolve(null);
+        }, 900);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(rasterizeImgElementToDataUrl(img));
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
+        img.src = url;
+      });
+    }
+
+    function requestParentProxyImages(urls) {
+      return new Promise((resolve) => {
+        if (!urls || urls.length === 0 || !window.parent || window.parent === window) {
+          resolve({});
+          return;
+        }
+        const requestId = "imgreq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        const timer = setTimeout(() => {
+          pendingImageResolveMap.delete(requestId);
+          resolve({});
+        }, 4500);
+        pendingImageResolveMap.set(requestId, (resolvedMap) => {
+          clearTimeout(timer);
+          resolve(resolvedMap || {});
+        });
+        try {
+          notifyParent({
+            type: "RESOLVE_CAPTURE_IMAGES",
+            requestId: requestId,
+            urls: urls.slice(0, 25),
+          });
+        } catch (e) {
+          clearTimeout(timer);
+          pendingImageResolveMap.delete(requestId);
+          resolve({});
+        }
+      });
+    }
+
+    async function resolveExternalUrlsForCapture(rawUrls) {
+      const resultMap = new Map();
+      const missing = [];
+      for (const u of rawUrls) {
+        if (!u || u.startsWith("data:") || u.startsWith("#")) continue;
+        const cached = captureExternalImageCache.get(u);
+        if (cached) {
+          resultMap.set(u, cached);
+        } else {
+          missing.push(u);
+        }
+      }
+      if (missing.length === 0) return resultMap;
+
+      const proxyResolved = await requestParentProxyImages(missing);
+      const stillMissing = [];
+      for (const u of missing) {
+        const pUrl = proxyResolved && proxyResolved[u];
+        if (typeof pUrl === "string" && pUrl.startsWith("data:image/")) {
+          captureExternalImageCache.set(u, pUrl);
+          resultMap.set(u, pUrl);
+        } else {
+          stillMissing.push(u);
+        }
+      }
+
+      if (stillMissing.length > 0) {
+        await Promise.all(
+          stillMissing.slice(0, 12).map(async (u) => {
+            const corsData = await loadCorsImageInSandbox(u);
+            if (corsData) {
+              captureExternalImageCache.set(u, corsData);
+              resultMap.set(u, corsData);
+            }
+          })
+        );
+      }
+      return resultMap;
     }
 
     function bakeSvgElementForStandalone(liveSvg, colorNorm) {
@@ -1433,12 +1585,62 @@ export function compileSandboxHtml(
           }
         }
 
-        // Sanitize external @import / url(http...) while keeping resolved rules intact
-        stylesText = stylesText
-          .replace(/\\]\\]>/g, "")
-          .replace(/@import\\s+[^;]+;/gi, "")
-          .replace(/@charset\\s+[^;]+;/gi, "")
-          .replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none");
+        // Sanitize external @import / @charset and resolve background-image url(...) to inline data URLs
+        const externalUrlSet = new Set();
+        const liveImgsForPreload = root.querySelectorAll("img");
+        const directImgDataMap = new Map();
+        for (let i = 0; i < liveImgsForPreload.length; i++) {
+          const lImg = liveImgsForPreload[i];
+          const activeSrc = lImg.currentSrc || lImg.getAttribute("src") || "";
+          if (!activeSrc || activeSrc.startsWith("data:")) continue;
+          const direct = rasterizeImgElementToDataUrl(lImg);
+          if (direct) {
+            directImgDataMap.set(activeSrc, direct);
+            const attrSrc = lImg.getAttribute("src") || "";
+            if (attrSrc) directImgDataMap.set(attrSrc, direct);
+          } else {
+            externalUrlSet.add(activeSrc);
+          }
+        }
+        const liveSvgImages = root.querySelectorAll("image");
+        for (let i = 0; i < liveSvgImages.length; i++) {
+          const svgImgEl = liveSvgImages[i];
+          const hrefVal =
+            svgImgEl.getAttribute("href") ||
+            svgImgEl.getAttribute("xlink:href") ||
+            "";
+          if (hrefVal && !hrefVal.startsWith("data:") && !hrefVal.startsWith("#")) {
+            externalUrlSet.add(hrefVal);
+          }
+        }
+        try {
+          extractExternalCssUrls(window.getComputedStyle(document.body).backgroundImage, externalUrlSet);
+          const allLiveEls = root.querySelectorAll("*");
+          const maxCssScan = Math.min(allLiveEls.length, 600);
+          for (let i = 0; i < maxCssScan; i++) {
+            const elCs = window.getComputedStyle(allLiveEls[i]);
+            if (elCs && elCs.backgroundImage && elCs.backgroundImage !== "none") {
+              extractExternalCssUrls(elCs.backgroundImage, externalUrlSet);
+            }
+          }
+        } catch (e) {}
+        extractExternalCssUrls(stylesText, externalUrlSet);
+
+        const resolvedUrlMap =
+          externalUrlSet.size > 0
+            ? await resolveExternalUrlsForCapture(Array.from(externalUrlSet))
+            : new Map();
+        for (const [k, v] of directImgDataMap.entries()) {
+          if (!resolvedUrlMap.has(k)) resolvedUrlMap.set(k, v);
+        }
+
+        stylesText = replaceCssUrlsWithData(
+          stylesText
+            .replace(/\\]\\]>/g, "")
+            .replace(/@import\\s+[^;]+;/gi, "")
+            .replace(/@charset\\s+[^;]+;/gi, ""),
+          resolvedUrlMap
+        );
         stylesText += "\\n*, *::before, *::after { animation-play-state: paused !important; transition: none !important; }\\n";
 
         // 4. Snapshot active CSS Custom Properties (--*) from :root and body so var(--*) resolves identically
@@ -1572,7 +1774,7 @@ export function compileSandboxHtml(
                 try {
                   cloneEl.setAttribute(
                     "style",
-                    attr.value.replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none")
+                    replaceCssUrlsWithData(attr.value, resolvedUrlMap)
                   );
                 } catch (e) {}
               }
@@ -1681,6 +1883,12 @@ export function compileSandboxHtml(
                 }
               }
             } else {
+              if (tag === "IMG" && liveEl.currentSrc) {
+                const curAttrSrc = cloneEl.getAttribute("src") || "";
+                if (curAttrSrc !== liveEl.currentSrc) {
+                  cloneEl.setAttribute("src", liveEl.currentSrc);
+                }
+              }
               // HTML element: lock live responsive colors, gradients, borders, shadows, and layout
               if (cs.color) cloneEl.style.color = colorNorm.normalizeColor(cs.color);
               if (cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent") {
@@ -1688,7 +1896,7 @@ export function compileSandboxHtml(
               }
               if (cs.backgroundImage && cs.backgroundImage !== "none") {
                 const safeBgImg = colorNorm.normalizeValue(
-                  cs.backgroundImage.replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none")
+                  replaceCssUrlsWithData(cs.backgroundImage, resolvedUrlMap)
                 );
                 if (safeBgImg && safeBgImg !== "none") {
                   cloneEl.style.backgroundImage = safeBgImg;
@@ -1794,11 +2002,25 @@ export function compileSandboxHtml(
           } catch (e) {}
         }
 
+        // Inline SVG <image> elements
+        const clonedSvgImages = clonedRoot.querySelectorAll("image");
+        for (let i = 0; i < clonedSvgImages.length; i++) {
+          const sImg = clonedSvgImages[i];
+          const hrefAttr = sImg.getAttribute("href") || sImg.getAttribute("xlink:href") || "";
+          if (hrefAttr && !hrefAttr.startsWith("data:") && !hrefAttr.startsWith("#")) {
+            const resolvedHref = resolvedUrlMap.get(hrefAttr);
+            if (resolvedHref && resolvedHref.startsWith("data:image/")) {
+              sImg.setAttribute("href", resolvedHref);
+              if (sImg.hasAttribute("xlink:href")) {
+                sImg.setAttribute("xlink:href", resolvedHref);
+              }
+            }
+          }
+        }
+
         // Inline any non-data: <img> elements so <foreignObject> never taints or shows broken images
         const liveImgs = root.querySelectorAll("img");
         const clonedImgs = clonedRoot.querySelectorAll("img");
-        let scratchCanvas = null;
-        let scratchCtx = null;
         for (let i = 0; i < clonedImgs.length; i++) {
           const cloneImg = clonedImgs[i];
           const src = cloneImg.getAttribute("src") || "";
@@ -1808,33 +2030,19 @@ export function compileSandboxHtml(
           cloneImg.removeAttribute("srcset");
           if (src && src.startsWith("data:")) continue;
 
-          let inlinedUrl = null;
-          for (let j = 0; j < liveImgs.length; j++) {
-            const lImg = liveImgs[j];
-            const lSrc = lImg.getAttribute("src") || "";
-            if ((lSrc === src || lImg.currentSrc === src) && lImg.complete && lImg.naturalWidth > 0) {
-              try {
-                if (!scratchCanvas) {
-                  scratchCanvas = document.createElement("canvas");
-                  scratchCtx = scratchCanvas.getContext("2d");
-                }
-                if (scratchCtx) {
-                  const natW = lImg.naturalWidth;
-                  const natH = lImg.naturalHeight;
-                  const imgScale = Math.min(1, 800 / Math.max(natW, natH));
-                  const iw = Math.max(16, Math.round(natW * imgScale));
-                  const ih = Math.max(16, Math.round(natH * imgScale));
-                  scratchCanvas.width = iw;
-                  scratchCanvas.height = ih;
-                  scratchCtx.clearRect(0, 0, iw, ih);
-                  scratchCtx.drawImage(lImg, 0, 0, iw, ih);
-                  inlinedUrl = scratchCanvas.toDataURL("image/png");
-                }
-              } catch (e) {
-                scratchCanvas = null;
-                scratchCtx = null;
+          let inlinedUrl = src ? resolvedUrlMap.get(src) || null : null;
+          if (!inlinedUrl) {
+            for (let j = 0; j < liveImgs.length; j++) {
+              const lImg = liveImgs[j];
+              const lSrc = lImg.getAttribute("src") || "";
+              const lCurSrc = lImg.currentSrc || "";
+              if ((lSrc === src || lCurSrc === src) && lImg.complete && lImg.naturalWidth > 0) {
+                inlinedUrl =
+                  resolvedUrlMap.get(lCurSrc) ||
+                  resolvedUrlMap.get(lSrc) ||
+                  rasterizeImgElementToDataUrl(lImg);
+                break;
               }
-              break;
             }
           }
           if (inlinedUrl && inlinedUrl.startsWith("data:image/")) {
@@ -1864,7 +2072,7 @@ export function compileSandboxHtml(
         const stageBgImage =
           bodyCs.backgroundImage && bodyCs.backgroundImage !== "none"
             ? colorNorm.normalizeValue(
-                bodyCs.backgroundImage.replace(/url\\(\\s*['"]?(?!data:|#)[^'")]+['"]?\\s*\\)/gi, "none")
+                replaceCssUrlsWithData(bodyCs.backgroundImage, resolvedUrlMap)
               )
             : "";
         const stageBgExtras = stageBgImage

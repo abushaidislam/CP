@@ -252,7 +252,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
           targetId,
           "Thumbnail capture timed out. Try reloading the preview and capturing again."
         );
-      }, 6000);
+      }, 10000);
 
       const iframeEl = iframeRef.current as
         | (HTMLIFrameElement & { getBoundingClientRect?: () => DOMRect })
@@ -790,6 +790,91 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
         window.dispatchEvent(
           new CustomEvent("studio:preview-captured", { detail: msg })
         );
+      }
+      if (msg.type === "RESOLVE_CAPTURE_IMAGES") {
+        const { requestId, urls } = msg;
+        void (async () => {
+          const resolved: Record<string, string> = {};
+          const sameOriginUrls: string[] = [];
+          const externalUrls: string[] = [];
+          const externalToRaw = new Map<string, string[]>();
+
+          for (const raw of urls) {
+            if (!raw || raw.startsWith("data:") || raw.startsWith("blob:")) continue;
+            if (raw.startsWith("/") && !raw.startsWith("//")) {
+              sameOriginUrls.push(raw);
+            } else {
+              const normalized =
+                raw.startsWith("//") && typeof window !== "undefined"
+                  ? `${window.location.protocol}${raw}`
+                  : raw;
+              if (/^https?:\/\//i.test(normalized)) {
+                if (!externalToRaw.has(normalized)) {
+                  externalToRaw.set(normalized, []);
+                  externalUrls.push(normalized);
+                }
+                externalToRaw.get(normalized)!.push(raw);
+              }
+            }
+          }
+
+          await Promise.all(
+            sameOriginUrls.map(async (relUrl) => {
+              try {
+                const res = await fetch(relUrl, { credentials: "same-origin" });
+                if (!res.ok) return;
+                const blob = await res.blob();
+                if (!blob.type.startsWith("image/") || blob.size > 4 * 1024 * 1024) {
+                  return;
+                }
+                const dataUrl = await new Promise<string | null>((resolve) => {
+                  const reader = new FileReader();
+                  reader.onloadend = () =>
+                    resolve(typeof reader.result === "string" ? reader.result : null);
+                  reader.onerror = () => resolve(null);
+                  reader.readAsDataURL(blob);
+                });
+                if (dataUrl) resolved[relUrl] = dataUrl;
+              } catch {
+                // Ignore failed same-origin fetch
+              }
+            })
+          );
+
+          if (externalUrls.length > 0) {
+            try {
+              const res = await fetch("/api/preview-image-proxy", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ urls: externalUrls.slice(0, 20) }),
+              });
+              if (res.ok) {
+                const json = (await res.json()) as {
+                  resolved?: Record<string, string>;
+                };
+                if (json.resolved) {
+                  for (const [normUrl, dataUrl] of Object.entries(json.resolved)) {
+                    for (const origUrl of externalToRaw.get(normUrl) || [normUrl]) {
+                      resolved[origUrl] = dataUrl;
+                    }
+                  }
+                }
+              }
+            } catch {
+              // Ignore proxy failure; sandbox handles fallback cleanly
+            }
+          }
+
+          iframeRef.current?.contentWindow?.postMessage(
+            {
+              type: "CAPTURE_IMAGES_RESOLVED",
+              requestId,
+              resolved,
+            },
+            "*"
+          );
+        })();
       }
       if (msg.type === "COMMAND_RESULT") {
         if (msg.success) {

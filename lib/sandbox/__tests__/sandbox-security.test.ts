@@ -148,6 +148,18 @@ describe("Isolated Preview Sandbox Security & Hardened Bridge", () => {
       message: "Rendered cleanly",
     });
 
+    // Allow RESOLVE_CAPTURE_IMAGES bridge requests within bounds
+    const resolveReq = parseSandboxInboundMessage({
+      type: "RESOLVE_CAPTURE_IMAGES",
+      requestId: "imgreq_123",
+      urls: ["https://images.unsplash.com/photo-1.jpg"],
+    });
+    expect(resolveReq).toEqual({
+      type: "RESOLVE_CAPTURE_IMAGES",
+      requestId: "imgreq_123",
+      urls: ["https://images.unsplash.com/photo-1.jpg"],
+    });
+
     // Reject unknown message types
     expect(
       parseSandboxInboundMessage({

@@ -199,7 +199,7 @@ export function StudioHeader() {
     }
     captureTimeoutRef.current = setTimeout(() => {
       setIsCapturing(false);
-    }, 6500);
+    }, 10500);
   };
 
   const templateVariants = variantsByTemplate[currentTemplateId] || [];

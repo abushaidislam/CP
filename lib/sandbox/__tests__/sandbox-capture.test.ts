@@ -311,6 +311,9 @@ describe("Live Canvas Snapshot Capture Protocol (compileSandboxHtml)", () => {
     // Unresolved var() expressions should not be zeroed out into rgba(0,0,0,0)
     expect(result.html).toContain("cCtx.fillStyle = \"#010203\";");
     expect(result.html).toContain("const imgScale = Math.min(1, 800 / Math.max(natW, natH));");
+    expect(result.html).toContain("function replaceCssUrlsWithData(val, urlMap)");
+    expect(result.html).toContain("RESOLVE_CAPTURE_IMAGES");
+    expect(result.html).toContain("CAPTURE_IMAGES_RESOLVED");
   });
 });
 

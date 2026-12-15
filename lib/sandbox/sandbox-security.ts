@@ -79,6 +79,11 @@ const sandboxInboundSchema = z.discriminatedUnion("type", [
     error: z.string().max(1_000).optional(),
   }),
   z.object({
+    type: z.literal("RESOLVE_CAPTURE_IMAGES"),
+    requestId: z.string().max(64),
+    urls: z.array(z.string().max(2048)).max(25),
+  }),
+  z.object({
     type: z.literal("COMMAND_RESULT"),
     success: z.boolean(),
     result: z.string().max(MAX_MESSAGE_STRING_LENGTH).optional(),
