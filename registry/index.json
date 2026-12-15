@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-15T12:01:30.954Z",
+  "updatedAt": "2026-12-15T12:08:47.428Z",
   "totalComponents": 1,
   "components": [
     {
@@ -17,10 +17,10 @@
         "gradient",
         "form"
       ],
-      "version": "v1",
+      "version": "v9",
       "isBuiltIn": false,
-      "updatedAt": 1797336086076,
-      "lastRepoSyncAt": 1797336089876,
+      "updatedAt": 1797336522977,
+      "lastRepoSyncAt": 1797336526905,
       "path": "registry/components/newsletter-banner",
       "files": [
         "component.tsx",
