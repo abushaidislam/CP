@@ -1,8 +1,35 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-15T08:03:53.123Z",
-  "totalComponents": 169,
+  "updatedAt": "2026-12-15T08:31:56.944Z",
+  "totalComponents": 170,
   "components": [
+    {
+      "id": "mailbox-empty-state",
+      "slug": "mailbox-empty-state",
+      "name": "MailboxEmptyState",
+      "description": "A crisp isometric mailbox empty-state widget for notifications and inbox feeds with automatic accent shade derivation, theme-safe alpha post fade, and tactile Framer Motion flag and door spring interactions.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "empty-state",
+        "framer-motion",
+        "svg",
+        "notifications",
+        "tailwind"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797323515962,
+      "lastRepoSyncAt": 1797323515962,
+      "path": "registry/components/mailbox-empty-state",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "newsletter-banner",
       "slug": "newsletter-banner",
@@ -17,15 +44,15 @@
         "gradient",
         "form"
       ],
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1797321831728,
-      "lastRepoSyncAt": 1797321831728,
+      "updatedAt": 1797323178223,
+      "lastRepoSyncAt": 1797323178223,
       "path": "registry/components/newsletter-banner",
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json",
-        "index.css"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -4573,62 +4600,6 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "shimmer-button",
       "slug": "shimmer-button",
       "name": "Aurora Shimmer Button",
@@ -4713,6 +4684,62 @@
         "manifest.json"
       ],
       "dependencies": []
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
     }
   ]
 }
