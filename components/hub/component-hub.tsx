@@ -814,6 +814,8 @@ export function ComponentHub({
         tags={aggregatedTags}
         selectedTag={selectedTag}
         onSelectTag={handleSelectTag}
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        onOpenCreateComponent={() => setCreateComponentDialogOpen(true)}
         workspaceSwitcher={
           <WorkspaceSwitcher
             snapshot={tenantSnapshot}

@@ -116,23 +116,34 @@ export function WorkspaceSwitcher({
           className="w-full h-11 justify-between rounded-lg border border-sidebar-border/80 bg-sidebar-accent/35 hover:bg-background px-2 font-sans shadow-none group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
         >
           <span className="flex min-w-0 items-center gap-2.5">
-            {isSignedIn ? (
-              <Avatar className="size-7 rounded-md border border-border/70 shrink-0">
-                {snapshot.user?.avatarUrl && (
-                  <AvatarImage
-                    src={snapshot.user.avatarUrl}
-                    alt={snapshot.user.fullName || "Workspace avatar"}
-                  />
-                )}
-                <AvatarFallback className="rounded-md bg-muted font-sans text-[11px] font-semibold text-foreground">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-            ) : (
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
-                <User className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-              </span>
-            )}
+            <span className="relative shrink-0">
+              {isSignedIn ? (
+                <Avatar className="size-7 rounded-md border border-border/70">
+                  {snapshot.user?.avatarUrl && (
+                    <AvatarImage
+                      src={snapshot.user.avatarUrl}
+                      alt={snapshot.user.fullName || "Workspace avatar"}
+                    />
+                  )}
+                  <AvatarFallback className="rounded-md bg-muted font-sans text-[11px] font-semibold text-foreground">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+              ) : (
+                <span className="flex size-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
+                  <User className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                </span>
+              )}
+              {(isOwnerAuthenticated || pendingCount > 0) && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute -bottom-0.5 -right-0.5 size-2 rounded-full ring-2 ring-sidebar",
+                    pendingCount > 0 ? "bg-sky-500" : "bg-emerald-500"
+                  )}
+                />
+              )}
+            </span>
 
             <span className="flex min-w-0 flex-col items-start text-left group-data-[collapsible=icon]:hidden">
               <span className="truncate max-w-[136px] font-sans text-xs font-medium leading-tight text-sidebar-foreground">
