@@ -1,8 +1,66 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-13T17:40:37.444Z",
-  "totalComponents": 168,
+  "updatedAt": "2026-12-15T08:03:53.123Z",
+  "totalComponents": 169,
   "components": [
+    {
+      "id": "newsletter-banner",
+      "slug": "newsletter-banner",
+      "name": "NewsletterBanner",
+      "description": "A luminous electric-violet newsletter CTA banner framed by tilted 3D paper-fold SVG envelopes, pairing bold sans and italic serif editorial typography with an interactive obsidian CTA that morphs into a validated inline email signup bar.",
+      "category": "Forms",
+      "componentType": "Block",
+      "tags": [
+        "newsletter",
+        "cta",
+        "framer-motion",
+        "gradient",
+        "form"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797321831728,
+      "lastRepoSyncAt": 1797321831728,
+      "path": "registry/components/newsletter-banner",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json",
+        "index.css"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "equipment-product-cards",
+      "slug": "equipment-product-cards",
+      "name": "EquipmentProductCards",
+      "description": "Editorial industrial equipment showcase featuring a 3-column dark studio card grid, cursor-tracked OPEN badge, vertical rolling hover labels, in-place full-width expanding detail modal with sibling push-out motion, and a color-shifting icon-swapping CLOSE button.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "cards",
+        "interactive",
+        "framer-motion",
+        "modal",
+        "editorial"
+      ],
+      "version": "v7",
+      "isBuiltIn": false,
+      "updatedAt": 1797280299147,
+      "lastRepoSyncAt": 1797280302975,
+      "path": "registry/components/equipment-product-cards",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "ruler-scrub-slider",
       "slug": "ruler-scrub-slider",
@@ -17,9 +75,10 @@
         "odometer",
         "interactive"
       ],
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1797183636418,
-      "lastRepoSyncAt": 1797183636418,
+      "updatedAt": 1797183708579,
+      "lastRepoSyncAt": 1797183711214,
       "path": "registry/components/ruler-scrub-slider",
       "files": [
         "component.tsx",
@@ -77,35 +136,6 @@
       "updatedAt": 1797148490029,
       "lastRepoSyncAt": 1797148492750,
       "path": "registry/components/photo-stack-gallery",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "equipment-product-cards",
-      "slug": "equipment-product-cards",
-      "name": "EquipmentProductCards",
-      "description": "Editorial industrial equipment showcase featuring a 3-column dark studio card grid, cursor-tracked OPEN badge, vertical rolling hover labels, in-place full-width expanding detail modal with sibling push-out motion, and a color-shifting icon-swapping CLOSE button.",
-      "category": "Cards",
-      "componentType": "Block",
-      "tags": [
-        "cards",
-        "interactive",
-        "framer-motion",
-        "modal",
-        "editorial"
-      ],
-      "version": "v7",
-      "isBuiltIn": false,
-      "updatedAt": 1797148292053,
-      "lastRepoSyncAt": 1797148292053,
-      "path": "registry/components/equipment-product-cards",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4571,6 +4601,34 @@
       ]
     },
     {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
       "id": "shimmer-button",
       "slug": "shimmer-button",
       "name": "Aurora Shimmer Button",
@@ -4628,34 +4686,6 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
-      ]
-    },
-    {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
       ]
     },
     {
