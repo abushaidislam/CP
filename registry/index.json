@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-15T13:39:05.713Z",
+  "updatedAt": "2026-12-15T13:47:07.082Z",
   "totalComponents": 1,
   "components": [
     {
@@ -19,14 +19,15 @@
       ],
       "version": "v16",
       "isBuiltIn": false,
-      "updatedAt": 1797341940617,
-      "lastRepoSyncAt": 1797341944706,
+      "updatedAt": 1797342421062,
+      "lastRepoSyncAt": 1797342425483,
       "path": "registry/components/newsletter-banner",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
