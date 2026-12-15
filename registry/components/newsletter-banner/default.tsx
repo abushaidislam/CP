@@ -8,7 +8,7 @@ import {
 
 const settings = {
   accentPreset: "electric-violet",
-  borderRadius: 10,
+  borderRadius: 7,
   interactiveForm: true,
 };
 
