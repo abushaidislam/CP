@@ -1,32 +1,33 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-14T20:31:43.404Z",
+  "updatedAt": "2026-12-15T08:07:27.051Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "equipment-product-cards",
-      "slug": "equipment-product-cards",
-      "name": "EquipmentProductCards",
-      "description": "Editorial industrial equipment showcase featuring a 3-column dark studio card grid, cursor-tracked OPEN badge, vertical rolling hover labels, in-place full-width expanding detail modal with sibling push-out motion, and a color-shifting icon-swapping CLOSE button.",
-      "category": "Cards",
+      "id": "newsletter-banner",
+      "slug": "newsletter-banner",
+      "name": "NewsletterBanner",
+      "description": "A luminous electric-violet newsletter CTA banner framed by tilted 3D paper-fold SVG envelopes, pairing bold sans and italic serif editorial typography with an interactive obsidian CTA that morphs into a validated inline email signup bar.",
+      "category": "Forms",
       "componentType": "Block",
       "tags": [
-        "cards",
-        "interactive",
+        "newsletter",
+        "cta",
         "framer-motion",
-        "modal",
-        "editorial"
+        "gradient",
+        "form"
       ],
-      "version": "v7",
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1797280299147,
-      "lastRepoSyncAt": 1797280302975,
-      "path": "registry/components/equipment-product-cards",
+      "updatedAt": 1797322043029,
+      "lastRepoSyncAt": 1797322046253,
+      "path": "registry/components/newsletter-banner",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
