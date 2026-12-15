@@ -6,6 +6,12 @@ import { formatVersionLabel, type AppVersionResponse } from "@/lib/version-check
 
 export const dynamic = "force-dynamic";
 
+const DEFAULT_RELEASE_HIGHLIGHTS: string[] = [
+  "Multi-page Workspace & Organization Settings portal",
+  "Bottom-docked workspace card with unified Studio tools menu",
+  "Day & Dark adaptive release showcase with smart Studio pill mode",
+];
+
 async function resolveServerVersion(): Promise<string> {
   if (process.env.NODE_ENV === "development") {
     try {
@@ -30,6 +36,7 @@ export async function GET() {
   const payload: AppVersionResponse = {
     version,
     label: formatVersionLabel(version),
+    highlights: DEFAULT_RELEASE_HIGHLIGHTS,
   };
 
   return NextResponse.json(payload, {

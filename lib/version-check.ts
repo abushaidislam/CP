@@ -1,6 +1,7 @@
 export interface AppVersionResponse {
   version: string;
   label: string;
+  highlights?: string[];
 }
 
 export interface ParsedSemver {

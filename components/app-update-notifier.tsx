@@ -3,13 +3,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Lock, RefreshCw, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Lock,
+  RefreshCw,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
 import { APP_VERSION } from "@/lib/app-version";
 import {
+  compareSemver,
   formatVersionLabel,
   isNewerVersion,
   type AppVersionResponse,
 } from "@/lib/version-check";
+import { AppLogo } from "@/components/ui/app-logo";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -17,12 +29,29 @@ const DEFAULT_POLL_INTERVAL_MS = 60_000;
 const DEFAULT_INITIAL_DELAY_MS = 3_000;
 const MIN_CHECK_GAP_MS = 15_000;
 const DISMISSED_STORAGE_KEY = "cp-dismissed-update-version";
+const UPDATED_TOAST_STORAGE_KEY = "cp-updated-to-version";
+const UPDATE_CHANNEL_NAME = "cp-app-update-sync";
+
+type UpdateDisplayMode = "modal" | "pill";
+
+type UpdateSyncMessage =
+  | { type: "dismiss"; version: string }
+  | { type: "reload"; version: string };
 
 export interface AppUpdateBannerProps {
   currentVersion: string;
   availableVersion: string;
+  highlights?: string[];
+  isStudioContext?: boolean;
   isReloading?: boolean;
   onReload: () => void;
+  onRemindLater?: () => void;
+  onDismiss: () => void;
+}
+
+export interface AppUpdatePillProps {
+  availableVersion: string;
+  onOpenModal: () => void;
   onDismiss: () => void;
 }
 
@@ -62,11 +91,14 @@ function UpdatePreviewShowcase({ nextLabel }: { nextLabel: string }) {
         {/* App Body */}
         <div className="flex h-[176px] bg-background">
           {/* Mini Left Sidebar */}
-          <div className="flex w-[74px] shrink-0 flex-col justify-between border-r border-border/70 bg-muted/20 p-1.5">
+          <div className="flex w-[76px] shrink-0 flex-col justify-between border-r border-border/70 bg-muted/20 p-1.5">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-1 px-0.5">
-                <div className="flex items-center gap-1">
-                  <span className="size-2.5 rounded-[3px] bg-foreground" />
+                <div className="flex items-center gap-1 min-w-0">
+                  <AppLogo
+                    size="xs"
+                    className="!size-3 shrink-0"
+                  />
                   <span className="font-sans text-[7px] font-semibold text-foreground">
                     Comp
                   </span>
@@ -169,7 +201,7 @@ function UpdatePreviewShowcase({ nextLabel }: { nextLabel: string }) {
                 <div className="h-1 w-8 rounded bg-muted-foreground/40" />
                 <div className="grid h-7 grid-cols-2 gap-0.5 rounded-[3px] bg-muted/30 p-0.5">
                   <div className="rounded-[2px] bg-muted" />
-                  <div className="rounded-[2px] bg-background border border-border/60" />
+                  <div className="rounded-[2px] border border-border/60 bg-background" />
                 </div>
               </div>
 
@@ -229,11 +261,23 @@ function UpdatePreviewShowcase({ nextLabel }: { nextLabel: string }) {
                 </div>
               </div>
 
-              {/* 12: Glowing CTA Button */}
-              <div className="flex flex-col justify-between rounded border border-border/80 bg-card p-1">
+              {/* 12: Glowing CTA Button + Hover Cursor */}
+              <div className="relative flex flex-col justify-between rounded border border-border/80 bg-card p-1">
                 <div className="h-1 w-8 rounded bg-muted-foreground/40" />
-                <div className="flex h-7 items-center justify-center rounded-[3px] bg-muted/30">
+                <div className="relative flex h-7 items-center justify-center rounded-[3px] bg-muted/30">
                   <div className="h-2.5 w-7 rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 shadow-[0_0_8px_rgba(139,92,246,0.55)]" />
+                  <svg
+                    viewBox="0 0 12 14"
+                    fill="none"
+                    className="absolute right-1.5 bottom-0.5 size-2.5 drop-shadow-sm"
+                  >
+                    <path
+                      d="M1 1L10.5 6.2L6.1 7.6L4.6 12L1 1Z"
+                      className="fill-foreground stroke-background"
+                      strokeWidth="1"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </div>
               </div>
             </div>
@@ -248,19 +292,101 @@ function UpdatePreviewShowcase({ nextLabel }: { nextLabel: string }) {
 }
 
 /**
+ * Non-intrusive bottom-right pill shown inside active `/studio/*` editing
+ * sessions or after choosing "Remind me later", expanding into the full release
+ * showcase on click.
+ */
+export function AppUpdatePill({
+  availableVersion,
+  onOpenModal,
+  onDismiss,
+}: AppUpdatePillProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const nextLabel = formatVersionLabel(availableVersion);
+
+  return (
+    <motion.aside
+      role="status"
+      aria-live="polite"
+      aria-label={`New app version ${nextLabel} available`}
+      initial={
+        prefersReducedMotion
+          ? { opacity: 0 }
+          : { opacity: 0, y: 12, scale: 0.96 }
+      }
+      animate={
+        prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }
+      }
+      exit={
+        prefersReducedMotion
+          ? { opacity: 0 }
+          : { opacity: 0, y: 8, scale: 0.96 }
+      }
+      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(
+        "fixed bottom-4 right-4 z-[60] flex items-center gap-1 rounded-full border border-border/90",
+        "bg-popover/95 text-popover-foreground backdrop-blur-md p-1 pl-2.5 font-sans",
+        "shadow-[0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.72)]"
+      )}
+    >
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={onOpenModal}
+        className="h-7 rounded-full px-1.5 font-sans text-xs font-medium gap-2 hover:bg-transparent"
+      >
+        <span className="relative flex size-2 shrink-0" aria-hidden="true">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+          <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+        </span>
+        <span className="text-foreground">Update ready</span>
+        <Badge
+          variant="secondary"
+          className="rounded-full px-1.5 py-0 text-[10px] font-sans tabular-nums"
+        >
+          {nextLabel}
+        </Badge>
+        <ArrowUpRight
+          className="size-3.5 text-muted-foreground"
+          aria-hidden="true"
+        />
+      </Button>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        onClick={onDismiss}
+        aria-label="Dismiss update notification"
+        className="size-6 rounded-full text-muted-foreground hover:text-foreground"
+      >
+        <X className="size-3" aria-hidden="true" />
+      </Button>
+    </motion.aside>
+  );
+}
+
+/**
  * Centered Raycast/Linear-inspired release update modal shown when a newer app
  * version is deployed, styled consistently for both Day (light) and Dark themes.
  */
 export function AppUpdateBanner({
   currentVersion,
   availableVersion,
+  highlights,
+  isStudioContext = false,
   isReloading = false,
   onReload,
+  onRemindLater,
   onDismiss,
 }: AppUpdateBannerProps) {
   const prefersReducedMotion = useReducedMotion();
   const currentLabel = formatVersionLabel(currentVersion);
   const nextLabel = formatVersionLabel(availableVersion);
+  const visibleHighlights = Array.isArray(highlights)
+    ? highlights.filter(Boolean).slice(0, 3)
+    : [];
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -282,7 +408,7 @@ export function AppUpdateBanner({
     >
       {/* Subtle dotted translucent backdrop for Day & Dark modes */}
       <div
-        onClick={onDismiss}
+        onClick={onRemindLater ?? onDismiss}
         aria-hidden="true"
         className="fixed inset-0 bg-background/70 backdrop-blur-md text-foreground/[0.08] dark:text-white/[0.08]"
         style={{
@@ -316,6 +442,7 @@ export function AppUpdateBanner({
           "fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[71]",
           "w-[calc(100vw-2rem)] max-w-[440px] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col",
           "font-sans rounded-2xl border border-border/90 bg-card text-card-foreground",
+          "before:pointer-events-none before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/15 before:to-transparent",
           "shadow-[0_24px_64px_-12px_rgba(0,0,0,0.18),0_0_0_1px_rgba(0,0,0,0.04)]",
           "dark:shadow-[0_32px_80px_-14px_rgba(0,0,0,0.88),0_0_0_1px_rgba(255,255,255,0.06)]"
         )}
@@ -333,11 +460,11 @@ export function AppUpdateBanner({
 
         <UpdatePreviewShowcase nextLabel={nextLabel} />
 
-        <div className="flex flex-col items-center px-6 pt-3 pb-7 text-center">
+        <div className="flex flex-col items-center px-6 pt-3 pb-6 text-center">
           <h2 className="font-sans text-xl font-semibold tracking-tight text-foreground text-balance">
             New Version Available
           </h2>
-          <p className="mt-2 max-w-[290px] font-sans text-[13px] leading-relaxed text-muted-foreground text-pretty">
+          <p className="mt-2 max-w-[300px] font-sans text-[13px] leading-relaxed text-muted-foreground text-pretty">
             Upgrade Comp from{" "}
             <span className="font-medium text-foreground/85 tabular-nums">
               {currentLabel}
@@ -349,24 +476,75 @@ export function AppUpdateBanner({
             seamlessly with a single click.
           </p>
 
-          <Button
-            type="button"
-            onClick={onReload}
-            disabled={isReloading}
-            className="mt-5 h-9 rounded-lg px-4 font-sans text-xs font-medium bg-foreground text-background hover:bg-foreground/90 shadow-sm gap-1.5"
-          >
-            {isReloading ? (
-              <>
-                <RefreshCw className="size-3.5 animate-spin" aria-hidden="true" />
-                <span>Updating...</span>
-              </>
-            ) : (
-              <>
-                <span>Update Now</span>
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </>
+          {visibleHighlights.length > 0 && (
+            <div className="mt-4 w-full rounded-xl border border-border/75 bg-muted/30 px-3.5 py-2.5 text-left">
+              <div className="mb-1.5 flex items-center gap-1.5">
+                <Sparkles
+                  className="size-3 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  What&apos;s New
+                </span>
+              </div>
+              <ul className="space-y-1">
+                {visibleHighlights.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2 font-sans text-[11px] leading-snug text-foreground/85"
+                  >
+                    <Check
+                      className="mt-0.5 size-3 shrink-0 text-emerald-500"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {isStudioContext && (
+            <p className="mt-3 font-sans text-[11px] text-muted-foreground">
+              Your local Studio edits are preserved automatically on reload.
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-col items-center gap-1.5">
+            <Button
+              type="button"
+              onClick={onReload}
+              disabled={isReloading}
+              className="h-9 rounded-lg px-4 font-sans text-xs font-medium bg-foreground text-background hover:bg-foreground/90 shadow-sm gap-1.5"
+            >
+              {isReloading ? (
+                <>
+                  <RefreshCw
+                    className="size-3.5 animate-spin"
+                    aria-hidden="true"
+                  />
+                  <span>Updating...</span>
+                </>
+              ) : (
+                <>
+                  <span>Update Now</span>
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </>
+              )}
+            </Button>
+
+            {onRemindLater && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onRemindLater}
+                className="h-7 rounded-md px-2.5 font-sans text-[11px] text-muted-foreground hover:text-foreground"
+              >
+                Remind me later
+              </Button>
             )}
-          </Button>
+          </div>
         </div>
       </motion.aside>
     </motion.div>
@@ -378,22 +556,27 @@ export interface AppUpdateNotifierProps {
   pollIntervalMs?: number;
   initialDelayMs?: number;
   initialAvailableVersion?: string | null;
+  initialHighlights?: string[];
   onReload?: () => void;
 }
 
 /**
- * Polls `/api/version` in the background and surfaces `AppUpdateBanner`
- * whenever a newer application release is available on the server.
+ * Polls `/api/version` in the background and surfaces a smart dual-mode
+ * release notifier: a quiet corner pill in `/studio/*` and a centered
+ * showcase modal elsewhere, with post-update toast confirmation and
+ * multi-tab state sync.
  */
 export function AppUpdateNotifier({
   currentVersion = APP_VERSION,
   pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
   initialDelayMs = DEFAULT_INITIAL_DELAY_MS,
   initialAvailableVersion = null,
+  initialHighlights,
   onReload,
 }: AppUpdateNotifierProps) {
   const pathname = usePathname();
   const isPreviewRoute = pathname?.startsWith("/preview") ?? false;
+  const isStudioRoute = pathname?.startsWith("/studio") ?? false;
 
   const [availableVersion, setAvailableVersion] = useState<string | null>(() => {
     if (
@@ -404,19 +587,83 @@ export function AppUpdateNotifier({
     }
     return null;
   });
+  const [highlights, setHighlights] = useState<string[]>(
+    () => initialHighlights ?? []
+  );
   const [dismissedVersion, setDismissedVersion] = useState<string | null>(null);
+  const [displayMode, setDisplayMode] = useState<UpdateDisplayMode>(() =>
+    isStudioRoute ? "pill" : "modal"
+  );
   const [isReloading, setIsReloading] = useState(false);
   const lastCheckAtRef = useRef<number>(0);
+  const channelRef = useRef<BroadcastChannel | null>(null);
 
+  // Switch cleanly to non-intrusive pill mode when entering Studio unless
+  // user explicitly clicked the pill to open the modal.
+  useEffect(() => {
+    if (isStudioRoute) {
+      setDisplayMode("pill");
+    }
+  }, [isStudioRoute]);
+
+  // Show confirmation toast once after completing an update reload, and restore
+  // any dismissed version for this session.
   useEffect(() => {
     try {
-      const stored = window.sessionStorage.getItem(DISMISSED_STORAGE_KEY);
-      if (stored) {
-        setDismissedVersion(stored);
+      const storedDismissed = window.sessionStorage.getItem(
+        DISMISSED_STORAGE_KEY
+      );
+      if (storedDismissed) {
+        setDismissedVersion(storedDismissed);
+      }
+
+      const updatedTarget = window.sessionStorage.getItem(
+        UPDATED_TOAST_STORAGE_KEY
+      );
+      if (updatedTarget) {
+        window.sessionStorage.removeItem(UPDATED_TOAST_STORAGE_KEY);
+        const cmp = compareSemver(currentVersion, updatedTarget);
+        if (cmp !== null && cmp >= 0) {
+          toast.success(`Updated to ${formatVersionLabel(currentVersion)}`, {
+            description:
+              "You are running the latest version of Component Studio.",
+          });
+        }
       }
     } catch {
       // Ignore storage access failures in restricted browsing contexts.
     }
+  }, [currentVersion]);
+
+  // Multi-tab BroadcastChannel synchronization
+  useEffect(() => {
+    if (typeof window === "undefined" || !("BroadcastChannel" in window)) {
+      return;
+    }
+
+    const channel = new BroadcastChannel(UPDATE_CHANNEL_NAME);
+    channelRef.current = channel;
+
+    channel.onmessage = (event: MessageEvent<UpdateSyncMessage>) => {
+      const payload = event.data;
+      if (!payload || typeof payload !== "object") return;
+
+      if (payload.type === "dismiss" && typeof payload.version === "string") {
+        setDismissedVersion(payload.version);
+        try {
+          window.sessionStorage.setItem(DISMISSED_STORAGE_KEY, payload.version);
+        } catch {
+          // Ignore storage failures.
+        }
+      } else if (payload.type === "reload") {
+        window.location.reload();
+      }
+    };
+
+    return () => {
+      channel.close();
+      channelRef.current = null;
+    };
   }, []);
 
   const checkForUpdate = useCallback(
@@ -441,6 +688,11 @@ export function AppUpdateNotifier({
 
         if (isNewerVersion(currentVersion, data.version)) {
           setAvailableVersion(data.version);
+          if (Array.isArray(data.highlights)) {
+            setHighlights(
+              data.highlights.filter((item): item is string => typeof item === "string")
+            );
+          }
         }
       } catch {
         // Ignore transient network errors during background version checks.
@@ -485,15 +737,27 @@ export function AppUpdateNotifier({
     setIsReloading(true);
     try {
       window.sessionStorage.removeItem(DISMISSED_STORAGE_KEY);
+      if (availableVersion) {
+        window.sessionStorage.setItem(
+          UPDATED_TOAST_STORAGE_KEY,
+          availableVersion
+        );
+      }
     } catch {
       // Ignore storage access failures.
+    }
+    if (availableVersion) {
+      channelRef.current?.postMessage({
+        type: "reload",
+        version: availableVersion,
+      } satisfies UpdateSyncMessage);
     }
     if (onReload) {
       onReload();
       return;
     }
     window.location.reload();
-  }, [onReload]);
+  }, [availableVersion, onReload]);
 
   const handleDismiss = useCallback(() => {
     if (!availableVersion) return;
@@ -503,7 +767,15 @@ export function AppUpdateNotifier({
     } catch {
       // Ignore storage access failures.
     }
+    channelRef.current?.postMessage({
+      type: "dismiss",
+      version: availableVersion,
+    } satisfies UpdateSyncMessage);
   }, [availableVersion]);
+
+  const handleRemindLater = useCallback(() => {
+    setDisplayMode("pill");
+  }, []);
 
   const isDismissed = Boolean(
     dismissedVersion &&
@@ -518,16 +790,28 @@ export function AppUpdateNotifier({
     isNewerVersion(currentVersion, availableVersion!);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       {shouldShow && availableVersion ? (
-        <AppUpdateBanner
-          key={availableVersion}
-          currentVersion={currentVersion}
-          availableVersion={availableVersion}
-          isReloading={isReloading}
-          onReload={handleReload}
-          onDismiss={handleDismiss}
-        />
+        displayMode === "pill" ? (
+          <AppUpdatePill
+            key={`pill-${availableVersion}`}
+            availableVersion={availableVersion}
+            onOpenModal={() => setDisplayMode("modal")}
+            onDismiss={handleDismiss}
+          />
+        ) : (
+          <AppUpdateBanner
+            key={`modal-${availableVersion}`}
+            currentVersion={currentVersion}
+            availableVersion={availableVersion}
+            highlights={highlights}
+            isStudioContext={isStudioRoute}
+            isReloading={isReloading}
+            onReload={handleReload}
+            onRemindLater={handleRemindLater}
+            onDismiss={handleDismiss}
+          />
+        )
       ) : null}
     </AnimatePresence>
   );
