@@ -223,6 +223,8 @@ export function ThumbnailSelectionDialog({
   const [snapGuides, setSnapGuides] = useState<{ x: boolean; y: boolean }>({ x: false, y: false });
   const [hoveredInside, setHoveredInside] = useState(false);
   const [exportFeedback, setExportFeedback] = useState<"copied" | "downloaded" | null>(null);
+  const aspectPresetRef = useRef<CropAspectPreset>(aspectPreset);
+  aspectPresetRef.current = aspectPreset;
   const [imageMetrics, setImageMetrics] = useState<{
     displayWidth: number;
     displayHeight: number;
@@ -405,14 +407,28 @@ export function ThumbnailSelectionDialog({
             naturalHeight: el.naturalHeight,
           };
           setTransform((cur) =>
-            clampFreeImageTransform(cur, next.displayWidth, next.displayHeight)
+            clampFreeImageTransform(
+              {
+                zoom: cur.zoom,
+                panX:
+                  prev && prev.displayWidth > 0
+                    ? cur.panX * (next.displayWidth / prev.displayWidth)
+                    : cur.panX,
+                panY:
+                  prev && prev.displayHeight > 0
+                    ? cur.panY * (next.displayHeight / prev.displayHeight)
+                    : cur.panY,
+              },
+              next.displayWidth,
+              next.displayHeight
+            )
           );
           setSelection((cur) => {
             if (!cur || !prev || prev.displayWidth <= 0 || prev.displayHeight <= 0) {
               return computeDefaultCropRect(
                 next.displayWidth,
                 next.displayHeight,
-                aspectPreset
+                aspectPresetRef.current
               );
             }
             const sx = next.displayWidth / prev.displayWidth;
@@ -430,7 +446,7 @@ export function ThumbnailSelectionDialog({
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [open, image, aspectPreset]);
+  }, [open, image]);
 
   // Smooth mouse-wheel / trackpad zoom across the entire Live Canvas viewport anchored at pointer
   useEffect(() => {
@@ -705,7 +721,7 @@ export function ThumbnailSelectionDialog({
   useEffect(() => {
     const canvas = previewCanvasRef.current;
     const img = imageRef.current;
-    if (!canvas || !img || !exportMapping || !open) return;
+    if (!canvas || !open) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -715,6 +731,8 @@ export function ThumbnailSelectionDialog({
     canvas.width = previewW;
     canvas.height = previewH;
     ctx.clearRect(0, 0, previewW, previewH);
+
+    if (!img || !exportMapping) return;
 
     // Letterbox the exported output aspect ratio cleanly inside the 4:3 preview slot
     const outW = exportMapping.outputWidth;
@@ -766,6 +784,8 @@ export function ThumbnailSelectionDialog({
 
     const activeFormat = formatOverride ?? exportFormat;
     const meta = FORMAT_META[activeFormat];
+    const allowTransparency =
+      FORMAT_META[exportFormat].supportsAlpha && meta.supportsAlpha;
 
     const canvas = document.createElement("canvas");
     canvas.width = mapping.outputWidth;
@@ -774,7 +794,7 @@ export function ThumbnailSelectionDialog({
     if (!ctx) return null;
 
     const fill =
-      backgroundMode === "transparent" && meta.supportsAlpha
+      backgroundMode === "transparent" && allowTransparency
         ? null
         : backgroundMode === "light"
           ? "#ffffff"
@@ -854,7 +874,8 @@ export function ThumbnailSelectionDialog({
   };
 
   const confirm = () => {
-    const dataUrl = renderCroppedDataUrl();
+    // Always store internal component thumbnails as PNG for repo/cloud/storage compatibility
+    const dataUrl = renderCroppedDataUrl("png");
     if (!dataUrl) return;
     onConfirm(dataUrl);
     onOpenChange(false);
@@ -907,6 +928,9 @@ export function ThumbnailSelectionDialog({
                   <TabsTrigger
                     key={opt.value}
                     value={opt.value}
+                    onPointerUp={(e) => {
+                      if (e.pointerType === "mouse") e.currentTarget.blur();
+                    }}
                     className="h-7 rounded-sm px-2.5 text-xs font-sans font-medium data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:shadow-none"
                   >
                     {opt.label}
@@ -923,6 +947,9 @@ export function ThumbnailSelectionDialog({
                     variant="outline"
                     size="sm"
                     onClick={handleCenterAll}
+                    onPointerUp={(e) => {
+                      if (e.pointerType === "mouse") e.currentTarget.blur();
+                    }}
                     className="h-8 rounded-md border-border bg-background px-2.5 text-xs font-sans font-medium gap-1.5 hover:bg-muted/70"
                   >
                     <LocateFixed className="size-3.5" aria-hidden="true" />
@@ -939,6 +966,9 @@ export function ThumbnailSelectionDialog({
                 variant="outline"
                 size="sm"
                 onClick={handleResetFrame}
+                onPointerUp={(e) => {
+                  if (e.pointerType === "mouse") e.currentTarget.blur();
+                }}
                 className="h-8 rounded-md border-border bg-background px-2.5 text-xs font-sans font-medium gap-1.5 hover:bg-muted/70"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -990,6 +1020,9 @@ export function ThumbnailSelectionDialog({
                           variant="ghost"
                           size="icon-sm"
                           onClick={handleZoomOut}
+                          onPointerUp={(e) => {
+                            if (e.pointerType === "mouse") e.currentTarget.blur();
+                          }}
                           disabled={transform.zoom <= FREE_MIN_ZOOM}
                           aria-label="Zoom out"
                           className="size-6 rounded-sm text-muted-foreground hover:text-foreground"
@@ -1009,6 +1042,9 @@ export function ThumbnailSelectionDialog({
                           variant="ghost"
                           size="sm"
                           onClick={handleResetZoom}
+                          onPointerUp={(e) => {
+                            if (e.pointerType === "mouse") e.currentTarget.blur();
+                          }}
                           disabled={isDefaultView}
                           aria-label="Reset zoom to 100%"
                           className="h-6 min-w-[42px] px-1.5 rounded-sm font-sans text-[11px] font-medium tabular-nums text-foreground hover:bg-muted/70 disabled:opacity-100"
@@ -1028,6 +1064,9 @@ export function ThumbnailSelectionDialog({
                           variant="ghost"
                           size="icon-sm"
                           onClick={handleZoomIn}
+                          onPointerUp={(e) => {
+                            if (e.pointerType === "mouse") e.currentTarget.blur();
+                          }}
                           disabled={transform.zoom >= MAX_ZOOM}
                           aria-label="Zoom in"
                           className="size-6 rounded-sm text-muted-foreground hover:text-foreground"
@@ -1048,6 +1087,9 @@ export function ThumbnailSelectionDialog({
                         variant="outline"
                         size="icon-sm"
                         onClick={handleFitFullFrame}
+                        onPointerUp={(e) => {
+                          if (e.pointerType === "mouse") e.currentTarget.blur();
+                        }}
                         aria-label="Fit full preview"
                         className="size-7 rounded-md border-border bg-card/95 text-muted-foreground hover:text-foreground"
                       >
@@ -1060,24 +1102,26 @@ export function ThumbnailSelectionDialog({
                   </Tooltip>
                 </div>
 
-                {/* Stage Wrapper */}
+                {/* Stage Wrapper (non-clipping so corner/edge resize handles stay fully reachable) */}
                 <div
                   ref={stageRef}
-                  className="relative mx-auto w-fit max-w-full overflow-hidden rounded-md"
+                  className="relative mx-auto w-fit max-w-full rounded-md"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={imageRef}
-                    src={image}
-                    alt="Captured component preview to crop"
-                    draggable={false}
-                    onLoad={() => syncImageMetrics()}
-                    style={{
-                      transform: `translate(${transform.panX}px, ${transform.panY}px) scale(${transform.zoom})`,
-                      transformOrigin: "center center",
-                    }}
-                    className="block h-auto max-h-[min(42vh,330px)] max-w-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 will-change-transform pointer-events-none"
-                  />
+                  <div className="overflow-hidden rounded-md">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      ref={imageRef}
+                      src={image}
+                      alt="Captured component preview to crop"
+                      draggable={false}
+                      onLoad={() => syncImageMetrics()}
+                      style={{
+                        transform: `translate(${transform.panX}px, ${transform.panY}px) scale(${transform.zoom})`,
+                        transformOrigin: "center center",
+                      }}
+                      className="block h-auto max-h-[min(48vh,380px)] max-w-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 will-change-transform pointer-events-none"
+                    />
+                  </div>
 
                   {/* Magnetic Center Snap Guides */}
                   {isDragging && snapGuides.x && (
@@ -1193,6 +1237,11 @@ export function ThumbnailSelectionDialog({
                       className="h-full w-auto max-w-full block object-contain"
                       aria-label="Live cropped thumbnail preview"
                     />
+                    {!hasValidSelection && imageMetrics && (
+                      <span className="pointer-events-none absolute inset-0 flex items-center justify-center px-3 text-center font-sans text-[11px] text-muted-foreground">
+                        Frame outside image bounds — click Center
+                      </span>
+                    )}
                   </div>
 
                   {/* Compact 2-Column Export Controls Grid */}

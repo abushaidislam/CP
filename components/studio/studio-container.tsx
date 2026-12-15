@@ -181,7 +181,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [toggleAiPanel, setRecordingModalOpen]);
 
-  // Synchronize mobile tab with layoutMode
+  // Synchronize mobile tab with layoutMode and switch to preview when capture is requested
   useEffect(() => {
     if (layoutMode === "editor") {
       setMobileTab("editor");
@@ -189,6 +189,19 @@ export function StudioContainer(props: StudioContainerProps = {}) {
       setMobileTab("preview");
     }
   }, [layoutMode]);
+
+  useEffect(() => {
+    const handleCaptureRequest = () => {
+      setMobileTab("preview");
+    };
+    window.addEventListener("studio:request-preview-capture", handleCaptureRequest);
+    return () => {
+      window.removeEventListener(
+        "studio:request-preview-capture",
+        handleCaptureRequest
+      );
+    };
+  }, []);
 
   return (
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground font-sans">

@@ -884,7 +884,9 @@ async function readAllRepoComponents(
           ];
           if (
             hasPreviewPng ||
-            manifest.previewImage?.startsWith("data:image/png;base64,")
+            /^data:image\/(?:png|jpeg|webp);base64,/i.test(
+              manifest.previewImage || ""
+            )
           ) {
             fileList.push("preview.png");
           }
@@ -1261,10 +1263,13 @@ export async function POST(req: NextRequest) {
         let manifestPreviewRef = comp.previewImage;
         let previewPngBuffer: Buffer | null = null;
         let previewPngBase64: string | null = null;
-        if (comp.previewImage?.startsWith("data:image/png;base64,")) {
-          previewPngBase64 = comp.previewImage.slice(
-            "data:image/png;base64,".length
-          );
+        let previewContentType = "image/png";
+        const dataUrlMatch = comp.previewImage?.match(
+          /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/i
+        );
+        if (dataUrlMatch) {
+          previewContentType = dataUrlMatch[1].toLowerCase();
+          previewPngBase64 = dataUrlMatch[2];
           previewPngBuffer = Buffer.from(previewPngBase64, "base64");
           manifestPreviewRef = "./preview.png";
         } else if (comp.previewImage?.startsWith("/api/repo-sync/preview/")) {
@@ -1379,7 +1384,7 @@ export async function POST(req: NextRequest) {
       await Promise.all([
         saveRedisComponent(slug, redisManifest, comp.files).catch(() => false),
         previewPngBase64
-          ? saveRedisPreview(slug, previewPngBase64, "image/png", now).catch(
+          ? saveRedisPreview(slug, previewPngBase64, previewContentType, now).catch(
               () => false
             )
           : Promise.resolve(false),

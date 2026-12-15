@@ -888,8 +888,8 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
       if (!res.ok && (res.status === 413 || data.isPayloadTooLarge)) {
         const slimComp: UserComponent = {
           ...compToSave,
-          previewImage: compToSave.previewImage?.startsWith(
-            "data:image/png;base64,"
+          previewImage: /^data:image\/(?:png|jpeg|webp);base64,/i.test(
+            compToSave.previewImage || ""
           )
             ? undefined
             : compToSave.previewImage,
@@ -935,7 +935,9 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
         const resolvedSlug = record?.slug || existing.repoSlug;
         const nextPreviewImage =
           resolvedSlug &&
-          (compToSave.previewImage?.startsWith("data:image/png;base64,") ||
+          (/^data:image\/(?:png|jpeg|webp);base64,/i.test(
+            compToSave.previewImage || ""
+          ) ||
             existing.previewImage?.startsWith("/api/repo-sync/preview/"))
             ? `/api/repo-sync/preview/${encodeURIComponent(resolvedSlug)}?v=${Math.floor(syncedAt)}`
             : existing.previewImage;
@@ -1034,8 +1036,10 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
       // so all components fit in a single fast request and single atomic GitHub commit.
       const isOversizedPng =
         allComps.length > 4 &&
-        rawComp.previewImage?.startsWith("data:image/png;base64,") &&
-        rawComp.previewImage.length > 80_000;
+        /^data:image\/(?:png|jpeg|webp);base64,/i.test(
+          rawComp.previewImage || ""
+        ) &&
+        rawComp.previewImage!.length > 80_000;
 
       return {
         component: isOversizedPng
@@ -1162,8 +1166,8 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
             ...entry,
             component: {
               ...entry.component,
-              previewImage: entry.component.previewImage?.startsWith(
-                "data:image/png;base64,"
+              previewImage: /^data:image\/(?:png|jpeg|webp);base64,/i.test(
+                entry.component.previewImage || ""
               )
                 ? undefined
                 : entry.component.previewImage,
@@ -1235,7 +1239,9 @@ export const createRepoSyncSlice: StudioSliceCreator<RepoSyncSlice> = (
           const rec = recordMap.get(id);
           if (rec) {
             const nextPreviewImage =
-              comp.previewImage?.startsWith("data:image/png;base64,") ||
+              /^data:image\/(?:png|jpeg|webp);base64,/i.test(
+                comp.previewImage || ""
+              ) ||
               comp.previewImage?.startsWith("/api/repo-sync/preview/")
                 ? `/api/repo-sync/preview/${encodeURIComponent(rec.slug)}?v=${Math.floor(rec.lastRepoSyncAt)}`
                 : comp.previewImage;

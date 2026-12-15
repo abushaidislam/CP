@@ -76,6 +76,7 @@ const sandboxInboundSchema = z.discriminatedUnion("type", [
       })
       .nullable()
       .optional(),
+    error: z.string().max(1_000).optional(),
   }),
   z.object({
     type: z.literal("COMMAND_RESULT"),
@@ -169,6 +170,12 @@ export function parseSandboxInboundMessage(
     return {
       ...data,
       message: sanitizeControlChars(data.message),
+    };
+  }
+  if (data.type === "PREVIEW_CAPTURED") {
+    return {
+      ...data,
+      error: data.error !== undefined ? sanitizeControlChars(data.error) : undefined,
     };
   }
   if (data.type === "COMMAND_RESULT") {

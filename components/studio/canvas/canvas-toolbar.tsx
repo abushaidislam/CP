@@ -404,7 +404,7 @@ export function CanvasToolbar({
               variant="outline"
               size="icon-sm"
               onClick={() => onCaptureSnapshot("thumbnail")}
-              disabled={isCapturingSnapshot}
+              disabled={isCapturingSnapshot || isSandboxLoading || Boolean(error)}
               aria-label="Capture preview snapshot"
               className={cn(
                 "studio-icon-btn relative hidden @[360px]:inline-flex size-7 rounded-md border-border/80 bg-background/70 transition-colors",
@@ -436,6 +436,10 @@ export function CanvasToolbar({
               ? "Thumbnail updated!"
               : isCapturingSnapshot
               ? "Capturing preview snapshot..."
+              : error
+              ? "Fix preview error before capturing"
+              : isSandboxLoading
+              ? "Wait for preview to load..."
               : "Capture & frame thumbnail / export PNG"}
           </TooltipContent>
         </Tooltip>
@@ -539,7 +543,7 @@ export function CanvasToolbar({
             </DropdownMenuLabel>
             <DropdownMenuItem
               onClick={() => onCaptureSnapshot("thumbnail")}
-              disabled={isCapturingSnapshot}
+              disabled={isCapturingSnapshot || isSandboxLoading || Boolean(error)}
               className="flex items-center gap-2 rounded-md text-xs cursor-pointer font-sans"
             >
               <Camera className="size-3.5" />

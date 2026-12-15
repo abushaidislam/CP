@@ -319,17 +319,40 @@ export async function publishComponentToCloudRegistry(params: {
   let thumbnailUrl: string | null = upsertedComp.thumbnail_url ?? null;
 
   if (input.thumbnailPngBytes && input.thumbnailPngBytes.byteLength > 0) {
+    const bytes = input.thumbnailPngBytes;
+    const isJpeg = bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xd8;
+    const isWebp =
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x46 &&
+      bytes[8] === 0x57 &&
+      bytes[9] === 0x45 &&
+      bytes[10] === 0x42 &&
+      bytes[11] === 0x50;
+    const thumbExt: "png" | "jpg" | "webp" = isJpeg
+      ? "jpg"
+      : isWebp
+      ? "webp"
+      : "png";
+    const thumbContentType = isJpeg
+      ? "image/jpeg"
+      : isWebp
+      ? "image/webp"
+      : "image/png";
+
     thumbnailKey = buildThumbnailKey({
       organizationId,
       componentId: upsertedComp.id,
       version: cleanVersion,
-      extension: "png",
+      extension: thumbExt,
     });
     const thumbUpload = await storage.uploadObject({
       bucket: STORAGE_BUCKETS.THUMBNAILS,
       key: thumbnailKey,
-      body: input.thumbnailPngBytes,
-      contentType: "image/png",
+      body: bytes,
+      contentType: thumbContentType,
       upsert: true,
     });
     thumbnailUrl = thumbUpload.publicUrl || null;

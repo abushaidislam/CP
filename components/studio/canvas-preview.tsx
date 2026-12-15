@@ -137,6 +137,8 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
   >(null);
   const captureTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
   const captureSuccessTimeoutRef = useRef<NodeJS.Timeout | number | null>(null);
+  const visibilityWaitRafRef = useRef<number | null>(null);
+  const compilerErrorRef = useRef<string | null>(null);
 
   const activeVariantId =
     activeVariantByTemplate?.[currentTemplateId] || "default";
@@ -194,30 +196,114 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     setTimeout(() => setIsReloading(false), 500);
   };
 
-  const handleCaptureSnapshot = (
-    action: "thumbnail" | "both" | "download" | "copy" = "thumbnail"
-  ) => {
-    pendingCaptureActionRef.current = action;
-    setIsCapturingSnapshot(true);
-    setCaptureSuccess(false);
-
+  const clearCaptureTimers = useCallback(() => {
     if (captureTimeoutRef.current) {
       clearTimeout(captureTimeoutRef.current);
+      captureTimeoutRef.current = null;
     }
-    captureTimeoutRef.current = setTimeout(() => {
+    if (visibilityWaitRafRef.current !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(visibilityWaitRafRef.current);
+      visibilityWaitRafRef.current = null;
+    }
+  }, []);
+
+  const failCapture = useCallback(
+    (targetId: string, message: string) => {
+      clearCaptureTimers();
       setIsCapturingSnapshot(false);
       pendingCaptureActionRef.current = null;
-    }, 6000);
+      toast.error(message, { duration: 3000 });
+      window.dispatchEvent(
+        new CustomEvent("studio:preview-captured", {
+          detail: {
+            componentId: targetId,
+            dataUrl: null,
+            error: message,
+          },
+        })
+      );
+    },
+    [clearCaptureTimers]
+  );
 
-    if (iframeRef.current && iframeRef.current.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(
+  const dispatchCaptureToIframe = useCallback(
+    (
+      targetId: string,
+      action: "thumbnail" | "both" | "download" | "copy" = "thumbnail"
+    ) => {
+      if (compilerErrorRef.current) {
+        failCapture(targetId, "Fix preview compiler/runtime errors before capturing.");
+        return;
+      }
+
+      const contentWindow = iframeRef.current?.contentWindow;
+      if (!contentWindow) {
+        failCapture(targetId, "Preview sandbox is not ready yet.");
+        return;
+      }
+
+      pendingCaptureActionRef.current = action;
+      setIsCapturingSnapshot(true);
+      setCaptureSuccess(false);
+      clearCaptureTimers();
+
+      captureTimeoutRef.current = setTimeout(() => {
+        failCapture(
+          targetId,
+          "Thumbnail capture timed out. Try reloading the preview and capturing again."
+        );
+      }, 6000);
+
+      const iframeEl = iframeRef.current as
+        | (HTMLIFrameElement & { getBoundingClientRect?: () => DOMRect })
+        | null;
+
+      // If transitioning out of hidden editor-only/mobile tab, wait briefly for non-zero layout box
+      if (iframeEl && typeof iframeEl.getBoundingClientRect === "function") {
+        const rect = iframeEl.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) {
+          let attempts = 0;
+          const waitForLayout = () => {
+            attempts++;
+            const curEl = iframeRef.current;
+            const curWin = curEl?.contentWindow;
+            const curRect = curEl?.getBoundingClientRect?.();
+            if (curWin && curRect && curRect.width > 0 && curRect.height > 0) {
+              visibilityWaitRafRef.current = null;
+              curWin.postMessage(
+                { type: "CAPTURE_PREVIEW", componentId: targetId },
+                "*"
+              );
+              return;
+            }
+            if (attempts < 30 && typeof requestAnimationFrame === "function") {
+              visibilityWaitRafRef.current = requestAnimationFrame(waitForLayout);
+            } else {
+              failCapture(targetId, "Preview canvas is hidden or collapsed.");
+            }
+          };
+          if (typeof requestAnimationFrame === "function") {
+            visibilityWaitRafRef.current = requestAnimationFrame(waitForLayout);
+            return;
+          }
+        }
+      }
+
+      contentWindow.postMessage(
         {
           type: "CAPTURE_PREVIEW",
-          componentId: currentTemplateId,
+          componentId: targetId,
         },
         "*"
       );
-    }
+    },
+    [iframeRef, clearCaptureTimers, failCapture]
+  );
+
+  const handleCaptureSnapshot = (
+    action: "thumbnail" | "both" | "download" | "copy" = "thumbnail"
+  ) => {
+    dispatchCaptureToIframe(currentTemplateId, action);
   };
 
   const activeDemoSource = debouncedFiles["default.tsx"] || debouncedFiles["demo.tsx"] || "";
@@ -442,6 +528,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
       }
     );
   }, [debouncedFiles, activeDemoSource, dependencies]);
+  compilerErrorRef.current = error;
 
   // Keep live iframe theme, background & fit mode synchronized via instant postMessage without reloading srcDoc
   useEffect(() => {
@@ -604,10 +691,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
         });
       }
       if (msg.type === "PREVIEW_CAPTURED") {
-        if (captureTimeoutRef.current) {
-          clearTimeout(captureTimeoutRef.current);
-          captureTimeoutRef.current = null;
-        }
+        clearCaptureTimers();
         setIsCapturingSnapshot(false);
 
         if (msg.dataUrl) {
@@ -695,6 +779,12 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
             markCaptureSuccess: true,
             durationMs: 2600,
           });
+        } else {
+          pendingCaptureActionRef.current = null;
+          toast.error(
+            msg.error || "Could not capture component preview. Try reloading the sandbox.",
+            { duration: 3000 }
+          );
         }
 
         window.dispatchEvent(
@@ -719,7 +809,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     return () => {
       window.removeEventListener("message", handleMessage);
       if (captureSuccessTimeoutRef.current) clearTimeout(captureSuccessTimeoutRef.current);
-      if (captureTimeoutRef.current) clearTimeout(captureTimeoutRef.current);
+      clearCaptureTimers();
     };
   }, [
     iframeRef,
@@ -729,18 +819,14 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     currentTemplateId,
     pushDemoPropsToIframe,
     showQuickToast,
+    clearCaptureTimers,
   ]);
 
   useEffect(() => {
     const handleRequestCapture = (e: Event) => {
       const customEvent = e as CustomEvent<{ componentId?: string }>;
       const targetId = customEvent.detail?.componentId || currentTemplateId;
-      if (iframeRef.current && iframeRef.current.contentWindow) {
-        iframeRef.current.contentWindow.postMessage(
-          { type: "CAPTURE_PREVIEW", componentId: targetId },
-          "*"
-        );
-      }
+      dispatchCaptureToIframe(targetId, "thumbnail");
     };
     window.addEventListener("studio:request-preview-capture", handleRequestCapture);
     return () => {
@@ -749,7 +835,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
         handleRequestCapture
       );
     };
-  }, [iframeRef, currentTemplateId]);
+  }, [currentTemplateId, dispatchCaptureToIframe]);
 
   const handleResizeStart = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -914,7 +1000,15 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
           <>
             <ThumbnailSelectionDialog
               image={pendingThumbnail?.image || null}
-              fileNameBase={pendingThumbnail?.id || currentTemplateId || "component"}
+              fileNameBase={(() => {
+                const targetId = pendingThumbnail?.id || currentTemplateId;
+                const comp = targetId ? userComponents?.[targetId] : undefined;
+                const sluggedName = comp?.name
+                  ?.toLowerCase()
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .replace(/^-|-$/g, "");
+                return comp?.repoSlug || sluggedName || targetId || "component";
+              })()}
               open={Boolean(pendingThumbnail)}
               onOpenChange={(open) => {
                 if (!open) {

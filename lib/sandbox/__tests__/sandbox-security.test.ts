@@ -100,6 +100,19 @@ describe("Isolated Preview Sandbox Security & Hardened Bridge", () => {
     });
     expect(validCapture).not.toBeNull();
 
+    const failedCapture = parseSandboxInboundMessage({
+      type: "PREVIEW_CAPTURED",
+      componentId: "hero-card",
+      dataUrl: null,
+      error: "Skipped\x00 capture",
+    });
+    expect(failedCapture).toEqual({
+      type: "PREVIEW_CAPTURED",
+      componentId: "hero-card",
+      dataUrl: null,
+      error: "Skipped capture",
+    });
+
     // Reject javascript:, text/html, and SVG data URIs
     expect(
       parseSandboxInboundMessage({

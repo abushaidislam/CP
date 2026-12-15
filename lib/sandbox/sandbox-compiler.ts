@@ -893,6 +893,10 @@ export function compileSandboxHtml(
         if (!modernColorRe.test(trimmed)) {
           return trimmed;
         }
+        // Unresolved CSS variables/functions cannot be evaluated on an unattached 1x1 canvas
+        if (/\\b(?:var|env)\\s*\\(/i.test(trimmed)) {
+          return trimmed;
+        }
         const cached = cache.get(trimmed);
         if (cached !== undefined) return cached;
         try {
@@ -904,8 +908,11 @@ export function compileSandboxHtml(
           }
           if (!cCtx) return trimmed;
           cCtx.clearRect(0, 0, 1, 1);
-          cCtx.fillStyle = "rgba(0, 0, 0, 0)";
+          cCtx.fillStyle = "#010203";
           cCtx.fillStyle = trimmed;
+          if (cCtx.fillStyle === "#010203") {
+            return trimmed;
+          }
           cCtx.fillRect(0, 0, 1, 1);
           const d = cCtx.getImageData(0, 0, 1, 1).data;
           const a = Math.round((d[3] / 255) * 1000) / 1000;
@@ -1079,6 +1086,7 @@ export function compileSandboxHtml(
           c.closePath();
         }
 
+        const rootRect = root.getBoundingClientRect();
         const items = [];
         let order = 0;
         function collect(el, op, z) {
@@ -1096,7 +1104,15 @@ export function compileSandboxHtml(
             const pz = parseInt(cs.zIndex, 10);
             if (!Number.isNaN(pz)) curZ = pz;
           }
-          const r = el.getBoundingClientRect();
+          const rawR = el.getBoundingClientRect();
+          const r = {
+            left: rawR.left - rootRect.left,
+            top: rawR.top - rootRect.top,
+            right: rawR.right - rootRect.left,
+            bottom: rawR.bottom - rootRect.top,
+            width: rawR.width,
+            height: rawR.height,
+          };
           if (r.width >= 0.5 && r.height >= 0.5 && r.bottom >= -4 && r.top <= height + 4 && r.right >= -4 && r.left <= width + 4) {
             items.push({ el, tag, cs, rect: r, opacity: curOp, z: curZ, order: order++ });
           }
@@ -1110,7 +1126,7 @@ export function compileSandboxHtml(
 
         // Pre-rasterize inline <svg> items so the fallback canvas faithfully draws SVG graphics too
         const svgImageMap = new Map();
-        const svgItems = items.filter((item) => item.tag === "SVG").slice(0, 60);
+        const svgItems = items.filter((item) => item.tag === "SVG").slice(0, 200);
         await Promise.all(
           svgItems.map((item) => new Promise((resolve) => {
             const baked = bakeSvgElementForStandalone(item.el, colorNorm);
@@ -1195,7 +1211,11 @@ export function compileSandboxHtml(
                 if (rects && rects.length > 0) {
                   const r0 = rects[0];
                   if (r0.width >= 1 && r0.height >= 1) {
-                    ctx.fillText(str, r0.left, r0.top + (r0.height + fontSizePx * 0.72) * 0.5);
+                    ctx.fillText(
+                      str,
+                      r0.left - rootRect.left,
+                      r0.top - rootRect.top + (r0.height + fontSizePx * 0.72) * 0.5
+                    );
                   }
                 }
               } catch (e) {}
@@ -1266,6 +1286,15 @@ export function compileSandboxHtml(
 
         // 2. Compute exact responsive viewport dimensions without aggressively slicing narrow mobile/responsive heights
         const rect = root.getBoundingClientRect();
+        if (window.innerWidth <= 0 && rect.width <= 0) {
+          notifyParent({
+            type: "PREVIEW_CAPTURED",
+            dataUrl: null,
+            error: "Preview viewport is hidden (0x0)",
+            componentId: componentId,
+          });
+          return;
+        }
         const vw = window.innerWidth || Math.ceil(rect.width) || 800;
         const vh = window.innerHeight || Math.ceil(rect.height) || 600;
         const width = Math.max(Math.round(vw || Math.ceil(rect.width) || 800), 320);
@@ -1278,10 +1307,10 @@ export function compileSandboxHtml(
         // NEVER triggers wrong responsive breakpoints (sm:, md:, lg:, xl:) or host OS prefers-color-scheme.
         function rewriteRootSelectors(selectorText) {
           return selectorText
-            .replace(/:root\\b/g, ":root, .__capture_root__")
-            .replace(/(^|[},\\s])html(?=\\.|\\[|:|\\s|,|$)/gi, "$1.__capture_root__")
-            .replace(/(^|[},\\s])body(?=\\.|\\[|:|\\s|,|$)/gi, "$1.__capture_root__")
-            .replace(/\\.__capture_root__\\s+\\.__capture_root__/g, ".__capture_root__")
+            .replace(/:root\\b/g, ".__capture_root__")
+            .replace(/(^|[},\\s])html(?=\\.|\\[|:|\\s|,|>|$)/gi, "$1.__capture_root__")
+            .replace(/(^|[},\\s])body(?=\\.|\\[|:|\\s|,|>|$)/gi, "$1.__capture_root__")
+            .replace(/\\.__capture_root__\\s*(?:>\\s*)?\\.__capture_root__/g, ".__capture_root__")
             .replace(/\\.dark\\s+\\.__capture_root__/g, ".__capture_root__.dark");
         }
 
@@ -1694,6 +1723,20 @@ export function compileSandboxHtml(
               if (cs.opacity && cs.opacity !== "1") {
                 cloneEl.style.opacity = cs.opacity;
               }
+              if (cs.filter && cs.filter !== "none") {
+                cloneEl.style.filter = colorNorm.normalizeValue(cs.filter);
+              }
+              const backdropF = cs.backdropFilter || cs.webkitBackdropFilter;
+              if (backdropF && backdropF !== "none") {
+                cloneEl.style.backdropFilter = colorNorm.normalizeValue(backdropF);
+                cloneEl.style.webkitBackdropFilter = colorNorm.normalizeValue(backdropF);
+              }
+              if (cs.mixBlendMode && cs.mixBlendMode !== "normal") {
+                cloneEl.style.mixBlendMode = cs.mixBlendMode;
+              }
+              if (cs.clipPath && cs.clipPath !== "none") {
+                cloneEl.style.clipPath = cs.clipPath;
+              }
               if (cs.display === "grid" || cs.display === "inline-grid") {
                 cloneEl.style.display = cs.display;
                 if (cs.gridTemplateColumns && cs.gridTemplateColumns !== "none") {
@@ -1736,7 +1779,19 @@ export function compileSandboxHtml(
           try { nodesToRemove[i].remove(); } catch (e) {}
         }
         for (let i = 0; i < canvasReplacements.length; i++) {
-          try { canvasReplacements[i][0].replaceWith(canvasReplacements[i][1]); } catch (e) {}
+          try {
+            const origClone = canvasReplacements[i][0];
+            const imgRep = canvasReplacements[i][1];
+            if (origClone && origClone.style) {
+              if (origClone.style.opacity) imgRep.style.opacity = origClone.style.opacity;
+              if (origClone.style.transform) imgRep.style.transform = origClone.style.transform;
+              if (origClone.style.filter) imgRep.style.filter = origClone.style.filter;
+              if (origClone.style.boxShadow) imgRep.style.boxShadow = origClone.style.boxShadow;
+              if (origClone.style.clipPath) imgRep.style.clipPath = origClone.style.clipPath;
+              if (origClone.style.mixBlendMode) imgRep.style.mixBlendMode = origClone.style.mixBlendMode;
+            }
+            origClone.replaceWith(imgRep);
+          } catch (e) {}
         }
 
         // Inline any non-data: <img> elements so <foreignObject> never taints or shows broken images
@@ -1756,15 +1811,19 @@ export function compileSandboxHtml(
           let inlinedUrl = null;
           for (let j = 0; j < liveImgs.length; j++) {
             const lImg = liveImgs[j];
-            if ((lImg.getAttribute("src") || "") === src && lImg.complete && lImg.naturalWidth > 0) {
+            const lSrc = lImg.getAttribute("src") || "";
+            if ((lSrc === src || lImg.currentSrc === src) && lImg.complete && lImg.naturalWidth > 0) {
               try {
                 if (!scratchCanvas) {
                   scratchCanvas = document.createElement("canvas");
                   scratchCtx = scratchCanvas.getContext("2d");
                 }
                 if (scratchCtx) {
-                  const iw = Math.min(800, Math.max(16, lImg.naturalWidth));
-                  const ih = Math.min(800, Math.max(16, lImg.naturalHeight));
+                  const natW = lImg.naturalWidth;
+                  const natH = lImg.naturalHeight;
+                  const imgScale = Math.min(1, 800 / Math.max(natW, natH));
+                  const iw = Math.max(16, Math.round(natW * imgScale));
+                  const ih = Math.max(16, Math.round(natH * imgScale));
                   scratchCanvas.width = iw;
                   scratchCanvas.height = ih;
                   scratchCtx.clearRect(0, 0, iw, ih);
@@ -1875,8 +1934,8 @@ export function compileSandboxHtml(
           try {
             const c = canvas.getContext("2d", { willReadFrequently: true });
             if (!c || canvas.width < 4 || canvas.height < 4) return true;
-            const sw = Math.min(48, canvas.width);
-            const sh = Math.min(36, canvas.height);
+            const sw = Math.min(120, canvas.width);
+            const sh = Math.min(90, canvas.height);
             const probe = document.createElement("canvas");
             probe.width = sw;
             probe.height = sh;
@@ -1884,12 +1943,16 @@ export function compileSandboxHtml(
             if (!pCtx) return false;
             pCtx.drawImage(canvas, 0, 0, sw, sh);
             const data = pCtx.getImageData(0, 0, sw, sh).data;
-            const r0 = data[0], g0 = data[1], b0 = data[2];
+            const r0 = data[0], g0 = data[1], b0 = data[2], a0 = data[3];
             let maxDelta = 0;
             for (let i = 4; i < data.length; i += 4) {
-              const d = Math.abs(data[i] - r0) + Math.abs(data[i + 1] - g0) + Math.abs(data[i + 2] - b0);
+              const d =
+                Math.abs(data[i] - r0) +
+                Math.abs(data[i + 1] - g0) +
+                Math.abs(data[i + 2] - b0) +
+                Math.abs(data[i + 3] - a0);
               if (d > maxDelta) maxDelta = d;
-              if (maxDelta > 18) return false;
+              if (maxDelta > 10) return false;
             }
             return true;
           } catch (e) {

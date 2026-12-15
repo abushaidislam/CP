@@ -94,7 +94,7 @@ export const flushToLocalStorage = (name: string, value: string): void => {
             const c = parsed.state.userComponents[cid];
             if (
               c?.previewImage &&
-              c.previewImage.startsWith("data:image/png;base64,") &&
+              /^data:image\/(?:png|jpeg|webp);base64,/i.test(c.previewImage) &&
               c.previewImage.length > 80_000
             ) {
               setCachedPreviewSync(cid, c.previewImage);

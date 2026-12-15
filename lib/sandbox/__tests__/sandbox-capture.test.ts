@@ -308,6 +308,9 @@ describe("Live Canvas Snapshot Capture Protocol (compileSandboxHtml)", () => {
     expect(result.html).toContain('if (cs.fill.startsWith("url("))');
     expect(result.html).toContain("function bakeSvgElementForStandalone(liveSvg, colorNorm)");
     expect(result.html).toContain('const heavyFilters = clonedRoot.querySelectorAll("feTurbulence");');
+    // Unresolved var() expressions should not be zeroed out into rgba(0,0,0,0)
+    expect(result.html).toContain("cCtx.fillStyle = \"#010203\";");
+    expect(result.html).toContain("const imgScale = Math.min(1, 800 / Math.max(natW, natH));");
   });
 });
 

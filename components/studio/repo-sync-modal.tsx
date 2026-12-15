@@ -328,7 +328,7 @@ export function RepoSyncModal() {
       const thumbnailBase64 =
         cloudIncludeThumb &&
         typeof thumb === "string" &&
-        thumb.startsWith("data:image/png;base64,")
+        /^data:image\/(?:png|jpeg|webp);base64,/i.test(thumb)
           ? thumb
           : undefined;
 
@@ -1268,7 +1268,10 @@ export function RepoSyncModal() {
               includeThumbnail={cloudIncludeThumb}
               onIncludeThumbnailChange={setCloudIncludeThumb}
               hasThumbnailData={Boolean(
-                activeComponent?.previewImage?.startsWith("data:image/png;base64,")
+                activeComponent?.previewImage &&
+                  /^data:image\/(?:png|jpeg|webp);base64,/i.test(
+                    activeComponent.previewImage
+                  )
               )}
               securityScan={cloudSecurityScan}
               existingVersions={cloudVersions}
