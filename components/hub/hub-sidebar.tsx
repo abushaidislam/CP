@@ -19,26 +19,13 @@ import { AppLogo } from "@/components/ui/app-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 import { APP_VERSION_LABEL } from "@/lib/app-version";
 import {
   Clock,
-  Cpu,
-  FolderGit2,
-  Keyboard,
   Layers,
   LayoutGrid,
-  Lock,
   Palette,
   Search,
-  Settings,
-  ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
@@ -58,11 +45,11 @@ export interface HubSidebarProps {
   tags: TagCountItem[];
   selectedTag: string | null;
   onSelectTag: (tag: string | null) => void;
-  isOwnerAuthenticated: boolean;
-  onOpenRepoSync: () => void;
-  onOpenMcpConnect: () => void;
-  onOpenSecurity: () => void;
-  onOpenShortcuts: () => void;
+  isOwnerAuthenticated?: boolean;
+  onOpenRepoSync?: () => void;
+  onOpenMcpConnect?: () => void;
+  onOpenSecurity?: () => void;
+  onOpenShortcuts?: () => void;
   workspaceSwitcher?: React.ReactNode;
 }
 
@@ -85,11 +72,6 @@ export function HubSidebar({
   tags,
   selectedTag,
   onSelectTag,
-  isOwnerAuthenticated,
-  onOpenRepoSync,
-  onOpenMcpConnect,
-  onOpenSecurity,
-  onOpenShortcuts,
   workspaceSwitcher,
 }: HubSidebarProps) {
   const [tagFilter, setTagFilter] = useState("");
@@ -139,7 +121,6 @@ export function HubSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {workspaceSwitcher}
         <SidebarGroup>
           <SidebarGroupLabel className="font-sans">Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -163,14 +144,6 @@ export function HubSidebar({
                   <Link href="/design-system">
                     <Palette className="size-4" strokeWidth={1.5} aria-hidden="true" />
                     <span>Design System</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Workspace Settings" className="font-sans">
-                  <Link href="/settings">
-                    <Settings className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                    <span>Workspace Settings</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -316,98 +289,11 @@ export function HubSidebar({
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border p-2.5">
-        <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col">
-          <div className="flex items-center gap-0.5 rounded-md border border-sidebar-border bg-sidebar-accent/40 p-0.5 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={onOpenRepoSync}
-                  aria-label="Sync components to project repository & GitHub"
-                  className="size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
-                >
-                  <FolderGit2 className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="font-sans text-xs">
-                Repo Sync (registry/components/)
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={onOpenMcpConnect}
-                  aria-label="Connect AI via MCP (Gemini, Antigravity, Claude, Cursor)"
-                  className="size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
-                >
-                  <Cpu className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="font-sans text-xs">
-                MCP Connect (Gemini, Antigravity, Claude, Cursor)
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={onOpenSecurity}
-                  className="relative size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
-                  aria-label={
-                    isOwnerAuthenticated
-                      ? "Security Shield (Owner Session Active)"
-                      : "Security Shield (Read-Only · Unlock Owner Session)"
-                  }
-                >
-                  {isOwnerAuthenticated ? (
-                    <ShieldCheck className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  ) : (
-                    <Lock className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  )}
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "absolute top-1 right-1 size-1.5 rounded-full",
-                      isOwnerAuthenticated ? "bg-emerald-500" : "bg-amber-500"
-                    )}
-                  />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="font-sans text-xs">
-                {isOwnerAuthenticated
-                  ? "Security Shield: Owner Verified"
-                  : "Security Shield: Read-Only Mode"}
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={onOpenShortcuts}
-                  aria-label="Keyboard shortcuts"
-                  className="size-7 rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
-                >
-                  <Keyboard className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="font-sans text-xs">
-                Keyboard shortcuts (?)
-              </TooltipContent>
-            </Tooltip>
-          </div>
-
-          <ThemeToggle className="size-8 rounded-md border border-sidebar-border bg-sidebar-accent/40 hover:bg-background shadow-none" />
-        </div>
-      </SidebarFooter>
+      {workspaceSwitcher ? (
+        <SidebarFooter className="border-t border-sidebar-border p-2 group-data-[collapsible=icon]:p-1.5">
+          {workspaceSwitcher}
+        </SidebarFooter>
+      ) : null}
 
       <SidebarRail />
     </Sidebar>

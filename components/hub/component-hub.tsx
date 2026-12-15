@@ -814,20 +814,20 @@ export function ComponentHub({
         tags={aggregatedTags}
         selectedTag={selectedTag}
         onSelectTag={handleSelectTag}
-        isOwnerAuthenticated={isOwnerAuthenticated}
-        onOpenRepoSync={() => setRepoSyncModalOpen?.(true)}
-        onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
-        onOpenSecurity={() => setSecurityModalOpen(true)}
-        onOpenShortcuts={() => setIsShortcutsOpen(true)}
         workspaceSwitcher={
           <WorkspaceSwitcher
             snapshot={tenantSnapshot}
             isLoading={isTenantLoading}
+            isOwnerAuthenticated={isOwnerAuthenticated}
             onOpenAuth={() => setIsAuthDialogOpen(true)}
             onSwitchOrganization={switchOrganization}
             onSwitchWorkspace={switchWorkspace}
             onAcceptInvite={acceptInvite}
             onSignOut={signOut}
+            onOpenRepoSync={() => setRepoSyncModalOpen?.(true)}
+            onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
+            onOpenSecurity={() => setSecurityModalOpen(true)}
+            onOpenShortcuts={() => setIsShortcutsOpen(true)}
           />
         }
       />

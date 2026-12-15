@@ -17,12 +17,24 @@ mock.module("@/components/ui/dropdown-menu", () => ({
   DropdownMenuItem: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuLabel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuSeparator: () => <hr />,
+  DropdownMenuSub: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  DropdownMenuSubTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  DropdownMenuSubContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+
+mock.module("@/lib/hooks/use-app-theme", () => ({
+  useAppTheme: () => ({
+    theme: "dark",
+    isDark: true,
+    setTheme: () => {},
+    toggleTheme: () => {},
+  }),
 }));
 
 const { WorkspaceSwitcher } = await import("../workspace-switcher");
 
 describe("WorkspaceSwitcher", () => {
-  it("renders minimal Personal Sandbox Sign in trigger when signed out", () => {
+  it("renders minimal Personal Sandbox Sign in trigger and studio tools when signed out", () => {
     const html = renderToString(
       <WorkspaceSwitcher
         snapshot={{
@@ -40,14 +52,24 @@ describe("WorkspaceSwitcher", () => {
         onSwitchWorkspace={() => {}}
         onAcceptInvite={() => {}}
         onSignOut={() => {}}
+        onOpenRepoSync={() => {}}
+        onOpenMcpConnect={() => {}}
+        onOpenSecurity={() => {}}
+        onOpenShortcuts={() => {}}
       />
     );
 
     expect(html).toContain("Personal Sandbox");
     expect(html).toContain("Sign in");
+    expect(html).toContain("Repo Sync");
+    expect(html).toContain("MCP Connect");
+    expect(html).toContain("Security Shield");
+    expect(html).toContain("Keyboard shortcuts");
+    expect(html).toContain("Light mode");
+    expect(html).toContain('href="/settings"');
   });
 
-  it("renders active organization, workspace, pending invites, and portal settings links when signed in", () => {
+  it("renders active organization, workspace, compact submenus, studio tools, and single settings link when signed in", () => {
     const snapshot: TenantContextSnapshot = {
       authenticated: true,
       configured: true,
@@ -116,11 +138,16 @@ describe("WorkspaceSwitcher", () => {
     const html = renderToString(
       <WorkspaceSwitcher
         snapshot={snapshot}
+        isOwnerAuthenticated
         onOpenAuth={() => {}}
         onSwitchOrganization={() => {}}
         onSwitchWorkspace={() => {}}
         onAcceptInvite={() => {}}
         onSignOut={() => {}}
+        onOpenRepoSync={() => {}}
+        onOpenMcpConnect={() => {}}
+        onOpenSecurity={() => {}}
+        onOpenShortcuts={() => {}}
       />
     );
 
@@ -129,11 +156,14 @@ describe("WorkspaceSwitcher", () => {
     expect(html).toContain("alex@acme.dev");
     expect(html).toContain("Pending Invites");
     expect(html).toContain("Beta Agency");
-    expect(html).toContain('href="/settings/profile"');
-    expect(html).toContain('href="/settings/workspaces"');
+    expect(html).toContain("Switch organization");
+    expect(html).toContain("Switch workspace");
+    expect(html).toContain("Repo Sync");
+    expect(html).toContain("MCP Connect");
+    expect(html).toContain("Security Shield");
+    expect(html).toContain("Keyboard shortcuts");
     expect(html).toContain('href="/settings"');
-    expect(html).toContain('href="/settings/members"');
-    expect(html).toContain('href="/settings/usage"');
-    expect(html).toContain('href="/settings/api-keys"');
+    expect(html).not.toContain('href="/settings/members"');
+    expect(html).not.toContain('href="/settings/api-keys"');
   });
 });

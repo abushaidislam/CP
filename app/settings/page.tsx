@@ -25,6 +25,7 @@ import {
   FolderKanban,
   KeyRound,
   Plus,
+  User,
   Users,
 } from "lucide-react";
 
@@ -60,17 +61,30 @@ export default function SettingsOverviewPage() {
         title="Organization General"
         description="Manage your active team namespace, switch organizations, or create a new studio."
         actions={
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
-          >
-            <Link href="/settings/workspaces">
-              <FolderKanban className="size-3.5" aria-hidden="true" />
-              <span>Manage workspaces</span>
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+            >
+              <Link href="/settings/profile">
+                <User className="size-3.5" aria-hidden="true" />
+                <span>Profile</span>
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+            >
+              <Link href="/settings/workspaces">
+                <FolderKanban className="size-3.5" aria-hidden="true" />
+                <span>Manage workspaces</span>
+              </Link>
+            </Button>
+          </div>
         }
       />
 

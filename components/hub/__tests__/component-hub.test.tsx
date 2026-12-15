@@ -127,6 +127,9 @@ mock.module(import.meta.resolve("@/components/ui/dropdown-menu"), () => ({
     );
   },
   DropdownMenuGroup: ({ children }: any) => <div>{children}</div>,
+  DropdownMenuSub: ({ children }: any) => <div>{children}</div>,
+  DropdownMenuSubTrigger: ({ children }: any) => <div>{children}</div>,
+  DropdownMenuSubContent: ({ children }: any) => <div>{children}</div>,
   DropdownMenuSeparator: () => <hr />,
   DropdownMenuLabel: ({ children }: any) => <div>{children}</div>,
 }));

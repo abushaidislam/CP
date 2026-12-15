@@ -7,7 +7,7 @@ import {
 } from "../app-update-notifier";
 
 describe("AppUpdateBanner", () => {
-  it("renders a compact update notice with current and next version labels", () => {
+  it("renders a centered release modal with preview window, current and next version labels, and Day/Dark theme tokens", () => {
     const html = renderToStaticMarkup(
       <AppUpdateBanner
         currentVersion="0.20.0"
@@ -17,12 +17,14 @@ describe("AppUpdateBanner", () => {
       />
     );
 
-    expect(html).toContain("Update available");
+    expect(html).toContain("New Version Available");
+    expect(html).toContain("Upgrade Comp from");
+    expect(html).toContain("v0.20.0");
     expect(html).toContain("v0.21.0");
-    expect(html).toContain("v0.20.0 → v0.21.0");
-    expect(html).toContain("Reload to update");
-    expect(html).toContain("Update");
+    expect(html).toContain("Update Now");
+    expect(html).toContain("comp.app/components");
     expect(html).toContain('aria-label="Dismiss update notification"');
+    expect(html).toContain("bg-foreground text-background");
     expect(html).toContain("font-sans");
   });
 
@@ -37,7 +39,7 @@ describe("AppUpdateBanner", () => {
       />
     );
 
-    expect(html).toContain("Updating");
+    expect(html).toContain("Updating...");
     expect(html).toContain("disabled");
   });
 });
@@ -50,7 +52,7 @@ describe("AppUpdateNotifier", () => {
         initialAvailableVersion="0.21.0"
       />
     );
-    expect(newerHtml).toContain("Update available");
+    expect(newerHtml).toContain("New Version Available");
     expect(newerHtml).toContain("v0.21.0");
 
     const sameHtml = renderToStaticMarkup(

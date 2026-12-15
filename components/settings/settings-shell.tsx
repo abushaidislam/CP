@@ -325,44 +325,62 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
         {/* Desktop Left Navigation Rail */}
         <aside
           aria-label="Settings sidebar"
-          className="hidden lg:flex lg:w-60 lg:shrink-0 lg:flex-col lg:gap-6"
+          className="hidden lg:sticky lg:top-20 lg:self-start lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:gap-6"
         >
           {snapshot.authenticated && snapshot.user && (
-            <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3">
-              <Avatar className="size-9 rounded-lg border border-border/70 shrink-0">
-                {snapshot.user.avatarUrl && (
-                  <AvatarImage
-                    src={snapshot.user.avatarUrl}
-                    alt={snapshot.user.fullName || "Workspace avatar"}
-                  />
-                )}
-                <AvatarFallback className="rounded-lg bg-muted font-sans text-xs font-semibold text-foreground">
-                  {getInitials(
-                    activeOrg?.name || snapshot.user.fullName,
-                    snapshot.user.email
+            <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+              <div className="flex items-center gap-2.5">
+                <Avatar className="size-9 rounded-lg border border-border/70 shrink-0">
+                  {snapshot.user.avatarUrl && (
+                    <AvatarImage
+                      src={snapshot.user.avatarUrl}
+                      alt={snapshot.user.fullName || "Workspace avatar"}
+                    />
                   )}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-sans text-xs font-semibold text-foreground">
-                  {activeOrg?.name || snapshot.user.fullName || "Personal"}
-                </p>
-                <div className="mt-0.5 flex items-center gap-1.5">
-                  {activeOrg && (
-                    <span className="truncate font-mono text-[11px] text-muted-foreground">
-                      {`@${activeOrg.slug}`}
-                    </span>
-                  )}
-                  {activeOrg && (
-                    <Badge
-                      variant="secondary"
-                      className="rounded-sm px-1.5 py-0 text-[10px] capitalize"
-                    >
-                      {activeOrg.planTier}
-                    </Badge>
-                  )}
+                  <AvatarFallback className="rounded-lg bg-muted font-sans text-xs font-semibold text-foreground">
+                    {getInitials(
+                      activeOrg?.name || snapshot.user.fullName,
+                      snapshot.user.email
+                    )}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-sans text-xs font-semibold text-foreground">
+                    {activeOrg?.name || snapshot.user.fullName || "Personal"}
+                  </p>
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    {activeOrg && (
+                      <span className="truncate font-mono text-[11px] text-muted-foreground">
+                        {`@${activeOrg.slug}`}
+                      </span>
+                    )}
+                    {activeOrg && (
+                      <Badge
+                        variant="secondary"
+                        className="rounded-sm px-1.5 py-0 text-[10px] capitalize"
+                      >
+                        {activeOrg.planTier}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               </div>
+              {activeWs && (
+                <div className="flex items-center justify-between gap-2 rounded-md border border-border/70 bg-muted/30 px-2.5 py-1.5">
+                  <span className="flex min-w-0 items-center gap-1.5 font-sans text-[11px] text-muted-foreground">
+                    <FolderKanban className="size-3 shrink-0" aria-hidden="true" />
+                    <span className="truncate text-foreground font-medium">
+                      {activeWs.name}
+                    </span>
+                  </span>
+                  <Link
+                    href="/settings/workspaces"
+                    className="shrink-0 font-sans text-[11px] text-muted-foreground hover:text-foreground"
+                  >
+                    Switch
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
