@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-15T08:07:27.051Z",
+  "updatedAt": "2026-12-15T11:22:21.635Z",
   "totalComponents": 1,
   "components": [
     {
@@ -17,17 +17,16 @@
         "gradient",
         "form"
       ],
-      "version": "v1",
+      "version": "v9",
       "isBuiltIn": false,
-      "updatedAt": 1797322043029,
-      "lastRepoSyncAt": 1797322046253,
+      "updatedAt": 1797333736503,
+      "lastRepoSyncAt": 1797333740817,
       "path": "registry/components/newsletter-banner",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",

@@ -1,8 +1,15 @@
 "use client";
 
 import React, { useId, useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Check, Loader2, X } from "lucide-react";
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  useMotionValue,
+  useSpring,
+  useMotionTemplate,
+} from "framer-motion";
+import { ArrowUpRight, Check, Loader2, Mail, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type NewsletterAccentPreset =
@@ -32,7 +39,7 @@ export interface NewsletterBannerProps
   successMessage?: string;
   /** Color atmosphere preset for the luminous gradient backdrop */
   accentPreset?: NewsletterAccentPreset;
-  /** When true, clicking the CTA morphs into an inline validated email signup bar */
+  /** When true, clicking the CTA opens both side envelopes and morphs symmetrically into a white glass email capsule */
   interactiveForm?: boolean;
   /** Optional external link when interactiveForm is false */
   href?: string;
@@ -49,43 +56,47 @@ const PRESET_STYLES: Record<
     gradientLayers: string;
     ambientShadow: string;
     envelopeShadowColor: string;
+    submitInk: string;
   }
 > = {
   "electric-violet": {
-    baseBg: "#3E17FF",
+    baseBg: "#3912FF",
     gradientLayers: [
-      "radial-gradient(58% 72% at 5% 18%, rgba(226, 219, 255, 0.94) 0%, rgba(169, 149, 255, 0.56) 35%, rgba(74, 34, 255, 0) 74%)",
-      "linear-gradient(180deg, rgba(190, 176, 255, 0.88) 0%, rgba(124, 96, 255, 0.42) 22%, rgba(62, 23, 255, 0) 48%)",
-      "radial-gradient(56% 64% at 90% 10%, rgba(164, 146, 255, 0.5) 0%, rgba(69, 32, 255, 0) 68%)",
-      "radial-gradient(75% 82% at 52% 96%, #3310F2 0%, #441EFF 52%, #5534FF 100%)",
+      "radial-gradient(46% 78% at 3% 24%, rgba(235, 229, 255, 0.96) 0%, rgba(190, 174, 255, 0.72) 28%, rgba(112, 82, 255, 0.22) 56%, rgba(57, 18, 255, 0) 78%)",
+      "linear-gradient(180deg, rgba(194, 181, 255, 0.92) 0%, rgba(138, 114, 255, 0.5) 18%, rgba(72, 34, 255, 0.12) 38%, rgba(57, 18, 255, 0) 54%)",
+      "radial-gradient(50% 60% at 92% 6%, rgba(176, 160, 255, 0.56) 0%, rgba(70, 32, 255, 0) 68%)",
+      "radial-gradient(72% 84% at 54% 94%, #2B08F5 0%, #3E16FF 48%, #512CFF 100%)",
     ].join(", "),
     ambientShadow:
-      "0 34px 72px -18px rgba(68, 30, 255, 0.34), 0 14px 30px -12px rgba(68, 30, 255, 0.18)",
-    envelopeShadowColor: "#5B4396",
+      "0 44px 96px -22px rgba(64, 34, 255, 0.34), 0 18px 38px -14px rgba(64, 34, 255, 0.2)",
+    envelopeShadowColor: "#533A8E",
+    submitInk: "#1B0B6E",
   },
   "cobalt-sky": {
-    baseBg: "#1A46F5",
+    baseBg: "#1640F2",
     gradientLayers: [
-      "radial-gradient(58% 72% at 5% 18%, rgba(206, 230, 255, 0.92) 0%, rgba(125, 178, 255, 0.52) 36%, rgba(26, 70, 245, 0) 74%)",
-      "linear-gradient(180deg, rgba(162, 206, 255, 0.82) 0%, rgba(86, 144, 255, 0.38) 22%, rgba(26, 70, 245, 0) 48%)",
-      "radial-gradient(56% 64% at 90% 10%, rgba(132, 184, 255, 0.48) 0%, rgba(26, 70, 245, 0) 68%)",
-      "radial-gradient(75% 82% at 52% 96%, #1336DC 0%, #1F4EF7 52%, #3567FF 100%)",
+      "radial-gradient(46% 78% at 3% 24%, rgba(218, 238, 255, 0.95) 0%, rgba(142, 192, 255, 0.68) 30%, rgba(44, 108, 255, 0.2) 56%, rgba(22, 64, 242, 0) 78%)",
+      "linear-gradient(180deg, rgba(172, 214, 255, 0.88) 0%, rgba(96, 156, 255, 0.44) 18%, rgba(22, 64, 242, 0) 52%)",
+      "radial-gradient(50% 60% at 92% 6%, rgba(146, 198, 255, 0.52) 0%, rgba(22, 64, 242, 0) 68%)",
+      "radial-gradient(72% 84% at 54% 94%, #0E30D6 0%, #1B47F5 48%, #3466FF 100%)",
     ].join(", "),
     ambientShadow:
-      "0 34px 72px -18px rgba(26, 70, 245, 0.32), 0 14px 30px -12px rgba(26, 70, 245, 0.18)",
-    envelopeShadowColor: "#2D4F9E",
+      "0 44px 96px -22px rgba(22, 64, 242, 0.32), 0 18px 38px -14px rgba(22, 64, 242, 0.18)",
+    envelopeShadowColor: "#284B99",
+    submitInk: "#0C257A",
   },
   "obsidian-indigo": {
-    baseBg: "#171433",
+    baseBg: "#15122E",
     gradientLayers: [
-      "radial-gradient(58% 72% at 5% 18%, rgba(165, 152, 248, 0.45) 0%, rgba(84, 68, 176, 0.28) 38%, rgba(23, 20, 51, 0) 74%)",
-      "linear-gradient(180deg, rgba(130, 118, 224, 0.44) 0%, rgba(62, 52, 134, 0.24) 24%, rgba(23, 20, 51, 0) 50%)",
-      "radial-gradient(56% 64% at 90% 10%, rgba(112, 98, 214, 0.34) 0%, rgba(23, 20, 51, 0) 68%)",
-      "radial-gradient(75% 82% at 52% 96%, #0F0D24 0%, #1A163B 55%, #272154 100%)",
+      "radial-gradient(46% 78% at 3% 24%, rgba(178, 166, 255, 0.44) 0%, rgba(96, 78, 194, 0.26) 34%, rgba(21, 18, 46, 0) 76%)",
+      "linear-gradient(180deg, rgba(142, 130, 236, 0.46) 0%, rgba(68, 58, 148, 0.22) 20%, rgba(21, 18, 46, 0) 52%)",
+      "radial-gradient(50% 60% at 92% 6%, rgba(126, 112, 224, 0.34) 0%, rgba(21, 18, 46, 0) 68%)",
+      "radial-gradient(72% 84% at 54% 94%, #0D0B20 0%, #171436 52%, #262052 100%)",
     ].join(", "),
     ambientShadow:
-      "0 34px 72px -18px rgba(20, 16, 48, 0.42), 0 14px 30px -12px rgba(20, 16, 48, 0.24)",
-    envelopeShadowColor: "#241E4E",
+      "0 44px 96px -22px rgba(16, 12, 42, 0.46), 0 18px 38px -14px rgba(16, 12, 42, 0.26)",
+    envelopeShadowColor: "#201A46",
+    submitInk: "#161233",
   },
 };
 
@@ -93,199 +104,447 @@ interface PaperEnvelopeProps {
   side: "left" | "right";
   idPrefix: string;
   shadowColor: string;
+  isOpen: boolean;
+  isWriting: boolean;
+  reducedMotion: boolean;
 }
 
-function PaperEnvelope({ side, idPrefix, shadowColor }: PaperEnvelopeProps) {
+/**
+ * Studio-lit 3D tactile paper envelope with strict 5-layer z-index separation:
+ * z-0: Back interior pocket
+ * z-1 (open) / z-4 (closed): 3D-hinged triangular top flap (rotateX(-172deg) opens upward & back)
+ * z-2: Clipped peeking white letter card
+ * z-3: Front V-cutout pocket wings & bottom fold
+ */
+function PaperEnvelope({
+  side,
+  idPrefix,
+  shadowColor,
+  isOpen,
+  isWriting,
+  reducedMotion,
+}: PaperEnvelopeProps) {
   const uid = `${idPrefix}-${side}`;
   const isRight = side === "right";
 
+  const flapTransition = reducedMotion
+    ? { duration: 0 }
+    : {
+        rotateX: {
+          type: "spring" as const,
+          stiffness: 170,
+          damping: 22,
+          mass: 0.92,
+          delay: isOpen ? 0.02 : 0.1,
+        },
+        zIndex: { delay: isOpen ? 0.11 : 0.17, duration: 0 },
+      };
+
+  const letterTransition = reducedMotion
+    ? { duration: 0 }
+    : {
+        type: "spring" as const,
+        stiffness: 195,
+        damping: 24,
+        mass: 0.88,
+        delay: isOpen ? 0.12 : 0,
+      };
+
   return (
-    <svg
-      viewBox="0 0 420 290"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="h-full w-full select-none overflow-visible"
+    <div
+      className="relative aspect-[440/310] w-full select-none"
+      style={{ perspective: "1000px" }}
     >
-      <defs>
-        <clipPath id={`${uid}-clip`}>
-          <rect x="8" y="8" width="404" height="274" rx="22" />
-        </clipPath>
+      {/* LAYER 0 (z-[0]): Recessed Interior Pocket Back Wall */}
+      <svg
+        viewBox="0 0 440 310"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[0] h-full w-full overflow-visible"
+      >
+        <defs>
+          <linearGradient
+            id={`${uid}-interior`}
+            x1="50%"
+            y1="0%"
+            x2="50%"
+            y2="100%"
+          >
+            <stop offset="0%" stopColor="#D6C8EA" />
+            <stop offset="45%" stopColor="#E8DFF6" />
+            <stop offset="100%" stopColor="#F6F1FC" />
+          </linearGradient>
 
-        <linearGradient
-          id={`${uid}-body`}
-          x1="0%"
-          y1="0%"
-          x2="100%"
-          y2="100%"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="55%" stopColor="#FCF9FE" />
-          <stop offset="100%" stopColor="#F3ECF9" />
-        </linearGradient>
+          <filter
+            id={`${uid}-outer-float`}
+            x="-16%"
+            y="-16%"
+            width="132%"
+            height="136%"
+          >
+            <feDropShadow
+              dx={isRight ? "-6" : "6"}
+              dy="12"
+              stdDeviation="14"
+              floodColor={shadowColor}
+              floodOpacity="0.28"
+            />
+          </filter>
+        </defs>
 
-        <linearGradient
-          id={`${uid}-bottom-fold`}
-          x1="50%"
-          y1="0%"
-          x2="50%"
-          y2="100%"
-        >
-          <stop offset="0%" stopColor="#EFE6F6" />
-          <stop offset="45%" stopColor="#F8F4FC" />
-          <stop offset="100%" stopColor="#FFFFFF" />
-        </linearGradient>
-
-        <linearGradient
-          id={`${uid}-side-left`}
-          x1="0%"
-          y1="50%"
-          x2="100%"
-          y2="50%"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="82%" stopColor="#F8F3FC" />
-          <stop offset="100%" stopColor="#EDE4F5" />
-        </linearGradient>
-
-        <linearGradient
-          id={`${uid}-side-right`}
-          x1="100%"
-          y1="50%"
-          x2="0%"
-          y2="50%"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="82%" stopColor="#F7F2FB" />
-          <stop offset="100%" stopColor="#ECE3F4" />
-        </linearGradient>
-
-        <linearGradient
-          id={`${uid}-flap`}
-          x1="50%"
-          y1="0%"
-          x2="50%"
-          y2="100%"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="72%" stopColor="#FDFBFE" />
-          <stop offset="100%" stopColor="#F4EEF9" />
-        </linearGradient>
-
-        <filter
-          id={`${uid}-flap-shadow`}
-          x="-15%"
-          y="-15%"
-          width="130%"
-          height="145%"
-        >
-          <feDropShadow
-            dx={isRight ? "-2" : "2"}
-            dy="11"
-            stdDeviation="9"
-            floodColor={shadowColor}
-            floodOpacity="0.22"
+        <g filter={`url(#${uid}-outer-float)`}>
+          <rect
+            x="10"
+            y="10"
+            width="420"
+            height="290"
+            rx="26"
+            fill={`url(#${uid}-interior)`}
           />
-        </filter>
+        </g>
+      </svg>
 
-        <filter
-          id={`${uid}-outer-shadow`}
-          x="-12%"
-          y="-12%"
-          width="124%"
-          height="128%"
+      {/* LAYER 2 (z-[2]): Inner White Letter Sheet clipped cleanly to envelope walls */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2]"
+        style={{ clipPath: "inset(-120% 2.4% 3.4% 2.4% round 24px)" }}
+      >
+        <motion.div
+          initial={false}
+          animate={
+            isOpen
+              ? {
+                  y: isWriting ? "-14%" : "-6%",
+                  scale: isWriting ? 1.015 : 1,
+                  opacity: 1,
+                }
+              : {
+                  y: "42%",
+                  scale: 0.96,
+                  opacity: 0,
+                }
+          }
+          transition={letterTransition}
+          className="absolute inset-x-[8%] top-[10%] h-[76%]"
         >
-          <feDropShadow
-            dx={isRight ? "-4" : "4"}
-            dy="10"
-            stdDeviation="12"
-            floodColor={shadowColor}
-            floodOpacity="0.26"
-          />
-        </filter>
-      </defs>
+          <svg
+            viewBox="0 0 368 230"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-full w-full overflow-visible"
+          >
+            <defs>
+              <linearGradient
+                id={`${uid}-letter`}
+                x1="50%"
+                y1="0%"
+                x2="50%"
+                y2="100%"
+              >
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="85%" stopColor="#FAF6FE" />
+                <stop offset="100%" stopColor="#F3ECF9" />
+              </linearGradient>
+              <filter
+                id={`${uid}-letter-shadow`}
+                x="-12%"
+                y="-12%"
+                width="124%"
+                height="130%"
+              >
+                <feDropShadow
+                  dx="0"
+                  dy="6"
+                  stdDeviation="9"
+                  floodColor={shadowColor}
+                  floodOpacity="0.18"
+                />
+              </filter>
+            </defs>
+            <g filter={`url(#${uid}-letter-shadow)`}>
+              <rect
+                x="4"
+                y="4"
+                width="360"
+                height="222"
+                rx="18"
+                fill={`url(#${uid}-letter)`}
+                stroke="#FFFFFF"
+                strokeWidth="1.5"
+              />
+            </g>
+            {/* Subtle minimal letter lines */}
+            <rect
+              x="34"
+              y="36"
+              width="124"
+              height="10"
+              rx="5"
+              fill="#D4C7EE"
+              fillOpacity="0.65"
+            />
+            <rect
+              x="34"
+              y="62"
+              width="256"
+              height="7.5"
+              rx="3.75"
+              fill="#E2DAF4"
+              fillOpacity="0.78"
+            />
+            <rect
+              x="34"
+              y="82"
+              width="204"
+              height="7.5"
+              rx="3.75"
+              fill="#E2DAF4"
+              fillOpacity="0.62"
+            />
+          </svg>
+        </motion.div>
+      </div>
 
-      {/* Outer tactile envelope card */}
-      <g filter={`url(#${uid}-outer-shadow)`}>
-        <rect
-          x="8"
-          y="8"
-          width="404"
-          height="274"
-          rx="22"
-          fill={`url(#${uid}-body)`}
-        />
-      </g>
+      {/* LAYER 3 (z-[3]): Front Envelope Pocket (Side Wings + Bottom Fold) */}
+      <svg
+        viewBox="0 0 440 310"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[3] h-full w-full overflow-visible"
+      >
+        <defs>
+          <clipPath id={`${uid}-pocket-clip`}>
+            <rect x="10" y="10" width="420" height="290" rx="26" />
+          </clipPath>
 
-      {/* Internal envelope geometry clipped cleanly to rounded body */}
-      <g clipPath={`url(#${uid}-clip)`}>
-        {/* Left inner wing */}
-        <path d="M8 14 L182 152 L8 278 Z" fill={`url(#${uid}-side-left)`} />
+          <linearGradient
+            id={`${uid}-wing-left`}
+            x1="0%"
+            y1="40%"
+            x2="100%"
+            y2="60%"
+          >
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="68%" stopColor="#FCF7FD" />
+            <stop offset="100%" stopColor="#EFE4F5" />
+          </linearGradient>
 
-        {/* Right inner wing */}
-        <path d="M412 14 L238 152 L412 278 Z" fill={`url(#${uid}-side-right)`} />
+          <linearGradient
+            id={`${uid}-wing-right`}
+            x1="100%"
+            y1="40%"
+            x2="0%"
+            y2="60%"
+          >
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="68%" stopColor="#FBF6FC" />
+            <stop offset="100%" stopColor="#EFE3F5" />
+          </linearGradient>
 
-        {/* Bottom fold panel */}
-        <path
-          d="M16 282 L176 146 C196 130 224 130 244 146 L404 282 Z"
-          fill={`url(#${uid}-bottom-fold)`}
-        />
+          <linearGradient
+            id={`${uid}-bottom-fold`}
+            x1="50%"
+            y1="0%"
+            x2="50%"
+            y2="100%"
+          >
+            <stop offset="0%" stopColor="#ECE1F4" />
+            <stop offset="28%" stopColor="#F8F1FB" />
+            <stop offset="72%" stopColor="#FDFBFE" />
+            <stop offset="100%" stopColor="#FFFFFF" />
+          </linearGradient>
 
-        {/* Subtle crease lines along bottom diagonal seams */}
-        <path
-          d="M14 280 L176 146"
-          stroke="#DDD2EB"
-          strokeOpacity="0.72"
-          strokeWidth="1.25"
-        />
-        <path
-          d="M406 280 L244 146"
-          stroke="#DDD2EB"
-          strokeOpacity="0.72"
-          strokeWidth="1.25"
-        />
-        <path
-          d="M16 281 L178 147"
-          stroke="#FFFFFF"
-          strokeOpacity="0.88"
-          strokeWidth="1"
-        />
-        <path
-          d="M404 281 L242 147"
-          stroke="#FFFFFF"
-          strokeOpacity="0.88"
-          strokeWidth="1"
-        />
+          <filter
+            id={`${uid}-crease-blur`}
+            x="-15%"
+            y="-15%"
+            width="130%"
+            height="130%"
+          >
+            <feGaussianBlur stdDeviation="3.5" />
+          </filter>
+        </defs>
 
-        {/* Top triangular flap with soft rounded apex & realistic cast shadow */}
-        <g filter={`url(#${uid}-flap-shadow)`}>
+        <g clipPath={`url(#${uid}-pocket-clip)`}>
+          {/* Left & right V-cutout pocket wings */}
+          <path d="M10 18 L194 162 L10 296 Z" fill={`url(#${uid}-wing-left)`} />
           <path
-            d="M8 22 C8 14 14 8 22 8 L398 8 C406 8 412 14 412 22 L412 26 L232 162 C219 172 201 172 188 162 L8 26 Z"
-            fill={`url(#${uid}-flap)`}
+            d="M430 18 L246 162 L430 296 Z"
+            fill={`url(#${uid}-wing-right)`}
+          />
+
+          {/* Soft blurred ambient shadow along lower fold seams */}
+          <path
+            d="M16 300 L186 154 C206 138 234 138 254 154 L424 300"
+            stroke="#C4B0DC"
+            strokeOpacity="0.45"
+            strokeWidth="6"
+            fill="none"
+            filter={`url(#${uid}-crease-blur)`}
+          />
+
+          {/* Bottom triangular fold panel */}
+          <path
+            d="M18 300 L188 156 C206 141 234 141 252 156 L422 300 Z"
+            fill={`url(#${uid}-bottom-fold)`}
+          />
+
+          {/* Warm specular edge hugging bottom fold */}
+          <path
+            d="M22 299 L189 157 C207 142 233 142 251 157 L418 299"
+            stroke="#FFFFFF"
+            strokeOpacity="0.82"
+            strokeWidth="1.5"
+            fill="none"
           />
         </g>
 
-        {/* Crisp 1px specular rim along top flap edge */}
-        <path
-          d="M14 10 L406 10"
+        {/* Delicate outer specular rim on the pocket */}
+        <rect
+          x="10.5"
+          y="10.5"
+          width="419"
+          height="289"
+          rx="25.5"
           stroke="#FFFFFF"
-          strokeOpacity="0.95"
-          strokeWidth="1.5"
+          strokeOpacity="0.86"
+          strokeWidth="1.2"
         />
-      </g>
+      </svg>
 
-      {/* Subtle outer paper rim */}
-      <rect
-        x="8.5"
-        y="8.5"
-        width="403"
-        height="273"
-        rx="21.5"
-        stroke="#FFFFFF"
-        strokeOpacity="0.88"
-        strokeWidth="1"
-      />
-    </svg>
+      {/* LAYER 1 (open) / LAYER 4 (closed): 3D-Hinged Top Triangular Flap */}
+      <motion.div
+        aria-hidden="true"
+        initial={false}
+        animate={{
+          rotateX: isOpen ? -172 : 0,
+          zIndex: isOpen ? 1 : 4,
+        }}
+        transition={flapTransition}
+        className="pointer-events-none absolute inset-0"
+        style={{
+          transformOrigin: "50% 3.5%",
+          transformStyle: "preserve-3d",
+        }}
+      >
+        {/* Front Face of Flap (visible when closed, facing +Z) */}
+        <svg
+          viewBox="0 0 440 310"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="absolute inset-0 h-full w-full overflow-visible"
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+        >
+          <defs>
+            <linearGradient
+              id={`${uid}-flap-front`}
+              x1="50%"
+              y1="0%"
+              x2="50%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="62%" stopColor="#FEFCFF" />
+              <stop offset="100%" stopColor="#F7EFFB" />
+            </linearGradient>
+
+            <filter
+              id={`${uid}-flap-occlusion`}
+              x="-20%"
+              y="-20%"
+              width="140%"
+              height="160%"
+            >
+              <feDropShadow
+                dx={isRight ? "-2" : "2"}
+                dy="14"
+                stdDeviation="12"
+                floodColor={shadowColor}
+                floodOpacity="0.22"
+              />
+              <feDropShadow
+                dx="0"
+                dy="4"
+                stdDeviation="4"
+                floodColor="#8E70B8"
+                floodOpacity="0.16"
+              />
+            </filter>
+          </defs>
+
+          <g filter={`url(#${uid}-flap-occlusion)`}>
+            <path
+              d="M10 28 C10 18 18 10 28 10 L412 10 C422 10 430 18 430 28 L430 32 L244 176 C230 187 210 187 196 176 L10 32 Z"
+              fill={`url(#${uid}-flap-front)`}
+            />
+          </g>
+          <path
+            d="M24 11.5 L416 11.5"
+            stroke="#FFFFFF"
+            strokeOpacity="0.96"
+            strokeWidth="2"
+          />
+        </svg>
+
+        {/* Inner Backface of Flap (rotateY(180deg) keeps tip pointing UP once parent rotates -172deg) */}
+        <svg
+          viewBox="0 0 440 310"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="absolute inset-0 h-full w-full overflow-visible"
+          style={{
+            transform: "rotateY(180deg)",
+            transformOrigin: "50% 50%",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+        >
+          <defs>
+            <linearGradient
+              id={`${uid}-flap-back`}
+              x1="50%"
+              y1="0%"
+              x2="50%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#EFE6F7" />
+              <stop offset="48%" stopColor="#FAF6FD" />
+              <stop offset="100%" stopColor="#FFFFFF" />
+            </linearGradient>
+            <filter
+              id={`${uid}-flap-back-shadow`}
+              x="-16%"
+              y="-16%"
+              width="132%"
+              height="140%"
+            >
+              <feDropShadow
+                dx="0"
+                dy="8"
+                stdDeviation="10"
+                floodColor={shadowColor}
+                floodOpacity="0.18"
+              />
+            </filter>
+          </defs>
+          <g filter={`url(#${uid}-flap-back-shadow)`}>
+            <path
+              d="M10 28 C10 18 18 10 28 10 L412 10 C422 10 430 18 430 28 L430 32 L246 176 C230 188 210 188 194 176 L10 32 Z"
+              fill={`url(#${uid}-flap-back)`}
+              stroke="#FFFFFF"
+              strokeOpacity="0.92"
+              strokeWidth="1.5"
+            />
+          </g>
+        </svg>
+      </motion.div>
+    </div>
   );
 }
 
@@ -302,7 +561,7 @@ export const NewsletterBanner = React.forwardRef<
     headlineSuffix = "Updated",
     description = "Get the latest insights, updates, and strategies delivered to your inbox.",
     ctaLabel = "Join Newsletter",
-    inputPlaceholder = "Enter your email address",
+    inputPlaceholder = "you@company.com",
     submitLabel = "Subscribe",
     successMessage = "You're subscribed — check your inbox soon.",
     accentPreset = "electric-violet",
@@ -318,7 +577,7 @@ export const NewsletterBanner = React.forwardRef<
 ) {
   const rawId = useId();
   const idPrefix = rawId.replace(/:/g, "");
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   const [isHovered, setIsHovered] = useState(false);
   const [formState, setFormState] = useState<
@@ -328,6 +587,13 @@ export const NewsletterBanner = React.forwardRef<
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Zero-rerender pointer tracking for subtle ambient specular sheen
+  const pointerX = useMotionValue(480);
+  const pointerY = useMotionValue(170);
+  const smoothX = useSpring(pointerX, { stiffness: 180, damping: 30 });
+  const smoothY = useSpring(pointerY, { stiffness: 180, damping: 30 });
+  const specularSheen = useMotionTemplate`radial-gradient(460px circle at ${smoothX}px ${smoothY}px, rgba(255, 255, 255, 0.14), transparent 72%)`;
+
   const preset =
     PRESET_STYLES[accentPreset] ?? PRESET_STYLES["electric-violet"];
 
@@ -335,7 +601,7 @@ export const NewsletterBanner = React.forwardRef<
     if (formState === "open") {
       const timer = window.setTimeout(() => {
         inputRef.current?.focus();
-      }, 120);
+      }, 180);
       return () => window.clearTimeout(timer);
     }
   }, [formState]);
@@ -346,6 +612,13 @@ export const NewsletterBanner = React.forwardRef<
       setErrorMessage(null);
     }
   }, [interactiveForm, formState]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (prefersReducedMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerX.set(e.clientX - rect.left);
+    pointerY.set(e.clientY - rect.top);
+  };
 
   const handlePrimaryCta = () => {
     onCtaClick?.();
@@ -386,12 +659,76 @@ export const NewsletterBanner = React.forwardRef<
     setErrorMessage(null);
   };
 
+  const isFormActive = formState === "open" || formState === "submitting";
+  const isGlassSurface = formState !== "idle";
+  const isWriting = isFormActive && email.trim().length > 0;
+
+  const morphSpring = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 245, damping: 27, mass: 0.92 };
+
   const envelopeTransition = prefersReducedMotion
     ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 220, damping: 26, mass: 0.9 };
+    : { type: "spring" as const, stiffness: 205, damping: 26, mass: 0.95 };
 
-  const isElevated =
-    isHovered || formState === "open" || formState === "success";
+  const idleButtonWidth = Math.max(176, Math.round(ctaLabel.length * 8.4 + 58));
+
+  const shellTarget = isFormActive
+    ? {
+        width: 462,
+        height: 54,
+        borderRadius: 15,
+        backgroundColor: "rgba(255, 255, 255, 0.24)",
+        borderColor: "rgba(255, 255, 255, 0.52)",
+      }
+    : formState === "success"
+      ? {
+          width: 374,
+          height: 50,
+          borderRadius: 15,
+          backgroundColor: "rgba(255, 255, 255, 0.24)",
+          borderColor: "rgba(255, 255, 255, 0.52)",
+        }
+      : {
+          width: idleButtonWidth,
+          height: 44,
+          borderRadius: 11,
+          backgroundColor: "rgba(6, 6, 10, 1)",
+          borderColor: "rgba(255, 255, 255, 0.18)",
+        };
+
+  // Keep opened envelopes prominently framing both sides of the white glass capsule
+  const leftEnvelopeAnimate = prefersReducedMotion
+    ? {
+        rotate: 13.5,
+        x: isFormActive ? -36 : 0,
+        y: isFormActive ? 14 : 0,
+        scale: 1,
+        opacity: 1,
+      }
+    : isFormActive
+      ? { x: -42, y: 18, rotate: 16.5, scale: 0.97, opacity: 1 }
+      : formState === "success"
+        ? { x: -10, y: -4, rotate: 11.5, scale: 1, opacity: 1 }
+        : isHovered
+          ? { x: 4, y: -7, rotate: 12, scale: 1, opacity: 1 }
+          : { x: 0, y: 0, rotate: 13.5, scale: 1, opacity: 1 };
+
+  const rightEnvelopeAnimate = prefersReducedMotion
+    ? {
+        rotate: -13.5,
+        x: isFormActive ? 36 : 0,
+        y: isFormActive ? 14 : 0,
+        scale: 1,
+        opacity: 1,
+      }
+    : isFormActive
+      ? { x: 42, y: 18, rotate: -16.5, scale: 0.97, opacity: 1 }
+      : formState === "success"
+        ? { x: 10, y: -4, rotate: -11.5, scale: 1, opacity: 1 }
+        : isHovered
+          ? { x: -4, y: -7, rotate: -12, scale: 1, opacity: 1 }
+          : { x: 0, y: 0, rotate: -13.5, scale: 1, opacity: 1 };
 
   return (
     <section
@@ -399,8 +736,9 @@ export const NewsletterBanner = React.forwardRef<
       aria-labelledby={`${idPrefix}-heading`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onMouseMove={handleMouseMove}
       className={cn(
-        "relative w-full max-w-[960px] overflow-hidden rounded-[24px] px-6 py-12 sm:px-12 sm:py-16 md:py-[66px]",
+        "relative w-full max-w-[960px] overflow-hidden rounded-[26px] px-6 py-12 sm:px-12 sm:py-16 md:py-[70px]",
         "text-white antialiased tabular-nums dark:ring-1 dark:ring-white/15",
         className
       )}
@@ -412,72 +750,123 @@ export const NewsletterBanner = React.forwardRef<
       }}
       {...props}
     >
-      {/* Crisp subtle inner specular border */}
+      {/* Keep browser autofill preview & selection transparent inside the glass capsule */}
+      <style>{`
+        input[data-newsletter-glass="${idPrefix}"] {
+          background: transparent !important;
+          color: #ffffff !important;
+          caret-color: #ffffff !important;
+        }
+        input[data-newsletter-glass="${idPrefix}"]:-webkit-autofill,
+        input[data-newsletter-glass="${idPrefix}"]:-webkit-autofill:hover,
+        input[data-newsletter-glass="${idPrefix}"]:-webkit-autofill:focus,
+        input[data-newsletter-glass="${idPrefix}"]:-webkit-autofill:active {
+          -webkit-text-fill-color: #ffffff !important;
+          -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+          box-shadow: 0 0 0 1000px transparent inset !important;
+          background-color: transparent !important;
+          background-image: none !important;
+          transition: background-color 99999s ease-in-out 0s, color 99999s ease-in-out 0s !important;
+          caret-color: #ffffff !important;
+        }
+        input[data-newsletter-glass="${idPrefix}"]:-internal-autofill-previewed,
+        input[data-newsletter-glass="${idPrefix}"]:-internal-autofill-selected {
+          -webkit-text-fill-color: #ffffff !important;
+          -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+          box-shadow: 0 0 0 1000px transparent inset !important;
+          background-color: transparent !important;
+        }
+      `}</style>
+
+      {/* Subtle interactive pointer-following specular sheen */}
+      {!prefersReducedMotion ? (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] transition-opacity duration-300"
+          style={{
+            background: specularSheen,
+            opacity: isHovered ? 1 : 0,
+          }}
+        />
+      ) : null}
+
+      {/* Ultra-fine SVG optical grain to prevent OLED gradient banding */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] h-full w-full opacity-[0.045] mix-blend-overlay"
+      >
+        <filter id={`${idPrefix}-grain`}>
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.82"
+            numOctaves="3"
+            stitchTiles="stitch"
+          />
+        </filter>
+        <rect
+          width="100%"
+          height="100%"
+          filter={`url(#${idPrefix}-grain)`}
+        />
+      </svg>
+
+      {/* Crisp luminous inner bevel rim */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[24px] ring-1 ring-inset ring-white/25 dark:ring-white/20"
+        className="pointer-events-none absolute inset-0 z-[3] rounded-[26px] ring-1 ring-inset ring-white/35 dark:ring-white/25"
       />
 
-      {/* Left 3D Paper Envelope */}
+      {/* Left 3D Studio Paper Envelope — opens flap while writing email */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-[14%] -left-[12%] z-[1] w-[34%] min-w-[140px] max-w-[332px] opacity-90 sm:opacity-100 sm:-bottom-[16%] sm:-left-[7%] md:-bottom-[20%] md:-left-[3.5%] md:w-[35%]"
+        className="pointer-events-none absolute -bottom-[15%] -left-[13%] z-[2] w-[35%] min-w-[146px] max-w-[356px] opacity-95 sm:opacity-100 sm:-bottom-[18%] sm:-left-[7%] md:-bottom-[22%] md:-left-[3.5%] md:w-[37%]"
       >
         <motion.div
           initial={false}
-          animate={
-            prefersReducedMotion
-              ? { rotate: 13 }
-              : {
-                  rotate: isElevated ? 11 : 13,
-                  y: isElevated ? -8 : 0,
-                  x: isElevated ? 4 : 0,
-                }
-          }
+          animate={leftEnvelopeAnimate}
           transition={envelopeTransition}
         >
           <PaperEnvelope
             side="left"
             idPrefix={idPrefix}
             shadowColor={preset.envelopeShadowColor}
+            isOpen={isFormActive}
+            isWriting={isWriting}
+            reducedMotion={prefersReducedMotion}
           />
         </motion.div>
       </div>
 
-      {/* Right 3D Paper Envelope */}
+      {/* Right 3D Studio Paper Envelope — opens flap while writing email */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-[14%] -right-[12%] z-[1] w-[34%] min-w-[140px] max-w-[332px] opacity-90 sm:opacity-100 sm:-bottom-[16%] sm:-right-[7%] md:-bottom-[20%] md:-right-[3.5%] md:w-[35%]"
+        className="pointer-events-none absolute -bottom-[15%] -right-[13%] z-[2] w-[35%] min-w-[146px] max-w-[356px] opacity-95 sm:opacity-100 sm:-bottom-[18%] sm:-right-[7%] md:-bottom-[22%] md:-right-[3.5%] md:w-[37%]"
       >
         <motion.div
           initial={false}
-          animate={
-            prefersReducedMotion
-              ? { rotate: -13 }
-              : {
-                  rotate: isElevated ? -11 : -13,
-                  y: isElevated ? -8 : 0,
-                  x: isElevated ? -4 : 0,
-                }
-          }
+          animate={rightEnvelopeAnimate}
           transition={envelopeTransition}
         >
           <PaperEnvelope
             side="right"
             idPrefix={idPrefix}
             shadowColor={preset.envelopeShadowColor}
+            isOpen={isFormActive}
+            isWriting={isWriting}
+            reducedMotion={prefersReducedMotion}
           />
         </motion.div>
       </div>
 
-      {/* Centered Editorial Copy & Action Stack */}
-      <div className="relative z-10 mx-auto flex max-w-[540px] flex-col items-center text-center">
+      {/* Centered Editorial Copy & Morphing Action Capsule */}
+      <div className="relative z-10 mx-auto flex max-w-[560px] flex-col items-center text-center">
         <h2
           id={`${idPrefix}-heading`}
-          className="text-[32px] font-semibold leading-[1.08] tracking-[-0.032em] text-white sm:text-[44px] md:text-[50px]"
+          className="text-[34px] font-semibold leading-[1.06] tracking-[-0.036em] text-white sm:text-[46px] md:text-[54px]"
           style={{
             fontFamily:
               "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif",
+            textShadow: "0 2px 22px rgba(26, 8, 120, 0.22)",
           }}
         >
           <span className="block">{headlineTop}</span>
@@ -489,7 +878,7 @@ export const NewsletterBanner = React.forwardRef<
                 style={{
                   fontFamily:
                     "'Instrument Serif', 'Playfair Display', Georgia, 'Times New Roman', serif",
-                  fontSize: "1.14em",
+                  fontSize: "1.15em",
                   paddingRight: "0.06em",
                 }}
               >
@@ -501,99 +890,143 @@ export const NewsletterBanner = React.forwardRef<
         </h2>
 
         {description ? (
-          <p className="mt-3.5 max-w-[345px] text-[14px] font-normal leading-[1.46] tracking-[-0.005em] text-white opacity-90 sm:text-[15.5px]">
+          <p className="mt-3.5 max-w-[355px] text-[14px] font-normal leading-[1.48] tracking-[-0.005em] text-white opacity-90 sm:text-[15.5px]">
             {description}
           </p>
         ) : null}
 
-        {/* Action Slot: Resting CTA Button <-> Interactive Inline Email Form <-> Confirmation */}
-        <div className="mt-6 flex min-h-[48px] w-full flex-col items-center justify-center">
-          <AnimatePresence mode="wait" initial={false}>
-            {formState === "idle" ? (
-              <motion.div
-                key="cta"
-                initial={
-                  prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }
-                }
-                animate={{ opacity: 1, y: 0 }}
-                exit={
-                  prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }
-                }
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {!interactiveForm && href ? (
-                  <a
-                    href={href}
-                    onClick={onCtaClick}
-                    className={cn(
-                      "group inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] bg-[#050507] px-5 text-[14px] font-medium tracking-[-0.01em] text-white",
-                      "ring-1 ring-inset ring-white/15 transition-transform duration-150 ease-out hover:bg-[#111116] active:scale-[0.98]",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#3E17FF]"
-                    )}
-                    style={{
-                      boxShadow: "0 12px 26px -6px rgba(0, 0, 0, 0.52)",
-                    }}
-                  >
-                    <span>{ctaLabel}</span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="h-[15px] w-[15px] transition-transform duration-150 ease-out group-hover:-translate-y-[1.5px] group-hover:translate-x-[1.5px]"
-                      strokeWidth={2.2}
-                    />
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handlePrimaryCta}
-                    className={cn(
-                      "group inline-flex h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#050507] px-5 text-[14px] font-medium tracking-[-0.01em] text-white",
-                      "ring-1 ring-inset ring-white/15 transition-transform duration-150 ease-out hover:bg-[#111116] active:scale-[0.98]",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#3E17FF]"
-                    )}
-                    style={{
-                      boxShadow: "0 12px 26px -6px rgba(0, 0, 0, 0.52)",
-                    }}
-                  >
-                    <span>{ctaLabel}</span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="h-[15px] w-[15px] transition-transform duration-150 ease-out group-hover:-translate-y-[1.5px] group-hover:translate-x-[1.5px]"
-                      strokeWidth={2.2}
-                    />
-                  </button>
-                )}
-              </motion.div>
-            ) : formState === "open" || formState === "submitting" ? (
-              <motion.form
-                key="form"
-                onSubmit={handleFormSubmit}
-                noValidate
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, scale: 0.96, y: 4 }
-                }
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={
-                  prefersReducedMotion
-                    ? { opacity: 0 }
-                    : { opacity: 0, scale: 0.96, y: -4 }
-                }
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="flex w-full max-w-[390px] flex-col items-center gap-2"
-              >
-                <div
-                  className="flex w-full items-center gap-1.5 rounded-[12px] bg-[#050507] p-1.5 ring-1 ring-inset ring-white/20"
-                  style={{
-                    boxShadow: "0 14px 30px -6px rgba(0, 0, 0, 0.54)",
+        {/* Unified Symmetrical Spring-Morphing Action Capsule */}
+        <div className="mt-7 flex min-h-[56px] w-full flex-col items-center justify-center">
+          <motion.div
+            initial={false}
+            animate={shellTarget}
+            transition={morphSpring}
+            className={cn(
+              "relative mx-auto max-w-full overflow-hidden border",
+              isFormActive && "focus-within:ring-2 focus-within:ring-white/65"
+            )}
+            style={{
+              backgroundImage: isGlassSurface
+                ? "linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 100%)"
+                : "linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 45%)",
+              backdropFilter: isGlassSurface
+                ? "blur(24px) saturate(180%)"
+                : "none",
+              WebkitBackdropFilter: isGlassSurface
+                ? "blur(24px) saturate(180%)"
+                : "none",
+              boxShadow: isGlassSurface
+                ? "0 22px 48px -10px rgba(22, 8, 96, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(255, 255, 255, 0.16)"
+                : "0 14px 30px -6px rgba(10, 4, 48, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.22)",
+            }}
+          >
+            <AnimatePresence initial={false}>
+              {formState === "idle" ? (
+                <motion.div
+                  key="cta"
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, filter: "blur(3px)" }
+                  }
+                  animate={{
+                    opacity: 1,
+                    filter: "blur(0px)",
+                    transition: {
+                      duration: 0.22,
+                      delay: 0.07,
+                      ease: [0.22, 1, 0.36, 1],
+                    },
                   }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          filter: "blur(3px)",
+                          transition: { duration: 0.12, ease: "easeOut" },
+                        }
+                  }
+                  className="absolute inset-0 flex items-center justify-center"
                 >
+                  {!interactiveForm && href ? (
+                    <a
+                      href={href}
+                      onClick={onCtaClick}
+                      className={cn(
+                        "group inline-flex h-full w-full items-center justify-center gap-2 whitespace-nowrap px-5 text-[14px] font-medium tracking-[-0.01em] text-white",
+                        "transition-colors duration-150 hover:bg-white/5 active:scale-[0.98]",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                      )}
+                    >
+                      <span>{ctaLabel}</span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="h-[15px] w-[15px] shrink-0 transition-transform duration-150 ease-out group-hover:-translate-y-[1.5px] group-hover:translate-x-[1.5px]"
+                        strokeWidth={2.2}
+                      />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handlePrimaryCta}
+                      className={cn(
+                        "group inline-flex h-full w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap px-5 text-[14px] font-medium tracking-[-0.01em] text-white",
+                        "transition-colors duration-150 hover:bg-white/5 active:scale-[0.98]",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                      )}
+                    >
+                      <span>{ctaLabel}</span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="h-[15px] w-[15px] shrink-0 transition-transform duration-150 ease-out group-hover:-translate-y-[1.5px] group-hover:translate-x-[1.5px]"
+                        strokeWidth={2.2}
+                      />
+                    </button>
+                  )}
+                </motion.div>
+              ) : isFormActive ? (
+                <motion.form
+                  key="form"
+                  onSubmit={handleFormSubmit}
+                  noValidate
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, filter: "blur(3px)" }
+                  }
+                  animate={{
+                    opacity: 1,
+                    filter: "blur(0px)",
+                    transition: {
+                      duration: 0.24,
+                      delay: 0.08,
+                      ease: [0.22, 1, 0.36, 1],
+                    },
+                  }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          filter: "blur(3px)",
+                          transition: { duration: 0.12, ease: "easeOut" },
+                        }
+                  }
+                  className="absolute inset-0 flex items-center gap-2.5 pl-4 pr-1.5"
+                >
+                  <Mail
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-white opacity-90"
+                    strokeWidth={2}
+                  />
                   <label htmlFor={`${idPrefix}-email`} className="sr-only">
                     Email address
                   </label>
                   <input
                     ref={inputRef}
                     id={`${idPrefix}-email`}
+                    data-newsletter-glass={idPrefix}
                     type="email"
                     name="email"
                     autoComplete="email"
@@ -613,15 +1046,16 @@ export const NewsletterBanner = React.forwardRef<
                     aria-describedby={
                       errorMessage ? `${idPrefix}-error` : undefined
                     }
-                    className="h-[34px] min-w-0 flex-1 bg-transparent px-3 text-[13.5px] text-white placeholder:text-white/50 focus:outline-none disabled:opacity-60"
+                    className="h-full min-w-0 flex-1 appearance-none border-0 bg-transparent px-1 text-[14px] font-medium text-white caret-white placeholder:text-white/80 focus:outline-none focus:ring-0 disabled:opacity-60"
                   />
                   <button
                     type="submit"
                     disabled={formState === "submitting"}
+                    style={{ color: preset.submitInk }}
                     className={cn(
-                      "inline-flex h-[34px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] bg-white px-3.5 text-[13px] font-semibold text-[#050507]",
-                      "transition-transform duration-150 ease-out hover:bg-neutral-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-[#050507]"
+                      "group inline-flex h-[40px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[11px] bg-white px-4 text-[13.5px] font-semibold tracking-[-0.01em]",
+                      "shadow-[0_4px_14px_-2px_rgba(18,8,72,0.22)] transition-transform duration-150 ease-out hover:bg-white/95 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-70",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#3912FF]"
                     )}
                   >
                     {formState === "submitting" ? (
@@ -631,65 +1065,96 @@ export const NewsletterBanner = React.forwardRef<
                       />
                     ) : null}
                     <span>{submitLabel}</span>
+                    {formState !== "submitting" ? (
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:-translate-y-[1px] group-hover:translate-x-[1px]"
+                        strokeWidth={2.3}
+                      />
+                    ) : null}
                   </button>
                   <button
                     type="button"
                     onClick={handleCloseForm}
                     aria-label="Close newsletter signup form"
-                    className="inline-flex h-[34px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-white/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className={cn(
+                      "inline-flex h-[36px] w-[36px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-white/85",
+                      "transition-colors duration-150 hover:bg-white/20 hover:text-white active:scale-[0.94]",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    )}
+                  >
+                    <X aria-hidden="true" className="h-4 w-4" strokeWidth={2.1} />
+                  </button>
+                </motion.form>
+              ) : (
+                <motion.div
+                  key="success"
+                  role="status"
+                  aria-live="polite"
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, filter: "blur(3px)" }
+                  }
+                  animate={{
+                    opacity: 1,
+                    filter: "blur(0px)",
+                    transition: {
+                      duration: 0.22,
+                      delay: 0.07,
+                      ease: [0.22, 1, 0.36, 1],
+                    },
+                  }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          filter: "blur(3px)",
+                          transition: { duration: 0.12, ease: "easeOut" },
+                        }
+                  }
+                  className="absolute inset-0 flex items-center justify-center gap-2.5 whitespace-nowrap px-4 text-[13.5px] font-medium text-white"
+                >
+                  <span
+                    style={{ color: preset.submitInk }}
+                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white shadow-sm"
+                  >
+                    <Check
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5"
+                      strokeWidth={3}
+                    />
+                  </span>
+                  <span className="truncate">{successMessage}</span>
+                  <button
+                    type="button"
+                    onClick={handleCloseForm}
+                    aria-label="Dismiss confirmation"
+                    className="ml-0.5 inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <X aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
-                </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
 
-                {errorMessage ? (
-                  <p
-                    id={`${idPrefix}-error`}
-                    role="alert"
-                    className="text-[12.5px] font-medium text-white opacity-95"
-                  >
-                    {errorMessage}
-                  </p>
-                ) : null}
-              </motion.form>
-            ) : (
-              <motion.div
-                key="success"
-                role="status"
-                aria-live="polite"
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, scale: 0.96, y: 4 }
-                }
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={
-                  prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }
-                }
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="inline-flex items-center gap-2.5 rounded-[10px] bg-[#050507] px-4 py-2.5 text-[13.5px] font-medium text-white ring-1 ring-inset ring-white/20"
-                style={{
-                  boxShadow: "0 12px 26px -6px rgba(0, 0, 0, 0.52)",
-                }}
+          <AnimatePresence>
+            {errorMessage && isFormActive ? (
+              <motion.p
+                key="error"
+                id={`${idPrefix}-error`}
+                role="alert"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+                className="mt-2 text-[12.5px] font-medium text-white opacity-95"
               >
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[#050507]">
-                  <Check
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5"
-                    strokeWidth={3}
-                  />
-                </span>
-                <span>{successMessage}</span>
-                <button
-                  type="button"
-                  onClick={handleCloseForm}
-                  aria-label="Dismiss confirmation"
-                  className="ml-1 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded text-white/60 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  <X aria-hidden="true" className="h-3.5 w-3.5" />
-                </button>
-              </motion.div>
-            )}
+                {errorMessage}
+              </motion.p>
+            ) : null}
           </AnimatePresence>
         </div>
       </div>
