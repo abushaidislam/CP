@@ -3,49 +3,41 @@
 import React from "react";
 import {
   NewsletterBanner,
+  NEWSLETTER_ACCENT_PRESETS,
   type NewsletterAccentPreset,
-} from "./newsletter-banner";
+} from "@/components/ui/component";
 
-export interface NewsletterBannerDemoProps {
-  accentPreset?: NewsletterAccentPreset;
-  borderRadius?: number;
-  interactiveForm?: boolean;
-  defaultOpen?: boolean;
-}
-
-const DEFAULT_SETTINGS: Required<NewsletterBannerDemoProps> = {
+const settings = {
   accentPreset: "electric-violet",
-  borderRadius: 26,
+  borderRadius: 7,
   interactiveForm: true,
-  defaultOpen: false,
 };
 
-const VALID_PRESETS: readonly NewsletterAccentPreset[] = [
-  "electric-violet",
-  "cobalt-sky",
-  "obsidian-indigo",
-  "emerald-aurora",
-  "sunset-coral",
-  "crimson-rose",
-  "midnight-noir",
-];
+const FALLBACK_PRESET: NewsletterAccentPreset = "electric-violet";
 
-export default function NewsletterBannerDemo(props: NewsletterBannerDemoProps) {
-  const config = { ...DEFAULT_SETTINGS, ...props };
+export default function NewsletterBannerDemo(
+  props: Partial<typeof settings>
+) {
+  const config = { ...settings, ...props };
 
-  const accentPreset: NewsletterAccentPreset = VALID_PRESETS.includes(
-    config.accentPreset
-  )
-    ? config.accentPreset
-    : "electric-violet";
+  const accentPreset: NewsletterAccentPreset = (
+    NEWSLETTER_ACCENT_PRESETS as readonly string[]
+  ).includes(config.accentPreset)
+    ? (config.accentPreset as NewsletterAccentPreset)
+    : FALLBACK_PRESET;
 
   const borderRadius =
     typeof config.borderRadius === "number" && Number.isFinite(config.borderRadius)
       ? config.borderRadius
-      : 26;
+      : settings.borderRadius;
 
-  const handleDemoSubscribe = React.useCallback(async () => {
+  // Simulates a real request. Type an address containing "fail" to see the
+  // error state (shake + message), e.g. fail@example.com
+  const handleDemoSubscribe = React.useCallback(async (email: string) => {
     await new Promise((resolve) => window.setTimeout(resolve, 650));
+    if (/fail/i.test(email)) {
+      throw new Error("Demo error: that address was rejected. Try another one.");
+    }
   }, []);
 
   return (
@@ -54,7 +46,6 @@ export default function NewsletterBannerDemo(props: NewsletterBannerDemoProps) {
         accentPreset={accentPreset}
         borderRadius={borderRadius}
         interactiveForm={Boolean(config.interactiveForm)}
-        defaultOpen={Boolean(config.defaultOpen)}
         onSubscribe={handleDemoSubscribe}
       />
     </div>
