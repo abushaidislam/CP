@@ -3,7 +3,6 @@
 import React from "react";
 import {
   NewsletterBanner,
-  NEWSLETTER_ACCENT_PRESETS,
   type NewsletterAccentPreset,
 } from "@/components/ui/component";
 
@@ -13,31 +12,34 @@ const settings = {
   interactiveForm: true,
 };
 
-const FALLBACK_PRESET: NewsletterAccentPreset = "electric-violet";
+const VALID_PRESETS: NewsletterAccentPreset[] = [
+  "electric-violet",
+  "cobalt-sky",
+  "obsidian-indigo",
+  "emerald-aurora",
+  "sunset-coral",
+  "crimson-rose",
+  "midnight-noir",
+];
 
 export default function NewsletterBannerDemo(
   props: Partial<typeof settings>
 ) {
   const config = { ...settings, ...props };
 
-  const accentPreset: NewsletterAccentPreset = (
-    NEWSLETTER_ACCENT_PRESETS as readonly string[]
-  ).includes(config.accentPreset)
+  const accentPreset: NewsletterAccentPreset = VALID_PRESETS.includes(
+    config.accentPreset as NewsletterAccentPreset
+  )
     ? (config.accentPreset as NewsletterAccentPreset)
-    : FALLBACK_PRESET;
+    : "electric-violet";
 
   const borderRadius =
     typeof config.borderRadius === "number" && Number.isFinite(config.borderRadius)
       ? config.borderRadius
-      : settings.borderRadius;
+      : 26;
 
-  // Simulates a real request. Type an address containing "fail" to see the
-  // error state (shake + message), e.g. fail@example.com
-  const handleDemoSubscribe = React.useCallback(async (email: string) => {
+  const handleDemoSubscribe = React.useCallback(async () => {
     await new Promise((resolve) => window.setTimeout(resolve, 650));
-    if (/fail/i.test(email)) {
-      throw new Error("Demo error: that address was rejected. Try another one.");
-    }
   }, []);
 
   return (
