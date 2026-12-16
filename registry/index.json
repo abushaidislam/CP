@@ -1,33 +1,32 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-15T14:02:40.374Z",
+  "updatedAt": "2026-12-16T07:26:32.652Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "photo-stack-gallery",
-      "slug": "photo-stack-gallery",
-      "name": "PhotoStackGallery",
-      "description": "Scroll-driven interactive photo stack gallery powered by Framer Motion that automatically expands and cycles through studio frames with shared-element FLIP transitions as you scroll.",
-      "category": "Cards",
-      "componentType": "UI",
+      "id": "newsletter-banner",
+      "slug": "newsletter-banner",
+      "name": "NewsletterBanner",
+      "description": "A luminous electric-violet newsletter CTA banner framed by tilted 3D paper-fold SVG envelopes, pairing bold sans and italic serif editorial typography with an interactive obsidian CTA that morphs into a validated inline email signup bar.",
+      "category": "Forms",
+      "componentType": "Block",
       "tags": [
+        "newsletter",
+        "cta",
         "framer-motion",
-        "scroll",
-        "gallery",
-        "editorial",
-        "interactive"
+        "gradient",
+        "form"
       ],
-      "version": "v4",
+      "version": "v16",
       "isBuiltIn": false,
-      "updatedAt": 1797343355597,
-      "lastRepoSyncAt": 1797343359749,
-      "path": "registry/components/photo-stack-gallery",
+      "updatedAt": 1797405986699,
+      "lastRepoSyncAt": 1797405991192,
+      "path": "registry/components/newsletter-banner",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
