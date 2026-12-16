@@ -4,15 +4,23 @@ import React from "react";
 import {
   NewsletterBanner,
   type NewsletterAccentPreset,
-} from "@/components/ui/component";
+} from "./newsletter-banner";
 
-const settings = {
+export interface NewsletterBannerDemoProps {
+  accentPreset?: NewsletterAccentPreset;
+  borderRadius?: number;
+  interactiveForm?: boolean;
+  defaultOpen?: boolean;
+}
+
+const DEFAULT_SETTINGS: Required<NewsletterBannerDemoProps> = {
   accentPreset: "electric-violet",
-  borderRadius: 7,
+  borderRadius: 26,
   interactiveForm: true,
+  defaultOpen: false,
 };
 
-const VALID_PRESETS: NewsletterAccentPreset[] = [
+const VALID_PRESETS: readonly NewsletterAccentPreset[] = [
   "electric-violet",
   "cobalt-sky",
   "obsidian-indigo",
@@ -22,15 +30,13 @@ const VALID_PRESETS: NewsletterAccentPreset[] = [
   "midnight-noir",
 ];
 
-export default function NewsletterBannerDemo(
-  props: Partial<typeof settings>
-) {
-  const config = { ...settings, ...props };
+export default function NewsletterBannerDemo(props: NewsletterBannerDemoProps) {
+  const config = { ...DEFAULT_SETTINGS, ...props };
 
   const accentPreset: NewsletterAccentPreset = VALID_PRESETS.includes(
-    config.accentPreset as NewsletterAccentPreset
+    config.accentPreset
   )
-    ? (config.accentPreset as NewsletterAccentPreset)
+    ? config.accentPreset
     : "electric-violet";
 
   const borderRadius =
@@ -48,6 +54,7 @@ export default function NewsletterBannerDemo(
         accentPreset={accentPreset}
         borderRadius={borderRadius}
         interactiveForm={Boolean(config.interactiveForm)}
+        defaultOpen={Boolean(config.defaultOpen)}
         onSubscribe={handleDemoSubscribe}
       />
     </div>
