@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-16T07:27:00.716Z",
+  "updatedAt": "2026-12-16T07:29:43.808Z",
   "totalComponents": 1,
   "components": [
     {
@@ -19,8 +19,8 @@
       ],
       "version": "v16",
       "isBuiltIn": false,
-      "updatedAt": 1797406009890,
-      "lastRepoSyncAt": 1797406019218,
+      "updatedAt": 1797406176841,
+      "lastRepoSyncAt": 1797406181977,
       "path": "registry/components/newsletter-banner",
       "files": [
         "component.tsx",
