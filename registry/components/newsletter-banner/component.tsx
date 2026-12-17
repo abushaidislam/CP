@@ -203,8 +203,14 @@ const SERIF_FONT =
 
 const DESCRIPTION_OPACITY = 0.92;
 
-const SHELL_SHADOW_IDLE = "0 14px 30px -6px rgba(10, 4, 48, 0.56)";
-const SHELL_SHADOW_GLASS = "0 22px 48px -10px rgba(22, 8, 96, 0.4)";
+// Every shell shadow has the same two-part shape so framer can interpolate between them.
+// The second part is a spread "ring": it follows the capsule's animated radius exactly.
+const SHELL_SHADOW_IDLE =
+  "0 14px 30px -6px rgba(10, 4, 48, 0.56), 0 0 0 0px rgba(255, 255, 255, 0)";
+const SHELL_SHADOW_GLASS =
+  "0 22px 48px -10px rgba(22, 8, 96, 0.4), 0 0 0 0px rgba(255, 255, 255, 0)";
+const SHELL_SHADOW_FOCUS =
+  "0 22px 48px -10px rgba(22, 8, 96, 0.4), 0 0 0 3px rgba(255, 255, 255, 0.38)";
 const RIM_IDLE =
   "inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0)";
 const RIM_GLASS =
@@ -1824,8 +1830,10 @@ export const NewsletterBanner = React.forwardRef<
         width: 462,
         height: 54,
         borderRadius: 15,
-        borderColor: "rgba(255, 255, 255, 0.52)",
-        boxShadow: SHELL_SHADOW_GLASS,
+        borderColor: isCapsuleFocused
+          ? "rgba(255, 255, 255, 0.9)"
+          : "rgba(255, 255, 255, 0.52)",
+        boxShadow: isCapsuleFocused ? SHELL_SHADOW_FOCUS : SHELL_SHADOW_GLASS,
         opacity: 1,
         scale: 1,
         y: 0,
@@ -2209,20 +2217,10 @@ export const NewsletterBanner = React.forwardRef<
                 aria-hidden={isSuccess}
                 className="relative max-w-full border"
               >
-                {/* Keyboard focus ring (a sibling layer, so it never fights the animated shadow) */}
-                <m.div
-                  aria-hidden="true"
-                  initial={false}
-                  animate={{ opacity: isFormActive && isCapsuleFocused ? 1 : 0 }}
-                  transition={{ duration: 0.18 }}
-                  className="pointer-events-none absolute -inset-[3px] ring-2 ring-white/65"
-                  style={{ borderRadius: "inherit" }}
-                />
-
                 {/* Clipped surface: dark button ⇄ frosted glass, cross-faded (never snapped) */}
                 <div
                   className="absolute inset-0 overflow-hidden"
-                  style={{ borderRadius: "inherit" }}
+                  style={{ borderRadius: "inherit", isolation: "isolate" }}
                 >
                   <m.div
                     aria-hidden="true"
@@ -2231,6 +2229,7 @@ export const NewsletterBanner = React.forwardRef<
                     transition={{ duration: prefersReducedMotion ? 0 : 0.26 }}
                     className="absolute inset-0"
                     style={{
+                      borderRadius: "inherit",
                       backgroundColor: "rgb(6, 6, 10)",
                       backgroundImage:
                         "linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 45%)",
@@ -2246,7 +2245,10 @@ export const NewsletterBanner = React.forwardRef<
                         exit={{ opacity: 0 }}
                         transition={{ duration: prefersReducedMotion ? 0 : 0.28 }}
                         className="absolute inset-0"
+                        // `backdrop-filter` can ignore an ancestor's rounded clip,
+                        // so this layer carries its own radius.
                         style={{
+                          borderRadius: "inherit",
                           backgroundColor: "rgba(255, 255, 255, 0.24)",
                           backgroundImage:
                             "linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 100%)",
