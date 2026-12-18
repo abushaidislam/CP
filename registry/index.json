@@ -1,26 +1,26 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-15T08:31:56.944Z",
-  "totalComponents": 170,
+  "updatedAt": "2026-12-18T15:51:03.206Z",
+  "totalComponents": 171,
   "components": [
     {
-      "id": "mailbox-empty-state",
-      "slug": "mailbox-empty-state",
-      "name": "MailboxEmptyState",
-      "description": "A crisp isometric mailbox empty-state widget for notifications and inbox feeds with automatic accent shade derivation, theme-safe alpha post fade, and tactile Framer Motion flag and door spring interactions.",
-      "category": "Widgets",
-      "componentType": "UI",
+      "id": "pixel-chevron-button",
+      "slug": "pixel-chevron-button",
+      "name": "PixelChevronButton",
+      "description": "Sharp-edged 296×97px CTA button featuring an electric blue-violet (#5C3BFF) expanding inner square (87×87px, 7px radius) and a 4-stage Smart Animate pixelated chevron burst (>, >>, staggered trail) on hover or focus.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "empty-state",
+        "button",
         "framer-motion",
-        "svg",
-        "notifications",
-        "tailwind"
+        "animation",
+        "hover",
+        "pixel"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1797323515962,
-      "lastRepoSyncAt": 1797323515962,
-      "path": "registry/components/mailbox-empty-state",
+      "updatedAt": 1797609061956,
+      "lastRepoSyncAt": 1797609061956,
+      "path": "registry/components/pixel-chevron-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -44,10 +44,10 @@
         "gradient",
         "form"
       ],
-      "version": "v4",
+      "version": "v19",
       "isBuiltIn": false,
-      "updatedAt": 1797323178223,
-      "lastRepoSyncAt": 1797323178223,
+      "updatedAt": 1797583889028,
+      "lastRepoSyncAt": 1797583889028,
       "path": "registry/components/newsletter-banner",
       "files": [
         "component.tsx",
@@ -57,6 +57,63 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "photo-stack-gallery",
+      "slug": "photo-stack-gallery",
+      "name": "PhotoStackGallery",
+      "description": "Scroll-driven interactive photo stack gallery powered by Framer Motion that automatically expands and cycles through studio frames with shared-element FLIP transitions as you scroll.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "scroll",
+        "gallery",
+        "editorial",
+        "interactive"
+      ],
+      "version": "v4",
+      "isBuiltIn": false,
+      "updatedAt": 1797343355597,
+      "lastRepoSyncAt": 1797343359749,
+      "path": "registry/components/photo-stack-gallery",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "mailbox-empty-state",
+      "slug": "mailbox-empty-state",
+      "name": "MailboxEmptyState",
+      "description": "A crisp isometric mailbox empty-state widget for notifications and inbox feeds with automatic accent shade derivation, theme-safe alpha post fade, and tactile Framer Motion flag and door spring interactions.",
+      "category": "Widgets",
+      "componentType": "UI",
+      "tags": [
+        "empty-state",
+        "framer-motion",
+        "svg",
+        "notifications",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1797323515962,
+      "lastRepoSyncAt": 1797323515962,
+      "path": "registry/components/mailbox-empty-state",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -142,35 +199,6 @@
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "photo-stack-gallery",
-      "slug": "photo-stack-gallery",
-      "name": "PhotoStackGallery",
-      "description": "Scroll-driven interactive photo stack gallery powered by Framer Motion that automatically expands and cycles through studio frames with shared-element FLIP transitions as you scroll.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "framer-motion",
-        "scroll",
-        "gallery",
-        "editorial",
-        "interactive"
-      ],
-      "version": "v4",
-      "isBuiltIn": false,
-      "updatedAt": 1797148490029,
-      "lastRepoSyncAt": 1797148492750,
-      "path": "registry/components/photo-stack-gallery",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
@@ -4600,92 +4628,6 @@
       ]
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "framer-motion",
-        "animation",
-        "icons",
-        "tailwind"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797165097212,
-      "path": "registry/components/spotlight-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
-    },
-    {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797165097212,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
       "id": "metric-badge",
       "slug": "metric-badge",
       "name": "Live Status Radar Badge",
@@ -4740,6 +4682,92 @@
       "dependencies": [
         "lucide-react"
       ]
+    },
+    {
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/spotlight-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
     }
   ]
 }
