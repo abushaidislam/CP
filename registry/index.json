@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-21T16:50:47.458Z",
-  "totalComponents": 174,
+  "updatedAt": "2026-12-21T17:16:07.138Z",
+  "totalComponents": 175,
   "components": [
+    {
+      "id": "reminders-task-card",
+      "slug": "reminders-task-card",
+      "name": "RemindersTaskCard",
+      "description": "Warm amber-gradient Reminders task card with an overlapping cream checklist sheet, interactive circular check toggles, inline task composer, frosted Done pill filter, and light/dark theme support.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "checklist",
+        "interactive",
+        "framer-motion",
+        "widget"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797873366071,
+      "lastRepoSyncAt": 1797873366071,
+      "path": "registry/components/reminders-task-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "interactive-portfolio-launcher",
       "slug": "interactive-portfolio-launcher",
@@ -17,9 +45,10 @@
         "hover",
         "dock"
       ],
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1797871846373,
-      "lastRepoSyncAt": 1797871846373,
+      "updatedAt": 1797873141960,
+      "lastRepoSyncAt": 1797873144585,
       "path": "registry/components/interactive-portfolio-launcher",
       "files": [
         "component.tsx",
@@ -45,10 +74,10 @@
         "interactive",
         "framer-motion"
       ],
-      "version": "v3",
+      "version": "v4",
       "isBuiltIn": false,
-      "updatedAt": 1797871731415,
-      "lastRepoSyncAt": 1797871731415,
+      "updatedAt": 1797872488018,
+      "lastRepoSyncAt": 1797872488018,
       "path": "registry/components/membership-feature-grid",
       "files": [
         "component.tsx",
@@ -4714,6 +4743,66 @@
       ]
     },
     {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/spotlight-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -4732,34 +4821,6 @@
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
       "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4796,63 +4857,31 @@
       "dependencies": []
     },
     {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
       "tags": [
-        "button",
-        "framer-motion",
-        "animation",
+        "badge",
         "icons",
-        "hover"
+        "animation",
+        "gradient",
+        "glassmorphism"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
         "lucide-react"
-      ]
-    },
-    {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "framer-motion",
-        "animation",
-        "icons",
-        "tailwind"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/spotlight-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
       ]
     }
   ]
