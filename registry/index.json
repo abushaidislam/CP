@@ -1,8 +1,64 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-21T06:46:10.223Z",
-  "totalComponents": 172,
+  "updatedAt": "2026-12-21T16:41:58.049Z",
+  "totalComponents": 173,
   "components": [
+    {
+      "id": "membership-feature-grid",
+      "slug": "membership-feature-grid",
+      "name": "MembershipFeatureGrid",
+      "description": "Three-card SaaS membership feature showcase featuring a converging subscriber funnel with stacked notification pills, a payment recovery stack bridged by a curved cyan-to-violet lens ribbon, and an aurora-gradient CTA card with full light/dark theme support and accessible micro-interactions.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "saas",
+        "cards",
+        "gradient",
+        "interactive",
+        "framer-motion"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797871316978,
+      "lastRepoSyncAt": 1797871316978,
+      "path": "registry/components/membership-feature-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "number-wheel-switch",
+      "slug": "number-wheel-switch",
+      "name": "Number Wheel Switch",
+      "description": "Compact shadcn/ui Controls-slot numeric wheel input with zero-rerender 3D cylindrical scroll physics, floating WheelPicker drum, dual-layer center highlight, WAI-ARIA spinbutton accessibility, and direct keyboard input.",
+      "category": "Inputs",
+      "componentType": "UI",
+      "tags": [
+        "input",
+        "framer-motion",
+        "animation",
+        "tailwind",
+        "3d"
+      ],
+      "version": "v4",
+      "isBuiltIn": false,
+      "updatedAt": 1797845852432,
+      "lastRepoSyncAt": 1797845852432,
+      "path": "registry/components/number-wheel-switch",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "sparkle-shimmer-button",
       "slug": "sparkle-shimmer-button",
@@ -17,9 +73,10 @@
         "framer-motion",
         "hover"
       ],
+      "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1797835569216,
-      "lastRepoSyncAt": 1797835569216,
+      "updatedAt": 1797838396349,
+      "lastRepoSyncAt": 1797838396349,
       "path": "registry/components/sparkle-shimmer-button",
       "files": [
         "component.tsx",
@@ -1612,34 +1669,6 @@
       "updatedAt": 1796237539765,
       "lastRepoSyncAt": 1796237550020,
       "path": "registry/components/matrix-chevron-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
-      "id": "number-wheel-switch",
-      "slug": "number-wheel-switch",
-      "name": "Number Wheel Switch",
-      "description": "Compact shadcn/ui Controls-slot numeric wheel input (h-9) with inline 3D cylindrical scroll animation, zero-layout-shift floating WheelPicker drum on click or vertical drag, dual-layer sharp center highlight window, and direct keyboard typing.",
-      "category": "Inputs",
-      "componentType": "UI",
-      "tags": [
-        "input",
-        "framer-motion",
-        "animation",
-        "tailwind",
-        "3d"
-      ],
-      "version": "v3",
-      "isBuiltIn": false,
-      "updatedAt": 1796237495370,
-      "lastRepoSyncAt": 1796237506067,
-      "path": "registry/components/number-wheel-switch",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4656,34 +4685,6 @@
       ]
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "spotlight-card",
       "slug": "spotlight-card",
       "name": "Interactive Spotlight Card",
@@ -4740,6 +4741,34 @@
       ],
       "dependencies": [
         "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
         "lucide-react"
       ]
     },
