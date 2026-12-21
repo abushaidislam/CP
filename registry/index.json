@@ -1,36 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-17T05:12:17.006Z",
+  "updatedAt": "2026-12-21T16:43:28.246Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "newsletter-banner",
-      "slug": "newsletter-banner",
-      "name": "NewsletterBanner",
-      "description": "A luminous electric-violet newsletter CTA banner framed by tilted 3D paper-fold SVG envelopes, pairing bold sans and italic serif editorial typography with an interactive obsidian CTA that morphs into a validated inline email signup bar.",
-      "category": "Forms",
-      "componentType": "Block",
+      "id": "sparkle-shimmer-button",
+      "slug": "sparkle-shimmer-button",
+      "name": "Sparkle Shimmer Button",
+      "description": "Minimal obsidian pill CTA button with a crisp white rim, clipped dual diagonal gloss shimmer sweep, and difference-blended 4-pointed corner sparkle accents.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "newsletter",
+        "button",
+        "shimmer",
         "cta",
         "framer-motion",
-        "gradient",
-        "form"
+        "hover"
       ],
-      "version": "v16",
+      "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1797484331376,
-      "lastRepoSyncAt": 1797484335780,
-      "path": "registry/components/newsletter-banner",
+      "updatedAt": 1797871405081,
+      "lastRepoSyncAt": 1797871407696,
+      "path": "registry/components/sparkle-shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     }
   ]
