@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-21T16:41:58.049Z",
-  "totalComponents": 173,
+  "updatedAt": "2026-12-21T16:50:47.458Z",
+  "totalComponents": 174,
   "components": [
+    {
+      "id": "interactive-portfolio-launcher",
+      "slug": "interactive-portfolio-launcher",
+      "name": "InteractivePortfolioLauncher",
+      "description": "Interactive personal portfolio launcher with 4 tactile app icons that spring open floating UI mockup collages while blurring surrounding elements, plus a morphing bottom social dock drawer.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "interactive",
+        "framer-motion",
+        "hover",
+        "dock"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797871846373,
+      "lastRepoSyncAt": 1797871846373,
+      "path": "registry/components/interactive-portfolio-launcher",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "membership-feature-grid",
       "slug": "membership-feature-grid",
@@ -17,9 +45,10 @@
         "interactive",
         "framer-motion"
       ],
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1797871316978,
-      "lastRepoSyncAt": 1797871316978,
+      "updatedAt": 1797871731415,
+      "lastRepoSyncAt": 1797871731415,
       "path": "registry/components/membership-feature-grid",
       "files": [
         "component.tsx",
@@ -29,6 +58,34 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "sparkle-shimmer-button",
+      "slug": "sparkle-shimmer-button",
+      "name": "Sparkle Shimmer Button",
+      "description": "Minimal obsidian pill CTA button with a crisp white rim, clipped dual diagonal gloss shimmer sweep, and difference-blended 4-pointed corner sparkle accents.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "shimmer",
+        "cta",
+        "framer-motion",
+        "hover"
+      ],
+      "version": "v7",
+      "isBuiltIn": false,
+      "updatedAt": 1797871405081,
+      "lastRepoSyncAt": 1797871407696,
+      "path": "registry/components/sparkle-shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -50,34 +107,6 @@
       "updatedAt": 1797845852432,
       "lastRepoSyncAt": 1797845852432,
       "path": "registry/components/number-wheel-switch",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
-      "id": "sparkle-shimmer-button",
-      "slug": "sparkle-shimmer-button",
-      "name": "Sparkle Shimmer Button",
-      "description": "Minimal obsidian pill CTA button with a crisp white rim, clipped dual diagonal gloss shimmer sweep, and difference-blended 4-pointed corner sparkle accents.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "shimmer",
-        "cta",
-        "framer-motion",
-        "hover"
-      ],
-      "version": "v7",
-      "isBuiltIn": false,
-      "updatedAt": 1797838396349,
-      "lastRepoSyncAt": 1797838396349,
-      "path": "registry/components/sparkle-shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4685,66 +4714,6 @@
       ]
     },
     {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "framer-motion",
-        "animation",
-        "icons",
-        "tailwind"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/spotlight-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
-    },
-    {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -4763,6 +4732,34 @@
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
       "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4799,31 +4796,63 @@
       "dependencies": []
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "badge",
-        "icons",
+        "button",
+        "framer-motion",
         "animation",
-        "gradient",
-        "glassmorphism"
+        "icons",
+        "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
+      "path": "registry/components/shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
+        "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/spotlight-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
       ]
     }
   ]
