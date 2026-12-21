@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-21T16:43:28.246Z",
+  "updatedAt": "2026-12-21T18:21:30.495Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "sparkle-shimmer-button",
-      "slug": "sparkle-shimmer-button",
-      "name": "Sparkle Shimmer Button",
-      "description": "Minimal obsidian pill CTA button with a crisp white rim, clipped dual diagonal gloss shimmer sweep, and difference-blended 4-pointed corner sparkle accents.",
-      "category": "Buttons",
-      "componentType": "Button",
+      "id": "hanging-team-cards",
+      "slug": "hanging-team-cards",
+      "name": "HangingTeamCards",
+      "description": "Interactive clothesline-style hanging team cards with click-and-hold horizontal dragging, a 21-node elastic wire wave simulation with traveling card weight dips, pendulum air-drag physics, and 3D click-to-flip holographic foil profiles.",
+      "category": "Cards",
+      "componentType": "Block",
       "tags": [
-        "button",
+        "cards",
+        "3d",
         "shimmer",
-        "cta",
-        "framer-motion",
-        "hover"
+        "interactive",
+        "team"
       ],
-      "version": "v7",
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1797871405081,
-      "lastRepoSyncAt": 1797871407696,
-      "path": "registry/components/sparkle-shimmer-button",
+      "updatedAt": 1797877286244,
+      "lastRepoSyncAt": 1797877289563,
+      "path": "registry/components/hanging-team-cards",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -29,9 +29,7 @@
         "manifest.json",
         "preview.png"
       ],
-      "dependencies": [
-        "framer-motion"
-      ]
+      "dependencies": []
     }
   ]
 }
