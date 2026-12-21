@@ -1,13 +1,40 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-18T15:51:03.206Z",
-  "totalComponents": 171,
+  "updatedAt": "2026-12-21T06:46:10.223Z",
+  "totalComponents": 172,
   "components": [
+    {
+      "id": "sparkle-shimmer-button",
+      "slug": "sparkle-shimmer-button",
+      "name": "Sparkle Shimmer Button",
+      "description": "Minimal obsidian pill CTA button with a crisp white rim, clipped dual diagonal gloss shimmer sweep, and difference-blended 4-pointed corner sparkle accents.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "shimmer",
+        "cta",
+        "framer-motion",
+        "hover"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797835569216,
+      "lastRepoSyncAt": 1797835569216,
+      "path": "registry/components/sparkle-shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "pixel-chevron-button",
       "slug": "pixel-chevron-button",
       "name": "PixelChevronButton",
-      "description": "Sharp-edged 296×97px CTA button featuring an electric blue-violet (#5C3BFF) expanding inner square (87×87px, 7px radius) and a 4-stage Smart Animate pixelated chevron burst (>, >>, staggered trail) on hover or focus.",
+      "description": "Rounded-rectangle 296×97px CTA button with a uniform 5px black frame, electric blue-violet (#5C3BFF) expanding inner block (87×87px to 286×87px), retro pixel typography, and a 4-stage Smart Animate pixelated chevron sequence (>, >>, >>>) on hover or focus.",
       "category": "Buttons",
       "componentType": "Button",
       "tags": [
@@ -17,9 +44,10 @@
         "hover",
         "pixel"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797609061956,
-      "lastRepoSyncAt": 1797609061956,
+      "updatedAt": 1797609406253,
+      "lastRepoSyncAt": 1797609406253,
       "path": "registry/components/pixel-chevron-button",
       "files": [
         "component.tsx",
@@ -4628,34 +4656,6 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -4680,35 +4680,6 @@
         "manifest.json"
       ],
       "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
         "lucide-react"
       ]
     },
@@ -4744,6 +4715,35 @@
       ]
     },
     {
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/shimmer-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
       "id": "ink-orbit-hero",
       "slug": "ink-orbit-hero",
       "name": "Ink Orbit 3D Hero",
@@ -4768,6 +4768,34 @@
         "manifest.json"
       ],
       "dependencies": []
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
     }
   ]
 }
