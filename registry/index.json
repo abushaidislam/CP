@@ -1,13 +1,40 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-22T18:05:01.322Z",
-  "totalComponents": 179,
+  "updatedAt": "2026-12-22T19:45:33.102Z",
+  "totalComponents": 180,
   "components": [
+    {
+      "id": "performance-agency-bento",
+      "slug": "performance-agency-bento",
+      "name": "Performance Agency Bento",
+      "description": "Asymmetric 5-card agency performance bento grid featuring an interactive 3D-tilted e-commerce product carousel with live order counter, animated enterprise SLA guarantee envelope with floating metric pills, counter-clockwise orbital architecture hub, glassmorphic UI/UX design inspector with continuous icon marquee and collaborator cursor tags, and an energized lightning hosting medallion.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "framer-motion",
+        "animation",
+        "saas",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797968731806,
+      "lastRepoSyncAt": 1797968731806,
+      "path": "registry/components/performance-agency-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "radial-filament-clock",
       "slug": "radial-filament-clock",
       "name": "RadialFilamentClock",
-      "description": "Organic radial digital clock where each passing second sprouts a swaying Bezier filament tipped with a slashed-zero monospace label, fanning smoothly from a bold central HH:MM readout.",
+      "description": "Full 360-degree clockwise radial digital clock where each passing second sprouts a swaying Bezier filament tipped with a slashed-zero monospace label around a centered HH:MM readout.",
       "category": "Widgets",
       "componentType": "UI",
       "tags": [
@@ -17,9 +44,10 @@
         "widget",
         "minimal"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797962700289,
-      "lastRepoSyncAt": 1797962700289,
+      "updatedAt": 1797964462446,
+      "lastRepoSyncAt": 1797964462446,
       "path": "registry/components/radial-filament-clock",
       "files": [
         "component.tsx",
@@ -4912,34 +4940,6 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -4958,6 +4958,34 @@
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
       "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
