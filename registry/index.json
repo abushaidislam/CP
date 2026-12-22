@@ -1,13 +1,41 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-21T18:03:38.162Z",
-  "totalComponents": 176,
+  "updatedAt": "2026-12-22T12:35:59.311Z",
+  "totalComponents": 177,
   "components": [
+    {
+      "id": "finance-bento-features",
+      "slug": "finance-bento-features",
+      "name": "FinanceBentoFeatures",
+      "description": "A 5-card 3-over-2 fintech bento feature showcase with interactive phone mockups, tilted savings and transaction cards, wealth asset orbits, tax sheet preview, and hoverable expense bar chart.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "fintech",
+        "framer-motion",
+        "cards",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797942957915,
+      "lastRepoSyncAt": 1797942957915,
+      "path": "registry/components/finance-bento-features",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "hanging-team-cards",
       "slug": "hanging-team-cards",
       "name": "HangingTeamCards",
-      "description": "Interactive hanging studio team cards suspended from a catenary wire with zero-dependency spring pendulum physics, 3D click-to-flip holographic foil profiles, pointer-tracked prismatic shimmer, and built-in SVG portraits.",
+      "description": "Interactive clothesline-style hanging team cards with click-and-hold horizontal dragging, a 21-node elastic wire wave simulation with traveling card weight dips, pendulum air-drag physics, and 3D click-to-flip holographic foil profiles.",
       "category": "Cards",
       "componentType": "Block",
       "tags": [
@@ -17,9 +45,10 @@
         "interactive",
         "team"
       ],
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1797876217039,
-      "lastRepoSyncAt": 1797876217039,
+      "updatedAt": 1797877286244,
+      "lastRepoSyncAt": 1797877289563,
       "path": "registry/components/hanging-team-cards",
       "files": [
         "component.tsx",
@@ -4769,62 +4798,6 @@
       ]
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "ink-orbit-hero",
       "slug": "ink-orbit-hero",
       "name": "Ink Orbit 3D Hero",
@@ -4908,6 +4881,62 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
       ]
     }
   ]
