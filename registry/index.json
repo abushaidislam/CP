@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-22T12:35:59.311Z",
-  "totalComponents": 177,
+  "updatedAt": "2026-12-22T16:39:09.799Z",
+  "totalComponents": 178,
   "components": [
+    {
+      "id": "calm-productivity-hero",
+      "slug": "calm-productivity-hero",
+      "name": "CalmProductivityHero",
+      "description": "Minimalist SaaS productivity hero featuring an interactive 3D tear-off calendar headline tile, a crisp pill navbar, and three pinned paper note cards with curled corners, live task progress, a working Pomodoro ring timer, and interactive tool integrations.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "productivity",
+        "framer-motion",
+        "pomodoro",
+        "saas"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1797957548508,
+      "lastRepoSyncAt": 1797957548508,
+      "path": "registry/components/calm-productivity-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "finance-bento-features",
       "slug": "finance-bento-features",
@@ -17,9 +45,10 @@
         "cards",
         "interactive"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797942957915,
-      "lastRepoSyncAt": 1797942957915,
+      "updatedAt": 1797942991746,
+      "lastRepoSyncAt": 1797942991746,
       "path": "registry/components/finance-bento-features",
       "files": [
         "component.tsx",
@@ -4798,89 +4827,31 @@
       ]
     },
     {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
       "category": "Heroes",
       "componentType": "Block",
       "tags": [
         "hero",
         "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "shimmer-button",
-      "slug": "shimmer-button",
-      "name": "Aurora Shimmer Button",
-      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
-      "category": "Buttons",
-      "componentType": "Button",
-      "tags": [
-        "button",
-        "framer-motion",
-        "animation",
         "icons",
+        "animation",
         "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/shimmer-button",
+      "path": "registry/components/aurora-ambient-hero",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
         "lucide-react"
-      ]
-    },
-    {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "framer-motion",
-        "animation",
-        "icons",
-        "tailwind"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/spotlight-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
       ]
     },
     {
@@ -4912,31 +4883,89 @@
       ]
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
+      "id": "shimmer-button",
+      "slug": "shimmer-button",
+      "name": "Aurora Shimmer Button",
+      "description": "High-contrast border shimmer button with glowing conic gradient aura and micro-press physics.",
+      "category": "Buttons",
+      "componentType": "Button",
       "tags": [
-        "hero",
-        "block",
-        "icons",
+        "button",
+        "framer-motion",
         "animation",
+        "icons",
         "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
+      "path": "registry/components/shimmer-button",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
+        "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/spotlight-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
       ]
     }
   ]
