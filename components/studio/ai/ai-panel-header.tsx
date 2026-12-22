@@ -102,19 +102,19 @@ export function AiPanelHeader({
   return (
     <>
       {/* Top Header - Editorial, Clean & Polished */}
-      <div className="studio-toolbar-surface flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/40 px-2.5 @[420px]:px-3 select-none overflow-hidden">
+      <div className="studio-toolbar-surface flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-2.5 @[420px]:px-3 select-none overflow-hidden">
         <div className="flex items-center gap-1.5 @[420px]:gap-2 min-w-0 flex-1 overflow-hidden">
           {/* Subtle Copilot Mark */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="flex size-5.5 items-center justify-center rounded-md bg-foreground text-background shadow-2xs">
-              <Code2 className="size-3 stroke-[2.2]" />
+            <div className="flex size-6 items-center justify-center rounded-md bg-foreground text-background">
+              <Code2 className="size-3.5 stroke-[2]" />
             </div>
-            <span className="text-xs font-semibold tracking-tight text-foreground font-sans">
+            <span className="text-[13px] font-semibold tracking-tight text-foreground font-sans">
               Copilot
             </span>
           </div>
 
-          <div className="h-3.5 w-px bg-border/70 mx-0.5 shrink-0" />
+          <div className="h-3.5 w-px bg-border mx-0.5 shrink-0" />
 
           {/* Model & Specialist Persona Dropdown */}
           <DropdownMenu>
@@ -122,9 +122,9 @@ export function AiPanelHeader({
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    className="h-6.5 gap-1 px-2 text-[11px] font-normal text-muted-foreground border-border/80 hover:text-foreground hover:border-border font-sans rounded-md bg-background/70 min-w-0"
+                    className="h-7 gap-1.5 px-2 text-xs font-normal text-muted-foreground hover:text-foreground bg-muted hover:bg-accent font-sans rounded-md min-w-0"
                   >
                     <span className="truncate max-w-[90px] @[440px]:max-w-[130px]">
                       {currentModelObj.name.replace("Gemini ", "")}
@@ -133,7 +133,7 @@ export function AiPanelHeader({
                     <span className="hidden @[460px]:inline truncate text-foreground font-medium">
                       {currentRoleObj.name}
                     </span>
-                    <ChevronDown className="size-2.5 opacity-60 shrink-0" />
+                    <ChevronDown className="size-3 text-muted-foreground shrink-0" />
                   </Button>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
@@ -143,9 +143,9 @@ export function AiPanelHeader({
             </Tooltip>
             <DropdownMenuContent
               align="start"
-              className="w-72 rounded-md font-sans max-h-[80vh] overflow-y-auto"
+              className="w-72 rounded-lg font-sans max-h-[80vh] overflow-y-auto"
             >
-              <DropdownMenuLabel className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Gemini Engine
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -155,17 +155,17 @@ export function AiPanelHeader({
                   <DropdownMenuItem
                     key={m.id}
                     onClick={() => onSelectModel(m.id)}
-                    className="flex flex-col items-start gap-1 py-1.5 cursor-pointer rounded-md font-sans"
+                    className="flex flex-col items-start gap-1 py-1.5 cursor-pointer font-sans"
                   >
                     <div className="flex items-center justify-between w-full">
                       <div className="flex items-center gap-1.5">
                         <IconComponent className="size-3.5 text-muted-foreground" />
-                        <span className="font-medium text-xs text-foreground">
+                        <span className="font-medium text-[13px] text-foreground">
                           {m.name}
                         </span>
                         <Badge
                           variant="secondary"
-                          className="rounded-md text-[9px] py-0 px-1 font-normal font-sans"
+                          className="rounded-md text-[10px] py-0.5 px-1.5 leading-none font-normal font-sans"
                         >
                           {m.tag}
                         </Badge>
@@ -174,7 +174,7 @@ export function AiPanelHeader({
                         <Check className="size-3.5 text-foreground" />
                       )}
                     </div>
-                    <span className="text-[10px] text-muted-foreground leading-snug">
+                    <span className="text-xs text-muted-foreground leading-snug">
                       {m.description}
                     </span>
                   </DropdownMenuItem>
@@ -182,7 +182,7 @@ export function AiPanelHeader({
               })}
 
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Specialist Persona
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -192,17 +192,17 @@ export function AiPanelHeader({
                   <DropdownMenuItem
                     key={r.id}
                     onClick={() => onSelectRole(r.id)}
-                    className="flex flex-col items-start gap-1 py-1.5 cursor-pointer rounded-md font-sans"
+                    className="flex flex-col items-start gap-1 py-1.5 cursor-pointer font-sans"
                   >
                     <div className="flex items-center justify-between w-full">
                       <div className="flex items-center gap-1.5">
                         <RoleIcon className="size-3.5 text-muted-foreground" />
-                        <span className="font-medium text-xs text-foreground">
+                        <span className="font-medium text-[13px] text-foreground">
                           {r.name}
                         </span>
                         <Badge
                           variant="secondary"
-                          className="rounded-md text-[9px] py-0 px-1 font-normal font-sans"
+                          className="rounded-md text-[10px] py-0.5 px-1.5 leading-none font-normal font-sans"
                         >
                           {r.tag}
                         </Badge>
@@ -211,7 +211,7 @@ export function AiPanelHeader({
                         <Check className="size-3.5 text-foreground" />
                       )}
                     </div>
-                    <span className="text-[10px] text-muted-foreground leading-snug">
+                    <span className="text-xs text-muted-foreground leading-snug">
                       {r.description}
                     </span>
                   </DropdownMenuItem>
@@ -219,7 +219,7 @@ export function AiPanelHeader({
               })}
 
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Reasoning & Detail Depth
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -229,17 +229,17 @@ export function AiPanelHeader({
                   <DropdownMenuItem
                     key={d.id}
                     onClick={() => onSelectDepthMode(d.id)}
-                    className="flex flex-col items-start gap-1 py-1.5 cursor-pointer rounded-md font-sans"
+                    className="flex flex-col items-start gap-1 py-1.5 cursor-pointer font-sans"
                   >
                     <div className="flex items-center justify-between w-full">
                       <div className="flex items-center gap-1.5">
                         <DepthIcon className="size-3.5 text-muted-foreground" />
-                        <span className="font-medium text-xs text-foreground">
+                        <span className="font-medium text-[13px] text-foreground">
                           {d.name}
                         </span>
                         <Badge
                           variant="secondary"
-                          className="rounded-md text-[9px] py-0 px-1 font-normal font-sans"
+                          className="rounded-md text-[10px] py-0.5 px-1.5 leading-none font-normal font-sans"
                         >
                           {d.tag}
                         </Badge>
@@ -248,7 +248,7 @@ export function AiPanelHeader({
                         <Check className="size-3.5 text-foreground" />
                       )}
                     </div>
-                    <span className="text-[10px] text-muted-foreground leading-snug">
+                    <span className="text-xs text-muted-foreground leading-snug">
                       {d.description}
                     </span>
                   </DropdownMenuItem>
@@ -256,7 +256,7 @@ export function AiPanelHeader({
               })}
 
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Registry Visual Grounding
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -266,12 +266,12 @@ export function AiPanelHeader({
                   <DropdownMenuItem
                     key={opt.id}
                     onClick={() => onSelectRegistryRefMode(opt.id)}
-                    className="flex flex-col items-start gap-1 py-1.5 cursor-pointer rounded-md font-sans"
+                    className="flex flex-col items-start gap-1 py-1.5 cursor-pointer font-sans"
                   >
                     <div className="flex items-center justify-between w-full">
                       <div className="flex items-center gap-1.5">
                         <RefIcon className="size-3.5 text-muted-foreground" />
-                        <span className="font-medium text-xs text-foreground">
+                        <span className="font-medium text-[13px] text-foreground">
                           {opt.name}
                         </span>
                       </div>
@@ -279,7 +279,7 @@ export function AiPanelHeader({
                         <Check className="size-3.5 text-foreground" />
                       )}
                     </div>
-                    <span className="text-[10px] text-muted-foreground leading-snug">
+                    <span className="text-xs text-muted-foreground leading-snug">
                       {opt.description}
                     </span>
                   </DropdownMenuItem>
@@ -288,7 +288,7 @@ export function AiPanelHeader({
 
               <DropdownMenuItem
                 onClick={onOpenRegistryPicker}
-                className="flex items-center justify-between py-1.5 cursor-pointer rounded-md font-sans text-xs text-foreground"
+                className="flex items-center justify-between py-1.5 cursor-pointer font-sans text-[13px] text-foreground"
               >
                 <div className="flex items-center gap-1.5">
                   <Layers className="size-3.5 text-muted-foreground" />
@@ -297,7 +297,7 @@ export function AiPanelHeader({
                 {pinnedRefsCount > 0 && (
                   <Badge
                     variant="secondary"
-                    className="rounded-md text-[9px] py-0 px-1 font-sans tabular-nums"
+                    className="rounded-md text-[10px] py-0.5 px-1.5 leading-none font-sans tabular-nums"
                   >
                     {pinnedRefsCount} pinned
                   </Badge>
@@ -305,12 +305,12 @@ export function AiPanelHeader({
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Execution Skills
               </DropdownMenuLabel>
               <DropdownMenuItem
                 onClick={onToggleAutoApply}
-                className="flex flex-col items-start gap-1 py-1.5 cursor-pointer rounded-md font-sans"
+                className="flex flex-col items-start gap-1 py-1.5 cursor-pointer font-sans"
               >
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-1.5">
@@ -322,15 +322,15 @@ export function AiPanelHeader({
                           : "text-muted-foreground"
                       )}
                     />
-                    <span className="font-medium text-xs text-foreground">
+                    <span className="font-medium text-[13px] text-foreground">
                       Auto-Apply Code to Live Canvas
                     </span>
                     <Badge
                       variant="secondary"
                       className={cn(
-                        "rounded-md text-[9px] py-0 px-1 font-normal font-sans",
+                        "rounded-md text-[10px] py-0.5 px-1.5 leading-none font-normal font-sans",
                         autoApplyAiChanges &&
-                          "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
+                          "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                       )}
                     >
                       {autoApplyAiChanges ? "On" : "Manual"}
@@ -340,14 +340,14 @@ export function AiPanelHeader({
                     <Check className="size-3.5 text-emerald-500" />
                   )}
                 </div>
-                <span className="text-[10px] text-muted-foreground leading-snug">
+                <span className="text-xs text-muted-foreground leading-snug">
                   Immediately updates live preview when Copilot edits files (with 1-click Revert).
                 </span>
               </DropdownMenuItem>
 
               <DropdownMenuItem
                 onClick={onTogglePreserveDesign}
-                className="flex flex-col items-start gap-1 py-1.5 cursor-pointer rounded-md font-sans"
+                className="flex flex-col items-start gap-1 py-1.5 cursor-pointer font-sans"
               >
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-1.5">
@@ -356,15 +356,15 @@ export function AiPanelHeader({
                     ) : (
                       <Unlock className="size-3.5 text-muted-foreground" />
                     )}
-                    <span className="font-medium text-xs text-foreground">
+                    <span className="font-medium text-[13px] text-foreground">
                       Preserve UI & Design Lock
                     </span>
                     <Badge
                       variant="secondary"
                       className={cn(
-                        "rounded-md text-[9px] py-0 px-1 font-normal font-sans",
+                        "rounded-md text-[10px] py-0.5 px-1.5 leading-none font-normal font-sans",
                         preserveDesignSkill &&
-                          "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
+                          "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                       )}
                     >
                       {preserveDesignSkill ? "Active" : "Off"}
@@ -374,7 +374,7 @@ export function AiPanelHeader({
                     <Check className="size-3.5 text-emerald-500" />
                   )}
                 </div>
-                <span className="text-[10px] text-muted-foreground leading-snug">
+                <span className="text-xs text-muted-foreground leading-snug">
                   Edits code, logic, and types without altering existing UI design or layout.
                 </span>
               </DropdownMenuItem>
@@ -388,21 +388,21 @@ export function AiPanelHeader({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 aria-expanded={showGuidelinesDrawer}
                 aria-label={`Toggle 21st.dev component standards (${passedCount} of ${totalChecksCount} passed)`}
                 onClick={onToggleGuidelinesDrawer}
                 className={cn(
-                  "h-7 gap-1.5 px-2 text-[11px] font-sans rounded-md border-border/80 bg-background/70 transition-colors",
+                  "h-7 gap-1.5 px-2 text-xs font-sans rounded-md transition-colors",
                   allPassed
                     ? "text-muted-foreground hover:text-foreground"
-                    : "text-amber-500 border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 font-medium"
+                    : "text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/15 font-medium"
                 )}
               >
                 <span
                   className={cn(
-                    "size-1.5 rounded-md shrink-0",
+                    "size-1.5 rounded-full shrink-0",
                     allPassed ? "bg-emerald-500" : "bg-amber-500"
                   )}
                 />
@@ -410,9 +410,9 @@ export function AiPanelHeader({
                   {passedCount}/{totalChecksCount}
                 </span>
                 {showGuidelinesDrawer ? (
-                  <ChevronUp className="size-2.5 opacity-60 shrink-0" />
+                  <ChevronUp className="size-3 text-muted-foreground shrink-0" />
                 ) : (
-                  <ChevronDown className="size-2.5 opacity-60 shrink-0" />
+                  <ChevronDown className="size-3 text-muted-foreground shrink-0" />
                 )}
               </Button>
             </TooltipTrigger>
@@ -425,10 +425,10 @@ export function AiPanelHeader({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon-sm"
                 onClick={onClearChat}
-                className="studio-icon-btn size-7 text-muted-foreground hover:text-foreground rounded-md border-border/80 bg-background/70"
+                className="studio-icon-btn size-7 text-muted-foreground hover:text-foreground rounded-md"
               >
                 <Trash2 className="size-3.5" />
                 <span className="sr-only">Clear chat history</span>
@@ -440,10 +440,10 @@ export function AiPanelHeader({
           {/* Close Panel */}
           <AppTooltip label="Close panel" shortcut="Ctrl+I" side="bottom" align="end">
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               onClick={onClosePanel}
-              className="studio-icon-btn size-7 text-muted-foreground hover:text-foreground rounded-md border-border/80 bg-background/70"
+              className="studio-icon-btn size-7 text-muted-foreground hover:text-foreground rounded-md"
             >
               <PanelRightClose className="size-3.5" />
               <span className="sr-only">Close Copilot panel</span>
@@ -455,17 +455,17 @@ export function AiPanelHeader({
       {/* Owner Security & API Credit Protection Status Bar */}
       <div
         className={cn(
-          "flex flex-wrap items-center justify-between gap-2 border-b border-border px-2.5 @[420px]:px-3 py-1.5 text-[11px] font-sans select-none",
+          "flex flex-wrap items-center justify-between gap-2 border-b border-border px-2.5 @[420px]:px-3 py-1.5 text-xs font-sans select-none",
           isOwnerAuthenticated
             ? "bg-emerald-500/5 text-foreground"
-            : "bg-amber-500/10 text-amber-500"
+            : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
         )}
       >
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           {isOwnerAuthenticated ? (
             <ShieldCheck className="size-3.5 text-emerald-500 shrink-0" />
           ) : (
-            <Lock className="size-3.5 text-amber-500 shrink-0" />
+            <Lock className="size-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
           )}
           <span className="truncate font-medium">
             {isOwnerAuthenticated
@@ -475,7 +475,7 @@ export function AiPanelHeader({
           {securityTelemetry?.dailyQuota && (
             <Badge
               variant="outline"
-              className="rounded-md text-[9px] py-0 px-1 font-sans tabular-nums border-border/80 text-muted-foreground shrink-0"
+              className="rounded-md text-[10px] py-0 px-1.5 font-sans tabular-nums border-border text-muted-foreground shrink-0"
             >
               {securityTelemetry.dailyQuota.remaining}/{securityTelemetry.dailyQuota.limit} left
             </Badge>
@@ -486,7 +486,7 @@ export function AiPanelHeader({
             variant="outline"
             size="sm"
             onClick={onOpenSecurityModal}
-            className="h-6 rounded-md px-2 text-[10px] font-sans shrink-0"
+            className="h-7 rounded-md px-2.5 text-xs font-sans shrink-0"
           >
             {isOwnerAuthenticated ? "Shield" : "Unlock Owner"}
           </Button>

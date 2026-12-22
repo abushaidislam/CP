@@ -197,12 +197,10 @@ const SIDEBAR_TOKENS = [
 ] as const;
 
 const RADIUS_TOKENS = [
-  { name: "rounded-none", desc: "0px (Studio sharp)" },
-  { name: "rounded-sm", desc: "calc(var(--radius) - 4px)" },
-  { name: "rounded-md", desc: "calc(var(--radius) - 2px)" },
-  { name: "rounded-lg", desc: "var(--radius) · 0.5rem" },
-  { name: "rounded-xl", desc: "calc(var(--radius) + 4px)" },
-  { name: "rounded-full", desc: "9999px" },
+  { name: "rounded-md", desc: "Controls, inputs, badges" },
+  { name: "rounded-lg", desc: "Menus, tabs, popovers" },
+  { name: "rounded-xl", desc: "Cards, dialogs, panels" },
+  { name: "rounded-full", desc: "Avatars, dots, pills" },
 ] as const;
 
 const SPACING_SCALE = [
@@ -248,10 +246,10 @@ export function DesignSystemShowcase() {
           <div className="flex items-center gap-1.5 overflow-hidden group-data-[collapsible=icon]:justify-center">
             <AppLogo size="md" className="size-8 shrink-0" />
             <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
-              <span className="font-sans text-xs font-semibold text-sidebar-foreground truncate">
+              <span className="font-sans text-[13px] font-semibold text-sidebar-foreground truncate">
                 Design System
               </span>
-              <span className="font-sans text-[10px] tabular-nums text-muted-foreground truncate">
+              <span className="font-sans text-[11px] tabular-nums text-muted-foreground truncate">
                 {appVersionLabel} · Neutral
               </span>
             </div>
@@ -274,7 +272,7 @@ export function DesignSystemShowcase() {
                           isActive={activeSection === item.id}
                           tooltip={item.label}
                           onClick={() => scrollToSection(item.id)}
-                          className="font-sans text-xs"
+                          className="font-sans text-[13px]"
                         >
                           <Icon className="size-4" />
                           <span>{item.label}</span>
@@ -291,7 +289,7 @@ export function DesignSystemShowcase() {
         <SidebarFooter className="border-t border-sidebar-border p-2">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Back to Hub" className="font-sans text-xs">
+              <SidebarMenuButton asChild tooltip="Back to Hub" className="font-sans text-[13px]">
                 <Link href="/">
                   <ArrowLeft className="size-4" />
                   <span>Back to Component Hub</span>
@@ -305,12 +303,12 @@ export function DesignSystemShowcase() {
 
       <SidebarInset className="min-w-0 bg-background text-foreground font-sans">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border bg-background/90 px-4 backdrop-blur-md">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 studio-glass-header px-4 sm:px-6">
           <div className="flex items-center gap-2 min-w-0">
-            <SidebarTrigger className="size-7" />
+            <SidebarTrigger className="size-8" />
             <Separator orientation="vertical" className="h-4" />
             <Breadcrumb>
-              <BreadcrumbList className="text-xs">
+              <BreadcrumbList className="text-[13px]">
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
                     <Link href="/">Component Studio</Link>
@@ -318,24 +316,24 @@ export function DesignSystemShowcase() {
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage>Design System</BreadcrumbPage>
+                  <BreadcrumbPage className="font-medium">Design System</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Badge variant="outline" className="hidden sm:inline-flex font-sans text-[11px]">
+            <Badge variant="outline" className="hidden sm:inline-flex font-sans text-xs">
               {isDark ? "Dark Mode" : "Light Mode"}
             </Badge>
-            <ThemeToggle />
+            <ThemeToggle className="size-8 rounded-md border-0 bg-transparent shadow-none text-muted-foreground hover:bg-accent hover:text-foreground" />
           </div>
         </header>
 
         {/* Main Showcase Content */}
         <main className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 py-8 sm:px-8">
           {/* 1. Overview */}
-          <section id="overview" className="scroll-mt-16 space-y-4">
+          <section id="overview" className="scroll-mt-20 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1.5">
                 <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -351,10 +349,10 @@ export function DesignSystemShowcase() {
               <Card className="w-full sm:w-auto">
                 <CardContent className="flex items-center justify-between gap-4 p-4">
                   <div className="flex items-center gap-2.5">
-                    <SunMoon className="size-4 text-primary" />
+                    <SunMoon className="size-4 text-muted-foreground" />
                     <div>
-                      <p className="text-xs font-medium text-foreground">Theme Mode</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-[13px] font-medium text-foreground">Theme Mode</p>
+                      <p className="text-xs text-muted-foreground">
                         {isDark ? "Neutral Dark (.dark)" : "Neutral Light (:root)"}
                       </p>
                     </div>
@@ -375,13 +373,13 @@ export function DesignSystemShowcase() {
           <Separator />
 
           {/* 2. Colors */}
-          <section id="colors" className="scroll-mt-16 space-y-6">
+          <section id="colors" className="scroll-mt-20 space-y-6">
             <div className="space-y-1">
               <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 01 · SEMANTIC TOKENS
               </span>
-              <h2 className="text-lg font-semibold text-foreground">Colors</h2>
-              <p className="text-xs text-muted-foreground">
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">Colors</h2>
+              <p className="text-sm text-muted-foreground">
                 All UI surfaces use semantic OKLCH CSS variables from <code className="font-mono text-foreground">app/globals.css</code>.
               </p>
             </div>
@@ -390,42 +388,42 @@ export function DesignSystemShowcase() {
               {CORE_COLOR_TOKENS.map((tok) => (
                 <div
                   key={tok.name}
-                  className="overflow-hidden rounded-md border border-border bg-card"
+                  className="overflow-hidden rounded-xl border border-border bg-card shadow-xs"
                 >
-                  <div className={`flex h-14 items-end p-2 ${tok.bg} ${tok.fg}`}>
-                    <span className="font-mono text-[10px] font-medium">{tok.cssVar}</span>
+                  <div className={`flex h-14 items-end p-2.5 ${tok.bg} ${tok.fg}`}>
+                    <span className="font-mono text-[11px] font-medium">{tok.cssVar}</span>
                   </div>
-                  <div className="px-2.5 py-2">
-                    <p className="text-xs font-medium text-foreground">{tok.name}</p>
+                  <div className="px-3 py-2">
+                    <p className="text-[13px] font-medium text-foreground">{tok.name}</p>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-foreground">Chart Palette (chart-1 .. chart-5)</h3>
-              <div className="grid grid-cols-5 gap-2">
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-semibold text-foreground">Chart Palette (chart-1 .. chart-5)</h3>
+              <div className="grid grid-cols-5 gap-2.5">
                 {CHART_TOKENS.map((tok) => (
-                  <div key={tok.name} className="overflow-hidden rounded-md border border-border">
+                  <div key={tok.name} className="overflow-hidden rounded-lg border border-border shadow-xs">
                     <div className={`h-10 ${tok.bg}`} />
-                    <div className="bg-card px-2 py-1.5">
-                      <span className="font-mono text-[10px] text-muted-foreground">{tok.name}</span>
+                    <div className="bg-card px-2.5 py-1.5">
+                      <span className="font-mono text-[11px] text-muted-foreground">{tok.name}</span>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-foreground">Sidebar Tokens (sidebar-*)</h3>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-semibold text-foreground">Sidebar Tokens (sidebar-*)</h3>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
                 {SIDEBAR_TOKENS.map((tok) => (
-                  <div key={tok.name} className="overflow-hidden rounded-md border border-border">
-                    <div className={`flex h-10 items-end p-1.5 ${tok.bg} ${tok.fg}`}>
-                      <span className="font-mono text-[10px]">{tok.cssVar}</span>
+                  <div key={tok.name} className="overflow-hidden rounded-lg border border-border shadow-xs">
+                    <div className={`flex h-10 items-end p-2 ${tok.bg} ${tok.fg}`}>
+                      <span className="font-mono text-[11px]">{tok.cssVar}</span>
                     </div>
-                    <div className="bg-card px-2 py-1.5">
-                      <span className="text-[11px] font-medium text-foreground">{tok.name}</span>
+                    <div className="bg-card px-2.5 py-1.5">
+                      <span className="text-xs font-medium text-foreground">{tok.name}</span>
                     </div>
                   </div>
                 ))}
@@ -436,13 +434,13 @@ export function DesignSystemShowcase() {
           <Separator />
 
           {/* 3. Typography */}
-          <section id="typography" className="scroll-mt-16 space-y-5">
+          <section id="typography" className="scroll-mt-20 space-y-5">
             <div className="space-y-1">
               <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 02 · TYPE HIERARCHY
               </span>
-              <h2 className="text-lg font-semibold text-foreground">Typography</h2>
-              <p className="text-xs text-muted-foreground">
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">Typography</h2>
+              <p className="text-sm text-muted-foreground">
                 Geist Sans (<code className="font-mono text-foreground">font-sans</code>) is mandatory for all UI chrome; Geist Mono (<code className="font-mono text-foreground">font-mono</code>) is restricted to eyebrows, code, CLI strings, and paths/shortcuts.
               </p>
             </div>
@@ -450,25 +448,26 @@ export function DesignSystemShowcase() {
             <div className="grid gap-4 md:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Geist Sans (UI Chrome)</CardTitle>
-                  <CardDescription className="text-xs">
+                  <CardTitle className="text-base">Geist Sans (UI Chrome)</CardTitle>
+                  <CardDescription className="text-sm">
                     Headings, body copy, buttons, tabs, badges, and numeric counters.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3 font-sans">
-                  <p className="text-2xl font-semibold tracking-tight">Heading Display (2xl)</p>
-                  <p className="text-lg font-semibold">Section Title (lg)</p>
-                  <p className="text-sm text-foreground">Body copy regular (sm)</p>
+                  <p className="text-xl font-semibold tracking-tight">Page Title (xl · 20px)</p>
+                  <p className="text-lg font-semibold tracking-tight">Section Title (lg · 18px)</p>
+                  <p className="text-sm text-foreground">Body copy regular (sm · 14px)</p>
+                  <p className="text-[13px] font-medium text-foreground">Default control label (13px)</p>
                   <p className="text-xs text-muted-foreground tabular-nums">
-                    Metadata &amp; Counters: 1,240 lines · 98.4%
+                    Secondary metadata &amp; counts (xs · 12px): 1,240 lines · 98.4%
                   </p>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Geist Mono (Strictly Scoped)</CardTitle>
-                  <CardDescription className="text-xs">
+                  <CardTitle className="text-base">Geist Mono (Strictly Scoped)</CardTitle>
+                  <CardDescription className="text-sm">
                     Mono eyebrows, raw code, CLI commands, slugs, paths, and kbd.
                   </CardDescription>
                 </CardHeader>
@@ -476,14 +475,14 @@ export function DesignSystemShowcase() {
                   <div className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     MONO EYEBROW LABEL
                   </div>
-                  <pre className="rounded-md border border-border bg-muted/40 p-2.5 font-mono text-xs text-foreground overflow-x-auto">
+                  <pre className="rounded-md border border-border bg-muted p-2.5 font-mono text-xs text-foreground overflow-x-auto">
                     bun x shadcn@latest add sidebar
                   </pre>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <span>Slug:</span>
                     <code className="font-mono text-foreground">interactive-button</code>
                     <span>Shortcut:</span>
-                    <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-foreground">
+                    <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-foreground">
                       ⌘K
                     </kbd>
                   </div>
@@ -496,40 +495,40 @@ export function DesignSystemShowcase() {
 
           {/* 4. Radius & 5. Spacing */}
           <div className="grid gap-8 md:grid-cols-2">
-            <section id="radius" className="scroll-mt-16 space-y-4">
+            <section id="radius" className="scroll-mt-20 space-y-4">
               <div className="space-y-1">
                 <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   03 · SHAPE
                 </span>
-                <h2 className="text-lg font-semibold text-foreground">Radius</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">Radius</h2>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {RADIUS_TOKENS.map((r) => (
-                  <div key={r.name} className="flex items-center gap-3 rounded-md border border-border bg-card p-3">
-                    <div className={`size-9 shrink-0 border border-primary/60 bg-primary/15 ${r.name}`} />
+                  <div key={r.name} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 shadow-xs">
+                    <div className={`size-9 shrink-0 border border-border bg-muted ${r.name}`} />
                     <div className="min-w-0">
-                      <p className="font-mono text-[11px] font-medium text-foreground truncate">{r.name}</p>
-                      <p className="text-[10px] text-muted-foreground truncate">{r.desc}</p>
+                      <p className="font-mono text-xs font-medium text-foreground truncate">{r.name}</p>
+                      <p className="text-xs text-muted-foreground truncate">{r.desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </section>
 
-            <section id="spacing" className="scroll-mt-16 space-y-4">
+            <section id="spacing" className="scroll-mt-20 space-y-4">
               <div className="space-y-1">
                 <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   04 · RHYTHM
                 </span>
-                <h2 className="text-lg font-semibold text-foreground">Spacing</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">Spacing</h2>
               </div>
               <Card>
                 <CardContent className="space-y-2.5 p-4">
                   {SPACING_SCALE.map((s) => (
                     <div key={s.token} className="flex items-center gap-3 text-xs">
-                      <span className="w-8 font-mono text-[11px] text-muted-foreground">{s.token}</span>
-                      <div className={`h-3 rounded-xs bg-primary ${s.widthClass}`} />
-                      <span className="text-[11px] text-muted-foreground tabular-nums">{s.px}</span>
+                      <span className="w-8 font-mono text-xs text-muted-foreground">{s.token}</span>
+                      <div className={`h-3 rounded-xs bg-foreground/80 ${s.widthClass}`} />
+                      <span className="text-xs text-muted-foreground tabular-nums">{s.px}</span>
                     </div>
                   ))}
                 </CardContent>
@@ -540,18 +539,21 @@ export function DesignSystemShowcase() {
           <Separator />
 
           {/* 6. Buttons */}
-          <section id="buttons" className="scroll-mt-16 space-y-4">
+          <section id="buttons" className="scroll-mt-20 space-y-4">
             <div className="space-y-1">
               <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 05 · ACTIONS
               </span>
-              <h2 className="text-lg font-semibold text-foreground">Buttons</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">Buttons</h2>
+              <p className="text-sm text-muted-foreground">
+                Standard controls are <code className="font-mono text-foreground">h-9</code>, compact toolbar controls are <code className="font-mono text-foreground">h-8</code>, and header icon actions use borderless <code className="font-mono text-foreground">ghost</code> buttons.
+              </p>
             </div>
 
             <Card>
               <CardContent className="space-y-5 p-5">
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">Variants</p>
+                <div className="space-y-2.5">
+                  <p className="text-[13px] font-medium text-muted-foreground">Variants</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button variant="default">Default</Button>
                     <Button variant="secondary">Secondary</Button>
@@ -564,16 +566,16 @@ export function DesignSystemShowcase() {
                   </div>
                 </div>
                 <Separator />
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">Sizes</p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button size="sm">Small</Button>
-                    <Button size="default">Default</Button>
-                    <Button size="lg">Large</Button>
-                    <Button size="icon" variant="outline" aria-label="Icon button">
+                <div className="space-y-2.5">
+                  <p className="text-[13px] font-medium text-muted-foreground">Sizes</p>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Button size="sm">Small (h-8)</Button>
+                    <Button size="default">Default (h-9)</Button>
+                    <Button size="lg">Large (h-10)</Button>
+                    <Button size="icon" variant="ghost" aria-label="Icon button">
                       <Check />
                     </Button>
-                    <Button size="icon-sm" variant="outline" aria-label="Small icon button">
+                    <Button size="icon-sm" variant="ghost" aria-label="Small icon button">
                       <Info />
                     </Button>
                   </div>
@@ -585,23 +587,23 @@ export function DesignSystemShowcase() {
           <Separator />
 
           {/* 7. Cards */}
-          <section id="cards" className="scroll-mt-16 space-y-4">
+          <section id="cards" className="scroll-mt-20 space-y-4">
             <div className="space-y-1">
               <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 06 · SURFACES
               </span>
-              <h2 className="text-lg font-semibold text-foreground">Cards</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">Cards</h2>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Registry Component</CardTitle>
-                  <CardDescription className="text-xs">
+                  <CardTitle className="text-base">Registry Component</CardTitle>
+                  <CardDescription className="text-sm">
                     Standard card container using semantic card tokens.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="text-xs text-muted-foreground">
-                  Supports structured header, body, and footer slots with consistent border and radius tokens.
+                <CardContent className="text-sm text-muted-foreground">
+                  Supports structured header, body, and footer slots with unified rounded-xl framing and subtle shadow depth.
                 </CardContent>
                 <CardFooter className="justify-between">
                   <Badge variant="secondary">v1.0</Badge>
@@ -611,12 +613,12 @@ export function DesignSystemShowcase() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Status Summary</CardTitle>
-                  <CardDescription className="text-xs">
+                  <CardTitle className="text-base">Status Summary</CardTitle>
+                  <CardDescription className="text-sm">
                     Live workspace telemetry card.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="flex items-center justify-between text-xs">
+                <CardContent className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">TypeScript Check</span>
                   <Badge variant="outline" className="text-emerald-600 dark:text-emerald-400 border-emerald-500/40">
                     0 Errors
@@ -632,22 +634,22 @@ export function DesignSystemShowcase() {
           <Separator />
 
           {/* 8. Forms */}
-          <section id="forms" className="scroll-mt-16 space-y-4">
+          <section id="forms" className="scroll-mt-20 space-y-4">
             <div className="space-y-1">
               <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 07 · INPUTS &amp; CONTROLS
               </span>
-              <h2 className="text-lg font-semibold text-foreground">Forms</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">Forms</h2>
             </div>
             <Card>
               <CardContent className="grid gap-5 p-5 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="ds-input">Component Name</Label>
+                  <Label htmlFor="ds-input" className="text-[13px]">Component Name</Label>
                   <Input id="ds-input" placeholder="e.g. Interactive Card" />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="ds-select">Target Runtime</Label>
+                  <Label htmlFor="ds-select" className="text-[13px]">Target Runtime</Label>
                   <Select value={selectedFramework} onValueChange={setSelectedFramework}>
                     <SelectTrigger id="ds-select" className="w-full">
                       <SelectValue placeholder="Select framework" />
@@ -661,7 +663,7 @@ export function DesignSystemShowcase() {
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="ds-textarea">Description</Label>
+                  <Label htmlFor="ds-textarea" className="text-[13px]">Description</Label>
                   <Textarea
                     id="ds-textarea"
                     placeholder="Describe component props, variants, and accessibility behavior..."
@@ -675,13 +677,13 @@ export function DesignSystemShowcase() {
                     checked={checkboxChecked}
                     onCheckedChange={(v) => setCheckboxChecked(Boolean(v))}
                   />
-                  <Label htmlFor="ds-checkbox" className="text-xs font-normal">
+                  <Label htmlFor="ds-checkbox" className="text-[13px] font-normal">
                     Enable strict TypeScript props validation
                   </Label>
                 </div>
 
                 <div className="flex items-center justify-between gap-2.5">
-                  <Label htmlFor="ds-switch" className="text-xs font-normal">
+                  <Label htmlFor="ds-switch" className="text-[13px] font-normal">
                     Live Sandbox Auto-Reload
                   </Label>
                   <Switch
@@ -697,13 +699,13 @@ export function DesignSystemShowcase() {
           <Separator />
 
           {/* 9. Command */}
-          <section id="command" className="scroll-mt-16 space-y-4">
+          <section id="command" className="scroll-mt-20 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="space-y-1">
                 <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   08 · PALETTE
                 </span>
-                <h2 className="text-lg font-semibold text-foreground">Command</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-foreground">Command</h2>
               </div>
               <Button variant="outline" size="sm" onClick={() => setCommandDialogOpen(true)}>
                 <Search className="size-3.5" />
@@ -711,7 +713,7 @@ export function DesignSystemShowcase() {
               </Button>
             </div>
 
-            <Command className="rounded-md border border-border">
+            <Command className="rounded-xl border border-border shadow-xs">
               <CommandInput placeholder="Search design system primitives..." />
               <CommandList>
                 <CommandEmpty>No results found.</CommandEmpty>
@@ -756,20 +758,20 @@ export function DesignSystemShowcase() {
           <Separator />
 
           {/* 10. Navigation */}
-          <section id="navigation" className="scroll-mt-16 space-y-4">
+          <section id="navigation" className="scroll-mt-20 space-y-4">
             <div className="space-y-1">
               <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 09 · WAYFINDING
               </span>
-              <h2 className="text-lg font-semibold text-foreground">Navigation</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">Navigation</h2>
             </div>
 
             <Card>
               <CardContent className="space-y-5 p-5">
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">Breadcrumb</p>
+                  <p className="text-[13px] font-medium text-muted-foreground">Breadcrumb</p>
                   <Breadcrumb>
-                    <BreadcrumbList>
+                    <BreadcrumbList className="text-[13px]">
                       <BreadcrumbItem>
                         <BreadcrumbLink href="/">Hub</BreadcrumbLink>
                       </BreadcrumbItem>
@@ -788,20 +790,20 @@ export function DesignSystemShowcase() {
                 <Separator />
 
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">Tabs</p>
+                  <p className="text-[13px] font-medium text-muted-foreground">Tabs</p>
                   <Tabs defaultValue="tokens">
                     <TabsList>
                       <TabsTrigger value="tokens">Tokens</TabsTrigger>
                       <TabsTrigger value="primitives">Primitives</TabsTrigger>
                       <TabsTrigger value="sidebar">Sidebar</TabsTrigger>
                     </TabsList>
-                    <TabsContent value="tokens" className="pt-2 text-xs text-muted-foreground">
+                    <TabsContent value="tokens" className="pt-2 text-sm text-muted-foreground">
                       Semantic OKLCH color, radius, and typography tokens.
                     </TabsContent>
-                    <TabsContent value="primitives" className="pt-2 text-xs text-muted-foreground">
+                    <TabsContent value="primitives" className="pt-2 text-sm text-muted-foreground">
                       Accessible Radix UI + shadcn New York primitives.
                     </TabsContent>
-                    <TabsContent value="sidebar" className="pt-2 text-xs text-muted-foreground">
+                    <TabsContent value="sidebar" className="pt-2 text-sm text-muted-foreground">
                       Collapsible left navigation powered by <code className="font-mono text-foreground">SidebarProvider</code>.
                     </TabsContent>
                   </Tabs>
@@ -813,12 +815,12 @@ export function DesignSystemShowcase() {
           <Separator />
 
           {/* 11. Overlays */}
-          <section id="overlays" className="scroll-mt-16 space-y-4">
+          <section id="overlays" className="scroll-mt-20 space-y-4">
             <div className="space-y-1">
               <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 10 · LAYERS
               </span>
-              <h2 className="text-lg font-semibold text-foreground">Overlays</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">Overlays</h2>
             </div>
 
             <Card>
@@ -876,7 +878,7 @@ export function DesignSystemShowcase() {
                   <PopoverTrigger asChild>
                     <Button variant="outline" size="sm">Open Popover</Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-64 text-xs">
+                  <PopoverContent className="w-64 text-[13px]">
                     Lightweight contextual popover anchored to its trigger.
                   </PopoverContent>
                 </Popover>
@@ -906,12 +908,12 @@ export function DesignSystemShowcase() {
           <Separator />
 
           {/* 12. Tables */}
-          <section id="tables" className="scroll-mt-16 space-y-4 pb-12">
+          <section id="tables" className="scroll-mt-20 space-y-4 pb-12">
             <div className="space-y-1">
               <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 11 · STRUCTURED DATA
               </span>
-              <h2 className="text-lg font-semibold text-foreground">Tables</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">Tables</h2>
             </div>
 
             <Card>
@@ -927,10 +929,10 @@ export function DesignSystemShowcase() {
                 <TableBody>
                   {PRIMITIVES_TABLE.map((row) => (
                     <TableRow key={row.name}>
-                      <TableCell className="font-medium text-foreground">{row.name}</TableCell>
-                      <TableCell className="text-muted-foreground">{row.category}</TableCell>
+                      <TableCell className="text-[13px] font-medium text-foreground">{row.name}</TableCell>
+                      <TableCell className="text-[13px] text-muted-foreground">{row.category}</TableCell>
                       <TableCell>
-                        <Badge variant="outline">{row.status}</Badge>
+                        <Badge variant="secondary">{row.status}</Badge>
                       </TableCell>
                       <TableCell className="font-mono text-xs text-muted-foreground">
                         {row.source}

@@ -322,12 +322,12 @@ export function StandalonePreviewClient({
   if (!component && hasCheckedServer) {
     return (
       <main className="min-h-dvh w-full bg-background text-foreground flex flex-col items-center justify-center p-6 text-center font-sans">
-        <div className="max-w-sm rounded-xl border border-border bg-card p-6 flex flex-col items-center gap-3">
-          <h1 className="text-sm font-semibold text-foreground">
+        <div className="max-w-sm rounded-xl border border-border bg-card p-6 shadow-sm flex flex-col items-center gap-3">
+          <h1 className="text-base font-semibold tracking-tight text-foreground">
             Component Not Found
           </h1>
-          <p className="text-xs text-muted-foreground">
-            No component matching <span className="font-mono">{id}</span> could be loaded for preview.
+          <p className="text-sm text-muted-foreground">
+            No component matching <span className="font-mono text-foreground">{id}</span> could be loaded for preview.
           </p>
           <Button asChild variant="outline" size="sm" className="rounded-md gap-1.5 mt-1">
             <Link href="/">
@@ -345,12 +345,12 @@ export function StandalonePreviewClient({
       <main className="min-h-dvh w-full bg-background text-foreground flex flex-col items-center justify-center p-6 text-center font-sans">
         <div
           role="alert"
-          className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 p-6 flex flex-col items-center gap-3"
+          className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 p-6 shadow-sm flex flex-col items-center gap-3"
         >
-          <h1 className="text-sm font-semibold text-destructive">
+          <h1 className="text-base font-semibold tracking-tight text-destructive">
             Preview Compilation Error
           </h1>
-          <p className="text-xs text-destructive/90 break-words">
+          <p className="text-sm text-destructive/90 break-words">
             {compileError}
           </p>
           <Button
@@ -419,8 +419,8 @@ export function StandalonePreviewClient({
             }
             className={
               showControls && hasInteractiveControls
-                ? "t-preview-morph fixed bottom-4 right-4 z-30 border border-border bg-card/95 backdrop-blur-md shadow-2xl"
-                : "t-preview-morph fixed bottom-4 right-4 z-30 border border-border/80 bg-card/85 backdrop-blur-md shadow-lg"
+                ? "t-preview-morph fixed bottom-4 right-4 z-30 border border-border bg-popover shadow-2xl"
+                : "t-preview-morph fixed bottom-4 right-4 z-30 border border-border bg-card shadow-lg"
             }
           >
             {hasInteractiveControls && (
@@ -465,12 +465,12 @@ export function StandalonePreviewClient({
                     aria-label={showControls ? "Hide Controls" : "Show Controls"}
                     aria-expanded={showControls}
                     aria-pressed={showControls}
-                    className="h-8 px-2 gap-1.5 rounded-full text-muted-foreground hover:text-foreground"
+                    className="h-8 px-2.5 gap-1.5 rounded-full text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
-                    <SlidersHorizontal className="t-preview-morph-icon size-3.5 shrink-0" />
+                    <SlidersHorizontal className="t-preview-morph-icon size-4 shrink-0" />
                     <Badge
-                      variant="secondary"
-                      className="pointer-events-none h-4 min-w-4 rounded-full px-1 py-0 text-[10px] font-sans font-semibold tabular-nums leading-none bg-primary text-primary-foreground flex items-center justify-center"
+                      variant="default"
+                      className="pointer-events-none h-4 min-w-4 rounded-full px-1 py-0 text-[10px] font-sans font-semibold tabular-nums leading-none flex items-center justify-center"
                     >
                       {parsedDemoControls.controls.length}
                     </Badge>
@@ -487,12 +487,12 @@ export function StandalonePreviewClient({
                   size="icon"
                   onClick={handleToggleTheme}
                   aria-label={resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
-                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+                  className="size-8 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   {resolvedTheme === "dark" ? (
-                    <Sun className="size-3.5" />
+                    <Sun className="size-4" />
                   ) : (
-                    <Moon className="size-3.5" />
+                    <Moon className="size-4" />
                   )}
                 </Button>
               </AppTooltip>
@@ -506,9 +506,9 @@ export function StandalonePreviewClient({
                     reloadPreview();
                   }}
                   aria-label="Reset Preview"
-                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+                  className="size-8 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
-                  <RotateCcw className="size-3.5" />
+                  <RotateCcw className="size-4" />
                 </Button>
               </AppTooltip>
             </div>

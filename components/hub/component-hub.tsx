@@ -19,7 +19,7 @@ import { EditComponentDialog } from "./edit-component-dialog";
 import { QuickPreviewModal } from "./quick-preview-modal";
 import { HubSidebar } from "./hub-sidebar";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
   SidebarInset,
   SidebarProvider,
@@ -771,7 +771,7 @@ export function ComponentHub({
 
   const renderCardGrid = (items: UserComponent[], prioritizeFirstRow = false) => (
     <div className="overflow-hidden bg-transparent">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {items.map((component, idx) => {
           const variants = effectiveVariantsByTemplate[component.id] || [];
           const variantsCount = variants.length || 1;
@@ -833,19 +833,18 @@ export function ComponentHub({
 
       <SidebarInset id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
         {/* Single clean sticky top bar */}
-        <header className="studio-glass-header sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 select-none overflow-hidden">
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+        <header className="studio-glass-header sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 px-4 sm:px-6 lg:px-8 select-none overflow-hidden">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <SidebarTrigger className="-ml-1 shrink-0" />
-            <h1 className="truncate font-sans text-sm sm:text-base font-semibold tracking-tight text-foreground text-balance m-0">
+            <h1 className="truncate font-sans text-lg font-semibold tracking-tight text-foreground text-balance m-0">
               {headerTitle}
             </h1>
-            <Badge
-              variant="secondary"
+            <span
               suppressHydrationWarning
-              className="shrink-0 rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums"
+              className="shrink-0 font-sans text-xs font-medium text-muted-foreground tabular-nums"
             >
               {filteredComponents.length}
-            </Badge>
+            </span>
             {hasActiveFilter && (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -854,7 +853,7 @@ export function ComponentHub({
                     size="sm"
                     onClick={handleResetFilters}
                     aria-label="Back to all components"
-                    className="h-7 shrink-0 rounded-md px-1.5 sm:px-2 text-xs font-sans text-muted-foreground hover:text-foreground gap-1"
+                    className="h-8 shrink-0 rounded-md px-2 text-xs font-sans text-muted-foreground hover:text-foreground gap-1"
                   >
                     <ArrowLeft className="size-3.5" aria-hidden="true" />
                     <span className="hidden sm:inline">Back to all</span>
@@ -868,14 +867,14 @@ export function ComponentHub({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
-            <SoundToggle className="hidden sm:inline-flex bg-card/70" iconClassName="size-3.5" />
+            <SoundToggle className="hidden sm:inline-flex" iconClassName="size-3.5" />
 
             <Button
               variant="default"
               size="sm"
               onClick={() => setCreateComponentDialogOpen(true)}
               aria-label="Create new component"
-              className="h-8 rounded-md shadow-none font-sans text-xs gap-1.5 px-3 shrink-0"
+              className="gap-1.5 shrink-0"
             >
               <Plus className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">New Component</span>
@@ -884,30 +883,34 @@ export function ComponentHub({
         </header>
 
         {/* Main Component Cards Grid */}
-        <div className="flex-1 p-4 sm:p-6">
+        <div className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
           {/* Type Filter Bar */}
           <div
             role="toolbar"
             aria-label="Filter components by type"
-            className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-border/60"
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-6 border-b border-border"
           >
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1 overflow-x-auto max-w-full -mb-px">
               <Button
                 type="button"
-                variant={selectedType === "All" ? "default" : "outline"}
+                variant="ghost"
                 size="sm"
                 onClick={() => setSelectedType("All")}
                 aria-pressed={selectedType === "All"}
-                className="h-7 rounded-md px-2.5 font-sans text-xs gap-1.5"
+                className={cn(
+                  "h-9 rounded-none border-b-2 px-3 font-sans text-[13px] font-medium gap-1.5 shrink-0 transition-colors hover:bg-transparent",
+                  selectedType === "All"
+                    ? "border-foreground text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
               >
                 <span>All Types</span>
-                <Badge
-                  variant={selectedType === "All" ? "secondary" : "outline"}
+                <span
                   suppressHydrationWarning
-                  className="rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums"
+                  className="text-xs font-normal text-muted-foreground tabular-nums"
                 >
                   {typeCounts.All}
-                </Badge>
+                </span>
               </Button>
 
               {COMPONENT_TYPES.map((type) => {
@@ -916,44 +919,45 @@ export function ComponentHub({
                   <Button
                     key={type}
                     type="button"
-                    variant={isActive ? "default" : "outline"}
+                    variant="ghost"
                     size="sm"
                     onClick={() => setSelectedType(isActive ? "All" : type)}
                     aria-pressed={isActive}
-                    className="h-7 rounded-md px-2.5 font-sans text-xs gap-1.5"
+                    className={cn(
+                      "h-9 rounded-none border-b-2 px-3 font-sans text-[13px] font-medium gap-1.5 shrink-0 transition-colors hover:bg-transparent",
+                      isActive
+                        ? "border-foreground text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    )}
                   >
                     <span>{type}</span>
-                    <Badge
-                      variant={isActive ? "secondary" : "outline"}
+                    <span
                       suppressHydrationWarning
-                      className="rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums"
+                      className="text-xs font-normal text-muted-foreground tabular-nums"
                     >
                       {typeCounts[type]}
-                    </Badge>
+                    </span>
                   </Button>
                 );
               })}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 pb-1.5">
               {tenantSnapshot.authenticated && tenantSnapshot.activeWorkspace && (
                 <div className="flex items-center gap-1">
                   <Button
                     type="button"
-                    variant={showCloudOnly ? "default" : "outline"}
+                    variant={showCloudOnly ? "secondary" : "ghost"}
                     size="sm"
                     onClick={() => setShowCloudOnly((prev) => !prev)}
                     aria-pressed={showCloudOnly}
-                    className="h-7 rounded-md px-2.5 font-sans text-xs gap-1.5 shadow-none"
+                    className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5"
                   >
                     <Cloud className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                     <span>Cloud Workspace</span>
-                    <Badge
-                      variant={showCloudOnly ? "secondary" : "outline"}
-                      className="rounded-sm px-1.5 py-0 text-[11px] font-sans tabular-nums"
-                    >
+                    <span className="text-xs font-normal text-muted-foreground tabular-nums">
                       {cloudComponents.length}
-                    </Badge>
+                    </span>
                   </Button>
                   {showCloudOnly && (
                     <Button
@@ -966,7 +970,7 @@ export function ComponentHub({
                         loadCloudComponents(tenantSnapshot.activeWorkspace.id)
                       }
                       aria-label="Refresh Cloud Workspace components"
-                      className="size-7 rounded-md text-muted-foreground hover:text-foreground"
+                      className="text-muted-foreground hover:text-foreground"
                     >
                       <RefreshCw
                         className={
@@ -1028,12 +1032,12 @@ export function ComponentHub({
                 )}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-border p-12 text-center my-6 bg-card/60">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border p-12 text-center my-6 bg-card">
                 <FolderSearch className="size-10 text-muted-foreground/60 mb-3" />
                 <h2 className="font-sans font-medium text-base text-foreground text-balance">
                   No components found
                 </h2>
-                <p className="font-sans text-xs text-muted-foreground max-w-sm mt-1 mb-4 text-pretty">
+                <p className="font-sans text-sm text-muted-foreground max-w-sm mt-1 mb-5 text-pretty">
                   No components match your search query, type, or tag filter. Try resetting your filters or create a new component.
                 </p>
                 <div className="flex items-center gap-2">
@@ -1042,7 +1046,7 @@ export function ComponentHub({
                     size="sm"
                     onClick={handleResetFilters}
                     aria-label="Reset filters"
-                    className="h-8 rounded-md font-sans text-xs gap-1.5"
+                    className="gap-1.5"
                   >
                     <RotateCcw className="size-3.5" aria-hidden="true" />
                     <span>Reset filters</span>
@@ -1053,7 +1057,7 @@ export function ComponentHub({
                     size="sm"
                     onClick={() => setCreateComponentDialogOpen(true)}
                     aria-label="Create new component"
-                    className="h-8 rounded-md shadow-none font-sans text-xs gap-1.5"
+                    className="gap-1.5"
                   >
                     <Plus className="size-3.5" aria-hidden="true" />
                     <span>New Component</span>

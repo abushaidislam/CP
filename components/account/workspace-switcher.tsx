@@ -113,12 +113,12 @@ export function WorkspaceSwitcher({
               ? "Open workspace, settings, and studio menu"
               : "Open sandbox, tools, and sign in menu"
           }
-          className="w-full h-11 justify-between rounded-lg border border-sidebar-border/80 bg-sidebar-accent/35 hover:bg-background px-2 font-sans shadow-none group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+          className="w-full h-11 justify-between rounded-lg border border-transparent bg-transparent hover:border-border hover:bg-accent px-2 font-sans shadow-none group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
         >
           <span className="flex min-w-0 items-center gap-2.5">
             <span className="relative shrink-0">
               {isSignedIn ? (
-                <Avatar className="size-7 rounded-md border border-border/70">
+                <Avatar className="size-7 rounded-md border border-border">
                   {snapshot.user?.avatarUrl && (
                     <AvatarImage
                       src={snapshot.user.avatarUrl}
@@ -139,17 +139,17 @@ export function WorkspaceSwitcher({
                   aria-hidden="true"
                   className={cn(
                     "absolute -bottom-0.5 -right-0.5 size-2 rounded-full ring-2 ring-sidebar",
-                    pendingCount > 0 ? "bg-sky-500" : "bg-emerald-500"
+                    pendingCount > 0 ? "bg-sky-500" : "bg-muted-foreground/50"
                   )}
                 />
               )}
             </span>
 
             <span className="flex min-w-0 flex-col items-start text-left group-data-[collapsible=icon]:hidden">
-              <span className="truncate max-w-[136px] font-sans text-xs font-medium leading-tight text-sidebar-foreground">
+              <span className="truncate max-w-[136px] font-sans text-[13px] font-medium leading-tight text-sidebar-foreground">
                 {displayTitle}
               </span>
-              <span className="truncate max-w-[136px] font-sans text-[11px] leading-tight text-muted-foreground">
+              <span className="truncate max-w-[136px] font-sans text-xs leading-tight text-muted-foreground">
                 {displaySubtitle}
               </span>
             </span>
@@ -183,7 +183,7 @@ export function WorkspaceSwitcher({
         <div className="flex items-center justify-between gap-2 px-2 py-1.5">
           <div className="flex min-w-0 items-center gap-2">
             {isSignedIn ? (
-              <Avatar className="size-7 rounded-md border border-border/70 shrink-0">
+              <Avatar className="size-7 rounded-md border border-border shrink-0">
                 {snapshot.user?.avatarUrl && (
                   <AvatarImage
                     src={snapshot.user.avatarUrl}
@@ -195,17 +195,17 @@ export function WorkspaceSwitcher({
                 </AvatarFallback>
               </Avatar>
             ) : (
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
                 <User className="size-3.5" aria-hidden="true" />
               </span>
             )}
             <div className="min-w-0">
-              <p className="truncate font-sans text-xs font-medium text-foreground">
+              <p className="truncate font-sans text-[13px] font-medium text-foreground">
                 {isSignedIn
                   ? snapshot.user?.fullName || "Workspace Member"
                   : "Personal Sandbox"}
               </p>
-              <p className="truncate font-sans text-[11px] text-muted-foreground">
+              <p className="truncate font-sans text-xs text-muted-foreground">
                 {isSignedIn
                   ? snapshot.user?.email
                   : "Sign in to sync cloud workspaces"}

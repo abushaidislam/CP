@@ -105,7 +105,7 @@ const TooltipContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "z-[60] max-w-[260px] origin-[var(--radix-tooltip-content-transform-origin)] overflow-hidden rounded-md bg-foreground px-2 py-1 font-sans text-[11px] font-medium leading-snug tracking-[0.005em] text-background break-words ring-1 ring-inset ring-background/10 shadow-[0_8px_24px_-4px_oklch(0_0_0/0.24),0_2px_6px_-1px_oklch(0_0_0/0.14)] dark:shadow-[0_10px_28px_-4px_oklch(0_0_0/0.55),0_2px_8px_-1px_oklch(0_0_0/0.35)] select-none",
+        "z-[60] max-w-[260px] origin-[var(--radix-tooltip-content-transform-origin)] overflow-hidden rounded-md bg-foreground px-2.5 py-1.5 font-sans text-xs font-medium leading-snug tracking-[0.005em] text-background break-words ring-1 ring-inset ring-background/10 shadow-[0_8px_24px_-4px_oklch(0_0_0/0.24),0_2px_6px_-1px_oklch(0_0_0/0.14)] dark:shadow-[0_10px_28px_-4px_oklch(0_0_0/0.55),0_2px_8px_-1px_oklch(0_0_0/0.35)] select-none",
         className
       )}
       {...props}

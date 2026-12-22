@@ -406,11 +406,11 @@ export function TerminalPanel() {
       </div>
 
       {/* Terminal Header & Filter Tabs */}
-      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-muted/40 px-2.5 sm:px-3 pt-1 overflow-hidden">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-2.5 sm:px-3 pt-1 overflow-hidden">
         {/* Left: Terminal Title & Filters */}
         <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-          <div className="flex items-center gap-1.5 text-foreground font-semibold text-xs mr-0.5 sm:mr-1 shrink-0">
-            <Terminal className="size-3.5 text-emerald-500 dark:text-emerald-400" />
+          <div className="flex items-center gap-1.5 text-foreground font-semibold text-xs font-sans mr-0.5 sm:mr-1 shrink-0">
+            <Terminal className="size-3.5 text-muted-foreground" />
             <span className="hidden sm:inline">Terminal</span>
           </div>
 
@@ -418,7 +418,7 @@ export function TerminalPanel() {
           <div
             role="group"
             aria-label="Terminal log filters"
-            className="relative flex items-center bg-muted/60 p-0.5 rounded-md border border-border text-[11px] overflow-x-auto max-w-full scrollbar-none"
+            className="relative flex items-center bg-muted p-0.5 rounded-lg text-xs font-sans overflow-x-auto max-w-full scrollbar-none"
           >
             {(
               [
@@ -443,6 +443,7 @@ export function TerminalPanel() {
             ).map((tab) => {
               const isActive = terminalFilter === tab.id;
               const Icon = "icon" in tab ? tab.icon : null;
+              const hasCount = "count" in tab && tab.count > 0;
               return (
                 <Button
                   key={tab.id}
@@ -452,28 +453,31 @@ export function TerminalPanel() {
                   aria-pressed={isActive}
                   onClick={() => setTerminalFilter(tab.id)}
                   className={cn(
-                    "relative z-10 flex h-6 items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-sans font-medium transition-colors cursor-pointer hover:bg-transparent",
+                    "relative z-10 flex h-6 items-center gap-1 px-2 py-0.5 rounded-md text-xs font-sans font-medium transition-colors cursor-pointer hover:bg-transparent",
                     isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="active-terminal-filter-pill"
-                      className="absolute inset-0 rounded-sm bg-background shadow-xs z-[-1]"
+                      className="absolute inset-0 rounded-md bg-background shadow-xs z-[-1]"
                       transition={{ type: "spring", bounce: 0, duration: 0.2 }}
                     />
                   )}
                   {Icon && (
                     <Icon
-                      className={cn("size-2.5", "color" in tab ? tab.color : "")}
+                      className={cn(
+                        "size-3",
+                        hasCount && "color" in tab ? tab.color : "text-muted-foreground"
+                      )}
                     />
                   )}
                   <span>{tab.label}</span>
-                  {"count" in tab && tab.count > 0 && (
+                  {hasCount && (
                     <Badge
                       variant="secondary"
                       className={cn(
-                        "text-[10px] px-1 py-0 h-4 rounded-full font-sans font-bold tabular-nums border-0",
+                        "text-[10px] px-1.5 py-0 h-4 rounded-full font-sans font-semibold tabular-nums border-0",
                         tab.id === "errors"
                           ? "bg-destructive/15 text-destructive"
                           : "bg-amber-500/20 text-amber-600 dark:text-amber-300"
@@ -489,13 +493,13 @@ export function TerminalPanel() {
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           {/* Quick Help */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 onClick={() => {
                   addTerminalLog({
                     type: "system",
@@ -514,13 +518,15 @@ export function TerminalPanel() {
                     ].join("\n"),
                   });
                 }}
-                className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
+                className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted"
               >
-                <HelpCircle className="size-3" />
+                <HelpCircle className="size-3.5" />
                 <span className="sr-only">Commands Help</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="top">CLI command guide</TooltipContent>
+            <TooltipContent side="top" className="font-sans text-xs">
+              CLI command guide
+            </TooltipContent>
           </Tooltip>
 
           {/* Clear Logs */}
@@ -528,24 +534,26 @@ export function TerminalPanel() {
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 onClick={clearTerminalLogs}
-                className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
+                className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted"
               >
-                <Trash2 className="size-3" />
+                <Trash2 className="size-3.5" />
                 <span className="sr-only">Clear logs</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="top">Clear console logs</TooltipContent>
+            <TooltipContent side="top" className="font-sans text-xs">
+              Clear console logs
+            </TooltipContent>
           </Tooltip>
 
           {/* Close Panel */}
           <AppTooltip label="Minimize terminal" shortcut="Ctrl+`" side="top" align="end">
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               onClick={toggleTerminal}
-              className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
+              className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted"
             >
               <ChevronDown className="size-3.5" />
               <span className="sr-only">Close terminal</span>
@@ -673,7 +681,7 @@ export function TerminalPanel() {
       {/* Interactive Command Prompt Line (REPL) */}
       <form
         onSubmit={handleExecute}
-        className="flex h-8 shrink-0 items-center gap-2 border-t border-border bg-muted/40 px-3"
+        className="flex h-8 shrink-0 items-center gap-2 border-t border-border bg-background px-3"
       >
         <label htmlFor="terminal-repl-input" className="sr-only">
           Terminal command or JavaScript expression
@@ -695,9 +703,9 @@ export function TerminalPanel() {
           <Button
             type="submit"
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label="Execute command"
-            className="size-5 text-muted-foreground hover:text-emerald-500 dark:hover:text-emerald-400 hover:bg-muted"
+            className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
           >
             <CornerDownLeft className="size-3" />
           </Button>

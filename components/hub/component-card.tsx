@@ -8,7 +8,6 @@ import {
 } from "@/lib/store/studio-store";
 import { getCachedPreview } from "@/lib/cache/preview-cache";
 import { resolveComponentVersion } from "@/lib/registry/version";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import {
@@ -205,24 +204,10 @@ function ComponentCardInner({
         }
       }}
       aria-label={`Preview ${component.name}`}
-      className="relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-muted/60 dark:bg-card p-2 text-card-foreground transition-[border-color,box-shadow] duration-200 hover:border-foreground/20 hover:shadow-[0_1px_2px_-1px_oklch(0_0_0/0.06),0_2px_4px_0_oklch(0_0_0/0.04)] dark:hover:shadow-[0_0_0_1px_oklch(1_0_0/0.12)] font-sans h-full group gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-none"
+      className="relative flex flex-col overflow-hidden rounded-xl border border-border bg-card p-0 gap-0 text-card-foreground transition-[border-color,box-shadow] duration-200 hover:border-foreground/25 hover:shadow-sm font-sans h-full group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
     >
-      {/* Top Header: Recessed Version Pill + Component Name */}
-      <div className="flex items-center gap-2.5 px-1.5 pt-1 pb-0.5 min-w-0">
-        <Badge
-          variant="secondary"
-          className="h-6 min-w-7 shrink-0 justify-center rounded-full bg-background/95 dark:bg-black/75 border border-border/70 px-2 py-0 font-sans text-xs font-medium text-foreground/90 tabular-nums shadow-none"
-        >
-          {resolvedVersion}
-        </Badge>
-        <h3 className="min-w-0 flex-1 truncate font-sans text-sm font-semibold text-foreground leading-tight tracking-tight text-balance">
-          {component.name}
-        </h3>
-      </div>
-
-      {/* Inset Rounded Preview Canvas */}
-      <div className="aspect-[4/3] w-full rounded-lg bg-background dark:bg-black/85 border border-border/60 dark:border-white/[0.06] relative overflow-hidden flex items-center justify-center">
-        {/* Keep the full captured composition visible in a consistent inset thumbnail frame */}
+      {/* Top Edge-to-Edge Preview Canvas */}
+      <div className="aspect-[16/10] w-full bg-muted/40 dark:bg-background/60 border-b border-border overflow-hidden relative flex items-center justify-center">
         {hasValidPreviewImage ? (
           <div className={cn("t-skel size-full", isImageLoaded && "is-revealed")}>
             <div
@@ -254,7 +239,7 @@ function ComponentCardInner({
                     markPreviewFailed(effectivePreviewImage);
                   }
                 }}
-                className="relative z-10 w-full h-full object-contain outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 pointer-events-none select-none"
+                className="relative z-10 w-full h-full object-cover object-top transition-transform duration-300 ease-smooth-out group-hover:scale-[1.015] pointer-events-none select-none"
               />
             </div>
           </div>
@@ -266,6 +251,16 @@ function ComponentCardInner({
             </p>
           </div>
         )}
+      </div>
+
+      {/* Bottom Footer Row: Title First + Quiet Version Metadata */}
+      <div className="flex items-center justify-between gap-3 px-3.5 py-3 min-w-0">
+        <h3 className="min-w-0 flex-1 truncate font-sans text-sm font-medium text-foreground leading-tight tracking-tight">
+          {component.name}
+        </h3>
+        <span className="shrink-0 font-sans text-xs text-muted-foreground tabular-nums">
+          {resolvedVersion}
+        </span>
       </div>
     </Card>
   );

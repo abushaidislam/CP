@@ -103,14 +103,14 @@ export function QuickPreviewHeader({
   return (
     <DialogHeader
       className={cn(
-        "sticky top-0 z-40 h-12 w-full px-3 sm:px-4 pr-3 sm:pr-4 flex flex-row items-center justify-between gap-3 shrink-0 transition-[background-color,border-color] duration-150",
+        "sticky top-0 z-40 h-14 w-full px-4 sm:px-5 pr-4 sm:pr-5 flex flex-row items-center justify-between gap-3 shrink-0 transition-[background-color,border-color] duration-150",
         isHeaderScrolled
-          ? "bg-background/98 border-b border-border"
+          ? "bg-background border-b border-border"
           : "bg-background border-b border-transparent"
       )}
     >
       <div className="sr-only">
-        <Badge variant="eyebrow" className="rounded-sm">
+        <Badge variant="eyebrow" className="rounded-md">
           21ST QUICK PREVIEW
         </Badge>
         <DialogDescription>
@@ -119,8 +119,8 @@ export function QuickPreviewHeader({
       </div>
 
       {/* Top-Left: Subtle Monogram + Component Title + Type Badge */}
-      <div className="flex items-center gap-2 min-w-0 flex-1">
-        <div className="size-7 rounded-md border border-border bg-card text-foreground flex items-center justify-center text-[11px] font-semibold tracking-tight shrink-0 select-none">
+      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <div className="size-7 rounded-md border border-border bg-card text-foreground flex items-center justify-center text-xs font-semibold tracking-tight shrink-0 select-none">
           {getComponentMonogram(component.name)}
         </div>
         <DialogTitle className="font-sans font-semibold text-sm tracking-tight text-foreground truncate min-w-0">
@@ -128,7 +128,7 @@ export function QuickPreviewHeader({
         </DialogTitle>
         <Badge
           variant="secondary"
-          className="hidden sm:inline-flex rounded-md font-sans text-[10px] h-5 px-1.5 shrink-0"
+          className="hidden sm:inline-flex rounded-md font-sans text-xs h-5 px-2 shrink-0"
         >
           {resolvedType}
         </Badge>
@@ -141,7 +141,7 @@ export function QuickPreviewHeader({
             asChild
             variant="ghost"
             size="icon"
-            className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+            className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <a
               href={buildStandalonePreviewHref(component.id, previewTheme)}
@@ -149,7 +149,7 @@ export function QuickPreviewHeader({
               rel="noopener noreferrer"
               aria-label="Open preview in new tab"
             >
-              <ExternalLink className="size-3.5" />
+              <ExternalLink className="size-4" />
               <span className="sr-only">Open in new tab</span>
             </a>
           </Button>
@@ -159,14 +159,14 @@ export function QuickPreviewHeader({
           <Button
             variant="ghost"
             size="icon"
-            className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+            className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
             onClick={handleCopyCli}
             aria-label="Copy CLI link"
           >
             {copiedCli ? (
-              <Check className="size-3.5 text-emerald-500" />
+              <Check className="size-4 text-emerald-500" />
             ) : (
-              <Link2 className="size-3.5" />
+              <Link2 className="size-4" />
             )}
             <span className="sr-only">Copy CLI link</span>
           </Button>
@@ -182,14 +182,14 @@ export function QuickPreviewHeader({
           <Button
             variant="ghost"
             size="icon"
-            className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+            className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
             onClick={onToggleTheme}
             aria-label={previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
           >
             {previewTheme === "dark" ? (
-              <Sun className="size-3.5" />
+              <Sun className="size-4" />
             ) : (
-              <Moon className="size-3.5" />
+              <Moon className="size-4" />
             )}
             <span className="sr-only">
               {previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
@@ -201,11 +201,11 @@ export function QuickPreviewHeader({
           <Button
             variant="ghost"
             size="icon"
-            className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+            className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
             onClick={onResetPreview}
             aria-label="Reset Preview"
           >
-            <RotateCcw className="size-3.5" />
+            <RotateCcw className="size-4" />
             <span className="sr-only">Reset Preview</span>
           </Button>
         </QuickPreviewTooltip>
@@ -219,18 +219,18 @@ export function QuickPreviewHeader({
             className={cn(
               "studio-icon-btn relative size-8 rounded-md",
               showControls
-                ? "border border-border text-foreground"
-                : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                ? "bg-accent text-foreground"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground"
             )}
             onClick={onToggleControls}
             aria-label={showControls ? "Hide Controls" : "Show Controls"}
             aria-pressed={showControls}
           >
-            <SlidersHorizontal className="size-3.5" />
+            <SlidersHorizontal className="size-4" />
             {hasInteractiveControls && !showControls && (
               <Badge
-                variant="secondary"
-                className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-sm px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
+                variant="default"
+                className="pointer-events-none absolute -top-1 -right-1 h-4 min-w-4 rounded-full px-1 py-0 text-[10px] font-sans font-semibold tabular-nums leading-none flex items-center justify-center"
               >
                 {controlsCount}
               </Badge>
@@ -238,7 +238,17 @@ export function QuickPreviewHeader({
           </Button>
         </QuickPreviewTooltip>
 
-        <Separator orientation="vertical" className="h-4 mx-0.5" />
+        <Separator orientation="vertical" className="h-4 mx-1" />
+
+        <Button
+          type="button"
+          variant="default"
+          size="sm"
+          onClick={onOpenStudio}
+          className="hidden sm:inline-flex h-8 rounded-md px-3 font-sans text-xs font-medium gap-1.5 mr-1"
+        >
+          <span>Open in Studio</span>
+        </Button>
 
         <DropdownMenu>
           <QuickPreviewTooltip label="More options">
@@ -246,16 +256,16 @@ export function QuickPreviewHeader({
               <Button
                 variant="ghost"
                 size="icon"
-                className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 aria-label="More options"
               >
-                <MoreVertical className="size-3.5" />
+                <MoreVertical className="size-4" />
               </Button>
             </DropdownMenuTrigger>
           </QuickPreviewTooltip>
           <DropdownMenuContent
             align="end"
-            className="w-52 rounded-md border-border bg-popover text-popover-foreground font-sans"
+            className="w-52 rounded-lg border-border bg-popover text-popover-foreground font-sans"
           >
             <DropdownMenuItem
               onClick={() => {
@@ -263,14 +273,14 @@ export function QuickPreviewHeader({
                   .getState()
                   .setEditComponentDialogOpen(true, component.id);
               }}
-              className="rounded-md text-xs cursor-pointer gap-2"
+              className="rounded-md text-[13px] cursor-pointer gap-2"
             >
               <Pencil className="size-3.5 text-muted-foreground" />
               <span>Edit component details</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={onOpenStudio}
-              className="rounded-md text-xs cursor-pointer gap-2"
+              className="rounded-md text-[13px] cursor-pointer gap-2"
             >
               <ExternalLink className="size-3.5 text-muted-foreground" />
               <span>Open in Studio</span>
@@ -281,13 +291,13 @@ export function QuickPreviewHeader({
         <QuickPreviewTooltip label="Close" shortcut="Esc">
           <DialogClose asChild>
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
               onClick={onClose}
-              className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
               aria-label="Close preview"
             >
-              <X className="size-3.5" />
+              <X className="size-4" />
             </Button>
           </DialogClose>
         </QuickPreviewTooltip>

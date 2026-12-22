@@ -188,13 +188,13 @@ export function EditorPanel() {
   return (
     <div className="@container flex h-full w-full min-w-0 flex-col overflow-hidden border-r-0 md:border-r border-border bg-background">
       {/* File Tabs Header */}
-      <div className="studio-toolbar-surface flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border px-2.5 @[420px]:px-3 select-none overflow-hidden">
+      <div className="studio-toolbar-surface flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-2.5 @[420px]:px-3 select-none overflow-hidden">
         {/* Left: File Navigation with sliding active pill & Line Count Badge */}
         <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
           <div
             role="tablist"
             aria-label="Component source files"
-            className="relative flex items-center bg-muted/60 p-0.5 rounded-md border border-border/80 min-w-0 max-w-full overflow-x-auto scrollbar-none"
+            className="relative flex items-center bg-muted p-0.5 rounded-lg min-w-0 max-w-full overflow-x-auto scrollbar-none"
           >
             {tabs.map((tab) => {
               const isActive = effectiveTab === tab.id || activeTab === tab.id;
@@ -209,7 +209,7 @@ export function EditorPanel() {
                   aria-label={tab.label}
                   onClick={() => setActiveTab(tab.id as StudioFileName)}
                   className={cn(
-                    "relative z-10 flex h-6 shrink-0 items-center gap-1.5 px-2 @[420px]:px-2.5 text-xs font-sans whitespace-nowrap transition-colors cursor-pointer select-none rounded-sm hover:bg-transparent",
+                    "relative z-10 flex h-7 shrink-0 items-center gap-1.5 px-2 @[420px]:px-2.5 text-xs font-sans whitespace-nowrap transition-colors cursor-pointer select-none rounded-md hover:bg-transparent",
                     isActive
                       ? "text-foreground font-medium"
                       : "text-muted-foreground hover:text-foreground"
@@ -218,21 +218,21 @@ export function EditorPanel() {
                   {isActive && (
                     <motion.div
                       layoutId="active-editor-file-tab-pill"
-                      className="absolute inset-0 rounded-sm bg-background shadow-2xs z-[-1]"
+                      className="absolute inset-0 rounded-md bg-background shadow-xs z-[-1]"
                       transition={{ type: "spring", bounce: 0, duration: 0.2 }}
                     />
                   )}
                   <span className="shrink-0">{tab.icon}</span>
-                  <span className="hidden @[420px]:inline font-mono text-[11px]">{tab.label}</span>
-                  <span className="@[420px]:hidden font-mono text-[11px]">{tab.shortLabel}</span>
+                  <span className="hidden @[420px]:inline font-mono text-xs">{tab.label}</span>
+                  <span className="@[420px]:hidden font-mono text-xs">{tab.shortLabel}</span>
                 </Button>
               );
             })}
           </div>
 
           <Badge
-            variant="outline"
-            className="hidden @[540px]:inline-flex h-5 rounded-md px-1.5 text-[11px] font-sans font-normal text-muted-foreground border-border/60 bg-muted/30 tabular-nums whitespace-nowrap shrink-0"
+            variant="secondary"
+            className="hidden @[540px]:inline-flex h-6 rounded-md px-2 text-xs font-sans font-normal text-muted-foreground tabular-nums whitespace-nowrap shrink-0"
           >
             {lineCount} lines
           </Badge>
@@ -248,15 +248,15 @@ export function EditorPanel() {
             wrapDisabled
           >
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               onClick={handleFormat}
               disabled={isFormatting}
               aria-label="Format code with Prettier"
-              className="studio-icon-btn size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+              className="studio-icon-btn size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
             >
               {isFormatting ? (
-                <Loader2 className="size-3.5 animate-spin text-primary" />
+                <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
               ) : formatSuccess ? (
                 <Check className="size-3.5 text-emerald-500" />
               ) : (
@@ -270,18 +270,18 @@ export function EditorPanel() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon-sm"
                 onClick={() => setDependencyModalOpen(true)}
                 aria-label="Configure NPM packages"
-                className="studio-icon-btn relative hidden @[350px]:inline-flex size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+                className="studio-icon-btn relative hidden @[350px]:inline-flex size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
               >
                 <Package className="size-3.5" />
                 <span className="sr-only">Packages</span>
                 {dependencies.length > 0 && (
                   <Badge
                     variant="secondary"
-                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] font-sans font-semibold tabular-nums bg-primary text-primary-foreground"
+                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-full px-1 py-0 text-[10px] font-sans font-semibold leading-none tabular-nums bg-foreground text-background"
                   >
                     {dependencies.length}
                   </Badge>
@@ -297,11 +297,11 @@ export function EditorPanel() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon-sm"
                 onClick={resetCurrentTemplate}
                 aria-label="Reset template"
-                className="studio-icon-btn hidden @[500px]:inline-flex size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+                className="studio-icon-btn hidden @[500px]:inline-flex size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw className="size-3.5" />
                 <span className="sr-only">Reset template</span>
@@ -318,9 +318,9 @@ export function EditorPanel() {
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon-sm"
-                    className="studio-icon-btn size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+                    className="studio-icon-btn size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
                   >
                     <MoreHorizontal className="size-3.5" />
                     <span className="sr-only">More editor options</span>
@@ -331,25 +331,25 @@ export function EditorPanel() {
                 More options
               </TooltipContent>
             </Tooltip>
-            <DropdownMenuContent align="end" className="w-52 rounded-md font-sans">
-              <DropdownMenuLabel className="text-[10px] uppercase font-sans text-muted-foreground flex items-center justify-between">
+            <DropdownMenuContent align="end" className="w-56 rounded-lg font-sans">
+              <DropdownMenuLabel className="text-[11px] uppercase tracking-wider font-sans text-muted-foreground flex items-center justify-between">
                 <span>Editor Options</span>
-                <span className="text-[10px] text-muted-foreground/80 font-normal tabular-nums">
+                <span className="text-[11px] text-muted-foreground font-normal normal-case tracking-normal tabular-nums">
                   {lineCount} lines
                 </span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => setDependencyModalOpen(true)}
-                className="flex items-center justify-between rounded-md text-xs cursor-pointer"
+                className="flex items-center justify-between cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Package className="size-3.5" />
+                  <Package className="size-3.5 text-muted-foreground" />
                   <span>Packages</span>
                 </span>
                 <Badge
                   variant="secondary"
-                  className="h-4 min-w-4 px-1.5 rounded-md text-[10px] font-sans font-medium tabular-nums"
+                  className="h-5 min-w-5 px-1.5 rounded-md text-[11px] font-sans font-medium tabular-nums"
                 >
                   {dependencies.length}
                 </Badge>
@@ -357,20 +357,20 @@ export function EditorPanel() {
               <DropdownMenuItem
                 onClick={handleFormat}
                 disabled={isFormatting}
-                className="flex items-center justify-between rounded-md text-xs cursor-pointer"
+                className="flex items-center justify-between cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <AlignLeft className="size-3.5" />
+                  <AlignLeft className="size-3.5 text-muted-foreground" />
                   <span>Format Code</span>
                 </span>
-                <kbd className="font-mono text-[10px] text-muted-foreground/70 bg-muted px-1 rounded-md border border-border/40">
+                <kbd className="font-mono text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-sm border border-border">
                   Shift+Alt+F
                 </kbd>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={resetCurrentTemplate}
-                className="flex items-center gap-2 rounded-md text-xs text-destructive focus:text-destructive cursor-pointer"
+                className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
               >
                 <RotateCcw className="size-3.5" />
                 <span>Reset Starter Blueprint</span>
@@ -419,13 +419,13 @@ export function EditorPanel() {
       </AnimatePresence>
 
       {/* 21st.dev Breadcrumb File Path Header (Container-Responsive) */}
-      <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-muted/20 px-2.5 @[420px]:px-3 font-mono text-[11px] text-muted-foreground select-none overflow-hidden">
+      <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-2.5 @[420px]:px-3 font-mono text-xs text-muted-foreground select-none overflow-hidden">
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden whitespace-nowrap">
           {effectiveTab === "index.css" ? (
             <span className="font-bold text-muted-foreground shrink-0">#</span>
           ) : (
             <svg
-              className="size-3.5 text-sky-400 shrink-0"
+              className="size-3.5 text-muted-foreground shrink-0"
               viewBox="-11.5 -10.23174 23 20.46348"
               fill="none"
               stroke="currentColor"
@@ -508,7 +508,7 @@ export function EditorPanel() {
               {copied ? "Copied to clipboard!" : "Copy file code for 21st.dev"}
             </TooltipContent>
           </Tooltip>
-          <span className="text-[10px] font-sans text-muted-foreground/70 tabular-nums whitespace-nowrap hidden @[300px]:inline">
+          <span className="text-[11px] font-sans text-muted-foreground tabular-nums whitespace-nowrap hidden @[300px]:inline">
             {lineCount} lines
           </span>
         </div>
@@ -526,7 +526,7 @@ export function EditorPanel() {
       </div>
 
       {/* Clean Status Footer */}
-      <div className="studio-toolbar-surface flex h-7 shrink-0 items-center justify-between gap-2 border-t border-border px-2.5 @[420px]:px-3 text-xs text-muted-foreground select-none overflow-hidden whitespace-nowrap">
+      <div className="studio-toolbar-surface flex h-7 shrink-0 items-center justify-between gap-2 border-t border-border bg-background px-2.5 @[420px]:px-3 text-xs text-muted-foreground select-none overflow-hidden whitespace-nowrap">
         <div className="flex items-center gap-2 text-[11px] min-w-0 overflow-hidden">
           <span className="text-foreground font-mono text-[11px] font-medium truncate">
             {activeTab}

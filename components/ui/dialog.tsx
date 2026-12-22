@@ -40,14 +40,14 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 flex flex-col w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 gap-4 border border-border bg-card p-6 shadow-lg max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:duration-[var(--duration-fast)] data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:ease-[var(--ease-smooth-out)] data-[state=closed]:ease-[var(--ease-smooth-out)] data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[var(--scale-large)] data-[state=open]:zoom-in-[var(--scale-large)] data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+        "fixed left-1/2 top-1/2 z-50 flex flex-col w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 gap-4 border border-border bg-popover p-6 shadow-xl max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:duration-[var(--duration-fast)] data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:ease-[var(--ease-smooth-out)] data-[state=closed]:ease-[var(--ease-smooth-out)] data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[var(--scale-large)] data-[state=open]:zoom-in-[var(--scale-large)] data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
         className
       )}
       {...props}
     >
       {children}
       {!hideCloseButton && (
-        <DialogPrimitive.Close className="absolute right-4 top-4 z-50 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[var(--duration-quick)] ease-smooth-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2">
+        <DialogPrimitive.Close className="absolute right-4 top-4 z-50 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[var(--duration-quick)] ease-smooth-out hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 cursor-pointer after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2">
           <X className="size-3.5" strokeWidth={1.5} />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
@@ -92,7 +92,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn("text-xs text-muted-foreground leading-relaxed font-sans text-pretty", className)}
+    className={cn("text-sm text-muted-foreground leading-relaxed font-sans text-pretty", className)}
     {...props}
   />
 ));

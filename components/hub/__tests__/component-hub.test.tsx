@@ -13,7 +13,9 @@ mock.module("sonner", () => ({
   },
 }));
 
+const actualRadix = await import("radix-ui");
 mock.module("radix-ui", () => ({
+  ...actualRadix,
   Slot: {
     Root: ({ children, ...props }: any) =>
       React.isValidElement(children)
@@ -446,9 +448,9 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).toContain("<img");
       expect(html).toContain("data:image/svg+xml;utf8");
       expect(html).toContain('alt="Interactive Hologram Card"');
-      expect(html).toContain("group-hover:scale-[1.02]");
-      expect(html).toMatch(/<img[^>]*opacity-100/);
-      expect(html).not.toMatch(/<img[^>]*opacity-0/);
+      expect(html).toContain("group-hover:scale-[1.015]");
+      expect(html).toContain("t-skel size-full is-revealed");
+      expect(html).not.toContain("outline-1");
     });
 
     it("should render fallback placeholder when previewImage is missing or relative ./preview.png", () => {
@@ -469,10 +471,10 @@ describe("ComponentCard & ComponentHub", () => {
       const html = renderToString(<ComponentCard component={mockComponent} />);
       expect(html).toContain('role="button"');
       expect(html).toContain('aria-label="Preview Interactive Hologram Card"');
-      expect(html).toContain("aspect-[4/3]");
+      expect(html).toContain("aspect-[16/10]");
     });
 
-    it("should render version pill before component name at top and omit type and tag badges", () => {
+    it("should render edge-to-edge canvas above title-first footer with quiet version metadata and omit type and tag badges", () => {
       const compWithExtraTags: UserComponent = {
         ...mockComponent,
         componentType: "UI",
@@ -483,12 +485,12 @@ describe("ComponentCard & ComponentHub", () => {
         <ComponentCard component={compWithExtraTags} activeTag="hologram" />
       );
 
-      const versionIdx = html.indexOf(">v1<");
+      const stageIdx = html.indexOf("aspect-[16/10]");
       const nameIdx = html.indexOf(">Interactive Hologram Card<");
-      const stageIdx = html.indexOf("aspect-[4/3]");
-      expect(versionIdx).toBeGreaterThan(-1);
-      expect(nameIdx).toBeGreaterThan(versionIdx);
-      expect(stageIdx).toBeGreaterThan(nameIdx);
+      const versionIdx = html.indexOf(">v1<");
+      expect(stageIdx).toBeGreaterThan(-1);
+      expect(nameIdx).toBeGreaterThan(stageIdx);
+      expect(versionIdx).toBeGreaterThan(nameIdx);
       expect(html).not.toContain(">UI<");
       expect(html).not.toContain("hologram");
       expect(html).not.toContain("framer-motion");
@@ -549,17 +551,20 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).toContain("spotlight");
       expect(html).toContain("framer-motion");
 
-      // Type filter pills above grid
+      // Type filter underline tabs above grid with aria-pressed and inline counts
       expect(html).toContain("All Types");
-      expect(html).toContain("UI");
-      expect(html).toContain("Block");
-      expect(html).toContain("Button");
-      expect(html).toContain("Hook");
-      expect(html).toContain("Icon");
-      expect(html).toContain("Effect");
+      expect(html).toMatch(/aria-pressed="true"[^>]*>[\s\S]*?All Types[\s\S]*?>5</);
+      expect(html).toMatch(/aria-pressed="false"[^>]*>[\s\S]*?UI[\s\S]*?>2</);
+      expect(html).toMatch(/aria-pressed="false"[^>]*>[\s\S]*?Block[\s\S]*?>1</);
+      expect(html).toMatch(/aria-pressed="false"[^>]*>[\s\S]*?Button[\s\S]*?>1</);
+      expect(html).toMatch(/aria-pressed="false"[^>]*>[\s\S]*?Hook[\s\S]*?>1</);
+      expect(html).toMatch(/aria-pressed="false"[^>]*>[\s\S]*?Icon[\s\S]*?>0</);
+      expect(html).toMatch(/aria-pressed="false"[^>]*>[\s\S]*?Effect[\s\S]*?>0</);
+      expect(html).toContain("border-b-2");
+      expect(html).not.toMatch(/aria-pressed="true"[^>]*>[\s\S]*?data-slot="badge"/);
     });
 
-    it("should sort sidebar tags by count descending then alphabetically and render Show all toggle for >12 tags", () => {
+    it("should sort sidebar tags by count descending then alphabetically and render Show all toggle for >10 tags", () => {
       const manyTags = Array.from({ length: 15 }, (_, idx) => ({
         tag: `tag-${String(idx + 1).padStart(2, "0")}`,
         count: idx === 0 ? 10 : idx === 1 ? 10 : 1,
@@ -584,8 +589,8 @@ describe("ComponentCard & ComponentHub", () => {
       );
 
       expect(html).toContain("tag-01");
-      expect(html).toContain("tag-12");
-      expect(html).not.toContain("tag-13");
+      expect(html).toContain("tag-10");
+      expect(html).not.toContain("tag-11");
       expect(html).toContain("Show all (15)");
 
       // Also verify ComponentHub aggregates and sorts tags by count descending, then alphabetically
@@ -607,7 +612,7 @@ describe("ComponentCard & ComponentHub", () => {
     it("should render 4-column grid with seeded components", () => {
       const html = renderToString(<ComponentHub />);
 
-      expect(html).toContain("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4");
+      expect(html).toContain("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5");
 
       // Verify seeded components are rendered in the hub
       expect(html).toContain("Sample Hero");
@@ -642,7 +647,11 @@ describe("ComponentCard & ComponentHub", () => {
         />
       );
 
-      const studioBtn = buttonClickMap.get("Open in Studio") || buttonClickMap.get("Studio");
+      const studioBtn =
+        buttonClickMap.get("Open in Studio") ||
+        buttonClickMap.get("menu:Open in Studio") ||
+        buttonClickMap.get("Studio");
+      expect(studioBtn).toBeDefined();
       studioBtn?.();
       expect(navigatedId).toBe("sample-hero");
       expect(useStudioStore.getState().currentTemplateId).toBe("sample-hero");

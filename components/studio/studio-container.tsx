@@ -209,7 +209,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
       <StudioHeader />
 
       {/* Mobile Tab Toggle (< md screens) */}
-      <div className="flex md:hidden border-b border-border bg-background p-2">
+      <div className="flex md:hidden border-b border-border bg-background px-3 py-2">
         <Tabs
           value={mobileTab}
           onValueChange={(val) => {
@@ -223,16 +223,16 @@ export function StudioContainer(props: StudioContainerProps = {}) {
           }}
           className="w-full"
         >
-          <TabsList className="grid grid-cols-3 w-full h-8">
-            <TabsTrigger value="editor" className="gap-1.5 text-xs">
+          <TabsList className="grid grid-cols-3 w-full h-9">
+            <TabsTrigger value="editor" className="gap-1.5 text-[13px]">
               <Code className="size-3.5" />
               <span>Editor</span>
             </TabsTrigger>
-            <TabsTrigger value="preview" className="gap-1.5 text-xs">
+            <TabsTrigger value="preview" className="gap-1.5 text-[13px]">
               <Eye className="size-3.5" />
               <span>Preview</span>
             </TabsTrigger>
-            <TabsTrigger value="ai" className="gap-1.5 text-xs">
+            <TabsTrigger value="ai" className="gap-1.5 text-[13px]">
               <Sparkles className="size-3.5" />
               <span>Copilot</span>
             </TabsTrigger>
@@ -295,13 +295,11 @@ export function StudioContainer(props: StudioContainerProps = {}) {
                   setSplitRatio(75);
                 }
               }}
-              className={`hidden md:flex relative w-1.5 cursor-col-resize touch-none items-center justify-center bg-background transition-colors duration-150 ease-smooth-out z-20 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                isDragging ? "bg-primary/20" : "hover:bg-primary/20"
-              }`}
+              className="hidden md:flex relative w-2 cursor-col-resize touch-none items-center justify-center bg-transparent transition-colors duration-150 ease-smooth-out z-20 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <div
                 className={`h-full w-px transition-colors duration-150 ease-smooth-out ${
-                  isDragging ? "bg-primary shadow-sm" : "bg-border group-hover:bg-primary"
+                  isDragging ? "bg-foreground/30" : "bg-border group-hover:bg-foreground/30"
                 }`}
               />
             </div>

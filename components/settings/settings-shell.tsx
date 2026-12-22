@@ -111,14 +111,14 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
       {/* Top Portal Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 studio-glass-header">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Button
               asChild
               variant="ghost"
               size="sm"
-              className="h-8 rounded-md px-2 font-sans text-xs text-muted-foreground hover:text-foreground gap-1.5 shrink-0"
+              className="h-8 rounded-md px-2 font-sans text-[13px] text-muted-foreground hover:text-foreground gap-1.5 shrink-0"
             >
               <Link href="/">
                 <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
             <div className="flex min-w-0 items-center gap-2">
               <AppLogo size="sm" className="size-5 shrink-0" />
               <Breadcrumb>
-                <BreadcrumbList className="font-sans text-xs sm:text-sm flex-nowrap">
+                <BreadcrumbList className="font-sans text-[13px] flex-nowrap">
                   <BreadcrumbItem className="hidden sm:inline-flex">
                     <BreadcrumbLink asChild>
                       <Link href="/settings">Settings</Link>
@@ -161,7 +161,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                     size="sm"
                     disabled={isMutating}
                     aria-label="Switch active organization or workspace"
-                    className="h-8 max-w-[220px] rounded-md px-2.5 font-sans text-xs gap-1.5 shadow-none"
+                    className="h-8 max-w-[220px] rounded-md px-2.5 font-sans text-[13px] gap-1.5"
                   >
                     <Building2
                       className="size-3.5 shrink-0 text-muted-foreground"
@@ -185,7 +185,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                   align="end"
                   className="w-64 rounded-lg p-1.5 font-sans"
                 >
-                  <DropdownMenuLabel className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground px-2 py-1">
+                  <DropdownMenuLabel className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground px-2 py-1">
                     Organizations
                   </DropdownMenuLabel>
                   {snapshot.organizations.map((org) => {
@@ -196,7 +196,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                         onClick={() => {
                           if (!isCurrent) switchOrganization(org.id);
                         }}
-                        className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs cursor-pointer"
+                        className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[13px] cursor-pointer"
                       >
                         <span className="flex items-center gap-2 min-w-0">
                           <Building2
@@ -215,7 +215,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                   {snapshot.workspaces.length > 0 && (
                     <>
                       <DropdownMenuSeparator />
-                      <DropdownMenuLabel className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground px-2 py-1">
+                      <DropdownMenuLabel className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground px-2 py-1">
                         Workspaces
                       </DropdownMenuLabel>
                       {snapshot.workspaces.map((ws) => {
@@ -226,7 +226,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                             onClick={() => {
                               if (!isCurrent) switchWorkspace(ws.id);
                             }}
-                            className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs cursor-pointer"
+                            className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[13px] cursor-pointer"
                           >
                             <span className="flex items-center gap-2 min-w-0">
                               <FolderKanban
@@ -257,7 +257,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                 size="sm"
                 disabled={isMutating}
                 onClick={signOut}
-                className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5 shadow-none"
+                className="h-8 rounded-md px-2.5 font-sans text-[13px] gap-1.5"
               >
                 <LogOut className="size-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Sign out</span>
@@ -267,21 +267,21 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 size="sm"
                 onClick={openAuth}
-                className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+                className="h-8 rounded-md px-3 font-sans text-[13px] gap-1.5"
               >
                 <LogIn className="size-3.5" aria-hidden="true" />
                 <span>Sign in</span>
               </Button>
             )}
 
-            <ThemeToggle className="size-8 rounded-md border border-border bg-card shadow-none" />
+            <ThemeToggle className="size-8 rounded-md border-0 bg-transparent shadow-none text-muted-foreground hover:bg-accent hover:text-foreground" />
           </div>
         </div>
 
         {/* Mobile horizontal sub-nav */}
         <nav
           aria-label="Settings sections"
-          className="lg:hidden border-t border-border/70 bg-background/95"
+          className="lg:hidden border-t border-border bg-background"
         >
           <div className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 py-2 sm:px-6">
             {SETTINGS_NAV_ITEMS.map((item) => {
@@ -294,7 +294,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                   variant={isActive ? "secondary" : "ghost"}
                   size="sm"
                   className={cn(
-                    "h-8 shrink-0 rounded-md px-2.5 font-sans text-xs gap-1.5",
+                    "h-8 shrink-0 rounded-md px-2.5 font-sans text-[13px] gap-1.5",
                     isActive
                       ? "font-medium text-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -307,7 +307,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                       pendingInviteCount > 0 && (
                         <Badge
                           variant="blue"
-                          className="rounded-sm px-1 py-0 text-[10px] tabular-nums"
+                          className="rounded-md px-1.5 py-0 text-[10px] tabular-nums"
                         >
                           {pendingInviteCount}
                         </Badge>
@@ -328,9 +328,9 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
           className="hidden lg:sticky lg:top-20 lg:self-start lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:gap-6"
         >
           {snapshot.authenticated && snapshot.user && (
-            <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+            <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-3.5 shadow-xs">
               <div className="flex items-center gap-2.5">
-                <Avatar className="size-9 rounded-lg border border-border/70 shrink-0">
+                <Avatar className="size-9 rounded-lg border border-border shrink-0">
                   {snapshot.user.avatarUrl && (
                     <AvatarImage
                       src={snapshot.user.avatarUrl}
@@ -345,7 +345,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-sans text-xs font-semibold text-foreground">
+                  <p className="truncate font-sans text-[13px] font-semibold text-foreground">
                     {activeOrg?.name || snapshot.user.fullName || "Personal"}
                   </p>
                   <div className="mt-0.5 flex items-center gap-1.5">
@@ -357,7 +357,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                     {activeOrg && (
                       <Badge
                         variant="secondary"
-                        className="rounded-sm px-1.5 py-0 text-[10px] capitalize"
+                        className="rounded-md px-1.5 py-0 text-[10px] capitalize"
                       >
                         {activeOrg.planTier}
                       </Badge>
@@ -366,16 +366,16 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               {activeWs && (
-                <div className="flex items-center justify-between gap-2 rounded-md border border-border/70 bg-muted/30 px-2.5 py-1.5">
-                  <span className="flex min-w-0 items-center gap-1.5 font-sans text-[11px] text-muted-foreground">
-                    <FolderKanban className="size-3 shrink-0" aria-hidden="true" />
+                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted px-2.5 py-1.5">
+                  <span className="flex min-w-0 items-center gap-1.5 font-sans text-xs text-muted-foreground">
+                    <FolderKanban className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate text-foreground font-medium">
                       {activeWs.name}
                     </span>
                   </span>
                   <Link
                     href="/settings/workspaces"
-                    className="shrink-0 font-sans text-[11px] text-muted-foreground hover:text-foreground"
+                    className="shrink-0 font-sans text-xs text-muted-foreground hover:text-foreground"
                   >
                     Switch
                   </Link>
@@ -386,7 +386,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
 
           <nav aria-label="Portal navigation" className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
-              <span className="px-2.5 pb-1 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <span className="px-2.5 pb-1 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Account
               </span>
               {accountItems.map((item) => {
@@ -399,9 +399,9 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                     variant={isActive ? "secondary" : "ghost"}
                     size="sm"
                     className={cn(
-                      "h-9 w-full justify-start rounded-md px-2.5 font-sans text-xs gap-2.5",
+                      "h-9 w-full justify-start rounded-md px-2.5 font-sans text-[13px] gap-2.5",
                       isActive
-                        ? "font-medium text-foreground shadow-none"
+                        ? "font-medium text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -412,7 +412,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                         pendingInviteCount > 0 && (
                           <Badge
                             variant="blue"
-                            className="rounded-sm px-1.5 py-0 text-[10px] tabular-nums"
+                            className="rounded-md px-1.5 py-0 text-[10px] tabular-nums"
                           >
                             {pendingInviteCount}
                           </Badge>
@@ -424,7 +424,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="px-2.5 pb-1 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <span className="px-2.5 pb-1 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Organization
               </span>
               {orgItems.map((item) => {
@@ -437,9 +437,9 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                     variant={isActive ? "secondary" : "ghost"}
                     size="sm"
                     className={cn(
-                      "h-9 w-full justify-start rounded-md px-2.5 font-sans text-xs gap-2.5",
+                      "h-9 w-full justify-start rounded-md px-2.5 font-sans text-[13px] gap-2.5",
                       isActive
-                        ? "font-medium text-foreground shadow-none"
+                        ? "font-medium text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -466,38 +466,36 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
               <Skeleton className="h-52 w-full rounded-xl" />
             </div>
           ) : !snapshot.authenticated || !snapshot.user ? (
-            <Card className="border-dashed shadow-none">
+            <Card className="border-dashed">
               <CardHeader>
                 <div className="flex items-center gap-2">
                   <ShieldAlert
                     className="size-4 text-muted-foreground"
                     aria-hidden="true"
                   />
-                  <CardTitle className="font-sans text-base">
+                  <CardTitle className="font-sans text-base font-semibold">
                     Sign in to access the Workspace Portal
                   </CardTitle>
                 </div>
-                <CardDescription className="font-sans text-xs">
+                <CardDescription className="font-sans text-sm">
                   Manage your profile, organizations, client portals, team
                   roles, AI credits, and scoped API keys in one dedicated
                   dashboard.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-wrap items-center gap-2">
+              <CardContent className="flex flex-wrap items-center gap-2.5">
                 <Button
                   type="button"
-                  size="sm"
                   onClick={openAuth}
-                  className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+                  className="h-9 rounded-md px-4 font-sans text-[13px] gap-1.5"
                 >
-                  <LogIn className="size-3.5" aria-hidden="true" />
+                  <LogIn className="size-4" aria-hidden="true" />
                   <span>Sign in or create account</span>
                 </Button>
                 <Button
                   asChild
                   variant="outline"
-                  size="sm"
-                  className="h-8 rounded-md px-3 font-sans text-xs shadow-none"
+                  className="h-9 rounded-md px-4 font-sans text-[13px]"
                 >
                   <Link href="/">Return to Hub</Link>
                 </Button>

@@ -196,7 +196,7 @@ export function AuthCard({
               ? "Create your workspace"
               : "Sign in to Component Studio"}
           </h2>
-          <p className="font-sans text-xs text-muted-foreground leading-relaxed">
+          <p className="font-sans text-sm text-muted-foreground leading-relaxed">
             Sync private component registries, invite teammates, and manage
             client portals.
           </p>
@@ -210,15 +210,15 @@ export function AuthCard({
           variant="outline"
           disabled={Boolean(oauthLoading) || isSubmitting}
           onClick={() => handleOAuth("github")}
-          className="h-9 rounded-md border-border bg-background hover:bg-accent/60 font-sans text-xs font-medium gap-2 shadow-none"
+          className="h-9 rounded-md border-border bg-background hover:bg-accent font-sans text-[13px] font-medium gap-2"
         >
           {oauthLoading === "github" ? (
-            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ) : (
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="size-3.5 fill-current"
+              className="size-4 fill-current"
             >
               <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55 0-.27-.01-1.18-.02-2.14-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
             </svg>
@@ -231,15 +231,15 @@ export function AuthCard({
           variant="outline"
           disabled={Boolean(oauthLoading) || isSubmitting}
           onClick={() => handleOAuth("google")}
-          className="h-9 rounded-md border-border bg-background hover:bg-accent/60 font-sans text-xs font-medium gap-2 shadow-none"
+          className="h-9 rounded-md border-border bg-background hover:bg-accent font-sans text-[13px] font-medium gap-2"
         >
           {oauthLoading === "google" ? (
-            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ) : (
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="size-3.5"
+              className="size-4"
             >
               <path
                 fill="currentColor"
@@ -265,7 +265,7 @@ export function AuthCard({
 
       <div className="relative flex items-center gap-3">
         <Separator className="flex-1" />
-        <span className="font-sans text-[11px] text-muted-foreground">
+        <span className="font-sans text-xs text-muted-foreground">
           or continue with email
         </span>
         <Separator className="flex-1" />
@@ -281,34 +281,34 @@ export function AuthCard({
         }}
         className="w-full"
       >
-        <TabsList className="grid w-full grid-cols-3 h-8 rounded-md bg-muted/70 p-0.5">
+        <TabsList className="grid w-full grid-cols-3 h-9 rounded-lg bg-muted p-1">
           <TabsTrigger
             value="signin"
-            className="h-7 rounded-sm font-sans text-xs"
+            className="rounded-md font-sans text-[13px]"
           >
             Sign in
           </TabsTrigger>
           <TabsTrigger
             value="signup"
-            className="h-7 rounded-sm font-sans text-xs"
+            className="rounded-md font-sans text-[13px]"
           >
             Create account
           </TabsTrigger>
           <TabsTrigger
             value="magic"
-            className="h-7 rounded-sm font-sans text-xs"
+            className="rounded-md font-sans text-[13px]"
           >
             Magic link
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value={mode} className="mt-4">
-          <form onSubmit={handleEmailSubmit} className="flex flex-col gap-3.5">
+          <form onSubmit={handleEmailSubmit} className="flex flex-col gap-4">
             {mode === "signup" && (
               <div className="flex flex-col gap-1.5">
                 <Label
                   htmlFor="auth-full-name"
-                  className="font-sans text-xs font-medium text-foreground"
+                  className="font-sans text-[13px] font-medium text-foreground"
                 >
                   Full name
                 </Label>
@@ -319,7 +319,7 @@ export function AuthCard({
                   placeholder="Alex Rivera"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="h-9 rounded-md font-sans text-xs bg-background"
+                  className="h-9 rounded-md font-sans text-sm md:text-[13px] bg-background"
                 />
               </div>
             )}
@@ -327,7 +327,7 @@ export function AuthCard({
             <div className="flex flex-col gap-1.5">
               <Label
                 htmlFor="auth-email"
-                className="font-sans text-xs font-medium text-foreground"
+                className="font-sans text-[13px] font-medium text-foreground"
               >
                 Work email
               </Label>
@@ -339,7 +339,7 @@ export function AuthCard({
                 placeholder="you@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-9 rounded-md font-sans text-xs bg-background"
+                className="h-9 rounded-md font-sans text-sm md:text-[13px] bg-background"
               />
             </div>
 
@@ -347,7 +347,7 @@ export function AuthCard({
               <div className="flex flex-col gap-1.5">
                 <Label
                   htmlFor="auth-password"
-                  className="font-sans text-xs font-medium text-foreground"
+                  className="font-sans text-[13px] font-medium text-foreground"
                 >
                   Password
                 </Label>
@@ -367,7 +367,7 @@ export function AuthCard({
                     }
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-9 pr-9 rounded-md font-sans text-xs bg-background"
+                    className="h-9 pr-9 rounded-md font-sans text-sm md:text-[13px] bg-background"
                   />
                   <Button
                     type="button"
@@ -375,7 +375,7 @@ export function AuthCard({
                     size="icon-sm"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 size-7 rounded-sm text-muted-foreground hover:text-foreground"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 size-7 rounded-md text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? (
                       <EyeOff className="size-3.5" aria-hidden="true" />
@@ -390,7 +390,7 @@ export function AuthCard({
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-sans text-xs text-destructive"
+                className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-sans text-[13px] text-destructive"
               >
                 {errorMessage}
               </div>
@@ -399,10 +399,10 @@ export function AuthCard({
             {noticeMessage && (
               <div
                 role="status"
-                className="flex items-start gap-2 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 font-sans text-xs text-emerald-700 dark:text-emerald-400"
+                className="flex items-start gap-2 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 font-sans text-[13px] text-emerald-700 dark:text-emerald-400"
               >
                 <CheckCircle2
-                  className="size-3.5 shrink-0 mt-0.5"
+                  className="size-4 shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <span>{noticeMessage}</span>
@@ -412,30 +412,30 @@ export function AuthCard({
             <Button
               type="submit"
               disabled={isSubmitting || Boolean(oauthLoading)}
-              className="mt-1 h-9 w-full rounded-md shadow-none font-sans text-xs font-medium gap-1.5"
+              className="mt-1 h-9 w-full rounded-md font-sans text-[13px] font-medium gap-1.5"
             >
               {isSubmitting ? (
                 <>
                   <Loader2
-                    className="size-3.5 animate-spin"
+                    className="size-4 animate-spin"
                     aria-hidden="true"
                   />
                   <span>Please wait...</span>
                 </>
               ) : mode === "magic" ? (
                 <>
-                  <Mail className="size-3.5" aria-hidden="true" />
+                  <Mail className="size-4" aria-hidden="true" />
                   <span>Send magic link</span>
                 </>
               ) : mode === "signup" ? (
                 <>
                   <span>Create workspace account</span>
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </>
               ) : (
                 <>
                   <span>Continue</span>
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </>
               )}
             </Button>

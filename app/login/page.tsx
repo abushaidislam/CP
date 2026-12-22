@@ -12,13 +12,13 @@ export default function LoginPage() {
   const router = useRouter();
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col justify-between p-6 font-sans">
-      <header className="flex items-center justify-between max-w-5xl w-full mx-auto">
+    <main className="min-h-screen bg-background text-foreground flex flex-col justify-between font-sans">
+      <header className="h-14 max-w-5xl w-full mx-auto flex items-center justify-between px-4 sm:px-6">
         <Button
           asChild
           variant="ghost"
           size="sm"
-          className="h-8 rounded-md font-sans text-xs text-muted-foreground hover:text-foreground gap-1.5"
+          className="h-8 rounded-md font-sans text-[13px] text-muted-foreground hover:text-foreground gap-1.5"
         >
           <Link href="/">
             <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -26,20 +26,22 @@ export default function LoginPage() {
           </Link>
         </Button>
 
-        <ThemeToggle className="size-8 rounded-md border border-border bg-card shadow-none" />
+        <ThemeToggle className="size-8 rounded-md border-0 bg-transparent shadow-none text-muted-foreground hover:bg-accent hover:text-foreground" />
       </header>
 
-      <section className="w-full max-w-[420px] mx-auto my-8 rounded-xl border border-border bg-card p-7 shadow-sm">
-        <AuthCard
-          redirectTo="/"
-          onSuccess={() => {
-            router.push("/");
-            router.refresh();
-          }}
-        />
+      <section className="w-full max-w-[420px] mx-auto my-8 px-4 sm:px-0">
+        <div className="rounded-xl border border-border bg-card p-8 shadow-sm">
+          <AuthCard
+            redirectTo="/"
+            onSuccess={() => {
+              router.push("/");
+              router.refresh();
+            }}
+          />
+        </div>
       </section>
 
-      <footer className="text-center font-sans text-[11px] text-muted-foreground">
+      <footer className="px-4 py-6 text-center font-sans text-xs text-muted-foreground">
         Multi-tenant workspaces backed by row-level security.
       </footer>
     </main>

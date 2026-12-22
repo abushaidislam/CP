@@ -16,7 +16,6 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { AppLogo } from "@/components/ui/app-logo";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AppTooltip } from "@/components/ui/tooltip";
@@ -128,12 +127,9 @@ export function HubSidebar({
               Comp
             </span>
             <AppTooltip label={`App version ${appVersionLabel}`} side="bottom">
-              <Badge
-                variant="eyebrow"
-                className="rounded-md font-sans tabular-nums cursor-default"
-              >
+              <span className="font-sans text-[11px] font-normal text-muted-foreground/70 tabular-nums cursor-default">
                 {appVersionLabel}
-              </Badge>
+              </span>
             </AppTooltip>
           </div>
         </div>
@@ -154,7 +150,7 @@ export function HubSidebar({
                 size="sm"
                 onClick={onOpenCommandPalette}
                 aria-label="Open command search"
-                className="h-8 w-full justify-between rounded-md border-sidebar-border bg-background/60 px-2.5 font-sans text-xs text-muted-foreground shadow-none hover:bg-background hover:text-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+                className="h-8 w-full justify-between rounded-md border-border bg-background px-2.5 font-sans text-[13px] text-muted-foreground shadow-none hover:bg-accent hover:text-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
               >
                 <span className="flex items-center gap-2">
                   <Search className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
@@ -162,7 +158,7 @@ export function HubSidebar({
                     Search...
                   </span>
                 </span>
-                <kbd className="rounded border border-border bg-muted/80 px-1 py-0 font-mono text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">
+                <kbd className="rounded border border-border bg-muted px-1 py-0 font-mono text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">
                   ⌘K
                 </kbd>
               </Button>
@@ -182,14 +178,14 @@ export function HubSidebar({
                     onSelectTag(null);
                     onSelectQuickView("All");
                   }}
-                  className="font-sans"
+                  className="font-sans text-[13px]"
                 >
                   <Layers className="size-4" strokeWidth={1.5} aria-hidden="true" />
                   <span className="truncate">Component Library</span>
                   <span
                     suppressHydrationWarning
                     className={cn(
-                      "ml-auto text-[11px] font-sans tabular-nums group-data-[collapsible=icon]:hidden",
+                      "ml-auto text-xs font-sans tabular-nums group-data-[collapsible=icon]:hidden",
                       isLibraryActive
                         ? "font-medium text-foreground"
                         : "text-muted-foreground"
@@ -200,7 +196,7 @@ export function HubSidebar({
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Design System" className="font-sans">
+                <SidebarMenuButton asChild tooltip="Design System" className="font-sans text-[13px]">
                   <Link href="/design-system">
                     <Palette className="size-4" strokeWidth={1.5} aria-hidden="true" />
                     <span>Design System</span>
@@ -208,7 +204,7 @@ export function HubSidebar({
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Studio Editor" className="font-sans">
+                <SidebarMenuButton asChild tooltip="Studio Editor" className="font-sans text-[13px]">
                   <Link href="/studio">
                     <Code2 className="size-4" strokeWidth={1.5} aria-hidden="true" />
                     <span>Studio Editor</span>
@@ -238,14 +234,14 @@ export function HubSidebar({
                         tooltip={view}
                         onClick={() => onSelectQuickView(view)}
                         aria-pressed={isActive}
-                        className="font-sans"
+                        className="font-sans text-[13px]"
                       >
                         <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                         <span className="truncate font-sans">{view}</span>
                         <span
                           suppressHydrationWarning
                           className={cn(
-                            "ml-auto text-[11px] font-sans tabular-nums group-data-[collapsible=icon]:hidden",
+                            "ml-auto text-xs font-sans tabular-nums group-data-[collapsible=icon]:hidden",
                             isActive
                               ? "font-medium text-foreground"
                               : "text-muted-foreground"
@@ -279,7 +275,7 @@ export function HubSidebar({
                 <ChevronRight className="size-3" aria-hidden="true" />
               )}
               <span>Tags</span>
-              <span className="text-[11px] font-normal text-muted-foreground tabular-nums">
+              <span className="text-xs font-normal text-muted-foreground tabular-nums">
                 {tags.length}
               </span>
             </Button>
@@ -290,7 +286,7 @@ export function HubSidebar({
                 size="sm"
                 onClick={() => onSelectTag(null)}
                 aria-label="Clear tag filter"
-                className="h-5 px-1.5 rounded-md font-sans text-[10px] text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:hidden"
+                className="h-6 px-1.5 rounded-md font-sans text-xs text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:hidden"
               >
                 Clear
               </Button>
@@ -305,14 +301,14 @@ export function HubSidebar({
                     <Search
                       aria-hidden="true"
                       strokeWidth={1.5}
-                      className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 size-3 text-muted-foreground"
+                      className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground"
                     />
                     <Input
                       value={tagFilter}
                       onChange={(e) => setTagFilter(e.target.value)}
                       placeholder="Filter tags..."
                       aria-label="Filter tags"
-                      className="h-7 pl-7 pr-7 rounded-md font-sans text-xs bg-background/70 border-sidebar-border"
+                      className="h-8 pl-8 pr-7 rounded-md font-sans text-[13px] bg-background border-border"
                     />
                     {tagFilter.trim().length > 0 && (
                       <Button
@@ -342,16 +338,16 @@ export function HubSidebar({
                         tooltip={`${item.tag} (${item.count})`}
                         onClick={() => onSelectTag(isActive ? null : item.tag)}
                         aria-pressed={isActive}
-                        className="font-sans"
+                        className="font-sans text-[13px]"
                       >
                         <TagIcon className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                         <span className="truncate font-sans">{item.tag}</span>
                         <span
                           suppressHydrationWarning
                           className={cn(
-                            "ml-auto rounded-sm px-1 text-[11px] font-sans tabular-nums group-data-[collapsible=icon]:hidden",
+                            "ml-auto text-xs font-sans tabular-nums group-data-[collapsible=icon]:hidden",
                             isActive
-                              ? "bg-primary/15 font-medium text-foreground"
+                              ? "font-medium text-foreground"
                               : "text-muted-foreground"
                           )}
                         >
@@ -364,7 +360,7 @@ export function HubSidebar({
               </SidebarMenu>
 
               {visibleTags.length === 0 && (
-                <p className="px-2.5 py-2 font-sans text-[11px] text-muted-foreground group-data-[collapsible=icon]:hidden">
+                <p className="px-2.5 py-2 font-sans text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                   {tagFilter.trim() ? "No matching tags" : "No tags yet"}
                 </p>
               )}
@@ -376,7 +372,7 @@ export function HubSidebar({
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowAllTags((prev) => !prev)}
-                    className="w-full h-7 justify-start px-2 rounded-md font-sans text-[11px] text-muted-foreground hover:text-foreground"
+                    className="w-full h-7 justify-start px-2 rounded-md font-sans text-xs text-muted-foreground hover:text-foreground"
                   >
                     <span>
                       {showAllTags ? "Show less" : `Show all (${tags.length})`}
