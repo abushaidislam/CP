@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { AppTooltip } from "@/components/ui/tooltip";
 import {
   ShieldCheck,
   Lock,
@@ -496,18 +497,23 @@ export function SecurityShieldModal({
                   );
                 })}
                 {isOwnerAuthenticated && dailyUsed > 0 && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleResetQuotaCounter}
-                    disabled={isSubmitting}
-                    title="Reset today's used request counter"
-                    className="h-6 px-2 rounded-md font-sans text-[11px] text-muted-foreground hover:text-foreground gap-1"
+                  <AppTooltip
+                    label="Reset today's used request counter"
+                    side="top"
+                    wrapDisabled
                   >
-                    <RefreshCw className="size-3" />
-                    <span>Reset</span>
-                  </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleResetQuotaCounter}
+                      disabled={isSubmitting}
+                      className="h-6 px-2 rounded-md font-sans text-[11px] text-muted-foreground hover:text-foreground gap-1"
+                    >
+                      <RefreshCw className="size-3" />
+                      <span>Reset</span>
+                    </Button>
+                  </AppTooltip>
                 )}
               </div>
             </div>

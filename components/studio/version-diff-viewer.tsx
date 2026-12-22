@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { StudioFileName } from "@/lib/store/studio-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AppTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { FileCode2, CheckCircle2, FoldVertical, UnfoldVertical } from "lucide-react";
 
@@ -449,13 +450,14 @@ export function VersionDiffViewer({
               )}
             </Button>
           )}
-          <Badge
-            variant="outline"
-            className="text-[10px] font-sans text-muted-foreground shrink-0 max-w-[200px] truncate"
-            title={`${oldLabel} vs ${newLabel}`}
-          >
-            {oldLabel} vs {newLabel}
-          </Badge>
+          <AppTooltip label={`${oldLabel} vs ${newLabel}`} side="bottom" align="end">
+            <Badge
+              variant="outline"
+              className="text-[10px] font-sans text-muted-foreground shrink-0 max-w-[200px] truncate cursor-default"
+            >
+              {oldLabel} vs {newLabel}
+            </Badge>
+          </AppTooltip>
         </div>
       </div>
 

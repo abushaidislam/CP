@@ -1248,7 +1248,6 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
                       setDraggedWidth(Math.min(1600, currentW + step));
                     }
                   }}
-                  title="Drag or use arrow keys to resize preview width"
                   className="absolute right-0 top-0 bottom-0 w-3 cursor-ew-resize touch-none hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring flex items-center justify-center transition-colors duration-150 ease-smooth-out group z-20"
                 >
                   <div

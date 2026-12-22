@@ -27,6 +27,21 @@ mock.module(import.meta.resolve("@/components/ui/tooltip"), () => ({
   Tooltip: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
   TooltipContent: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+  TooltipShortcut: ({ children }: { children?: React.ReactNode }) => <kbd>{children}</kbd>,
+  AppTooltip: ({
+    children,
+    label,
+    shortcut,
+  }: {
+    children?: React.ReactNode;
+    label?: React.ReactNode;
+    shortcut?: string;
+  }) => (
+    <>
+      {children}
+      {label ? <div>{label}{shortcut ? <kbd>{shortcut}</kbd> : null}</div> : null}
+    </>
+  ),
 }));
 
 const { ThumbnailSelectionDialog } = await import("../thumbnail-selection-dialog");

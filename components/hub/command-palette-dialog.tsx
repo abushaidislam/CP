@@ -12,6 +12,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
+import { AppTooltip } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { useStudioStore } from "@/lib/store/studio-store";
 import {
@@ -304,26 +305,35 @@ export function CommandPaletteDialog({
                   className="flex items-center gap-1.5 shrink-0"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={(e) => handleCopyShadcnCli(e, slug)}
-                    className="h-7 px-2 text-[11px] font-sans rounded-md gap-1.5"
-                    title={`Copy npx shadcn@latest add ${origin}/api/registry/${slug}`}
+                  <AppTooltip
+                    label={
+                      <span className="font-mono text-[10px]">
+                        Copy npx shadcn@latest add {origin}/api/registry/{slug}
+                      </span>
+                    }
+                    side="left"
+                    align="end"
                   >
-                    {isCopied ? (
-                      <>
-                        <Check className="size-3 text-emerald-500" />
-                        <span>Copied CLI</span>
-                      </>
-                    ) : (
-                      <>
-                        <Terminal className="size-3 text-muted-foreground" />
-                        <span>shadcn CLI</span>
-                      </>
-                    )}
-                  </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => handleCopyShadcnCli(e, slug)}
+                      className="h-7 px-2 text-[11px] font-sans rounded-md gap-1.5"
+                    >
+                      {isCopied ? (
+                        <>
+                          <Check className="size-3 text-emerald-500" />
+                          <span>Copied CLI</span>
+                        </>
+                      ) : (
+                        <>
+                          <Terminal className="size-3 text-muted-foreground" />
+                          <span>shadcn CLI</span>
+                        </>
+                      )}
+                    </Button>
+                  </AppTooltip>
                   <Button
                     type="button"
                     variant="default"

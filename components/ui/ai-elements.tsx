@@ -35,6 +35,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  AppTooltip,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -1882,52 +1883,55 @@ export function PromptInput({
               className="group relative flex items-center gap-2 rounded-md border border-border/80 bg-card/90 p-1.5 pr-2 hover:bg-muted/60 transition-colors min-w-0"
             >
               {/* Thumbnail image with preview zoom on click */}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => onPreviewImage?.(img)}
-                title="Click to preview image"
-                className="relative size-7 p-0 shrink-0 overflow-hidden rounded-sm border border-border/70 cursor-pointer"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={img.dataUrl}
-                  alt={img.name}
-                  className="size-full object-cover"
-                />
-              </Button>
-
-              <div
-                onClick={() => onPreviewImage?.(img)}
-                className="min-w-0 flex-1 cursor-pointer"
-                title={img.name}
-              >
-                <div className="text-[11px] font-medium text-foreground truncate font-sans leading-tight">
-                  {img.name}
-                </div>
-                <div className="text-[10px] text-muted-foreground font-sans tabular-nums mt-0.5">
-                  {img.sizeBytes
-                    ? `${(img.sizeBytes / 1024).toFixed(0)} KB`
-                    : "Image"}
-                </div>
-              </div>
-
-              {onRemoveImage && (
+              <AppTooltip label="Click to preview image" side="top">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRemoveImage(img.id);
-                  }}
-                  className="size-5 rounded-sm p-0 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
-                  title="Remove image"
+                  onClick={() => onPreviewImage?.(img)}
+                  className="relative size-7 p-0 shrink-0 overflow-hidden rounded-sm border border-border/70 cursor-pointer"
                 >
-                  <X className="size-3" />
-                  <span className="sr-only">Remove</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={img.dataUrl}
+                    alt={img.name}
+                    className="size-full object-cover"
+                  />
                 </Button>
+              </AppTooltip>
+
+              <AppTooltip label={img.name} side="top">
+                <div
+                  onClick={() => onPreviewImage?.(img)}
+                  className="min-w-0 flex-1 cursor-pointer"
+                >
+                  <div className="text-[11px] font-medium text-foreground truncate font-sans leading-tight">
+                    {img.name}
+                  </div>
+                  <div className="text-[10px] text-muted-foreground font-sans tabular-nums mt-0.5">
+                    {img.sizeBytes
+                      ? `${(img.sizeBytes / 1024).toFixed(0)} KB`
+                      : "Image"}
+                  </div>
+                </div>
+              </AppTooltip>
+
+              {onRemoveImage && (
+                <AppTooltip label="Remove image" side="top">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveImage(img.id);
+                    }}
+                    className="size-5 rounded-sm p-0 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
+                  >
+                    <X className="size-3" />
+                    <span className="sr-only">Remove</span>
+                  </Button>
+                </AppTooltip>
               )}
             </div>
           ))}
@@ -1938,41 +1942,43 @@ export function PromptInput({
               key={snip.id}
               className="group relative flex items-center gap-2 rounded-md border border-border/80 bg-card/90 px-2 py-1.5 hover:bg-muted/60 transition-colors min-w-0"
             >
-              <div
-                onClick={() => onPreviewCodeSnippet?.(snip)}
-                className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
-                title={snip.title}
-              >
-                <div className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-border/70 bg-muted/50">
-                  <Code2 className="size-3 text-muted-foreground" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-medium text-foreground truncate font-sans leading-tight">
-                    {snip.title}
+              <AppTooltip label={snip.title} side="top">
+                <div
+                  onClick={() => onPreviewCodeSnippet?.(snip)}
+                  className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
+                >
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-border/70 bg-muted/50">
+                    <Code2 className="size-3 text-muted-foreground" />
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-sans mt-0.5">
-                    <span className="uppercase font-mono text-[9px]">{snip.language}</span>
-                    <span>·</span>
-                    <span className="tabular-nums">{snip.code.split("\n").length} lines</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] font-medium text-foreground truncate font-sans leading-tight">
+                      {snip.title}
+                    </div>
+                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-sans mt-0.5">
+                      <span className="uppercase font-mono text-[9px]">{snip.language}</span>
+                      <span>·</span>
+                      <span className="tabular-nums">{snip.code.split("\n").length} lines</span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </AppTooltip>
 
               {onRemoveCodeSnippet && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRemoveCodeSnippet(snip.id);
-                  }}
-                  className="size-5 rounded-sm p-0 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
-                  title="Remove code snippet"
-                >
-                  <X className="size-3" />
-                  <span className="sr-only">Remove</span>
-                </Button>
+                <AppTooltip label="Remove code snippet" side="top">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveCodeSnippet(snip.id);
+                    }}
+                    className="size-5 rounded-sm p-0 text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
+                  >
+                    <X className="size-3" />
+                    <span className="sr-only">Remove</span>
+                  </Button>
+                </AppTooltip>
               )}
             </div>
           ))}
@@ -2020,23 +2026,22 @@ export function PromptInput({
 
           {/* Attach Image Button */}
           {onAttachImageClick && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onAttachImageClick}
-                  className="h-6.5 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
-                >
-                  <ImagePlus className="size-3.5 shrink-0" />
-                  <span>Image</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="font-sans text-xs">
-                Attach image mockup or screenshot (Ctrl+V supported)
-              </TooltipContent>
-            </Tooltip>
+            <AppTooltip
+              label="Attach image mockup or screenshot"
+              shortcut="Ctrl+V"
+              side="top"
+            >
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onAttachImageClick}
+                className="h-6.5 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
+              >
+                <ImagePlus className="size-3.5 shrink-0" />
+                <span>Image</span>
+              </Button>
+            </AppTooltip>
           )}
 
           {/* Paste Code Button */}
@@ -2098,45 +2103,53 @@ export function PromptInput({
           </span>
 
           {isLoading && onStop ? (
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              onClick={onStop}
-              className="h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium shadow-none"
-              title="Stop AI generation"
-            >
-              <Square className="size-3 fill-current shrink-0" />
-              <span>Stop</span>
-            </Button>
+            <AppTooltip label="Stop AI generation" side="top" align="end">
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={onStop}
+                className="h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium shadow-none"
+              >
+                <Square className="size-3 fill-current shrink-0" />
+                <span>Stop</span>
+              </Button>
+            </AppTooltip>
           ) : (
-            <Button
-              type="button"
-              variant="default"
-              size="sm"
-              onClick={onSubmit}
-              disabled={!canSubmit}
-              className={cn(
-                "h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium transition-[color,background-color,opacity] duration-150 shadow-none",
-                canSubmit
-                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                  : "opacity-45"
-              )}
-              title="Send prompt (Enter)"
+            <AppTooltip
+              label="Send prompt"
+              shortcut="Enter"
+              side="top"
+              align="end"
+              wrapDisabled
             >
-              {isLoading ? (
-                <>
-                  <Loader2 className="size-3.5 animate-spin shrink-0" />
-                  <span className="hidden @[320px]:inline">Working</span>
-                </>
-              ) : (
-                <>
-                  <span className="hidden @[320px]:inline">Send</span>
-                  <ArrowUp className="size-3.5 stroke-[2.2] shrink-0" />
-                </>
-              )}
-              <span className="sr-only">Send prompt</span>
-            </Button>
+              <Button
+                type="button"
+                variant="default"
+                size="sm"
+                onClick={onSubmit}
+                disabled={!canSubmit}
+                className={cn(
+                  "h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium transition-[color,background-color,opacity] duration-150 shadow-none",
+                  canSubmit
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "opacity-45"
+                )}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin shrink-0" />
+                    <span className="hidden @[320px]:inline">Working</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="hidden @[320px]:inline">Send</span>
+                    <ArrowUp className="size-3.5 stroke-[2.2] shrink-0" />
+                  </>
+                )}
+                <span className="sr-only">Send prompt</span>
+              </Button>
+            </AppTooltip>
           )}
         </div>
       </div>

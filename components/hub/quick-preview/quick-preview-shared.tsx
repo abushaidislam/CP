@@ -6,42 +6,29 @@ import {
   type StudioFileName,
   type UserComponent,
 } from "@/lib/store/studio-store";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { AppTooltip } from "@/components/ui/tooltip";
 
 /**
- * Shared shadcn-styled tooltip wrapper so interactive controls never fall back
- * to unstyled native browser `title` popups.
+ * Shared Quick Preview tooltip wrapper delegating to the global AppTooltip
+ * primitive so all controls share unified motion, elevation, and shortcut pills.
  */
 export function QuickPreviewTooltip({
   label,
   shortcut,
   side = "bottom",
+  align = "center",
   children,
 }: {
   label: React.ReactNode;
   shortcut?: string;
   side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
   children: React.ReactElement;
 }) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent
-        side={side}
-        className="flex items-center gap-1.5 font-sans text-xs"
-      >
-        <span>{label}</span>
-        {shortcut && (
-          <kbd className="rounded border border-border/80 bg-muted/80 px-1 py-0.5 text-[10px] font-mono leading-none text-muted-foreground">
-            {shortcut}
-          </kbd>
-        )}
-      </TooltipContent>
-    </Tooltip>
+    <AppTooltip label={label} shortcut={shortcut} side={side} align={align}>
+      {children}
+    </AppTooltip>
   );
 }
 

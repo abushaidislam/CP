@@ -19,11 +19,7 @@ import { AppLogo } from "@/components/ui/app-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { AppTooltip } from "@/components/ui/tooltip";
 import { useAppVersionLabel } from "@/components/app-version-provider";
 import { cn } from "@/lib/utils";
 import {
@@ -131,13 +127,14 @@ export function HubSidebar({
             <span className="truncate font-sans text-sm font-semibold tracking-tight text-sidebar-foreground">
               Comp
             </span>
-            <Badge
-              variant="eyebrow"
-              className="rounded-md font-sans tabular-nums"
-              title={`App version ${appVersionLabel}`}
-            >
-              {appVersionLabel}
-            </Badge>
+            <AppTooltip label={`App version ${appVersionLabel}`} side="bottom">
+              <Badge
+                variant="eyebrow"
+                className="rounded-md font-sans tabular-nums cursor-default"
+              >
+                {appVersionLabel}
+              </Badge>
+            </AppTooltip>
           </div>
         </div>
       </SidebarHeader>
@@ -146,31 +143,30 @@ export function HubSidebar({
         {/* Quick Command / Search Trigger (⌘K) */}
         {onOpenCommandPalette && (
           <div className="px-2 pt-2.5 pb-0.5 group-data-[collapsible=icon]:px-1.5">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onOpenCommandPalette}
-                  aria-label="Open command search"
-                  className="h-8 w-full justify-between rounded-md border-sidebar-border bg-background/60 px-2.5 font-sans text-xs text-muted-foreground shadow-none hover:bg-background hover:text-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
-                >
-                  <span className="flex items-center gap-2">
-                    <Search className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                    <span className="group-data-[collapsible=icon]:hidden">
-                      Search...
-                    </span>
+            <AppTooltip
+              label="Search components & actions"
+              shortcut="⌘K"
+              side="right"
+            >
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onOpenCommandPalette}
+                aria-label="Open command search"
+                className="h-8 w-full justify-between rounded-md border-sidebar-border bg-background/60 px-2.5 font-sans text-xs text-muted-foreground shadow-none hover:bg-background hover:text-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+              >
+                <span className="flex items-center gap-2">
+                  <Search className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="group-data-[collapsible=icon]:hidden">
+                    Search...
                   </span>
-                  <kbd className="rounded border border-border bg-muted/80 px-1 py-0 font-mono text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">
-                    ⌘K
-                  </kbd>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="font-sans text-xs">
-                Search components &amp; actions (⌘K)
-              </TooltipContent>
-            </Tooltip>
+                </span>
+                <kbd className="rounded border border-border bg-muted/80 px-1 py-0 font-mono text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">
+                  ⌘K
+                </kbd>
+              </Button>
+            </AppTooltip>
           </div>
         )}
 

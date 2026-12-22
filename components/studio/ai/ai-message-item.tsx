@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
+  AppTooltip,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -134,27 +135,31 @@ export function AiMessageItem({
             {userImages.length > 0 && (
               <div className="flex flex-wrap gap-1.5 justify-end">
                 {userImages.map((img) => (
-                  <div
+                  <AppTooltip
                     key={img.id}
-                    onClick={() =>
-                      onPreviewImage({
-                        url: img.dataUrl,
-                        name: img.name,
-                      })
-                    }
-                    className="group relative cursor-pointer overflow-hidden rounded-lg border border-border/70 bg-muted/60 transition-shadow hover:ring-2 hover:ring-foreground/40"
-                    title={`${img.name} (Click to zoom)`}
+                    label={`${img.name} (Click to zoom)`}
+                    side="top"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={img.dataUrl}
-                      alt={img.name}
-                      className="size-16 object-cover rounded outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 transition-transform group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <Eye className="size-3.5 text-white drop-shadow" />
+                    <div
+                      onClick={() =>
+                        onPreviewImage({
+                          url: img.dataUrl,
+                          name: img.name,
+                        })
+                      }
+                      className="group relative cursor-pointer overflow-hidden rounded-lg border border-border/70 bg-muted/60 transition-shadow hover:ring-2 hover:ring-foreground/40"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={img.dataUrl}
+                        alt={img.name}
+                        className="size-16 object-cover rounded outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 transition-transform group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <Eye className="size-3.5 text-white drop-shadow" />
+                      </div>
                     </div>
-                  </div>
+                  </AppTooltip>
                 ))}
               </div>
             )}
@@ -285,27 +290,31 @@ export function AiMessageItem({
                   className="flex items-center gap-2 border border-border/70 bg-background/70 p-1.5 min-w-0"
                 >
                   {ref.previewUrl ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() =>
-                        onPreviewImage({
-                          url: ref.previewUrl!,
-                          name: `${ref.name} (${ref.category} Reference)`,
-                        })
-                      }
-                      className="relative size-11 p-0 rounded-md border border-border/70 overflow-hidden shrink-0 cursor-pointer group"
-                      title={`Inspect ${ref.name} preview reference`}
+                    <AppTooltip
+                      label={`Inspect ${ref.name} preview reference`}
+                      side="top"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={ref.previewUrl}
-                        alt={`${ref.name} visual reference`}
-                        referrerPolicy="no-referrer"
-                        className="size-full object-cover transition-transform group-hover:scale-105"
-                      />
-                    </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() =>
+                          onPreviewImage({
+                            url: ref.previewUrl!,
+                            name: `${ref.name} (${ref.category} Reference)`,
+                          })
+                        }
+                        className="relative size-11 p-0 rounded-md border border-border/70 overflow-hidden shrink-0 cursor-pointer group"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={ref.previewUrl}
+                          alt={`${ref.name} visual reference`}
+                          referrerPolicy="no-referrer"
+                          className="size-full object-cover transition-transform group-hover:scale-105"
+                        />
+                      </Button>
+                    </AppTooltip>
                   ) : (
                     <div className="size-11 border border-border/70 bg-muted/50 flex items-center justify-center shrink-0">
                       <Code2 className="size-3.5 text-muted-foreground" />
@@ -577,24 +586,19 @@ export function AiMessageItem({
               <TooltipContent side="bottom">Copy response</TooltipContent>
             </Tooltip>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled={isAiThinking}
-                  onClick={() => onRetryTurn(index)}
-                  className="size-6 rounded-md text-muted-foreground hover:text-foreground"
-                >
-                  <RotateCcw className="size-3" />
-                  <span className="sr-only">Regenerate response</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                Retry / Regenerate
-              </TooltipContent>
-            </Tooltip>
+            <AppTooltip label="Retry / Regenerate" side="bottom" wrapDisabled>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                disabled={isAiThinking}
+                onClick={() => onRetryTurn(index)}
+                className="size-6 rounded-md text-muted-foreground hover:text-foreground"
+              >
+                <RotateCcw className="size-3" />
+                <span className="sr-only">Regenerate response</span>
+              </Button>
+            </AppTooltip>
 
             <Tooltip>
               <TooltipTrigger asChild>

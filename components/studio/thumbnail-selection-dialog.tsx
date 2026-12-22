@@ -33,9 +33,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  AppTooltip,
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
@@ -894,7 +894,6 @@ export function ThumbnailSelectionDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100vw-2rem)] max-w-[960px] max-h-[88vh] overflow-hidden flex flex-col gap-0 p-0 rounded-xl border border-border bg-card shadow-lg font-sans">
-        <TooltipProvider delayDuration={250}>
           {/* 1. Compact Pinned Header */}
           <DialogHeader className="shrink-0 px-4 py-3 pr-12 border-b border-border gap-0 bg-card">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -1013,71 +1012,71 @@ export function ThumbnailSelectionDialog({
                   className="absolute top-2.5 right-3 z-20 flex items-center gap-1"
                 >
                   <div className="flex items-center rounded-md border border-border bg-card/95 p-0.5">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={handleZoomOut}
-                          onPointerUp={(e) => {
-                            if (e.pointerType === "mouse") e.currentTarget.blur();
-                          }}
-                          disabled={transform.zoom <= FREE_MIN_ZOOM}
-                          aria-label="Zoom out"
-                          className="size-6 rounded-sm text-muted-foreground hover:text-foreground"
-                        >
-                          <Minus className="size-3" aria-hidden="true" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="font-sans text-xs">
-                        Zoom out (−)
-                      </TooltipContent>
-                    </Tooltip>
+                    <AppTooltip
+                      label="Zoom out"
+                      shortcut="−"
+                      side="bottom"
+                      wrapDisabled
+                    >
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={handleZoomOut}
+                        onPointerUp={(e) => {
+                          if (e.pointerType === "mouse") e.currentTarget.blur();
+                        }}
+                        disabled={transform.zoom <= FREE_MIN_ZOOM}
+                        aria-label="Zoom out"
+                        className="size-6 rounded-sm text-muted-foreground hover:text-foreground"
+                      >
+                        <Minus className="size-3" aria-hidden="true" />
+                      </Button>
+                    </AppTooltip>
 
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleResetZoom}
-                          onPointerUp={(e) => {
-                            if (e.pointerType === "mouse") e.currentTarget.blur();
-                          }}
-                          disabled={isDefaultView}
-                          aria-label="Reset zoom to 100%"
-                          className="h-6 min-w-[42px] px-1.5 rounded-sm font-sans text-[11px] font-medium tabular-nums text-foreground hover:bg-muted/70 disabled:opacity-100"
-                        >
-                          {zoomPercent}%
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="font-sans text-xs">
-                        Reset zoom &amp; position (0)
-                      </TooltipContent>
-                    </Tooltip>
+                    <AppTooltip
+                      label="Reset zoom & position"
+                      shortcut="0"
+                      side="bottom"
+                      wrapDisabled
+                    >
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleResetZoom}
+                        onPointerUp={(e) => {
+                          if (e.pointerType === "mouse") e.currentTarget.blur();
+                        }}
+                        disabled={isDefaultView}
+                        aria-label="Reset zoom to 100%"
+                        className="h-6 min-w-[42px] px-1.5 rounded-sm font-sans text-[11px] font-medium tabular-nums text-foreground hover:bg-muted/70 disabled:opacity-100"
+                      >
+                        {zoomPercent}%
+                      </Button>
+                    </AppTooltip>
 
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={handleZoomIn}
-                          onPointerUp={(e) => {
-                            if (e.pointerType === "mouse") e.currentTarget.blur();
-                          }}
-                          disabled={transform.zoom >= MAX_ZOOM}
-                          aria-label="Zoom in"
-                          className="size-6 rounded-sm text-muted-foreground hover:text-foreground"
-                        >
-                          <Plus className="size-3" aria-hidden="true" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" className="font-sans text-xs">
-                        Zoom in (+)
-                      </TooltipContent>
-                    </Tooltip>
+                    <AppTooltip
+                      label="Zoom in"
+                      shortcut="+"
+                      side="bottom"
+                      wrapDisabled
+                    >
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={handleZoomIn}
+                        onPointerUp={(e) => {
+                          if (e.pointerType === "mouse") e.currentTarget.blur();
+                        }}
+                        disabled={transform.zoom >= MAX_ZOOM}
+                        aria-label="Zoom in"
+                        className="size-6 rounded-sm text-muted-foreground hover:text-foreground"
+                      >
+                        <Plus className="size-3" aria-hidden="true" />
+                      </Button>
+                    </AppTooltip>
                   </div>
 
                   <Tooltip>
@@ -1471,7 +1470,6 @@ export function ThumbnailSelectionDialog({
               </Button>
             </div>
           </DialogFooter>
-        </TooltipProvider>
       </DialogContent>
     </Dialog>
   );

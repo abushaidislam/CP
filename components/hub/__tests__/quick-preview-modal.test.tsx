@@ -39,6 +39,18 @@ mock.module(import.meta.resolve("@/components/ui/tooltip"), () => ({
   Tooltip: ({ children }: any) => <>{children}</>,
   TooltipTrigger: ({ children }: any) => <>{children}</>,
   TooltipContent: ({ children }: any) => <span data-testid="tooltip-content">{children}</span>,
+  TooltipShortcut: ({ children }: any) => <kbd>{children}</kbd>,
+  AppTooltip: ({ children, label, shortcut }: any) => (
+    <>
+      {children}
+      {label ? (
+        <span data-testid="tooltip-content">
+          {label}
+          {shortcut ? <kbd>{shortcut}</kbd> : null}
+        </span>
+      ) : null}
+    </>
+  ),
 }));
 
 // Mock @/components/ui/button to capture onClick handlers

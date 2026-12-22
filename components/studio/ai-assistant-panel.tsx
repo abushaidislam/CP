@@ -1080,7 +1080,6 @@ export function AiAssistantPanel({
             }
           }}
           className="absolute -left-1 top-0 bottom-0 w-2 cursor-ew-resize touch-none hover:bg-primary/20 active:bg-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors z-30 group"
-          title="Drag left/right or use arrow keys to resize Copilot panel"
         >
           <div className="h-full w-px bg-border group-hover:bg-primary transition-colors mx-auto" />
         </div>

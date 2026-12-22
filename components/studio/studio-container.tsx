@@ -298,7 +298,6 @@ export function StudioContainer(props: StudioContainerProps = {}) {
               className={`hidden md:flex relative w-1.5 cursor-col-resize touch-none items-center justify-center bg-background transition-colors duration-150 ease-smooth-out z-20 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isDragging ? "bg-primary/20" : "hover:bg-primary/20"
               }`}
-              title="Drag or use arrow keys to resize panels"
             >
               <div
                 className={`h-full w-px transition-colors duration-150 ease-smooth-out ${

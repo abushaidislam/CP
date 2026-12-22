@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ElasticSlider } from "@/components/elastic-slider";
 import {
+  AppTooltip,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -418,21 +419,25 @@ export function DemoControlsPanel({
                         : String(ctrl.defaultValue || "#6366f1");
                     return (
                       <div className="flex items-center gap-2">
-                        <label
-                          className="relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input overflow-hidden"
-                          style={{ backgroundColor: colorStr }}
-                          title={`Pick color for ${ctrl.label}`}
+                        <AppTooltip
+                          label={`Pick color for ${ctrl.label}`}
+                          side="top"
                         >
-                          <input
-                            type="color"
-                            value={normalizeHexForColorInput(colorStr)}
-                            onChange={(e) =>
-                              onChangeValue(ctrl.key, e.target.value)
-                            }
-                            aria-label={`${ctrl.label} color picker`}
-                            className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                          />
-                        </label>
+                          <label
+                            className="relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input overflow-hidden"
+                            style={{ backgroundColor: colorStr }}
+                          >
+                            <input
+                              type="color"
+                              value={normalizeHexForColorInput(colorStr)}
+                              onChange={(e) =>
+                                onChangeValue(ctrl.key, e.target.value)
+                              }
+                              aria-label={`${ctrl.label} color picker`}
+                              className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                            />
+                          </label>
+                        </AppTooltip>
                         <Input
                           type="text"
                           value={colorStr}
@@ -461,23 +466,27 @@ export function DemoControlsPanel({
                               key={`${ctrl.key}-${idx}`}
                               className="group relative flex items-center border border-border bg-background"
                             >
-                              <label
-                                className="relative block size-6 cursor-pointer"
-                                style={{ backgroundColor: swatch }}
-                                title={`${swatch} — click to change`}
+                              <AppTooltip
+                                label={`${swatch} — click to change`}
+                                side="top"
                               >
-                                <input
-                                  type="color"
-                                  value={normalizeHexForColorInput(swatch)}
-                                  onChange={(e) => {
-                                    const next = [...palette];
-                                    next[idx] = e.target.value;
-                                    onChangeValue(ctrl.key, next);
-                                  }}
-                                  aria-label={`${ctrl.label} swatch ${idx + 1}`}
-                                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                                />
-                              </label>
+                                <label
+                                  className="relative block size-6 cursor-pointer"
+                                  style={{ backgroundColor: swatch }}
+                                >
+                                  <input
+                                    type="color"
+                                    value={normalizeHexForColorInput(swatch)}
+                                    onChange={(e) => {
+                                      const next = [...palette];
+                                      next[idx] = e.target.value;
+                                      onChangeValue(ctrl.key, next);
+                                    }}
+                                    aria-label={`${ctrl.label} swatch ${idx + 1}`}
+                                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                                  />
+                                </label>
+                              </AppTooltip>
                               <span className="px-1.5 font-mono text-[10px] text-muted-foreground">
                                 {swatch}
                               </span>
@@ -781,27 +790,26 @@ export default function Demo(
             </Button>
 
             {!readOnly && onApplyToEditor && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant={hasModifications ? "default" : "secondary"}
-                    size="sm"
-                    disabled={!hasModifications}
-                    onClick={handleApplyClick}
-                    className="h-7 px-2.5 gap-1.5 rounded-md text-[11px] font-sans shrink-0"
-                  >
-                    {appliedToEditor ? (
-                      <Check className="size-3" />
-                    ) : (
-                      <FileCheck2 className="size-3" />
-                    )}
-                    <span>{appliedToEditor ? "Applied" : "Apply"}</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="font-sans text-xs">
-                  Bake tuned control values directly into default.tsx
-                </TooltipContent>
-              </Tooltip>
+              <AppTooltip
+                label="Bake tuned control values directly into default.tsx"
+                side="top"
+                wrapDisabled
+              >
+                <Button
+                  variant={hasModifications ? "default" : "secondary"}
+                  size="sm"
+                  disabled={!hasModifications}
+                  onClick={handleApplyClick}
+                  className="h-7 px-2.5 gap-1.5 rounded-md text-[11px] font-sans shrink-0"
+                >
+                  {appliedToEditor ? (
+                    <Check className="size-3" />
+                  ) : (
+                    <FileCheck2 className="size-3" />
+                  )}
+                  <span>{appliedToEditor ? "Applied" : "Apply"}</span>
+                </Button>
+              </AppTooltip>
             )}
           </div>
         </div>

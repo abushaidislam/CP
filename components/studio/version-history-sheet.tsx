@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AppTooltip } from "@/components/ui/tooltip";
 import {
   Sheet,
   SheetContent,
@@ -367,12 +368,11 @@ export function VersionHistorySheet() {
                     Back to timeline
                   </Button>
 
-                  <span
-                    className="font-sans text-xs font-medium truncate max-w-[180px] text-foreground text-center"
-                    title={selectedCp?.name}
-                  >
-                    {selectedCp?.name || "Checkpoint"}
-                  </span>
+                  <AppTooltip label={selectedCp?.name || "Checkpoint"} side="bottom">
+                    <span className="font-sans text-xs font-medium truncate max-w-[180px] text-foreground text-center cursor-default">
+                      {selectedCp?.name || "Checkpoint"}
+                    </span>
+                  </AppTooltip>
 
                   {selectedCp && (
                     <div className="flex items-center gap-1.5 ml-auto">
@@ -436,19 +436,24 @@ export function VersionHistorySheet() {
                             <RotateCcw className="size-3.5" />
                             Restore Checkpoint
                           </Button>
-                          <Button
-                            size="icon-sm"
-                            variant="ghost"
-                            onClick={() => {
-                              setConfirmDiffRestore(false);
-                              setConfirmDiffDelete(true);
-                            }}
-                            className="size-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                            aria-label={`Delete checkpoint ${selectedCp.name}`}
-                            title={`Delete checkpoint "${selectedCp.name}"`}
+                          <AppTooltip
+                            label={`Delete checkpoint "${selectedCp.name}"`}
+                            side="bottom"
+                            align="end"
                           >
-                            <Trash2 className="size-3.5" />
-                          </Button>
+                            <Button
+                              size="icon-sm"
+                              variant="ghost"
+                              onClick={() => {
+                                setConfirmDiffRestore(false);
+                                setConfirmDiffDelete(true);
+                              }}
+                              className="size-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                              aria-label={`Delete checkpoint ${selectedCp.name}`}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </Button>
+                          </AppTooltip>
                         </>
                       )}
                     </div>

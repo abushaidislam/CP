@@ -25,7 +25,6 @@ import {
 } from "@/lib/registry/taxonomy";
 import { useSandboxPreview } from "@/hooks/use-sandbox-preview";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QuickPreviewHeader } from "./quick-preview/quick-preview-header";
 import { QuickPreviewStage } from "./quick-preview/quick-preview-stage";
 import { QuickPreviewBottomBar } from "./quick-preview/quick-preview-bottom-bar";
@@ -528,17 +527,16 @@ export function QuickPreviewModal({
         overlayClassName="bg-background/90 data-[state=open]:duration-[var(--duration-fast)] data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:ease-[var(--ease-smooth-out)] data-[state=closed]:ease-[var(--ease-smooth-out)]"
         className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:duration-[var(--duration-fast)] data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:ease-[var(--ease-smooth-out)] data-[state=closed]:ease-[var(--ease-smooth-out)]"
       >
-        <TooltipProvider delayDuration={250}>
-          <div
-            ref={scrollContainerRef}
-            onScroll={(e) => {
-              const nextScrolled = e.currentTarget.scrollTop > 12;
-              setIsHeaderScrolled((prev) =>
-                prev === nextScrolled ? prev : nextScrolled
-              );
-            }}
-            className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden relative overscroll-contain"
-          >
+        <div
+          ref={scrollContainerRef}
+          onScroll={(e) => {
+            const nextScrolled = e.currentTarget.scrollTop > 12;
+            setIsHeaderScrolled((prev) =>
+              prev === nextScrolled ? prev : nextScrolled
+            );
+          }}
+          className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden relative overscroll-contain"
+        >
             <QuickPreviewHeader
               component={component}
               resolvedType={resolvedType}
@@ -613,8 +611,7 @@ export function QuickPreviewModal({
               onPreview={handleNavigateComponent}
               onOpenStudio={handleOpenSimilarInStudio}
             />
-          </div>
-        </TooltipProvider>
+        </div>
       </DialogContent>
     </Dialog>
   );

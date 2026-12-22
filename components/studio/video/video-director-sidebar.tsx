@@ -7,11 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { AppTooltip } from "@/components/ui/tooltip";
 import {
   ArrowDownUp,
   Download,
@@ -111,43 +107,42 @@ export function VideoDirectorSidebar({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          <Tooltip>
-            <TooltipTrigger asChild>
+          <AppTooltip
+            label="Reset & reload 16:9 stage"
+            side="bottom"
+            wrapDisabled
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              disabled={isBusy}
+              onClick={onReloadStage}
+              aria-label="Reload 16:9 stage"
+              className="size-7 rounded-md text-muted-foreground hover:text-foreground"
+            >
+              <RefreshCw className="size-3.5" />
+            </Button>
+          </AppTooltip>
+
+          {onClose && (
+            <AppTooltip
+              label="Close video capture"
+              shortcut="Ctrl+Shift+E"
+              side="bottom"
+              align="end"
+            >
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                disabled={isBusy}
-                onClick={onReloadStage}
-                aria-label="Reload 16:9 stage"
+                onClick={onClose}
+                aria-label="Close video capture panel"
                 className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
-                <RefreshCw className="size-3.5" />
+                <X className="size-3.5" />
               </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="font-sans text-xs">
-              Reset &amp; reload 16:9 stage
-            </TooltipContent>
-          </Tooltip>
-
-          {onClose && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={onClose}
-                  aria-label="Close video capture panel"
-                  className="size-7 rounded-md text-muted-foreground hover:text-foreground"
-                >
-                  <X className="size-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="font-sans text-xs">
-                Close video capture (Ctrl+Shift+E)
-              </TooltipContent>
-            </Tooltip>
+            </AppTooltip>
           )}
         </div>
       </div>

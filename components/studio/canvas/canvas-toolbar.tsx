@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  AppTooltip,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -275,24 +276,23 @@ export function CanvasToolbar({
         </Tooltip>
 
         {/* Simulated Hover trigger - Icon-Only */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={onTriggerTestSimulation}
-              disabled={isSimulatingHover}
-              aria-label="Simulate pointer hover"
-              className="studio-icon-btn hidden @[640px]:inline-flex size-7 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
-            >
-              <MousePointerClick className="size-3.5" />
-              <span className="sr-only">Simulate</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="font-sans text-xs">
-            Simulate pointer hover &amp; interactions inside sandbox
-          </TooltipContent>
-        </Tooltip>
+        <AppTooltip
+          label="Simulate pointer hover & interactions inside sandbox"
+          side="bottom"
+          wrapDisabled
+        >
+          <Button
+            variant="outline"
+            size="icon-sm"
+            onClick={onTriggerTestSimulation}
+            disabled={isSimulatingHover}
+            aria-label="Simulate pointer hover"
+            className="studio-icon-btn hidden @[640px]:inline-flex size-7 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+          >
+            <MousePointerClick className="size-3.5" />
+            <span className="sr-only">Simulate</span>
+          </Button>
+        </AppTooltip>
 
         {/* Component Preview Dark / Light Theme Toggle */}
         <Tooltip>
@@ -398,41 +398,9 @@ export function CanvasToolbar({
         </Tooltip>
 
         {/* Direct Capture & Framing Modal Trigger */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={() => onCaptureSnapshot("thumbnail")}
-              disabled={isCapturingSnapshot || isSandboxLoading || Boolean(error)}
-              aria-label="Capture preview snapshot"
-              className={cn(
-                "studio-icon-btn relative hidden @[360px]:inline-flex size-7 rounded-md border-border/80 bg-background/70 transition-colors",
-                captureSuccess
-                  ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {isCapturingSnapshot ? (
-                <Loader2 className="size-3.5 animate-spin text-primary" />
-              ) : captureSuccess ? (
-                <Check className="size-3.5 text-emerald-500" />
-              ) : (
-                <Camera className="size-3.5" />
-              )}
-              {currentPreviewImage &&
-                !captureSuccess &&
-                !isCapturingSnapshot && (
-                  <span
-                    className="absolute top-1 right-1 size-1.5 rounded-md bg-emerald-500"
-                    aria-hidden="true"
-                  />
-                )}
-              <span className="sr-only">Capture preview snapshot</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="font-sans text-xs">
-            {captureSuccess
+        <AppTooltip
+          label={
+            captureSuccess
               ? "Thumbnail updated!"
               : isCapturingSnapshot
               ? "Capturing preview snapshot..."
@@ -440,9 +408,42 @@ export function CanvasToolbar({
               ? "Fix preview error before capturing"
               : isSandboxLoading
               ? "Wait for preview to load..."
-              : "Capture & frame thumbnail / export PNG"}
-          </TooltipContent>
-        </Tooltip>
+              : "Capture & frame thumbnail / export PNG"
+          }
+          side="bottom"
+          wrapDisabled
+        >
+          <Button
+            variant="outline"
+            size="icon-sm"
+            onClick={() => onCaptureSnapshot("thumbnail")}
+            disabled={isCapturingSnapshot || isSandboxLoading || Boolean(error)}
+            aria-label="Capture preview snapshot"
+            className={cn(
+              "studio-icon-btn relative hidden @[360px]:inline-flex size-7 rounded-md border-border/80 bg-background/70 transition-colors",
+              captureSuccess
+                ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {isCapturingSnapshot ? (
+              <Loader2 className="size-3.5 animate-spin text-primary" />
+            ) : captureSuccess ? (
+              <Check className="size-3.5 text-emerald-500" />
+            ) : (
+              <Camera className="size-3.5" />
+            )}
+            {currentPreviewImage &&
+              !captureSuccess &&
+              !isCapturingSnapshot && (
+                <span
+                  className="absolute top-1 right-1 size-1.5 rounded-md bg-emerald-500"
+                  aria-hidden="true"
+                />
+              )}
+            <span className="sr-only">Capture preview snapshot</span>
+          </Button>
+        </AppTooltip>
 
         {/* 16:9 60fps Video Capture Side Panel Toggle */}
         <Tooltip>
@@ -470,10 +471,15 @@ export function CanvasToolbar({
               <span className="sr-only">Video Capture Side Panel</span>
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="bottom" className="font-sans text-xs">
-            {isRecordingOpen
-              ? "Close Video Capture side panel (Ctrl+Shift+E)"
-              : "Video Capture side panel (Ctrl+Shift+E)"}
+          <TooltipContent side="bottom" className="flex items-center gap-1.5">
+            <span>
+              {isRecordingOpen
+                ? "Close Video Capture side panel"
+                : "Video Capture side panel"}
+            </span>
+            <kbd className="inline-flex shrink-0 items-center justify-center rounded-[4px] border border-background/20 bg-background/15 px-1 py-0.5 font-mono text-[10px] font-medium leading-none text-background/85">
+              Ctrl+Shift+E
+            </kbd>
           </TooltipContent>
         </Tooltip>
 

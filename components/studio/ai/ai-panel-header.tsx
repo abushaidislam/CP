@@ -6,6 +6,7 @@ import type { AiDepthMode, RegistryReferenceMode } from "@/lib/ai/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
+  AppTooltip,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -437,20 +438,17 @@ export function AiPanelHeader({
           </Tooltip>
 
           {/* Close Panel */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                onClick={onClosePanel}
-                className="studio-icon-btn size-7 text-muted-foreground hover:text-foreground rounded-md border-border/80 bg-background/70"
-              >
-                <PanelRightClose className="size-3.5" />
-                <span className="sr-only">Close Copilot panel</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Close panel (Ctrl+I)</TooltipContent>
-          </Tooltip>
+          <AppTooltip label="Close panel" shortcut="Ctrl+I" side="bottom" align="end">
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={onClosePanel}
+              className="studio-icon-btn size-7 text-muted-foreground hover:text-foreground rounded-md border-border/80 bg-background/70"
+            >
+              <PanelRightClose className="size-3.5" />
+              <span className="sr-only">Close Copilot panel</span>
+            </Button>
+          </AppTooltip>
         </div>
       </div>
 

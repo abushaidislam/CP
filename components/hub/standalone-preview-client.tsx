@@ -20,12 +20,7 @@ import { DemoControlsPanel } from "@/components/studio/demo-controls-panel";
 import { SandboxStepLoader } from "@/components/ui/sandbox-step-loader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { AppTooltip } from "@/components/ui/tooltip";
 import {
   ArrowLeft,
   Moon,
@@ -373,14 +368,13 @@ export function StandalonePreviewClient({
   }
 
   return (
-    <TooltipProvider delayDuration={250}>
-      <main
-        className={
-          resolvedTheme === "light"
-            ? "fixed inset-0 w-screen h-dvh overflow-hidden bg-white font-sans"
-            : "fixed inset-0 w-screen h-dvh overflow-hidden bg-zinc-950 font-sans"
-        }
-      >
+    <main
+      className={
+        resolvedTheme === "light"
+          ? "fixed inset-0 w-screen h-dvh overflow-hidden bg-white font-sans"
+          : "fixed inset-0 w-screen h-dvh overflow-hidden bg-zinc-950 font-sans"
+      }
+    >
         {(needsFiles || isIframeLoading) && (
           <div
             aria-busy="true"
@@ -457,79 +451,69 @@ export function StandalonePreviewClient({
               className="t-preview-morph-pill flex items-center gap-1 p-1"
             >
               {hasInteractiveControls && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant={showControls ? "secondary" : "ghost"}
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowControls((v) => !v);
-                      }}
-                      aria-label={showControls ? "Hide Controls" : "Show Controls"}
-                      aria-expanded={showControls}
-                      aria-pressed={showControls}
-                      className="h-8 px-2 gap-1.5 rounded-full text-muted-foreground hover:text-foreground"
+                <AppTooltip
+                  label={showControls ? "Hide Controls" : "Controls"}
+                  side="top"
+                >
+                  <Button
+                    variant={showControls ? "secondary" : "ghost"}
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowControls((v) => !v);
+                    }}
+                    aria-label={showControls ? "Hide Controls" : "Show Controls"}
+                    aria-expanded={showControls}
+                    aria-pressed={showControls}
+                    className="h-8 px-2 gap-1.5 rounded-full text-muted-foreground hover:text-foreground"
+                  >
+                    <SlidersHorizontal className="t-preview-morph-icon size-3.5 shrink-0" />
+                    <Badge
+                      variant="secondary"
+                      className="pointer-events-none h-4 min-w-4 rounded-full px-1 py-0 text-[10px] font-sans font-semibold tabular-nums leading-none bg-primary text-primary-foreground flex items-center justify-center"
                     >
-                      <SlidersHorizontal className="t-preview-morph-icon size-3.5 shrink-0" />
-                      <Badge
-                        variant="secondary"
-                        className="pointer-events-none h-4 min-w-4 rounded-full px-1 py-0 text-[10px] font-sans font-semibold tabular-nums leading-none bg-primary text-primary-foreground flex items-center justify-center"
-                      >
-                        {parsedDemoControls.controls.length}
-                      </Badge>
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="font-sans text-xs">
-                    {showControls ? "Hide Controls" : "Controls"}
-                  </TooltipContent>
-                </Tooltip>
+                      {parsedDemoControls.controls.length}
+                    </Badge>
+                  </Button>
+                </AppTooltip>
               )}
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleToggleTheme}
-                    aria-label={resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
-                    className="size-8 rounded-full text-muted-foreground hover:text-foreground"
-                  >
-                    {resolvedTheme === "dark" ? (
-                      <Sun className="size-3.5" />
-                    ) : (
-                      <Moon className="size-3.5" />
-                    )}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="font-sans text-xs">
-                  {resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
-                </TooltipContent>
-              </Tooltip>
+              <AppTooltip
+                label={resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
+                side="top"
+              >
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleToggleTheme}
+                  aria-label={resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}
+                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+                >
+                  {resolvedTheme === "dark" ? (
+                    <Sun className="size-3.5" />
+                  ) : (
+                    <Moon className="size-3.5" />
+                  )}
+                </Button>
+              </AppTooltip>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      handleResetAll();
-                      reloadPreview();
-                    }}
-                    aria-label="Reset Preview"
-                    className="size-8 rounded-full text-muted-foreground hover:text-foreground"
-                  >
-                    <RotateCcw className="size-3.5" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="font-sans text-xs">
-                  Reset Preview
-                </TooltipContent>
-              </Tooltip>
+              <AppTooltip label="Reset Preview" side="top" align="end">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    handleResetAll();
+                    reloadPreview();
+                  }}
+                  aria-label="Reset Preview"
+                  className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="size-3.5" />
+                </Button>
+              </AppTooltip>
             </div>
           </div>
         )}
-      </main>
-    </TooltipProvider>
+    </main>
   );
 }

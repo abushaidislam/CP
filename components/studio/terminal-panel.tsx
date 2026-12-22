@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
+  AppTooltip,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -395,7 +396,6 @@ export function TerminalPanel() {
           if (e.key === "ArrowDown") setTerminalHeight(terminalHeight - 24);
         }}
         className="absolute top-0 left-0 right-0 h-1.5 cursor-ns-resize touch-none hover:bg-primary/40 transition-colors z-30 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        title="Drag up/down or use arrow keys to resize terminal"
       >
         <div
           className={cn(
@@ -540,20 +540,17 @@ export function TerminalPanel() {
           </Tooltip>
 
           {/* Close Panel */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleTerminal}
-                className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
-              >
-                <ChevronDown className="size-3.5" />
-                <span className="sr-only">Close terminal</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top">Minimize terminal (Ctrl+`)</TooltipContent>
-          </Tooltip>
+          <AppTooltip label="Minimize terminal" shortcut="Ctrl+`" side="top" align="end">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleTerminal}
+              className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
+            >
+              <ChevronDown className="size-3.5" />
+              <span className="sr-only">Close terminal</span>
+            </Button>
+          </AppTooltip>
         </div>
       </div>
 
@@ -652,20 +649,21 @@ export function TerminalPanel() {
                 )}
 
                 {/* Copy Button */}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleCopyLog(log.id, log.message)}
-                  className="size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-0 text-muted-foreground hover:text-foreground hover:bg-muted select-none cursor-pointer"
-                  title="Copy log entry"
-                >
-                  {copiedId === log.id ? (
-                    <Check className="size-3 text-emerald-500 dark:text-emerald-400" />
-                  ) : (
-                    <Copy className="size-3" />
-                  )}
-                  <span className="sr-only">Copy log entry</span>
-                </Button>
+                <AppTooltip label="Copy log entry" side="left">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleCopyLog(log.id, log.message)}
+                    className="size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-0 text-muted-foreground hover:text-foreground hover:bg-muted select-none cursor-pointer"
+                  >
+                    {copiedId === log.id ? (
+                      <Check className="size-3 text-emerald-500 dark:text-emerald-400" />
+                    ) : (
+                      <Copy className="size-3" />
+                    )}
+                    <span className="sr-only">Copy log entry</span>
+                  </Button>
+                </AppTooltip>
               </div>
             );
           })
@@ -693,16 +691,17 @@ export function TerminalPanel() {
           placeholder="Type JS expression or command (help, clear, install <pkg>, theme dark/light)..."
           className="flex-1 bg-transparent text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
-        <Button
-          type="submit"
-          variant="ghost"
-          size="icon"
-          aria-label="Execute command"
-          className="size-5 text-muted-foreground hover:text-emerald-500 dark:hover:text-emerald-400 hover:bg-muted"
-          title="Execute (Enter)"
-        >
-          <CornerDownLeft className="size-3" />
-        </Button>
+        <AppTooltip label="Execute" shortcut="Enter" side="top" align="end">
+          <Button
+            type="submit"
+            variant="ghost"
+            size="icon"
+            aria-label="Execute command"
+            className="size-5 text-muted-foreground hover:text-emerald-500 dark:hover:text-emerald-400 hover:bg-muted"
+          >
+            <CornerDownLeft className="size-3" />
+          </Button>
+        </AppTooltip>
       </form>
     </div>
   );

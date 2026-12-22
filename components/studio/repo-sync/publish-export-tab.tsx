@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { AppTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
   AlertCircle,
@@ -532,17 +533,21 @@ export function PublishExportTab({
               </Badge>
             )}
 
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              type="button"
-              onClick={onRecheckDaemon}
-              aria-label="Re-check local cstudio daemon"
-              className="rounded-md size-7 text-muted-foreground hover:text-foreground"
-              title="Re-check local cstudio daemon on 127.0.0.1:4821"
+            <AppTooltip
+              label="Re-check local cstudio daemon on 127.0.0.1:4821"
+              side="left"
             >
-              <RefreshCw className="size-3.5" strokeWidth={1.5} />
-            </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                type="button"
+                onClick={onRecheckDaemon}
+                aria-label="Re-check local cstudio daemon"
+                className="rounded-md size-7 text-muted-foreground hover:text-foreground"
+              >
+                <RefreshCw className="size-3.5" strokeWidth={1.5} />
+              </Button>
+            </AppTooltip>
           </div>
         </div>
 

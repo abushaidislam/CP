@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { AppTooltip } from "@/components/ui/tooltip";
 import {
   CheckCircle2,
   AlertCircle,
@@ -165,12 +166,14 @@ export function RepoSyncTab({
               REPO FILES &amp; QUICK EXPORT
             </span>
             <span className="text-border shrink-0">/</span>
-            <span
-              className="font-mono text-xs font-medium text-foreground truncate"
-              title={`${targetDir}/`}
+            <AppTooltip
+              label={<span className="font-mono text-[10px]">{targetDir}/</span>}
+              side="bottom"
             >
-              {targetDir}/
-            </span>
+              <span className="font-mono text-xs font-medium text-foreground truncate cursor-default">
+                {targetDir}/
+              </span>
+            </AppTooltip>
           </div>
 
           <Button

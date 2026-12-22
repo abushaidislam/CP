@@ -101,6 +101,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import {
+  AppTooltip,
   Tooltip,
   TooltipTrigger,
   TooltipContent,
@@ -895,12 +896,9 @@ export function DesignSystemShowcase() {
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button variant="secondary" size="sm">Hover Tooltip</Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Tooltip content using popover tokens</TooltipContent>
-                </Tooltip>
+                <AppTooltip label="Inverted monochrome tooltip with shortcut" shortcut="⌘K">
+                  <Button variant="secondary" size="sm">Hover Tooltip</Button>
+                </AppTooltip>
               </CardContent>
             </Card>
           </section>

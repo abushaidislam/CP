@@ -16,6 +16,7 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AppTooltip } from "@/components/ui/tooltip";
 import {
   GitCommit,
   GitBranch,
@@ -1193,12 +1194,17 @@ export function RepoSyncModal() {
               </TabsTrigger>
             </TabsList>
 
-            <span
-              className="hidden sm:block min-w-0 flex-1 text-right font-mono text-[11px] text-muted-foreground/80 truncate"
-              title={tabBarPathLabel}
+            <AppTooltip
+              label={
+                <span className="font-mono text-[10px]">{tabBarPathLabel}</span>
+              }
+              side="bottom"
+              align="end"
             >
-              {tabBarPathLabel}
-            </span>
+              <span className="hidden sm:block min-w-0 flex-1 text-right font-mono text-[11px] text-muted-foreground/80 truncate cursor-default">
+                {tabBarPathLabel}
+              </span>
+            </AppTooltip>
           </div>
 
           {/* TAB 1: Project Repo Storage & File Export (Scrollable Body) */}
@@ -1391,27 +1397,32 @@ export function RepoSyncModal() {
             </>
           ) : activeTab === "repo" ? (
             <>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={isSyncing || syncableComponentsCount === 0}
-                onClick={handleSyncAllToRepo}
-                title={
+              <AppTooltip
+                label={
                   pushToGithub
                     ? `Push all ${allComponentsCount} repository components to GitHub in one atomic commit`
                     : syncableComponentsCount < allComponentsCount
                     ? `Sync ${syncableComponentsCount} loaded components (${allComponentsCount - syncableComponentsCount} untouched repo components are already saved on disk)`
                     : `Sync all ${allComponentsCount} workspace components to project repo`
                 }
-                className="rounded-md h-8 gap-1.5 text-xs font-sans shrink-0"
+                side="top"
+                wrapDisabled
               >
-                {isSyncing ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <Layers className="size-3.5 text-primary" />
-                )}
-                <span>{syncAllLabel}</span>
-              </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isSyncing || syncableComponentsCount === 0}
+                  onClick={handleSyncAllToRepo}
+                  className="rounded-md h-8 gap-1.5 text-xs font-sans shrink-0"
+                >
+                  {isSyncing ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Layers className="size-3.5 text-primary" />
+                  )}
+                  <span>{syncAllLabel}</span>
+                </Button>
+              </AppTooltip>
 
               <div className="flex items-center justify-end gap-2">
                 <Button

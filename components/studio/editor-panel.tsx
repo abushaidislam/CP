@@ -7,6 +7,7 @@ import { CodeEditor } from "./code-editor";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
+  AppTooltip,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -240,30 +241,30 @@ export function EditorPanel() {
         {/* Right: Pure Icon-Only Action Controls */}
         <div className="flex items-center gap-1 shrink-0 pl-1 z-10">
           {/* Format (Prettier) - Icon-Only */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                onClick={handleFormat}
-                disabled={isFormatting}
-                aria-label="Format code with Prettier"
-                className="studio-icon-btn size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
-              >
-                {isFormatting ? (
-                  <Loader2 className="size-3.5 animate-spin text-primary" />
-                ) : formatSuccess ? (
-                  <Check className="size-3.5 text-emerald-500" />
-                ) : (
-                  <AlignLeft className="size-3.5" />
-                )}
-                <span className="sr-only">Format</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="font-sans text-xs">
-              Auto-format code with Prettier (Shift+Alt+F)
-            </TooltipContent>
-          </Tooltip>
+          <AppTooltip
+            label="Auto-format code with Prettier"
+            shortcut="Shift+Alt+F"
+            side="bottom"
+            wrapDisabled
+          >
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={handleFormat}
+              disabled={isFormatting}
+              aria-label="Format code with Prettier"
+              className="studio-icon-btn size-7 shrink-0 rounded-md border-border/80 bg-background/70 text-muted-foreground hover:text-foreground"
+            >
+              {isFormatting ? (
+                <Loader2 className="size-3.5 animate-spin text-primary" />
+              ) : formatSuccess ? (
+                <Check className="size-3.5 text-emerald-500" />
+              ) : (
+                <AlignLeft className="size-3.5" />
+              )}
+              <span className="sr-only">Format</span>
+            </Button>
+          </AppTooltip>
 
           {/* Dependencies Button - Icon-Only with micro count badge */}
           <Tooltip>

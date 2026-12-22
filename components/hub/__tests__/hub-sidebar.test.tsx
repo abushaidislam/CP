@@ -37,6 +37,13 @@ mock.module("@/components/ui/tooltip", () => ({
   Tooltip: ({ children }: any) => <>{children}</>,
   TooltipTrigger: ({ children }: any) => <>{children}</>,
   TooltipContent: ({ children }: any) => <div>{children}</div>,
+  TooltipShortcut: ({ children }: any) => <kbd>{children}</kbd>,
+  AppTooltip: ({ children, label, shortcut }: any) => (
+    <>
+      {children}
+      {label ? <div>{label}{shortcut ? <kbd>{shortcut}</kbd> : null}</div> : null}
+    </>
+  ),
 }));
 
 const { AppVersionProvider } = await import("@/components/app-version-provider");

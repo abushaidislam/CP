@@ -132,11 +132,12 @@
   --acc-chevron: var(--duration-fast);
   --acc-ease: var(--ease-smooth-out);
 
-  --tt-in-dur: var(--duration-quick);
-  --tt-out-dur: 50ms;
-  --tt-scale: var(--scale-small);
-  --tt-delay: var(--duration-micro);
-  --tt-in-ease: var(--ease-out);
+  --tt-in-dur: 140ms;
+  --tt-out-dur: 90ms;
+  --tt-scale: 0.96;
+  --tt-delay: 220ms;
+  --tt-offset: 4px;
+  --tt-in-ease: var(--ease-smooth-out);
   --tt-out-ease: var(--ease-out);
 
   --shake-distance: var(--distance-small);
@@ -256,6 +257,68 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+
+  [data-tooltip-content] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Premium Tooltip Motion (Compositor-only, Radix-native states) ──────── */
+@keyframes tooltip-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--tt-x, 0px), var(--tt-y, 0px), 0) scale(var(--tt-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes tooltip-exit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--tt-x, 0px), var(--tt-y, 0px), 0) scale(var(--tt-scale));
+  }
+}
+
+[data-tooltip-content][data-side="top"] {
+  --tt-x: 0px;
+  --tt-y: var(--tt-offset);
+}
+
+[data-tooltip-content][data-side="bottom"] {
+  --tt-x: 0px;
+  --tt-y: calc(-1 * var(--tt-offset));
+}
+
+[data-tooltip-content][data-side="left"] {
+  --tt-x: var(--tt-offset);
+  --tt-y: 0px;
+}
+
+[data-tooltip-content][data-side="right"] {
+  --tt-x: calc(-1 * var(--tt-offset));
+  --tt-y: 0px;
+}
+
+[data-tooltip-content][data-state="delayed-open"] {
+  animation: tooltip-enter var(--tt-in-dur) var(--tt-in-ease) both;
+  will-change: opacity, transform;
+}
+
+[data-tooltip-content][data-state="instant-open"] {
+  animation: none;
+}
+
+[data-tooltip-content][data-state="closed"] {
+  animation: tooltip-exit var(--tt-out-dur) var(--tt-out-ease) both;
+  pointer-events: none;
 }
 
 /* Atomic theme switching: suppress per-element color transitions during theme swap */

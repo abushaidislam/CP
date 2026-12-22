@@ -15,6 +15,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SoundToggle } from "@/components/ui/sound-toggle";
 import { useAppTheme } from "@/lib/hooks/use-app-theme";
 import {
+  AppTooltip,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -305,13 +306,14 @@ export function StudioHeader() {
           <span className="font-semibold text-xs tracking-tight text-foreground hidden md:inline shrink-0">
             Comp
           </span>
-          <Badge
-            variant="eyebrow"
-            className="hidden lg:inline-flex rounded-md font-sans tabular-nums shrink-0"
-            title={`App version ${appVersionLabel}`}
-          >
-            {appVersionLabel}
-          </Badge>
+          <AppTooltip label={`App version ${appVersionLabel}`} side="bottom">
+            <Badge
+              variant="eyebrow"
+              className="hidden lg:inline-flex rounded-md font-sans tabular-nums shrink-0 cursor-default"
+            >
+              {appVersionLabel}
+            </Badge>
+          </AppTooltip>
           <span className="text-muted-foreground/40 font-sans text-xs hidden md:inline">/</span>
 
           {/* Active Template Selector as Breadcrumb Leaf */}
@@ -347,19 +349,20 @@ export function StudioHeader() {
                     <DropdownMenuLabel className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider p-0 font-sans">
                       Component Templates ({filteredTemplates.length})
                     </DropdownMenuLabel>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setIsTemplateMenuOpen(false);
-                        setEditComponentDialogOpen(true, currentTemplateId);
-                      }}
-                      className="h-6 text-[11px] gap-1 px-1.5 font-sans text-muted-foreground hover:text-foreground rounded-md border border-transparent hover:border-border"
-                      title="Edit current component details"
-                    >
-                      <Pencil className="size-2.5 text-primary" />
-                      <span>Edit Current</span>
-                    </Button>
+                    <AppTooltip label="Edit current component details" side="bottom">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setIsTemplateMenuOpen(false);
+                          setEditComponentDialogOpen(true, currentTemplateId);
+                        }}
+                        className="h-6 text-[11px] gap-1 px-1.5 font-sans text-muted-foreground hover:text-foreground rounded-md border border-transparent hover:border-border"
+                      >
+                        <Pencil className="size-2.5 text-primary" />
+                        <span>Edit Current</span>
+                      </Button>
+                    </AppTooltip>
                   </div>
 
                   {/* Filter Search Input */}
@@ -483,21 +486,25 @@ export function StudioHeader() {
 
                           {/* Quick Edit Action Button for each component */}
                           <div className="flex items-center shrink-0 opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                e.preventDefault();
-                                setIsTemplateMenuOpen(false);
-                                setEditComponentDialogOpen(true, comp.id);
-                              }}
-                              title={`Edit ${comp.name} title, description & category`}
-                              aria-label={`Edit ${comp.name}`}
-                              className="size-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-background border border-transparent hover:border-border"
+                            <AppTooltip
+                              label={`Edit ${comp.name} title, description & category`}
+                              side="left"
                             >
-                              <Pencil className="size-3" />
-                            </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  e.preventDefault();
+                                  setIsTemplateMenuOpen(false);
+                                  setEditComponentDialogOpen(true, comp.id);
+                                }}
+                                aria-label={`Edit ${comp.name}`}
+                                className="size-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-background border border-transparent hover:border-border"
+                              >
+                                <Pencil className="size-3" />
+                              </Button>
+                            </AppTooltip>
                           </div>
                         </div>
                       );
@@ -727,37 +734,39 @@ export function StudioHeader() {
 
                       {canModify && (
                         <div className="flex items-center gap-0.5 shrink-0">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setConfirmDeleteVariantId(null);
-                              setRenamingVariantId(v.id);
-                              setRenameVariantDraft(v.name);
-                            }}
-                            className="size-6 rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-background/80"
-                            title={`Rename variant "${v.name}"`}
-                            aria-label={`Rename variant ${v.name}`}
-                          >
-                            <Pencil className="size-3" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setRenamingVariantId(null);
-                              setConfirmDeleteVariantId(v.id);
-                            }}
-                            className="size-6 rounded-md text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10"
-                            title={`Delete variant "${v.name}"`}
-                            aria-label={`Delete variant ${v.name}`}
-                          >
-                            <Trash2 className="size-3" />
-                          </Button>
+                          <AppTooltip label={`Rename variant "${v.name}"`} side="top">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setConfirmDeleteVariantId(null);
+                                setRenamingVariantId(v.id);
+                                setRenameVariantDraft(v.name);
+                              }}
+                              className="size-6 rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-background/80"
+                              aria-label={`Rename variant ${v.name}`}
+                            >
+                              <Pencil className="size-3" />
+                            </Button>
+                          </AppTooltip>
+                          <AppTooltip label={`Delete variant "${v.name}"`} side="top">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setRenamingVariantId(null);
+                                setConfirmDeleteVariantId(v.id);
+                              }}
+                              className="size-6 rounded-md text-muted-foreground/70 hover:text-destructive hover:bg-destructive/10"
+                              aria-label={`Delete variant ${v.name}`}
+                            >
+                              <Trash2 className="size-3" />
+                            </Button>
+                          </AppTooltip>
                         </div>
                       )}
                     </div>
@@ -839,65 +848,59 @@ export function StudioHeader() {
             layoutMode === "editor" ? "hidden md:flex" : "hidden"
           )}
         >
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={handleCapturePreview}
-                disabled={isCapturing || capturedSuccess}
-                className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
-                aria-label={
-                  capturedSuccess
-                    ? "Preview snapshot saved"
-                    : isCapturing
-                    ? "Capturing preview snapshot..."
-                    : "Capture preview snapshot"
-                }
-              >
-                {capturedSuccess ? (
-                  <>
-                    <Check className="size-3.5 text-emerald-500" />
-                    <span className="sr-only">Saved!</span>
-                  </>
-                ) : isCapturing ? (
-                  <>
-                    <Loader2 className="size-3.5 animate-spin" />
-                    <span className="sr-only">Capturing...</span>
-                  </>
-                ) : (
-                  <>
-                    <Camera className="size-3.5" />
-                    <span className="sr-only">Capture</span>
-                  </>
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="font-sans text-xs">
-              Capture live canvas preview for library card
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        {/* Save Checkpoint Button (Icon-Only) */}
-        <Tooltip>
-          <TooltipTrigger asChild>
+          <AppTooltip
+            label="Capture live canvas preview for library card"
+            side="bottom"
+            wrapDisabled
+          >
             <Button
               variant="outline"
               size="icon"
-              onClick={() => setSaveCheckpointDialogOpen(true)}
-              aria-label="Save Checkpoint (Ctrl+S)"
+              onClick={handleCapturePreview}
+              disabled={isCapturing || capturedSuccess}
               className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
+              aria-label={
+                capturedSuccess
+                  ? "Preview snapshot saved"
+                  : isCapturing
+                  ? "Capturing preview snapshot..."
+                  : "Capture preview snapshot"
+              }
             >
-              <BookmarkPlus className="size-3.5 text-primary" />
-              <span className="sr-only">Save</span>
-              <kbd className="sr-only">Ctrl+S</kbd>
+              {capturedSuccess ? (
+                <>
+                  <Check className="size-3.5 text-emerald-500" />
+                  <span className="sr-only">Saved!</span>
+                </>
+              ) : isCapturing ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" />
+                  <span className="sr-only">Capturing...</span>
+                </>
+              ) : (
+                <>
+                  <Camera className="size-3.5" />
+                  <span className="sr-only">Capture</span>
+                </>
+              )}
             </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="font-sans text-xs">
-            Save Checkpoint (Ctrl+S)
-          </TooltipContent>
-        </Tooltip>
+          </AppTooltip>
+        </div>
+
+        {/* Save Checkpoint Button (Icon-Only) */}
+        <AppTooltip label="Save Checkpoint" shortcut="Ctrl+S" side="bottom">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setSaveCheckpointDialogOpen(true)}
+            aria-label="Save Checkpoint (Ctrl+S)"
+            className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/60 text-muted-foreground hover:text-foreground"
+          >
+            <BookmarkPlus className="size-3.5 text-primary" />
+            <span className="sr-only">Save</span>
+            <kbd className="sr-only">Ctrl+S</kbd>
+          </Button>
+        </AppTooltip>
 
         {/* Version History Button (Icon-Only with micro count badge) */}
         <div className="hidden sm:flex items-center">
@@ -936,72 +939,70 @@ export function StudioHeader() {
 
         {/* Terminal Toggle Button (Icon-Only with micro status badge) */}
         <div className="hidden md:flex items-center">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant={isTerminalOpen ? "secondary" : "outline"}
-                size="icon"
-                onClick={toggleTerminal}
-                aria-label="Toggle Terminal & Dev Console"
-                aria-pressed={isTerminalOpen}
-                className={cn(
-                  "studio-icon-btn relative size-8 rounded-md border-border/80",
-                  isTerminalOpen
-                    ? "bg-muted text-foreground border-foreground/30"
-                    : "bg-card/60 text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Terminal className="size-3.5 text-emerald-500" />
-                <span className="sr-only">Terminal</span>
-                {errorCount > 0 ? (
-                  <Badge
-                    variant="destructive"
-                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] font-semibold font-sans tabular-nums"
-                  >
-                    {errorCount}
-                  </Badge>
-                ) : warnCount > 0 ? (
-                  <Badge
-                    variant="secondary"
-                    className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] text-amber-500 bg-amber-500/20 font-sans tabular-nums"
-                  >
-                    {warnCount}
-                  </Badge>
-                ) : null}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="font-sans text-xs">
-              Toggle Terminal & Dev Console (Ctrl+`)
-            </TooltipContent>
-          </Tooltip>
+          <AppTooltip
+            label="Toggle Terminal & Dev Console"
+            shortcut="Ctrl+`"
+            side="bottom"
+          >
+            <Button
+              variant={isTerminalOpen ? "secondary" : "outline"}
+              size="icon"
+              onClick={toggleTerminal}
+              aria-label="Toggle Terminal & Dev Console"
+              aria-pressed={isTerminalOpen}
+              className={cn(
+                "studio-icon-btn relative size-8 rounded-md border-border/80",
+                isTerminalOpen
+                  ? "bg-muted text-foreground border-foreground/30"
+                  : "bg-card/60 text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Terminal className="size-3.5 text-emerald-500" />
+              <span className="sr-only">Terminal</span>
+              {errorCount > 0 ? (
+                <Badge
+                  variant="destructive"
+                  className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] font-semibold font-sans tabular-nums"
+                >
+                  {errorCount}
+                </Badge>
+              ) : warnCount > 0 ? (
+                <Badge
+                  variant="secondary"
+                  className="pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 rounded-md px-1 py-0 text-[9px] text-amber-500 bg-amber-500/20 font-sans tabular-nums"
+                >
+                  {warnCount}
+                </Badge>
+              ) : null}
+            </Button>
+          </AppTooltip>
         </div>
 
         {/* AI Copilot Toggle Button (Icon-Only) */}
         <div className="hidden md:flex items-center">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant={isAiPanelOpen ? "secondary" : "outline"}
-                size="icon"
-                onClick={toggleAiPanel}
-                aria-label="Toggle Copilot Assistant (Ctrl+I)"
-                aria-pressed={isAiPanelOpen}
-                className={cn(
-                  "studio-icon-btn size-8 rounded-md border-border/80",
-                  isAiPanelOpen
-                    ? "bg-sky-500/15 text-sky-400 border-sky-500/40"
-                    : "bg-card/60 text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Sparkles className="size-3.5 text-sky-400" />
-                <span className="sr-only">Copilot</span>
-                <kbd className="sr-only">Ctrl+I</kbd>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="font-sans text-xs">
-              Toggle Copilot Assistant (Ctrl+I)
-            </TooltipContent>
-          </Tooltip>
+          <AppTooltip
+            label="Toggle Copilot Assistant"
+            shortcut="Ctrl+I"
+            side="bottom"
+          >
+            <Button
+              variant={isAiPanelOpen ? "secondary" : "outline"}
+              size="icon"
+              onClick={toggleAiPanel}
+              aria-label="Toggle Copilot Assistant (Ctrl+I)"
+              aria-pressed={isAiPanelOpen}
+              className={cn(
+                "studio-icon-btn size-8 rounded-md border-border/80",
+                isAiPanelOpen
+                  ? "bg-sky-500/15 text-sky-400 border-sky-500/40"
+                  : "bg-card/60 text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Sparkles className="size-3.5 text-sky-400" />
+              <span className="sr-only">Copilot</span>
+              <kbd className="sr-only">Ctrl+I</kbd>
+            </Button>
+          </AppTooltip>
         </div>
 
         <Separator orientation="vertical" className="hidden md:block h-4 mx-0.5" />

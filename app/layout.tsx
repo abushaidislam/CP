@@ -214,7 +214,7 @@ export default async function RootLayout({
           Skip to main content
         </a>
         <AppVersionProvider version={serverVersion}>
-          <TooltipProvider delayDuration={300}>
+          <TooltipProvider delayDuration={220} skipDelayDuration={350}>
             {children}
           </TooltipProvider>
           <AppUpdateNotifier currentVersion={serverVersion} />

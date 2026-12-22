@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AppTooltip } from "@/components/ui/tooltip";
 import {
   Package,
   Plus,
@@ -208,16 +209,20 @@ export function DependencyModal() {
                 )}
 
                 {unusedDependencies.length > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handlePruneUnused}
-                    className="rounded-md h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
-                    title="Remove packages not imported in current code"
+                  <AppTooltip
+                    label="Remove packages not imported in current code"
+                    side="bottom"
                   >
-                    <FolderMinus className="size-3 mr-1" />
-                    <span>Prune Unused ({unusedDependencies.length})</span>
-                  </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handlePruneUnused}
+                      className="rounded-md h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                    >
+                      <FolderMinus className="size-3 mr-1" />
+                      <span>Prune Unused ({unusedDependencies.length})</span>
+                    </Button>
+                  </AppTooltip>
                 )}
               </div>
             </div>
@@ -302,15 +307,17 @@ export function DependencyModal() {
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <a
-                          href={result.npmUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="rounded-md p-1 text-muted-foreground hover:text-foreground transition-colors"
-                          title="View on npmjs.com"
-                        >
-                          <ExternalLink className="size-3.5" />
-                        </a>
+                        <AppTooltip label="View on npmjs.com" side="top">
+                          <a
+                            href={result.npmUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="View on npmjs.com"
+                            className="rounded-md p-1 text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            <ExternalLink className="size-3.5" />
+                          </a>
+                        </AppTooltip>
 
                         <Button
                           variant={isInstalled ? "secondary" : "default"}
@@ -367,25 +374,34 @@ export function DependencyModal() {
                       variant="outline"
                       className="group flex items-center gap-1.5 rounded-md bg-background px-2.5 py-1 text-xs text-foreground font-normal border-border"
                     >
-                      <span
-                        className={`size-1.5 rounded-md ${
-                          isUsedInCode ? "bg-emerald-500" : "bg-muted-foreground/50"
-                        }`}
-                        title={isUsedInCode ? "Referenced in TSX code" : "Not imported in code"}
-                      />
+                      <AppTooltip
+                        label={
+                          isUsedInCode
+                            ? "Referenced in TSX code"
+                            : "Not imported in code"
+                        }
+                        side="top"
+                      >
+                        <span
+                          className={`size-1.5 rounded-md ${
+                            isUsedInCode ? "bg-emerald-500" : "bg-muted-foreground/50"
+                          }`}
+                        />
+                      </AppTooltip>
                       <Package className="size-3 text-primary" />
                       <span className="font-mono text-[11px]">{dep}</span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        type="button"
-                        onClick={() => removeDependency(dep)}
-                        className="size-4 rounded-md p-0 ml-1 text-muted-foreground hover:text-destructive cursor-pointer"
-                        title={`Remove ${dep}`}
-                        aria-label={`Remove package ${dep}`}
-                      >
-                        <Trash2 className="size-3" />
-                      </Button>
+                      <AppTooltip label={`Remove ${dep}`} side="top">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          type="button"
+                          onClick={() => removeDependency(dep)}
+                          className="size-4 rounded-md p-0 ml-1 text-muted-foreground hover:text-destructive cursor-pointer"
+                          aria-label={`Remove package ${dep}`}
+                        >
+                          <Trash2 className="size-3" />
+                        </Button>
+                      </AppTooltip>
                     </Badge>
                   );
                 })
