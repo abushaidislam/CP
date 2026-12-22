@@ -524,8 +524,15 @@ export function QuickPreviewModal({
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent
         hideCloseButton
+        tabIndex={-1}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) {
+            event.currentTarget.focus();
+          }
+        }}
         overlayClassName="bg-background/90 data-[state=open]:duration-[var(--duration-fast)] data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:ease-[var(--ease-smooth-out)] data-[state=closed]:ease-[var(--ease-smooth-out)]"
-        className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:duration-[var(--duration-fast)] data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:ease-[var(--ease-smooth-out)] data-[state=closed]:ease-[var(--ease-smooth-out)]"
+        className="w-screen h-dvh max-w-none max-h-none rounded-none border-0 bg-background p-0 gap-0 shadow-none overflow-hidden flex flex-col font-sans focus:outline-none data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:duration-[var(--duration-fast)] data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:ease-[var(--ease-smooth-out)] data-[state=closed]:ease-[var(--ease-smooth-out)]"
       >
         <div
           ref={scrollContainerRef}

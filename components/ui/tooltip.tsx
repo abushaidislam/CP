@@ -18,8 +18,81 @@ function TooltipProvider({
   );
 }
 
-const Tooltip = TooltipPrimitive.Root;
-const TooltipTrigger = TooltipPrimitive.Trigger;
+/**
+ * Root Tooltip wrapper that also dismisses open tooltips on `window.blur`
+ * (for example, when pointer focus moves into a sandboxed preview iframe).
+ */
+function Tooltip({
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const isControlled = controlledOpen !== undefined;
+  const isOpen = isControlled ? controlledOpen : uncontrolledOpen;
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (!isControlled) {
+        setUncontrolledOpen(nextOpen);
+      }
+      onOpenChange?.(nextOpen);
+    },
+    [isControlled, onOpenChange]
+  );
+
+  React.useEffect(() => {
+    if (!isOpen || typeof window === "undefined") return;
+    const handleWindowBlur = () => {
+      handleOpenChange(false);
+    };
+    window.addEventListener("blur", handleWindowBlur);
+    return () => {
+      window.removeEventListener("blur", handleWindowBlur);
+    };
+  }, [isOpen, handleOpenChange]);
+
+  return (
+    <TooltipPrimitive.Root
+      open={isOpen}
+      onOpenChange={handleOpenChange}
+      {...props}
+    />
+  );
+}
+
+/**
+ * TooltipTrigger that prevents programmatic focus (such as Dialog
+ * `onOpenAutoFocus` or DropdownMenu focus restoration) from popping tooltips
+ * open automatically, while preserving keyboard Tab (`:focus-visible`) hints.
+ */
+const TooltipTrigger = React.forwardRef<
+  React.ElementRef<typeof TooltipPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger>
+>(({ onFocus, ...props }, ref) => (
+  <TooltipPrimitive.Trigger
+    ref={ref}
+    onFocus={(event) => {
+      onFocus?.(event);
+      if (event.defaultPrevented) return;
+      const target = event.currentTarget;
+      let isFocusVisible = false;
+      try {
+        isFocusVisible =
+          typeof target?.matches === "function" &&
+          target.matches(":focus-visible");
+      } catch {
+        isFocusVisible = false;
+      }
+      if (!isFocusVisible) {
+        event.preventDefault();
+      }
+    }}
+    {...props}
+  />
+));
+TooltipTrigger.displayName = TooltipPrimitive.Trigger.displayName;
 
 const TooltipContent = React.forwardRef<
   React.ElementRef<typeof TooltipPrimitive.Content>,

@@ -893,7 +893,16 @@ export function ThumbnailSelectionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-[960px] max-h-[88vh] overflow-hidden flex flex-col gap-0 p-0 rounded-xl border border-border bg-card shadow-lg font-sans">
+      <DialogContent
+        tabIndex={-1}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) {
+            event.currentTarget.focus();
+          }
+        }}
+        className="w-[calc(100vw-2rem)] max-w-[960px] max-h-[88vh] overflow-hidden flex flex-col gap-0 p-0 rounded-xl border border-border bg-card shadow-lg font-sans focus:outline-none"
+      >
           {/* 1. Compact Pinned Header */}
           <DialogHeader className="shrink-0 px-4 py-3 pr-12 border-b border-border gap-0 bg-card">
             <div className="flex items-center gap-2.5 min-w-0">
