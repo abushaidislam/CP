@@ -121,7 +121,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
               className="h-8 rounded-md px-2 font-sans text-[13px] text-muted-foreground hover:text-foreground gap-1.5 shrink-0"
             >
               <Link href="/">
-                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                <ArrowLeft className="size-3.5 icon-motion icon-nudge-left" aria-hidden="true" />
                 <span className="hidden sm:inline">Hub</span>
               </Link>
             </Button>

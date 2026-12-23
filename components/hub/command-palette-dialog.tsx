@@ -23,23 +23,24 @@ import {
   normalizeComponentType,
   normalizeTags,
 } from "@/lib/registry/taxonomy";
+import { getTagIcon } from "@/lib/registry/tag-icons";
 import {
-  Activity,
-  Blocks,
   Check,
-  Component,
   Cpu,
-  FolderKanban,
-  KeyRound,
-  Layers,
-  MousePointerClick,
+  Cube,
+  CursorClick,
+  Folders,
+  GearSix,
+  Key,
+  MagicWand,
   Plus,
-  Settings,
-  Terminal,
+  Pulse,
+  SquaresFour,
+  Stack,
+  TerminalWindow,
   User,
   Users,
-  Wand2,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 
 const RECENT_LIMIT = 6;
 
@@ -57,14 +58,19 @@ function toClientSlug(nameOrId: string, fallbackId?: string): string {
 function renderTypeIcon(type: string) {
   switch (type) {
     case "Block":
-      return <Blocks className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />;
+      return <SquaresFour className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />;
     case "Button":
-      return <MousePointerClick className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />;
+      return <CursorClick className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />;
     case "Effect":
-      return <Wand2 className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />;
+      return <MagicWand className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />;
     default:
-      return <Component className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />;
+      return <Cube className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />;
   }
+}
+
+export interface CommandPaletteTagItem {
+  tag: string;
+  count: number;
 }
 
 export interface CommandPaletteDialogProps {
@@ -72,6 +78,8 @@ export interface CommandPaletteDialogProps {
   onOpenChange: (open: boolean) => void;
   onOpenMcpConnect?: () => void;
   onOpenCreateComponent?: () => void;
+  tags?: CommandPaletteTagItem[];
+  onSelectTag?: (tag: string) => void;
 }
 
 export function CommandPaletteDialog({
@@ -79,6 +87,8 @@ export function CommandPaletteDialog({
   onOpenChange,
   onOpenMcpConnect,
   onOpenCreateComponent,
+  tags = [],
+  onSelectTag,
 }: CommandPaletteDialogProps) {
   const router = useRouter();
   const userComponents = useStudioStore((s) => s.userComponents);
@@ -173,7 +183,7 @@ export function CommandPaletteDialog({
                   }}
                   className="cursor-pointer font-sans"
                 >
-                  <Plus className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                  <Plus className="size-4 text-muted-foreground" weight="bold" aria-hidden="true" />
                   <span>New component</span>
                   <CommandShortcut>Create</CommandShortcut>
                 </CommandItem>
@@ -187,7 +197,7 @@ export function CommandPaletteDialog({
                   }}
                   className="cursor-pointer font-sans"
                 >
-                  <Cpu className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                  <Cpu className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />
                   <span>Connect MCP</span>
                   <CommandShortcut>AI</CommandShortcut>
                 </CommandItem>
@@ -264,13 +274,51 @@ export function CommandPaletteDialog({
                         onClick={(e) => handleCopyShadcnCli(e, slug)}
                         className="size-6 shrink-0 rounded-md text-muted-foreground opacity-70 hover:bg-background hover:text-foreground hover:opacity-100 sm:opacity-0 sm:group-hover/item:opacity-100 sm:group-data-[selected=true]/item:opacity-100 focus-visible:opacity-100"
                       >
-                        {isCopied ? (
-                          <Check className="size-3.5 text-emerald-500" strokeWidth={1.5} aria-hidden="true" />
-                        ) : (
-                          <Terminal className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                        )}
+                        <span
+                          className="t-icon-swap size-3.5"
+                          data-state={isCopied ? "b" : "a"}
+                          aria-hidden="true"
+                        >
+                          <span className="t-icon" data-icon="a">
+                            <TerminalWindow className="size-3.5" weight="regular" aria-hidden="true" />
+                          </span>
+                          <span className="t-icon" data-icon="b">
+                            <Check className="size-3.5 text-emerald-500" weight="bold" aria-hidden="true" />
+                          </span>
+                        </span>
                       </Button>
                     </AppTooltip>
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+
+        {isSearching && onSelectTag && tags.length > 0 && (
+          <>
+            <CommandGroup heading="Tags">
+              {tags.map((item) => {
+                const TagIcon = getTagIcon(item.tag);
+                return (
+                  <CommandItem
+                    key={`tag:${item.tag}`}
+                    value={`tag ${item.tag}`}
+                    keywords={[item.tag, "tag", "filter"]}
+                    onSelect={() => {
+                      onOpenChange(false);
+                      onSelectTag(item.tag);
+                    }}
+                    className="flex items-center gap-2.5 cursor-pointer font-sans"
+                  >
+                    <TagIcon className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate font-sans text-[13px] font-medium text-foreground">
+                      #{item.tag}
+                    </span>
+                    <span className="shrink-0 font-sans text-xs text-muted-foreground tabular-nums">
+                      {item.count}
+                    </span>
                   </CommandItem>
                 );
               })}
@@ -288,7 +336,7 @@ export function CommandPaletteDialog({
             }}
             className="cursor-pointer font-sans"
           >
-            <Layers className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <Stack className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />
             <span>Component library</span>
           </CommandItem>
           <CommandItem
@@ -299,7 +347,7 @@ export function CommandPaletteDialog({
             }}
             className="cursor-pointer font-sans"
           >
-            <Settings className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <GearSix className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />
             <span>Settings</span>
           </CommandItem>
           <CommandItem
@@ -310,7 +358,7 @@ export function CommandPaletteDialog({
             }}
             className="cursor-pointer font-sans"
           >
-            <User className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <User className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />
             <span>Profile</span>
           </CommandItem>
           <CommandItem
@@ -321,7 +369,7 @@ export function CommandPaletteDialog({
             }}
             className="cursor-pointer font-sans"
           >
-            <FolderKanban className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <Folders className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />
             <span>Workspaces</span>
           </CommandItem>
           <CommandItem
@@ -332,7 +380,7 @@ export function CommandPaletteDialog({
             }}
             className="cursor-pointer font-sans"
           >
-            <Users className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <Users className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />
             <span>Members</span>
           </CommandItem>
           <CommandItem
@@ -343,7 +391,7 @@ export function CommandPaletteDialog({
             }}
             className="cursor-pointer font-sans"
           >
-            <KeyRound className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <Key className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />
             <span>API keys</span>
           </CommandItem>
           <CommandItem
@@ -354,7 +402,7 @@ export function CommandPaletteDialog({
             }}
             className="cursor-pointer font-sans"
           >
-            <Activity className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <Pulse className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />
             <span>Usage</span>
           </CommandItem>
         </CommandGroup>
@@ -363,20 +411,20 @@ export function CommandPaletteDialog({
       {/* Minimal Keyboard Footer */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-border bg-muted/30 px-3.5 py-2 text-xs text-muted-foreground font-sans">
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1">
-            <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px] leading-none">
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-border bg-card px-1.5 font-sans text-[11px] font-medium leading-none text-muted-foreground shadow-[0_1px_0_0_var(--border)]">
               ↑↓
             </kbd>
             <span>Navigate</span>
           </span>
-          <span className="inline-flex items-center gap-1">
-            <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px] leading-none">
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-border bg-card px-1.5 font-sans text-[11px] font-medium leading-none text-muted-foreground shadow-[0_1px_0_0_var(--border)]">
               ↵
             </kbd>
             <span>Open</span>
           </span>
-          <span className="inline-flex items-center gap-1">
-            <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px] leading-none">
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-border bg-card px-1.5 font-sans text-[11px] font-medium leading-none text-muted-foreground shadow-[0_1px_0_0_var(--border)]">
               Esc
             </kbd>
             <span>Close</span>

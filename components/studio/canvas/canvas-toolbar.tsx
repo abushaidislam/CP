@@ -28,24 +28,24 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
-  Monitor,
-  Tablet,
-  Smartphone,
-  Maximize2,
-  Minimize2,
-  RefreshCw,
-  MousePointerClick,
-  Layers,
-  Paintbrush,
-  Sun,
-  Moon,
-  Loader2,
-  MoreHorizontal,
-  Check,
+  ArrowsClockwise,
   Camera,
-  Video,
+  Check,
+  CornersIn,
+  CornersOut,
+  CursorClick,
+  DeviceMobile,
+  DeviceTablet,
+  DotsThree,
+  Monitor,
+  Moon,
+  PaintBrush,
   SlidersHorizontal,
-} from "lucide-react";
+  SpinnerGap,
+  Stack,
+  Sun,
+  VideoCamera,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 interface CanvasToolbarProps {
@@ -135,7 +135,7 @@ export function CanvasToolbar({
                   aria-label="Fluid responsive viewport"
                   className="size-7 p-0 text-xs font-sans rounded-md transition-colors"
                 >
-                  <Layers className="size-3.5" />
+                  <Stack className="size-4" weight={isFluidResponsive ? "fill" : "regular"} aria-hidden="true" />
                   <span className="sr-only">Fluid</span>
                 </TabsTrigger>
               </TooltipTrigger>
@@ -151,7 +151,7 @@ export function CanvasToolbar({
                   aria-label="Desktop viewport"
                   className="size-7 p-0 text-xs font-sans rounded-md transition-colors"
                 >
-                  <Monitor className="size-3.5" />
+                  <Monitor className="size-4" weight={!isFluidResponsive && viewport === "desktop" ? "fill" : "regular"} aria-hidden="true" />
                   <span className="sr-only">Desktop</span>
                 </TabsTrigger>
               </TooltipTrigger>
@@ -167,7 +167,7 @@ export function CanvasToolbar({
                   aria-label="Tablet viewport"
                   className="size-7 p-0 text-xs font-sans rounded-md transition-colors"
                 >
-                  <Tablet className="size-3.5" />
+                  <DeviceTablet className="size-4" weight={!isFluidResponsive && viewport === "tablet" ? "fill" : "regular"} aria-hidden="true" />
                   <span className="sr-only">Tablet</span>
                 </TabsTrigger>
               </TooltipTrigger>
@@ -183,7 +183,7 @@ export function CanvasToolbar({
                   aria-label="Mobile viewport"
                   className="size-7 p-0 text-xs font-sans rounded-md transition-colors"
                 >
-                  <Smartphone className="size-3.5" />
+                  <DeviceMobile className="size-4" weight={!isFluidResponsive && viewport === "mobile" ? "fill" : "regular"} aria-hidden="true" />
                   <span className="sr-only">Mobile</span>
                 </TabsTrigger>
               </TooltipTrigger>
@@ -218,7 +218,7 @@ export function CanvasToolbar({
           </span>
         ) : isSandboxLoading && !error && hydrationMode === "warm" ? (
           <div className="flex items-center gap-1.5 text-xs font-sans text-muted-foreground truncate">
-            <Loader2 className="size-3 animate-spin text-muted-foreground shrink-0" />
+            <SpinnerGap className="size-3.5 animate-spin text-muted-foreground shrink-0" weight="regular" aria-hidden="true" />
             <span className="truncate hidden @[360px]:inline">
               Syncing live changes...
             </span>
@@ -244,7 +244,7 @@ export function CanvasToolbar({
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <SlidersHorizontal className="size-3.5" />
+              <SlidersHorizontal className="size-4" weight={isControlsOpen ? "fill" : "regular"} aria-hidden="true" />
               {parsedDemoControls.status === "active" &&
                 parsedDemoControls.controls.length > 0 && (
                   <Badge
@@ -289,7 +289,7 @@ export function CanvasToolbar({
             aria-label="Simulate pointer hover"
             className="studio-icon-btn hidden @[640px]:inline-flex size-7 rounded-md text-muted-foreground hover:text-foreground"
           >
-            <MousePointerClick className="size-3.5" />
+            <CursorClick className="size-4" weight="regular" aria-hidden="true" />
             <span className="sr-only">Simulate</span>
           </Button>
         </AppTooltip>
@@ -306,11 +306,14 @@ export function CanvasToolbar({
               }
               className="studio-icon-btn size-7 rounded-md text-muted-foreground hover:text-foreground"
             >
-              {previewTheme === "dark" ? (
-                <Sun className="size-3.5" aria-hidden="true" />
-              ) : (
-                <Moon className="size-3.5" aria-hidden="true" />
-              )}
+              <span className="t-icon-swap size-4" data-state={previewTheme === "dark" ? "a" : "b"} aria-hidden="true">
+                <span className="t-icon" data-icon="a">
+                  <Sun className="size-4" weight="duotone" aria-hidden="true" />
+                </span>
+                <span className="t-icon" data-icon="b">
+                  <Moon className="size-4" weight="duotone" aria-hidden="true" />
+                </span>
+              </span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="font-sans text-xs">
@@ -332,7 +335,7 @@ export function CanvasToolbar({
                   aria-label="Canvas background"
                   className="studio-icon-btn hidden @[500px]:inline-flex size-7 rounded-md text-muted-foreground hover:text-foreground"
                 >
-                  <Paintbrush className="size-3.5" aria-hidden="true" />
+                  <PaintBrush className="size-4" weight="regular" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
@@ -362,7 +365,7 @@ export function CanvasToolbar({
               >
                 <span>{item.label}</span>
                 {canvasBg === item.id && (
-                  <Check className="size-3.5 text-foreground" />
+                  <Check className="size-3.5 text-foreground" weight="regular" aria-hidden="true" />
                 )}
               </DropdownMenuItem>
             ))}
@@ -384,10 +387,11 @@ export function CanvasToolbar({
               onClick={onReload}
               className="studio-icon-btn size-7 rounded-md text-muted-foreground hover:text-foreground"
             >
-              <RefreshCw
+              <ArrowsClockwise
+                weight="regular"
                 aria-hidden="true"
                 className={cn(
-                  "size-3.5 transition-transform duration-500 ease-smooth-out",
+                  "size-4 transition-transform duration-500 ease-smooth-out",
                   isReloading && "rotate-180"
                 )}
               />
@@ -428,11 +432,11 @@ export function CanvasToolbar({
             )}
           >
             {isCapturingSnapshot ? (
-              <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
+              <SpinnerGap className="size-4 animate-spin text-muted-foreground" weight="regular" aria-hidden="true" />
             ) : captureSuccess ? (
-              <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
+              <Check className="size-4 text-emerald-500" weight="regular" aria-hidden="true" />
             ) : (
-              <Camera className="size-3.5" aria-hidden="true" />
+              <Camera className="size-4" weight="regular" aria-hidden="true" />
             )}
           </Button>
         </AppTooltip>
@@ -453,7 +457,7 @@ export function CanvasToolbar({
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Video className="size-3.5" aria-hidden="true" />
+              <VideoCamera className="size-4" weight={isRecordingOpen ? "fill" : "regular"} aria-hidden="true" />
               {isRecordingOpen && (
                 <span
                   className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-foreground"
@@ -485,9 +489,9 @@ export function CanvasToolbar({
               className="studio-icon-btn size-7 rounded-md text-muted-foreground hover:text-foreground"
             >
               {isFullscreen ? (
-                <Minimize2 className="size-3.5" aria-hidden="true" />
+                <CornersIn className="size-4" weight="regular" aria-hidden="true" />
               ) : (
-                <Maximize2 className="size-3.5" aria-hidden="true" />
+                <CornersOut className="size-4" weight="regular" aria-hidden="true" />
               )}
             </Button>
           </TooltipTrigger>
@@ -507,7 +511,7 @@ export function CanvasToolbar({
                   aria-label="More canvas options"
                   className="studio-icon-btn size-7 rounded-md text-muted-foreground hover:text-foreground"
                 >
-                  <MoreHorizontal className="size-3.5" aria-hidden="true" />
+                  <DotsThree className="size-4" weight="regular" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
@@ -531,7 +535,7 @@ export function CanvasToolbar({
               disabled={isSimulatingHover}
               className="flex items-center gap-2 cursor-pointer font-sans"
             >
-              <MousePointerClick className="size-3.5 text-muted-foreground" />
+              <CursorClick className="size-4 text-muted-foreground" weight="regular" aria-hidden="true" />
               <span>Simulate Interaction</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -543,14 +547,14 @@ export function CanvasToolbar({
               disabled={isCapturingSnapshot || isSandboxLoading || Boolean(error)}
               className="flex items-center gap-2 cursor-pointer font-sans"
             >
-              <Camera className="size-3.5 text-muted-foreground" />
+              <Camera className="size-4 text-muted-foreground" weight="regular" aria-hidden="true" />
               <span>Capture &amp; Frame Snapshot...</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={onOpenRecordingModal}
               className="flex items-center gap-2 cursor-pointer font-sans"
             >
-              <Video className="size-3.5 text-muted-foreground" />
+              <VideoCamera className="size-4 text-muted-foreground" weight="regular" aria-hidden="true" />
               <span>
                 {isRecordingOpen
                   ? "Close Video Capture Panel"
@@ -575,7 +579,7 @@ export function CanvasToolbar({
               >
                 <span>{item.label}</span>
                 {canvasBg === item.id && (
-                  <Check className="size-3.5 text-foreground" />
+                  <Check className="size-3.5 text-foreground" weight="regular" aria-hidden="true" />
                 )}
               </DropdownMenuItem>
             ))}
@@ -595,7 +599,7 @@ export function CanvasToolbar({
               >
                 <span>{item.label}</span>
                 {fitMode === item.id && (
-                  <Check className="size-3.5 text-foreground" />
+                  <Check className="size-3.5 text-foreground" weight="regular" aria-hidden="true" />
                 )}
               </DropdownMenuItem>
             ))}
@@ -610,7 +614,7 @@ export function CanvasToolbar({
                 className="flex items-center justify-between cursor-pointer font-sans tabular-nums"
               >
                 <span>{level}%</span>
-                {zoom === level && <Check className="size-3.5 text-foreground" />}
+                {zoom === level && <Check className="size-3.5 text-foreground" weight="regular" aria-hidden="true" />}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>

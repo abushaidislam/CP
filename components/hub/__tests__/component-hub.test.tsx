@@ -659,9 +659,10 @@ describe("ComponentCard & ComponentHub", () => {
       // Redundant sidebar Views section removed (handled by Sort & Date Range dropdowns)
       expect(html).not.toContain(">Views<");
 
-      // Dynamic Tags section in sidebar
+      // Dynamic Tags section in sidebar (single sidebar search bar; inline tag filter opens on demand)
       expect(html).toContain("Tags");
-      expect(html).toContain("Filter tags...");
+      expect(html).not.toContain('placeholder="Filter tags..."');
+      expect(html).toContain('aria-label="Filter tags"');
       expect(html).toContain("tailwind");
       expect(html).toContain("spotlight");
       expect(html).toContain("framer-motion");

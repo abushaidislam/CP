@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -21,7 +21,8 @@ export interface SoundToggleProps {
 }
 
 /**
- * Header button that toggles Studio & MCP sound effects on or off.
+ * Header button that toggles Studio & MCP sound effects on or off
+ * with a smooth blur/scale icon swap transition.
  */
 export function SoundToggle({ className, iconClassName }: SoundToggleProps) {
   const [enabled, setEnabled] = useState(true);
@@ -42,22 +43,36 @@ export function SoundToggle({ className, iconClassName }: SoundToggleProps) {
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           onClick={() => setEnabled(toggleSoundEnabled())}
           aria-label={label}
           aria-pressed={effectiveEnabled}
           className={cn(
-            "size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground",
+            "size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground",
             className
           )}
         >
-          {effectiveEnabled ? (
-            <Volume2 className={cn("size-4", iconClassName)} aria-hidden="true" />
-          ) : (
-            <VolumeX className={cn("size-4 text-muted-foreground/60", iconClassName)} aria-hidden="true" />
-          )}
-          <span className="sr-only">{label}</span>
+          <span
+            className="t-icon-swap size-4"
+            data-state={effectiveEnabled ? "a" : "b"}
+            aria-hidden="true"
+          >
+            <span className="t-icon" data-icon="a">
+              <SpeakerHigh
+                weight="duotone"
+                className={cn("size-4", iconClassName)}
+                aria-hidden="true"
+              />
+            </span>
+            <span className="t-icon" data-icon="b">
+              <SpeakerSlash
+                weight="regular"
+                className={cn("size-4 text-muted-foreground/70", iconClassName)}
+                aria-hidden="true"
+              />
+            </span>
+          </span>
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="font-sans text-xs">

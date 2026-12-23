@@ -41,18 +41,18 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
-  Plus,
-  FolderSearch,
-  RotateCcw,
+  ArrowCounterClockwise,
   ArrowLeft,
-  ArrowUpDown,
-  Calendar,
-  CalendarRange,
+  ArrowsClockwise,
+  ArrowsDownUp,
+  CalendarBlank,
+  CalendarDots,
   Check,
-  X,
   Cloud,
-  RefreshCw,
-} from "lucide-react";
+  FolderOpen,
+  Plus,
+  X,
+} from "@phosphor-icons/react";
 import { KeyboardShortcutsDialog } from "@/components/studio/keyboard-shortcuts-dialog";
 import { SecurityShieldModal } from "@/components/studio/security-shield-modal";
 import { RepoSyncModal } from "@/components/studio/repo-sync-modal";
@@ -1096,7 +1096,7 @@ export function ComponentHub({
                     aria-label="Back to all components"
                     className="h-8 shrink-0 rounded-md px-2 text-xs font-sans text-muted-foreground hover:text-foreground gap-1"
                   >
-                    <ArrowLeft className="size-3.5" aria-hidden="true" />
+                    <ArrowLeft className="size-3.5 icon-motion icon-nudge-left" weight="regular" aria-hidden="true" />
                     <span className="hidden sm:inline">Back to all</span>
                   </Button>
                 </TooltipTrigger>
@@ -1117,7 +1117,7 @@ export function ComponentHub({
               aria-label="Create new component"
               className="gap-1.5 shrink-0"
             >
-              <Plus className="size-3.5" aria-hidden="true" />
+              <Plus className="size-3.5 icon-motion icon-rotate-90" weight="regular" aria-hidden="true" />
               <span className="hidden sm:inline">New Component</span>
             </Button>
           </div>
@@ -1204,7 +1204,7 @@ export function ComponentHub({
                     aria-label={`Filter by date range: ${activeDateRangeLabel}`}
                     className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5 text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
                   >
-                    <Calendar className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <CalendarBlank className="size-4 shrink-0" weight={dateRangePreset !== "all" ? "fill" : "regular"} aria-hidden="true" />
                     <span className="tabular-nums">{activeDateRangeLabel}</span>
                   </Button>
                 </DropdownMenuTrigger>
@@ -1225,7 +1225,7 @@ export function ComponentHub({
                       >
                         <span>{preset.label}</span>
                         {isActive && (
-                          <Check className="size-3.5 shrink-0 text-foreground" strokeWidth={1.5} aria-hidden="true" />
+                          <Check className="size-3.5 shrink-0 text-foreground" weight="bold" aria-hidden="true" />
                         )}
                       </DropdownMenuItem>
                     );
@@ -1315,7 +1315,7 @@ export function ComponentHub({
                     aria-label={`Sort components: ${activeSortMeta.label}`}
                     className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5 text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
                   >
-                    <ArrowUpDown className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <ArrowsDownUp className="size-4 shrink-0" weight="regular" aria-hidden="true" />
                     <span>{activeSortMeta.shortLabel}</span>
                   </Button>
                 </DropdownMenuTrigger>
@@ -1336,7 +1336,7 @@ export function ComponentHub({
                       >
                         <span>{option.label}</span>
                         {isActive && (
-                          <Check className="size-3.5 shrink-0 text-foreground" strokeWidth={1.5} aria-hidden="true" />
+                          <Check className="size-3.5 shrink-0 text-foreground" weight="bold" aria-hidden="true" />
                         )}
                       </DropdownMenuItem>
                     );
@@ -1347,11 +1347,11 @@ export function ComponentHub({
                     className="flex items-center justify-between gap-2 rounded-md text-[13px] cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <CalendarRange className="size-3.5 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                      <CalendarDots className="size-4 text-muted-foreground" weight="duotone" aria-hidden="true" />
                       <span>Group by date</span>
                     </span>
                     {groupByDate && (
-                      <Check className="size-3.5 shrink-0 text-foreground" strokeWidth={1.5} aria-hidden="true" />
+                      <Check className="size-3.5 shrink-0 text-foreground" weight="bold" aria-hidden="true" />
                     )}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -1367,7 +1367,7 @@ export function ComponentHub({
                     aria-pressed={showCloudOnly}
                     className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5"
                   >
-                    <Cloud className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    <Cloud className="size-4" weight={showCloudOnly ? "fill" : "regular"} aria-hidden="true" />
                     <span>Cloud Workspace</span>
                     <span className="text-xs font-normal text-muted-foreground tabular-nums">
                       {cloudComponents.length}
@@ -1386,11 +1386,12 @@ export function ComponentHub({
                       aria-label="Refresh Cloud Workspace components"
                       className="text-muted-foreground hover:text-foreground"
                     >
-                      <RefreshCw
+                      <ArrowsClockwise
+                        weight="regular"
                         className={
                           isLoadingCloudComponents
                             ? "size-3.5 animate-spin"
-                            : "size-3.5"
+                            : "size-3.5 icon-motion icon-spin-ccw"
                         }
                         aria-hidden="true"
                       />
@@ -1413,7 +1414,7 @@ export function ComponentHub({
                     className="h-7 rounded-md px-2 font-sans text-xs gap-1.5 max-w-[200px]"
                   >
                     <span className="truncate">{searchQuery.trim()}</span>
-                    <X className="size-3 shrink-0" aria-hidden="true" />
+                    <X className="size-3 shrink-0" weight="regular" aria-hidden="true" />
                   </Button>
                 </div>
               )}
@@ -1432,7 +1433,7 @@ export function ComponentHub({
                     className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
                   >
                     <span className="tabular-nums">{activeDateRangeLabel}</span>
-                    <X className="size-3" aria-hidden="true" />
+                    <X className="size-3" weight="regular" aria-hidden="true" />
                   </Button>
                 </div>
               )}
@@ -1454,7 +1455,7 @@ export function ComponentHub({
                     >
                       <SelectedTagIcon className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                       <span>{selectedTag}</span>
-                      <X className="size-3" aria-hidden="true" />
+                      <X className="size-3" weight="regular" aria-hidden="true" />
                     </Button>
                   </div>
                 );
@@ -1489,7 +1490,7 @@ export function ComponentHub({
                     }
                     className="gap-1.5 text-foreground"
                   >
-                    <RefreshCw className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    <ArrowsClockwise className="size-3.5" weight="regular" aria-hidden="true" />
                     <span>Retry</span>
                   </Button>
                 )}
@@ -1546,7 +1547,7 @@ export function ComponentHub({
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border p-12 text-center my-6 bg-card">
-                <FolderSearch className="size-10 text-muted-foreground/60 mb-3" />
+                <FolderOpen className="size-10 text-muted-foreground/60 mb-3" weight="duotone" aria-hidden="true" />
                 <h2 className="font-sans font-medium text-base text-foreground text-balance">
                   No components found
                 </h2>
@@ -1561,7 +1562,7 @@ export function ComponentHub({
                     aria-label="Reset filters"
                     className="gap-1.5"
                   >
-                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    <ArrowCounterClockwise className="size-3.5 icon-motion icon-spin-ccw" weight="regular" aria-hidden="true" />
                     <span>Reset filters</span>
                   </Button>
 
@@ -1572,7 +1573,7 @@ export function ComponentHub({
                     aria-label="Create new component"
                     className="gap-1.5"
                   >
-                    <Plus className="size-3.5" aria-hidden="true" />
+                    <Plus className="size-3.5 icon-motion icon-rotate-90" weight="regular" aria-hidden="true" />
                     <span>New Component</span>
                   </Button>
                 </div>
@@ -1602,6 +1603,8 @@ export function ComponentHub({
           onOpenChange={setIsCommandPaletteOpen}
           onOpenMcpConnect={() => setIsMcpConnectOpen(true)}
           onOpenCreateComponent={() => setCreateComponentDialogOpen(true)}
+          tags={aggregatedTags}
+          onSelectTag={handleSelectTag}
         />
       )}
       {isAuthDialogOpen && (

@@ -71,6 +71,8 @@
 
 :root {
   --radius: 0.5rem;
+  /* Global Lucide Icon Stroke Weight (crisp Geist/Vercel calibration) */
+  --icon-stroke: 1.85;
   /* transitions.dev Motion Token Scale */
   --duration-stagger: 40ms;
   --duration-micro: 80ms;
@@ -231,6 +233,48 @@
   code, pre, kbd {
     @apply font-mono;
   }
+
+  /* Unified premium stroke width for all Lucide icons across the app.
+     Overrides SVG presentation attributes (`strokeWidth={1.5}`) while
+     still allowing Tailwind utilities (`stroke-[2.2]`) to override per-icon. */
+  svg.lucide {
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* ── Subtle Vercel-style Icon Micro-Motion (compositor-only) ───────────── */
+.icon-motion {
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+  will-change: transform;
+}
+button:hover > .icon-nudge-left,
+a:hover > .icon-nudge-left,
+.group\/icon:hover .icon-nudge-left {
+  transform: translate3d(-1.5px, 0, 0);
+}
+button:hover > .icon-nudge-right,
+a:hover > .icon-nudge-right,
+.group\/icon:hover .icon-nudge-right {
+  transform: translate3d(1.5px, 0, 0);
+}
+button:hover > .icon-nudge-up-right,
+a:hover > .icon-nudge-up-right,
+.group\/icon:hover .icon-nudge-up-right {
+  transform: translate3d(1px, -1px, 0);
+}
+button:hover > .icon-rotate-90,
+.group\/icon:hover .icon-rotate-90 {
+  transform: rotate(90deg);
+}
+button:hover > .icon-spin-ccw,
+.group\/icon:hover .icon-spin-ccw {
+  transform: rotate(-40deg);
+}
+button:hover > .icon-pop,
+.group\/icon:hover .icon-pop {
+  transform: scale(1.08);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -745,6 +789,7 @@ html.theme-switching *::after {
 
 @media (prefers-reduced-motion: reduce) {
   .t-icon-swap .t-icon,
+  .icon-motion,
   .t-skel-skeleton,
   .t-skel-content,
   .t-acc-panel,

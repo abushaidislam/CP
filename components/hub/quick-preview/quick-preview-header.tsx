@@ -26,17 +26,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  ArrowCounterClockwise,
+  ArrowSquareOut,
   Check,
-  ExternalLink,
-  Link2,
+  DotsThreeVertical,
+  Link,
   Moon,
-  MoreVertical,
-  Pencil,
-  RotateCcw,
+  PencilSimple,
   SlidersHorizontal,
   Sun,
   X,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import {
   QuickPreviewTooltip,
   copyTextToClipboard,
@@ -159,7 +159,7 @@ export function QuickPreviewHeader({
               rel="noopener noreferrer"
               aria-label="Open preview in new tab"
             >
-              <ExternalLink className="size-4" aria-hidden="true" />
+              <ArrowSquareOut className="size-4 icon-motion icon-nudge-up-right" weight="regular" aria-hidden="true" />
             </a>
           </Button>
         </QuickPreviewTooltip>
@@ -172,11 +172,18 @@ export function QuickPreviewHeader({
             onClick={handleCopyCli}
             aria-label="Copy CLI link"
           >
-            {copiedCli ? (
-              <Check className="size-4 text-emerald-500" aria-hidden="true" />
-            ) : (
-              <Link2 className="size-4" aria-hidden="true" />
-            )}
+            <span
+              className="t-icon-swap size-4"
+              data-state={copiedCli ? "b" : "a"}
+              aria-hidden="true"
+            >
+              <span className="t-icon" data-icon="a">
+                <Link className="size-4" weight="regular" aria-hidden="true" />
+              </span>
+              <span className="t-icon" data-icon="b">
+                <Check className="size-4 text-emerald-500" weight="bold" aria-hidden="true" />
+              </span>
+            </span>
           </Button>
         </QuickPreviewTooltip>
 
@@ -194,11 +201,18 @@ export function QuickPreviewHeader({
             onClick={onToggleTheme}
             aria-label={previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
           >
-            {previewTheme === "dark" ? (
-              <Sun className="size-4" aria-hidden="true" />
-            ) : (
-              <Moon className="size-4" aria-hidden="true" />
-            )}
+            <span
+              className="t-icon-swap size-4"
+              data-state={previewTheme === "dark" ? "a" : "b"}
+              aria-hidden="true"
+            >
+              <span className="t-icon" data-icon="a">
+                <Sun className="size-4" weight="duotone" aria-hidden="true" />
+              </span>
+              <span className="t-icon" data-icon="b">
+                <Moon className="size-4" weight="duotone" aria-hidden="true" />
+              </span>
+            </span>
           </Button>
         </QuickPreviewTooltip>
 
@@ -210,7 +224,7 @@ export function QuickPreviewHeader({
             onClick={onResetPreview}
             aria-label="Reset Preview"
           >
-            <RotateCcw className="size-4" aria-hidden="true" />
+            <ArrowCounterClockwise className="size-4 icon-motion icon-spin-ccw" weight="regular" aria-hidden="true" />
           </Button>
         </QuickPreviewTooltip>
 
@@ -230,7 +244,11 @@ export function QuickPreviewHeader({
             aria-label={showControls ? "Hide Controls" : "Show Controls"}
             aria-pressed={showControls}
           >
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            <SlidersHorizontal
+              className="size-4"
+              weight={showControls ? "fill" : "regular"}
+              aria-hidden="true"
+            />
             {hasInteractiveControls && !showControls && (
               <Badge
                 variant="default"
@@ -263,7 +281,7 @@ export function QuickPreviewHeader({
                 className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 aria-label="More options"
               >
-                <MoreVertical className="size-4" aria-hidden="true" />
+                <DotsThreeVertical className="size-4" weight="bold" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
           </QuickPreviewTooltip>
@@ -279,14 +297,14 @@ export function QuickPreviewHeader({
               }}
               className="rounded-md text-[13px] cursor-pointer gap-2"
             >
-              <Pencil className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <PencilSimple className="size-3.5 text-muted-foreground" weight="regular" aria-hidden="true" />
               <span>Edit component details</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={onOpenStudio}
               className="rounded-md text-[13px] cursor-pointer gap-2"
             >
-              <ExternalLink className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <ArrowSquareOut className="size-3.5 text-muted-foreground" weight="regular" aria-hidden="true" />
               <span>Open in Studio</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -301,7 +319,7 @@ export function QuickPreviewHeader({
               className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
               aria-label="Close preview"
             >
-              <X className="size-4" aria-hidden="true" />
+              <X className="size-4" weight="bold" aria-hidden="true" />
             </Button>
           </DialogClose>
         </QuickPreviewTooltip>

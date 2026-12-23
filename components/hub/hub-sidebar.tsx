@@ -21,14 +21,13 @@ import { AppTooltip } from "@/components/ui/tooltip";
 import { useAppVersionLabel } from "@/components/app-version-provider";
 import { cn } from "@/lib/utils";
 import {
-  ChevronDown,
-  ChevronRight,
-  Code2,
-  Layers,
+  CaretDown,
+  Code,
+  MagnifyingGlass,
   Palette,
-  Search,
+  Stack,
   X,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { getTagIcon } from "@/lib/registry/tag-icons";
 import type { QuickViewType } from "./component-hub";
 
@@ -70,8 +69,23 @@ export function HubSidebar({
   void _quickViews;
   const appVersionLabel = useAppVersionLabel();
   const [tagFilter, setTagFilter] = useState("");
+  const [isTagSearchOpen, setIsTagSearchOpen] = useState(false);
   const [showAllTags, setShowAllTags] = useState(false);
   const [isTagsOpen, setIsTagsOpen] = useState(true);
+  const tagSearchInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const handleToggleTagSearch = () => {
+    setIsTagsOpen(true);
+    setIsTagSearchOpen((prev) => {
+      const next = !prev;
+      if (!next) {
+        setTagFilter("");
+      } else {
+        setTimeout(() => tagSearchInputRef.current?.focus(), 0);
+      }
+      return next;
+    });
+  };
 
   const visibleTags = useMemo(() => {
     const query = tagFilter.trim().toLowerCase();
@@ -134,12 +148,12 @@ export function HubSidebar({
                 className="h-8 w-full justify-between rounded-md border-border bg-background px-2.5 font-sans text-[13px] text-muted-foreground shadow-none hover:bg-accent hover:text-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
               >
                 <span className="flex items-center gap-2">
-                  <Search className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <MagnifyingGlass className="size-3.5 shrink-0" weight="regular" aria-hidden="true" />
                   <span className="group-data-[collapsible=icon]:hidden">
                     Search...
                   </span>
                 </span>
-                <kbd className="rounded border border-border bg-muted px-1 py-0 font-mono text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">
+                <kbd className="inline-flex h-5 items-center justify-center rounded-[5px] border border-border bg-card px-1.5 font-sans text-[11px] font-medium leading-none tracking-[0.08em] text-muted-foreground shadow-[0_1px_0_0_var(--border)] group-data-[collapsible=icon]:hidden">
                   ⌘K
                 </kbd>
               </Button>
@@ -162,7 +176,11 @@ export function HubSidebar({
                   }}
                   className="font-sans text-[13px]"
                 >
-                  <Layers className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                  <Stack
+                    className="size-4"
+                    weight={isLibraryActive ? "fill" : "regular"}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">Component Library</span>
                   <span
                     suppressHydrationWarning
@@ -180,7 +198,7 @@ export function HubSidebar({
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Design System" className="font-sans text-[13px]">
                   <Link href="/design-system">
-                    <Palette className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                    <Palette className="size-4" weight="duotone" aria-hidden="true" />
                     <span>Design System</span>
                   </Link>
                 </SidebarMenuButton>
@@ -188,7 +206,7 @@ export function HubSidebar({
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Studio Editor" className="font-sans text-[13px]">
                   <Link href="/studio">
-                    <Code2 className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                    <Code className="size-4" weight="regular" aria-hidden="true" />
                     <span>Studio Editor</span>
                   </Link>
                 </SidebarMenuButton>
@@ -208,43 +226,87 @@ export function HubSidebar({
               aria-expanded={isTagsOpen}
               className="h-7 gap-1 px-2 font-sans text-xs font-medium text-sidebar-foreground/70 hover:bg-transparent hover:text-sidebar-foreground group-data-[collapsible=icon]:hidden"
             >
-              {isTagsOpen ? (
-                <ChevronDown className="size-3" aria-hidden="true" />
-              ) : (
-                <ChevronRight className="size-3" aria-hidden="true" />
-              )}
+              <CaretDown
+                weight="regular"
+                className={cn(
+                  "size-3 icon-motion",
+                  !isTagsOpen && "-rotate-90"
+                )}
+                aria-hidden="true"
+              />
               <span>Tags</span>
               <span className="text-xs font-normal text-muted-foreground tabular-nums">
                 {tags.length}
               </span>
             </Button>
-            {selectedTag && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => onSelectTag(null)}
-                aria-label="Clear tag filter"
-                className="h-6 px-1.5 rounded-md font-sans text-xs text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:hidden"
-              >
-                Clear
-              </Button>
-            )}
+            <div className="flex items-center gap-0.5 group-data-[collapsible=icon]:hidden">
+              {selectedTag && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onSelectTag(null)}
+                  aria-label="Clear tag filter"
+                  className="h-6 px-1.5 rounded-md font-sans text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Clear
+                </Button>
+              )}
+              {tags.length > 0 && (
+                <AppTooltip
+                  label={isTagSearchOpen ? "Hide tag filter" : "Filter tags"}
+                  side="top"
+                >
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={handleToggleTagSearch}
+                    aria-label={isTagSearchOpen ? "Hide tag filter" : "Filter tags"}
+                    aria-pressed={isTagSearchOpen}
+                    className={cn(
+                      "size-6 rounded-md text-muted-foreground hover:text-foreground",
+                      isTagSearchOpen && "bg-accent text-foreground"
+                    )}
+                  >
+                    <span
+                      className="t-icon-swap size-3.5"
+                      data-state={isTagSearchOpen ? "b" : "a"}
+                      aria-hidden="true"
+                    >
+                      <span className="t-icon" data-icon="a">
+                        <MagnifyingGlass className="size-3.5" weight="regular" aria-hidden="true" />
+                      </span>
+                      <span className="t-icon" data-icon="b">
+                        <X className="size-3.5" weight="regular" aria-hidden="true" />
+                      </span>
+                    </span>
+                  </Button>
+                </AppTooltip>
+              )}
+            </div>
           </div>
 
           {isTagsOpen && (
             <SidebarGroupContent>
-              {tags.length > 0 && (
+              {tags.length > 0 && isTagSearchOpen && (
                 <div className="px-2 pb-2 group-data-[collapsible=icon]:hidden">
                   <div className="relative">
-                    <Search
+                    <MagnifyingGlass
                       aria-hidden="true"
-                      strokeWidth={1.5}
+                      weight="regular"
                       className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground"
                     />
                     <Input
+                      ref={tagSearchInputRef}
                       value={tagFilter}
                       onChange={(e) => setTagFilter(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          setTagFilter("");
+                          setIsTagSearchOpen(false);
+                        }
+                      }}
                       placeholder="Filter tags..."
                       aria-label="Filter tags"
                       className="h-8 pl-8 pr-7 rounded-md font-sans text-[13px] bg-background border-border"
@@ -258,7 +320,7 @@ export function HubSidebar({
                         aria-label="Clear tag search"
                         className="absolute right-0.5 top-1/2 -translate-y-1/2 size-6 rounded-md text-muted-foreground hover:text-foreground"
                       >
-                        <X className="size-3" strokeWidth={1.5} aria-hidden="true" />
+                        <X className="size-3" weight="regular" aria-hidden="true" />
                       </Button>
                     )}
                   </div>

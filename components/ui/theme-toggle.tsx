@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { CircleHalf } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -16,36 +17,8 @@ export interface ThemeToggleProps {
 }
 
 /**
- * Half-moon geometric icon whose rotation persists smoothly across atomic theme swaps.
- */
-function DarkSideIcon({
-  isDark,
-  className,
-}: {
-  isDark: boolean;
-  className?: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      fill="currentColor"
-      aria-hidden="true"
-      className={cn("size-4", className)}
-    >
-      <path
-        data-theme-toggle-icon=""
-        d="M16 .5C7.4.5.5 7.4.5 16S7.4 31.5 16 31.5 31.5 24.6 31.5 16 24.6.5 16 .5zm0 28.1V3.4C23 3.4 28.6 9 28.6 16S23 28.6 16 28.6z"
-        className={cn(
-          "origin-center motion-safe:transition-transform motion-safe:duration-[var(--duration-very-slow)] motion-safe:ease-[var(--expo-out)]",
-          isDark ? "rotate-180" : "rotate-0"
-        )}
-      />
-    </svg>
-  );
-}
-
-/**
- * Header button that switches between light and dark themes.
+ * Header button that switches between light and dark themes using
+ * Phosphor's filled half-circle rotating smoothly across theme swaps.
  */
 export function ThemeToggle({ className, iconClassName }: ThemeToggleProps) {
   const { isDark, toggleTheme } = useAppTheme();
@@ -64,7 +37,16 @@ export function ThemeToggle({ className, iconClassName }: ThemeToggleProps) {
             className
           )}
         >
-          <DarkSideIcon isDark={isDark} className={iconClassName} />
+          <CircleHalf
+            data-theme-toggle-icon=""
+            weight="fill"
+            aria-hidden="true"
+            className={cn(
+              "size-4 origin-center motion-safe:transition-transform motion-safe:duration-[var(--duration-very-slow)] motion-safe:ease-[var(--expo-out)]",
+              isDark ? "rotate-180" : "rotate-0",
+              iconClassName
+            )}
+          />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="font-sans text-xs">
