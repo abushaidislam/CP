@@ -52,7 +52,9 @@ type SidebarContextProps = {
   toggleSidebar: () => void
   sidebarWidth: number
   setSidebarWidth: (width: number) => void
+  setSidebarWidthLive: (width: number) => void
   resetSidebarWidth: () => void
+  wrapperRef: React.RefObject<HTMLDivElement | null>
   isResizing: boolean
   setIsResizing: (resizing: boolean) => void
 }
@@ -85,6 +87,8 @@ function SidebarProvider({
   const [openMobile, setOpenMobile] = React.useState(false)
   const [sidebarWidth, _setSidebarWidth] = React.useState(SIDEBAR_DEFAULT_WIDTH)
   const [isResizing, setIsResizing] = React.useState(false)
+  const wrapperRef = React.useRef<HTMLDivElement | null>(null)
+  const liveWidthRef = React.useRef(SIDEBAR_DEFAULT_WIDTH)
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -109,7 +113,9 @@ function SidebarProvider({
       if (savedWidth) {
         const parsed = Number(savedWidth)
         if (Number.isFinite(parsed)) {
-          _setSidebarWidth(clampSidebarWidth(parsed))
+          const clamped = clampSidebarWidth(parsed)
+          liveWidthRef.current = clamped
+          _setSidebarWidth(clamped)
         }
       }
     } catch {
@@ -117,8 +123,17 @@ function SidebarProvider({
     }
   }, [openProp])
 
+  // Direct DOM CSS variable update for 120fps drag without React re-renders or disk writes
+  const setSidebarWidthLive = React.useCallback((width: number) => {
+    const clamped = clampSidebarWidth(width)
+    liveWidthRef.current = clamped
+    wrapperRef.current?.style.setProperty("--sidebar-width", `${clamped}px`)
+  }, [])
+
   const setSidebarWidth = React.useCallback((width: number) => {
     const clamped = clampSidebarWidth(width)
+    liveWidthRef.current = clamped
+    wrapperRef.current?.style.setProperty("--sidebar-width", `${clamped}px`)
     _setSidebarWidth(clamped)
     try {
       window.localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(clamped))
@@ -130,19 +145,6 @@ function SidebarProvider({
   const resetSidebarWidth = React.useCallback(() => {
     setSidebarWidth(SIDEBAR_DEFAULT_WIDTH)
   }, [setSidebarWidth])
-
-  // Prevent accidental text selection while dragging the sidebar rail
-  React.useEffect(() => {
-    if (!isResizing) return
-    const prevUserSelect = document.body.style.userSelect
-    const prevCursor = document.body.style.cursor
-    document.body.style.userSelect = "none"
-    document.body.style.cursor = "col-resize"
-    return () => {
-      document.body.style.userSelect = prevUserSelect
-      document.body.style.cursor = prevCursor
-    }
-  }, [isResizing])
 
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
@@ -195,7 +197,9 @@ function SidebarProvider({
       toggleSidebar,
       sidebarWidth,
       setSidebarWidth,
+      setSidebarWidthLive,
       resetSidebarWidth,
+      wrapperRef,
       isResizing,
       setIsResizing,
     }),
@@ -209,6 +213,7 @@ function SidebarProvider({
       toggleSidebar,
       sidebarWidth,
       setSidebarWidth,
+      setSidebarWidthLive,
       resetSidebarWidth,
       isResizing,
     ]
@@ -217,6 +222,7 @@ function SidebarProvider({
   return (
     <SidebarContext.Provider value={contextValue}>
       <div
+        ref={wrapperRef}
         data-slot="sidebar-wrapper"
         data-resizing={isResizing ? "true" : undefined}
         style={
@@ -386,21 +392,47 @@ function SidebarRail({
     setOpen,
     sidebarWidth,
     setSidebarWidth,
+    setSidebarWidthLive,
     resetSidebarWidth,
-    isResizing,
-    setIsResizing,
+    wrapperRef,
   } = useSidebar()
 
   const railRef = React.useRef<HTMLButtonElement | null>(null)
+  const rafRef = React.useRef<number | null>(null)
+  const pendingWidthRef = React.useRef<number | null>(null)
   const dragRef = React.useRef<{
     pointerId: number
     startX: number
     startWidth: number
     startOpen: boolean
+    currentOpen: boolean
+    lastWidth: number
     side: "left" | "right"
     moved: boolean
   } | null>(null)
   const suppressClickRef = React.useRef(false)
+
+  const setDraggingAttributes = React.useCallback(
+    (active: boolean) => {
+      if (active) {
+        document.body.dataset.sidebarResizing = "true"
+        wrapperRef.current?.setAttribute("data-resizing", "true")
+        railRef.current?.setAttribute("data-resizing", "true")
+      } else {
+        delete document.body.dataset.sidebarResizing
+        wrapperRef.current?.removeAttribute("data-resizing")
+        railRef.current?.removeAttribute("data-resizing")
+      }
+    },
+    [wrapperRef]
+  )
+
+  React.useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+      setDraggingAttributes(false)
+    }
+  }, [setDraggingAttributes])
 
   const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
     onPointerDown?.(event)
@@ -411,11 +443,20 @@ function SidebarRail({
       ?.getAttribute("data-side")
     const side: "left" | "right" = sideAttr === "right" ? "right" : "left"
 
+    // Read current rendered CSS var if present so rapid consecutive drags start seamlessly
+    const cssVar = wrapperRef.current?.style.getPropertyValue("--sidebar-width")
+    const parsedCssWidth = cssVar ? parseFloat(cssVar) : NaN
+    const startWidth = Number.isFinite(parsedCssWidth)
+      ? parsedCssWidth
+      : sidebarWidth
+
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
-      startWidth: sidebarWidth,
+      startWidth,
       startOpen: open,
+      currentOpen: open,
+      lastWidth: startWidth,
       side,
       moved: false,
     }
@@ -438,20 +479,47 @@ function SidebarRail({
     if (!drag.moved) {
       if (Math.abs(rawDelta) < 4) return
       drag.moved = true
-      setIsResizing(true)
+      setDraggingAttributes(true)
     }
 
     if (drag.startOpen) {
       const nextWidth = drag.startWidth + delta
       if (nextWidth < SIDEBAR_COLLAPSE_THRESHOLD) {
-        setOpen(false)
-      } else {
-        if (!open) setOpen(true)
-        setSidebarWidth(nextWidth)
+        if (drag.currentOpen) {
+          drag.currentOpen = false
+          setOpen(false)
+        }
+        return
       }
+      if (!drag.currentOpen) {
+        drag.currentOpen = true
+        setOpen(true)
+      }
+      const clamped = clampSidebarWidth(nextWidth)
+      drag.lastWidth = clamped
+      pendingWidthRef.current = clamped
     } else if (delta >= SIDEBAR_EXPAND_DRAG_THRESHOLD) {
-      setOpen(true)
-      setSidebarWidth(SIDEBAR_MIN_WIDTH + (delta - SIDEBAR_EXPAND_DRAG_THRESHOLD))
+      if (!drag.currentOpen) {
+        drag.currentOpen = true
+        setOpen(true)
+      }
+      const clamped = clampSidebarWidth(
+        SIDEBAR_MIN_WIDTH + (delta - SIDEBAR_EXPAND_DRAG_THRESHOLD)
+      )
+      drag.lastWidth = clamped
+      pendingWidthRef.current = clamped
+    } else {
+      return
+    }
+
+    if (rafRef.current === null) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null
+        if (pendingWidthRef.current !== null) {
+          setSidebarWidthLive(pendingWidthRef.current)
+          pendingWidthRef.current = null
+        }
+      })
     }
   }
 
@@ -459,9 +527,17 @@ function SidebarRail({
     const drag = dragRef.current
     if (!drag || drag.pointerId !== event.pointerId) return
     dragRef.current = null
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
+    }
     if (drag.moved) {
       suppressClickRef.current = true
-      setIsResizing(false)
+      setDraggingAttributes(false)
+      // Commit final width to React state + localStorage ONCE on pointer release
+      if (drag.currentOpen) {
+        setSidebarWidth(drag.lastWidth)
+      }
     }
     try {
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -502,44 +578,6 @@ function SidebarRail({
     resetSidebarWidth()
   }
 
-  const railButton = (
-    <Button
-      ref={railRef}
-      type="button"
-      variant="ghost"
-      data-sidebar="rail"
-      data-slot="sidebar-rail"
-      data-resizing={isResizing ? "true" : undefined}
-      aria-label="Toggle Sidebar"
-      aria-expanded={state === "expanded"}
-      tabIndex={-1}
-      onClick={handleClick}
-      onDoubleClick={handleDoubleClick}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
-      className={cn(
-        "group/rail absolute inset-y-0 z-20 hidden h-auto w-3 touch-none rounded-none p-0 shadow-none transition-none hover:bg-transparent sm:flex",
-        "group-data-[side=left]:right-0 group-data-[side=left]:translate-x-1/2",
-        "group-data-[side=right]:left-0 group-data-[side=right]:-translate-x-1/2",
-        "after:pointer-events-none after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] after:-translate-x-1/2 after:bg-transparent after:transition-colors after:duration-150",
-        "hover:after:bg-foreground/25 data-[resizing=true]:after:bg-foreground/50",
-        "in-data-[side=left]:cursor-col-resize in-data-[side=right]:cursor-col-resize",
-        "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
-        "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar/60",
-        "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
-        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
-        className
-      )}
-      {...props}
-    />
-  )
-
-  if (isResizing) {
-    return railButton
-  }
-
   return (
     <AppTooltip
       label={
@@ -550,7 +588,36 @@ function SidebarRail({
       shortcut="⌘B"
       side="right"
     >
-      {railButton}
+      <Button
+        ref={railRef}
+        type="button"
+        variant="ghost"
+        data-sidebar="rail"
+        data-slot="sidebar-rail"
+        aria-label="Toggle Sidebar"
+        aria-expanded={state === "expanded"}
+        tabIndex={-1}
+        onClick={handleClick}
+        onDoubleClick={handleDoubleClick}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        className={cn(
+          "group/rail absolute inset-y-0 z-20 hidden h-auto w-3 touch-none rounded-none p-0 shadow-none transition-none hover:bg-transparent sm:flex",
+          "group-data-[side=left]:right-0 group-data-[side=left]:translate-x-1/2",
+          "group-data-[side=right]:left-0 group-data-[side=right]:-translate-x-1/2",
+          "after:pointer-events-none after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] after:-translate-x-1/2 after:bg-transparent after:transition-colors after:duration-150",
+          "hover:after:bg-foreground/25 data-[resizing=true]:after:bg-foreground/50",
+          "in-data-[side=left]:cursor-col-resize in-data-[side=right]:cursor-col-resize",
+          "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
+          "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar/60",
+          "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
+          "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
+          className
+        )}
+        {...props}
+      />
     </AppTooltip>
   )
 }

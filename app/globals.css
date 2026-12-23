@@ -525,11 +525,35 @@ html.theme-switching *::after {
   [data-slot="sidebar"]:hover .sidebar-scroll,
   [data-slot="sidebar"]:focus-within .sidebar-scroll,
   [data-slot="sidebar"][data-resizing="true"] .sidebar-scroll,
+  [data-slot="sidebar-wrapper"][data-resizing="true"] .sidebar-scroll,
   [data-slot="command"]:hover .sidebar-scroll,
   .sidebar-scroll:hover,
   .sidebar-scroll[data-scrolling="true"] {
     scrollbar-color: color-mix(in oklab, var(--muted-foreground) 34%, transparent) transparent;
   }
+}
+
+/* Zero-jank sidebar rail drag: disable transitions, lock cursor, suppress hover repaints */
+body[data-sidebar-resizing="true"] {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+[data-slot="sidebar-wrapper"][data-resizing="true"] [data-slot="sidebar-gap"],
+[data-slot="sidebar-wrapper"][data-resizing="true"] [data-slot="sidebar-container"] {
+  transition: none !important;
+}
+
+[data-slot="sidebar-wrapper"][data-resizing="true"] [data-slot="sidebar-inset"] {
+  pointer-events: none;
+}
+
+[data-slot="sidebar-wrapper"][data-resizing="true"] .sidebar-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 34%, transparent);
+}
+
+body[data-sidebar-resizing="true"] [data-tooltip-content] {
+  display: none !important;
 }
 
 /* Radix Collapsible & Accordion Transitions */
