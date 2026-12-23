@@ -1,35 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-21T18:21:30.495Z",
+  "updatedAt": "2026-12-23T10:47:33.285Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "hanging-team-cards",
-      "slug": "hanging-team-cards",
-      "name": "HangingTeamCards",
-      "description": "Interactive clothesline-style hanging team cards with click-and-hold horizontal dragging, a 21-node elastic wire wave simulation with traveling card weight dips, pendulum air-drag physics, and 3D click-to-flip holographic foil profiles.",
+      "id": "performance-agency-bento",
+      "slug": "performance-agency-bento",
+      "name": "Performance Agency Bento",
+      "description": "Asymmetric 5-card agency performance bento grid featuring an interactive 3D-tilted e-commerce product carousel with live order counter, animated enterprise SLA guarantee envelope with floating metric pills, counter-clockwise orbital architecture hub, glassmorphic UI/UX design inspector with continuous icon marquee and collaborator cursor tags, and an energized lightning hosting medallion.",
       "category": "Cards",
       "componentType": "Block",
       "tags": [
-        "cards",
-        "3d",
-        "shimmer",
-        "interactive",
-        "team"
+        "bento-grid",
+        "framer-motion",
+        "animation",
+        "saas",
+        "interactive"
       ],
-      "version": "v3",
+      "version": "v5",
       "isBuiltIn": false,
-      "updatedAt": 1797877286244,
-      "lastRepoSyncAt": 1797877289563,
-      "path": "registry/components/hanging-team-cards",
+      "updatedAt": 1798020659221,
+      "lastRepoSyncAt": 1798022852107,
+      "path": "registry/components/performance-agency-bento",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion"
+      ]
     }
   ]
 }
