@@ -300,17 +300,17 @@ export function CanvasToolbar({
             <Button
               variant="ghost"
               size="icon-sm"
+              aria-label="Toggle preview theme"
               onClick={() =>
                 onThemeChange(previewTheme === "dark" ? "light" : "dark")
               }
               className="studio-icon-btn size-7 rounded-md text-muted-foreground hover:text-foreground"
             >
               {previewTheme === "dark" ? (
-                <Sun className="size-3.5" />
+                <Sun className="size-3.5" aria-hidden="true" />
               ) : (
-                <Moon className="size-3.5" />
+                <Moon className="size-3.5" aria-hidden="true" />
               )}
-              <span className="sr-only">Toggle preview theme</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="font-sans text-xs">
@@ -329,10 +329,10 @@ export function CanvasToolbar({
                 <Button
                   variant="ghost"
                   size="icon-sm"
+                  aria-label="Canvas background"
                   className="studio-icon-btn hidden @[500px]:inline-flex size-7 rounded-md text-muted-foreground hover:text-foreground"
                 >
-                  <Paintbrush className="size-3.5" />
-                  <span className="sr-only">Canvas background</span>
+                  <Paintbrush className="size-3.5" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
@@ -380,16 +380,17 @@ export function CanvasToolbar({
             <Button
               variant="ghost"
               size="icon-sm"
+              aria-label="Reload sandbox"
               onClick={onReload}
               className="studio-icon-btn size-7 rounded-md text-muted-foreground hover:text-foreground"
             >
               <RefreshCw
+                aria-hidden="true"
                 className={cn(
                   "size-3.5 transition-transform duration-500 ease-smooth-out",
                   isReloading && "rotate-180"
                 )}
               />
-              <span className="sr-only">Reload sandbox</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="font-sans text-xs">
@@ -427,21 +428,12 @@ export function CanvasToolbar({
             )}
           >
             {isCapturingSnapshot ? (
-              <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+              <Loader2 className="size-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
             ) : captureSuccess ? (
-              <Check className="size-3.5 text-emerald-500" />
+              <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
             ) : (
-              <Camera className="size-3.5" />
+              <Camera className="size-3.5" aria-hidden="true" />
             )}
-            {currentPreviewImage &&
-              !captureSuccess &&
-              !isCapturingSnapshot && (
-                <span
-                  className="absolute top-1 right-1 size-1.5 rounded-full bg-emerald-500"
-                  aria-hidden="true"
-                />
-              )}
-            <span className="sr-only">Capture preview snapshot</span>
           </Button>
         </AppTooltip>
 
@@ -461,14 +453,13 @@ export function CanvasToolbar({
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Video className="size-3.5" />
+              <Video className="size-3.5" aria-hidden="true" />
               {isRecordingOpen && (
                 <span
-                  className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-red-500"
+                  className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-foreground"
                   aria-hidden="true"
                 />
               )}
-              <span className="sr-only">Video Capture Side Panel</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="flex items-center gap-1.5">
@@ -489,15 +480,15 @@ export function CanvasToolbar({
             <Button
               variant="ghost"
               size="icon-sm"
+              aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen preview"}
               onClick={onToggleFullscreen}
               className="studio-icon-btn size-7 rounded-md text-muted-foreground hover:text-foreground"
             >
               {isFullscreen ? (
-                <Minimize2 className="size-3.5" />
+                <Minimize2 className="size-3.5" aria-hidden="true" />
               ) : (
-                <Maximize2 className="size-3.5" />
+                <Maximize2 className="size-3.5" aria-hidden="true" />
               )}
-              <span className="sr-only">Fullscreen preview</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="font-sans text-xs">
@@ -513,10 +504,10 @@ export function CanvasToolbar({
                 <Button
                   variant="ghost"
                   size="icon-sm"
+                  aria-label="More canvas options"
                   className="studio-icon-btn size-7 rounded-md text-muted-foreground hover:text-foreground"
                 >
-                  <MoreHorizontal className="size-3.5" />
-                  <span className="sr-only">More canvas options</span>
+                  <MoreHorizontal className="size-3.5" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>

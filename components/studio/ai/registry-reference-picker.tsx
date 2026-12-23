@@ -26,6 +26,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import { REGISTRY_REF_MODE_OPTIONS } from "./ai-copilot-constants";
 
 export interface RegistryReferencePickerProps {
@@ -127,11 +128,11 @@ export function RegistryReferencePicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] flex flex-col overflow-y-auto overflow-x-hidden rounded-lg border-border bg-background p-0 font-sans">
-        <DialogHeader className="px-5 pt-5 pb-3 border-b border-border/80 shrink-0">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-xl border border-border bg-popover p-0 gap-0 shadow-xl font-sans">
+        <DialogHeader className="px-5 pt-5 pb-3 pr-12 border-b border-border/80 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="flex size-8 items-center justify-center rounded-md border border-border bg-muted/60 text-foreground shrink-0">
-              <Layers className="size-4" />
+              <Layers className="size-4" strokeWidth={1.5} aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <DialogTitle className="text-sm font-semibold text-foreground font-sans">
@@ -238,16 +239,19 @@ export function RegistryReferencePicker({
 
           {/* Registry Gallery List */}
           {error ? (
-            <div className="border border-rose-500/30 bg-rose-500/5 px-3 py-2 text-xs text-rose-500 font-sans">
+            <div
+              role="alert"
+              className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive font-sans"
+            >
               {error}
             </div>
           ) : isLoading ? (
             <div className="flex items-center justify-center py-10 gap-2 text-xs text-muted-foreground font-sans">
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-4 animate-spin" strokeWidth={1.5} aria-hidden="true" />
               <span>Loading registry preview catalog...</span>
             </div>
           ) : visibleItems.length === 0 ? (
-            <div className="border border-border/70 bg-muted/20 px-4 py-8 text-center text-xs text-muted-foreground font-sans">
+            <div className="rounded-lg border border-border/70 bg-muted/20 px-4 py-8 text-center text-xs text-muted-foreground font-sans">
               No matching registered components found.
             </div>
           ) : (
@@ -259,11 +263,23 @@ export function RegistryReferencePicker({
                     key={ref.slug}
                     type="button"
                     variant="outline"
-                    onClick={() => onTogglePin(ref.slug)}
+                    aria-pressed={isPinned}
+                    onClick={() => {
+                      if (!isPinned && pinnedSlugs.length >= 2) {
+                        const evictedSlug = pinnedSlugs[0];
+                        const evictedName =
+                          items.find((item) => item.slug === evictedSlug)?.name ||
+                          evictedSlug;
+                        toast.info(
+                          `Replaced pinned reference "${evictedName}" with "${ref.name}" (max 2).`
+                        );
+                      }
+                      onTogglePin(ref.slug);
+                    }}
                     className={cn(
                       "h-auto flex flex-col items-stretch justify-start p-0 rounded-lg overflow-hidden text-left whitespace-normal font-sans transition-colors shadow-none",
                       isPinned
-                        ? "border-primary bg-primary/[0.04]"
+                        ? "border-foreground bg-foreground/[0.04]"
                         : "border-border/80 bg-card/40 hover:bg-card hover:border-border"
                     )}
                   >
@@ -279,15 +295,18 @@ export function RegistryReferencePicker({
                         />
                       ) : (
                         <div className="flex flex-col items-center gap-1 text-muted-foreground/70">
-                          <ImageIcon className="size-4" />
+                          <ImageIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
                           <span className="text-[10px] font-sans">Code Pattern Only</span>
                         </div>
                       )}
                       {isPinned && (
-                        <div className="absolute top-1.5 right-1.5 flex items-center gap-1 bg-foreground text-background px-1.5 py-0.5 text-[10px] font-medium">
-                          <Pin className="size-2.5" />
+                        <Badge
+                          variant="default"
+                          className="absolute top-1.5 right-1.5 gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium font-sans"
+                        >
+                          <Pin className="size-2.5" strokeWidth={1.5} aria-hidden="true" />
                           <span>Pinned</span>
-                        </div>
+                        </Badge>
                       )}
                     </div>
 
@@ -299,7 +318,7 @@ export function RegistryReferencePicker({
                         </span>
                         <Badge
                           variant="outline"
-                          className="rounded-md text-[9px] py-0 px-1.5 font-normal font-sans shrink-0"
+                          className="rounded-md text-[10px] py-0 px-1.5 font-normal font-sans shrink-0"
                         >
                           {ref.category}
                         </Badge>

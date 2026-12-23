@@ -151,9 +151,14 @@ export function StandalonePreviewClient({
     return component.files["default.tsx"] ?? component.files["demo.tsx"] ?? "";
   }, [component]);
 
+  const componentSource = useMemo(() => {
+    if (!component?.files) return "";
+    return component.files["component.tsx"] ?? "";
+  }, [component]);
+
   const parsedDemoControls = useMemo(
-    () => parseDemoControls(demoSource),
-    [demoSource]
+    () => parseDemoControls(demoSource, componentSource),
+    [demoSource, componentSource]
   );
 
   const hasInteractiveControls =
@@ -193,28 +198,34 @@ export function StandalonePreviewClient({
     if (key.toLowerCase() === "theme" && typeof value === "string") {
       if (value === "light" || value === "dark") {
         setThemeOverride(value);
+        syncThemeToIframe(value);
       } else if (value === "auto") {
-        setThemeOverride("dark");
+        const nextTheme: PreviewTheme = globalPreviewTheme || "dark";
+        setThemeOverride(null);
+        syncThemeToIframe(nextTheme);
       }
     }
-    setControlOverrides((prev) => {
-      const next = { ...prev, [key]: value };
-      pushDemoProps(next);
-      return next;
-    });
+    const next = { ...controlOverrides };
+    if (Object.is(value, parsedDemoControls.defaultValues[key])) {
+      delete next[key];
+    } else {
+      next[key] = value;
+    }
+    setControlOverrides(next);
+    pushDemoProps(next);
   };
 
   const handleResetKey = (key: string) => {
-    setControlOverrides((prev) => {
-      const next = { ...prev };
-      delete next[key];
-      pushDemoProps(next);
-      return next;
-    });
+    const next = { ...controlOverrides };
+    delete next[key];
+    setControlOverrides(next);
+    pushDemoProps(next);
   };
 
   const handleResetAll = () => {
     setControlOverrides({});
+    setThemeOverride(initialTheme ?? null);
+    syncThemeToIframe(initialTheme || globalPreviewTheme || "dark");
     resetDemoProps();
   };
 
@@ -331,7 +342,7 @@ export function StandalonePreviewClient({
           </p>
           <Button asChild variant="outline" size="sm" className="rounded-md gap-1.5 mt-1">
             <Link href="/">
-              <ArrowLeft className="size-3.5" />
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
               <span>Back to Gallery</span>
             </Link>
           </Button>
@@ -353,15 +364,23 @@ export function StandalonePreviewClient({
           <p className="text-sm text-destructive/90 break-words">
             {compileError}
           </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={reloadPreview}
-            className="rounded-md gap-1.5"
-          >
-            <RotateCcw className="size-3.5" />
-            <span>Retry Preview</span>
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={reloadPreview}
+              className="rounded-md gap-1.5"
+            >
+              <RotateCcw className="size-3.5" aria-hidden="true" />
+              <span>Retry Preview</span>
+            </Button>
+            <Button asChild variant="ghost" size="sm" className="rounded-md gap-1.5">
+              <Link href="/">
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                <span>Back to Gallery</span>
+              </Link>
+            </Button>
+          </div>
         </div>
       </main>
     );
@@ -467,7 +486,7 @@ export function StandalonePreviewClient({
                     aria-pressed={showControls}
                     className="h-8 px-2.5 gap-1.5 rounded-full text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
-                    <SlidersHorizontal className="t-preview-morph-icon size-4 shrink-0" />
+                    <SlidersHorizontal className="t-preview-morph-icon size-4 shrink-0" aria-hidden="true" />
                     <Badge
                       variant="default"
                       className="pointer-events-none h-4 min-w-4 rounded-full px-1 py-0 text-[10px] font-sans font-semibold tabular-nums leading-none flex items-center justify-center"
@@ -490,9 +509,9 @@ export function StandalonePreviewClient({
                   className="size-8 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   {resolvedTheme === "dark" ? (
-                    <Sun className="size-4" />
+                    <Sun className="size-4" aria-hidden="true" />
                   ) : (
-                    <Moon className="size-4" />
+                    <Moon className="size-4" aria-hidden="true" />
                   )}
                 </Button>
               </AppTooltip>
@@ -508,7 +527,7 @@ export function StandalonePreviewClient({
                   aria-label="Reset Preview"
                   className="size-8 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
-                  <RotateCcw className="size-4" />
+                  <RotateCcw className="size-4" aria-hidden="true" />
                 </Button>
               </AppTooltip>
             </div>

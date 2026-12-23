@@ -166,7 +166,7 @@ const Marker = React.forwardRef<HTMLDivElement, MarkerProps>(
           {...props}
         >
           <div className="h-px flex-1 bg-border/50" />
-          <span className="font-sans uppercase tracking-wider text-[9px] text-muted-foreground/60">{children}</span>
+          <span className="font-sans uppercase tracking-wider text-[10px] text-muted-foreground/60">{children}</span>
           <div className="h-px flex-1 bg-border/50" />
         </div>
       );

@@ -490,26 +490,30 @@ export const BentoMorphLogo = React.forwardRef<HTMLDivElement, BentoMorphLogoPro
     const frameRadius = Math.round(clampedSize * 0.22);
     const hasWordmark = brandName.trim().length > 0;
     const wordmarkFontSize = Math.max(14, Math.round(clampedSize * 0.4));
+    const isInteractive = Boolean(onClick);
 
     return (
       <div
         ref={ref}
-        role="button"
-        tabIndex={0}
+        role={isInteractive ? "button" : undefined}
+        tabIndex={isInteractive ? 0 : undefined}
         aria-label={
-          ariaLabel || (hasWordmark ? `${brandName} logo` : "Bento monogram logo")
+          isInteractive
+            ? ariaLabel || (hasWordmark ? `${brandName} logo` : "Bento monogram logo")
+            : ariaLabel
         }
-        aria-pressed={resolvedTrigger === "hover" ? isLocked : undefined}
+        aria-pressed={isInteractive && resolvedTrigger === "hover" ? isLocked : undefined}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
-        onClick={handleClick}
-        onKeyDown={handleKeyDown}
+        onClick={isInteractive ? handleClick : undefined}
+        onKeyDown={isInteractive ? handleKeyDown : undefined}
         className={cn(
-          "group inline-flex cursor-pointer select-none items-center rounded-lg align-middle focus-visible:outline-none focus-visible:ring-2",
-          palette.focusRing,
+          "group inline-flex select-none items-center rounded-lg align-middle",
+          isInteractive && "cursor-pointer focus-visible:outline-none focus-visible:ring-2",
+          isInteractive && palette.focusRing,
           hasWordmark && "gap-3 pr-1",
           className
         )}

@@ -31,6 +31,23 @@ import { QuickPreviewBottomBar } from "./quick-preview/quick-preview-bottom-bar"
 import { QuickPreviewSimilarGrid } from "./quick-preview/quick-preview-similar-grid";
 import { copyTextToClipboard } from "./quick-preview/quick-preview-shared";
 
+function resolveAutoPreviewTheme(fallback?: PreviewTheme): PreviewTheme {
+  if (typeof document !== "undefined") {
+    const root = document.documentElement;
+    if (root.classList.contains("dark")) return "dark";
+    if (root.classList.contains("light")) return "light";
+  }
+  if (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function"
+  ) {
+    return window.matchMedia("(prefers-color-scheme: light)").matches
+      ? "light"
+      : "dark";
+  }
+  return fallback || "dark";
+}
+
 export interface QuickPreviewModalProps {
   onOpenStudio?: (componentId: string) => void;
   onSelectTag?: (tag: string) => void;
@@ -84,6 +101,8 @@ export function QuickPreviewModal({
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const similarSectionRef = useRef<HTMLDivElement | null>(null);
+  const controlOverridesRef = useRef<Record<string, DemoControlValue>>({});
+  controlOverridesRef.current = controlOverrides;
 
   const component = useMemo(() => {
     if (!quickPreviewComponentId) return null;
@@ -357,6 +376,7 @@ export function QuickPreviewModal({
   }, [parsedDemoControls.controls]);
 
   useEffect(() => {
+    controlOverridesRef.current = {};
     setControlOverrides({});
     setStageThemeSelect("auto");
     setShowControls(false);
@@ -430,56 +450,63 @@ export function QuickPreviewModal({
         if (value === "light" || value === "dark") {
           setPreviewTheme(value);
         } else if (value === "auto") {
-          setPreviewTheme("dark");
+          setPreviewTheme(resolveAutoPreviewTheme(globalPreviewTheme));
         }
       }
-      setControlOverrides((prev) => {
-        const next = { ...prev };
-        if (
-          JSON.stringify(parsedDemoControls.defaultValues[key]) ===
-          JSON.stringify(value)
-        ) {
-          delete next[key];
-        } else {
-          next[key] = value;
-        }
-        pushDemoProps(next);
-        return next;
-      });
+      const next = { ...controlOverridesRef.current };
+      if (
+        JSON.stringify(parsedDemoControls.defaultValues[key]) ===
+        JSON.stringify(value)
+      ) {
+        delete next[key];
+      } else {
+        next[key] = value;
+      }
+      controlOverridesRef.current = next;
+      setControlOverrides(next);
+      pushDemoProps(next);
     },
-    [parsedDemoControls.defaultValues, pushDemoProps]
+    [globalPreviewTheme, parsedDemoControls.defaultValues, pushDemoProps]
   );
 
   const handleResetControlKey = useCallback(
     (key: string) => {
-      setControlOverrides((prev) => {
-        const next = { ...prev };
-        delete next[key];
-        pushDemoProps(next);
-        return next;
-      });
+      const next = { ...controlOverridesRef.current };
+      delete next[key];
+      controlOverridesRef.current = next;
+      setControlOverrides(next);
+      pushDemoProps(next);
     },
     [pushDemoProps]
   );
 
   const handleQuickResetAll = useCallback(() => {
+    controlOverridesRef.current = {};
     setControlOverrides({});
     setStageThemeSelect("auto");
-    setPreviewTheme("dark");
+    setPreviewTheme(globalPreviewTheme || resolveAutoPreviewTheme());
     resetDemoProps();
-  }, [resetDemoProps]);
+  }, [globalPreviewTheme, resetDemoProps]);
 
   const handleCopyBakedDemo = useCallback(async () => {
     const baked = bakeSettingsIntoDemoCode(
       demoSourceForControls,
       controlOverrides
     );
-    await copyTextToClipboard(baked);
-    toast.success(
-      <>
-        Copied <ToastCode>default.tsx</ToastCode> with settings controls.
-      </>
-    );
+    try {
+      const copied = await copyTextToClipboard(baked);
+      if (!copied) {
+        toast.error("Failed to copy default.tsx to clipboard.");
+        return;
+      }
+      toast.success(
+        <>
+          Copied <ToastCode>default.tsx</ToastCode> with settings controls.
+        </>
+      );
+    } catch {
+      toast.error("Failed to copy default.tsx to clipboard.");
+    }
   }, [demoSourceForControls, controlOverrides]);
 
   const handleToggleTheme = useCallback(() => {
@@ -561,7 +588,7 @@ export function QuickPreviewModal({
             />
 
             {/* FIRST FOLD: Centered Hero Preview Stage + Flanking Peeks + Bottom Action Bar */}
-            <div className="min-h-[calc(100dvh-3rem)] w-full flex flex-col items-center justify-between pt-1 pb-3.5 relative">
+            <div className="min-h-[calc(100dvh-3.5rem)] w-full flex flex-col items-center justify-between pt-1 pb-3.5 relative">
               <QuickPreviewStage
                 component={component}
                 prevComponent={prevComponent}

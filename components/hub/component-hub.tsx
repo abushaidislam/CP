@@ -189,7 +189,9 @@ export function ComponentHub({
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [cloudComponents, setCloudComponents] = useState<CloudComponentSummary[]>([]);
   const [isLoadingCloudComponents, setIsLoadingCloudComponents] = useState(false);
+  const [cloudError, setCloudError] = useState<string | null>(null);
   const [showCloudOnly, setShowCloudOnly] = useState(false);
+  const cloudFetchAbortRef = useRef<AbortController | null>(null);
   const {
     snapshot: tenantSnapshot,
     isLoading: isTenantLoading,
@@ -202,22 +204,44 @@ export function ComponentHub({
   useMcpLiveSync();
 
   const loadCloudComponents = useCallback(async (workspaceId: string) => {
+    cloudFetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    cloudFetchAbortRef.current = controller;
+
     setIsLoadingCloudComponents(true);
+    setCloudError(null);
     try {
       const res = await fetch(`/api/v1/workspaces/${workspaceId}/registries`, {
         method: "GET",
         cache: "no-store",
         credentials: "same-origin",
+        signal: controller.signal,
       });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.success && Array.isArray(data.components)) {
-        setCloudComponents(data.components);
+      if (!res.ok) {
+        const message = `Failed to load Cloud Workspace components (HTTP ${res.status}).`;
+        if (!controller.signal.aborted) {
+          setCloudError(message);
+          toast.error(message);
+        }
+        return;
       }
-    } catch {
-      // Ignore transient network errors
+      const data = await res.json();
+      if (!controller.signal.aborted && data.success && Array.isArray(data.components)) {
+        setCloudComponents(data.components);
+      } else if (!controller.signal.aborted && data.success === false) {
+        const message = data.error || "Failed to load Cloud Workspace components.";
+        setCloudError(message);
+        toast.error(message);
+      }
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return;
+      const message = "Unable to reach Cloud Workspace. Please try again.";
+      setCloudError(message);
+      toast.error(message);
     } finally {
-      setIsLoadingCloudComponents(false);
+      if (cloudFetchAbortRef.current === controller) {
+        setIsLoadingCloudComponents(false);
+      }
     }
   }, []);
 
@@ -226,9 +250,14 @@ export function ComponentHub({
     if (tenantSnapshot.authenticated && wsId) {
       loadCloudComponents(wsId);
     } else {
+      cloudFetchAbortRef.current?.abort();
       setCloudComponents([]);
+      setCloudError(null);
       setShowCloudOnly(false);
     }
+    return () => {
+      cloudFetchAbortRef.current?.abort();
+    };
   }, [
     tenantSnapshot.authenticated,
     tenantSnapshot.activeWorkspace?.id,
@@ -333,11 +362,16 @@ export function ComponentHub({
     return effectiveRecentComponentIds.filter((id) => existingIds.has(id)).length;
   }, [allComponents, effectiveRecentComponentIds]);
 
-  // Keep the root library ordered by most recently updated component.
+  // All sorts alphabetically by name; Newest sorts strictly by creation/update date descending.
+  const sortedAllComponents = useMemo(
+    () => [...allComponents].sort((a, b) => a.name.localeCompare(b.name)),
+    [allComponents]
+  );
+
   const newestComponents = useMemo(
     () =>
       [...allComponents].sort(
-        (a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)
+        (a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0)
       ),
     [allComponents]
   );
@@ -401,8 +435,10 @@ export function ComponentHub({
       list = effectiveRecentComponentIds
         .map((id) => compMap[id])
         .filter((c): c is UserComponent => Boolean(c));
-    } else {
+    } else if (selectedQuickView === "Newest") {
       list = newestComponents;
+    } else {
+      list = sortedAllComponents;
     }
 
     if (selectedLegacyCategory) {
@@ -449,6 +485,7 @@ export function ComponentHub({
     return list;
   }, [
     effectiveUserComponents,
+    sortedAllComponents,
     newestComponents,
     effectiveRecentComponentIds,
     selectedQuickView,
@@ -458,24 +495,6 @@ export function ComponentHub({
     resolvedTaxonomyById,
   ]);
 
-  const typeCounts = useMemo<Record<ComponentType | "All", number>>(() => {
-    const counts: Record<ComponentType | "All", number> = {
-      All: componentsBeforeTypeFilter.length,
-      UI: 0,
-      Block: 0,
-      Button: 0,
-      Hook: 0,
-      Icon: 0,
-      Effect: 0,
-    };
-    for (const c of componentsBeforeTypeFilter) {
-      const type = resolvedTaxonomyById.get(c.id)?.type || "UI";
-      counts[type] = (counts[type] || 0) + 1;
-    }
-    return counts;
-  }, [componentsBeforeTypeFilter, resolvedTaxonomyById]);
-
-  // Final filtered components list after applying structural Type filter
   const cloudUserComponents = useMemo<UserComponent[]>(() => {
     return cloudComponents.map((c) => ({
       id: `cloud:${c.slug}`,
@@ -504,23 +523,56 @@ export function ComponentHub({
     }));
   }, [cloudComponents]);
 
+  const cloudBaseComponents = useMemo(() => {
+    let list = cloudUserComponents;
+    if (selectedTag) {
+      list = list.filter((c) =>
+        normalizeTags(c.tags || [], MAX_TAGS_PER_COMPONENT).includes(selectedTag)
+      );
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          c.description.toLowerCase().includes(q) ||
+          (c.repoSlug && c.repoSlug.toLowerCase().includes(q)) ||
+          (c.componentType && c.componentType.toLowerCase().includes(q)) ||
+          (c.tags || []).some((t) => t.toLowerCase().includes(q))
+      );
+    }
+    return list;
+  }, [cloudUserComponents, selectedTag, searchQuery]);
+
+  const typeCounts = useMemo<Record<ComponentType | "All", number>>(() => {
+    const source = showCloudOnly ? cloudBaseComponents : componentsBeforeTypeFilter;
+    const counts: Record<ComponentType | "All", number> = {
+      All: source.length,
+      UI: 0,
+      Block: 0,
+      Button: 0,
+      Hook: 0,
+      Icon: 0,
+      Effect: 0,
+    };
+    for (const c of source) {
+      const type = showCloudOnly
+        ? normalizeComponentType(c.componentType)
+        : resolvedTaxonomyById.get(c.id)?.type || "UI";
+      counts[type] = (counts[type] || 0) + 1;
+    }
+    return counts;
+  }, [showCloudOnly, cloudBaseComponents, componentsBeforeTypeFilter, resolvedTaxonomyById]);
+
+  // Final filtered components list after applying structural Type filter
   const filteredComponents = useMemo(() => {
     if (showCloudOnly) {
-      let list = cloudUserComponents;
-      if (selectedType !== "All") {
-        list = list.filter((c) => c.componentType === selectedType);
+      if (selectedType === "All") {
+        return cloudBaseComponents;
       }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        list = list.filter(
-          (c) =>
-            c.name.toLowerCase().includes(q) ||
-            c.description.toLowerCase().includes(q) ||
-            (c.repoSlug && c.repoSlug.toLowerCase().includes(q)) ||
-            (c.tags || []).some((t) => t.toLowerCase().includes(q))
-        );
-      }
-      return list;
+      return cloudBaseComponents.filter(
+        (c) => normalizeComponentType(c.componentType) === selectedType
+      );
     }
     if (selectedType === "All") {
       return componentsBeforeTypeFilter;
@@ -530,8 +582,7 @@ export function ComponentHub({
     );
   }, [
     showCloudOnly,
-    cloudUserComponents,
-    searchQuery,
+    cloudBaseComponents,
     componentsBeforeTypeFilter,
     selectedType,
     resolvedTaxonomyById,
@@ -576,52 +627,57 @@ export function ComponentHub({
       const wsId = tenantSnapshot.activeWorkspace?.id;
       if (!wsId) return null;
 
-      const res = await fetch(
-        `/api/v1/workspaces/${wsId}/registries/${encodeURIComponent(slug)}`,
-        { method: "GET", cache: "no-store", credentials: "same-origin" }
-      );
-      if (!res.ok) {
-        toast.error("Failed to fetch component source from Cloud Workspace.");
+      try {
+        const res = await fetch(
+          `/api/v1/workspaces/${wsId}/registries/${encodeURIComponent(slug)}`,
+          { method: "GET", cache: "no-store", credentials: "same-origin" }
+        );
+        if (!res.ok) {
+          toast.error("Failed to fetch component source from Cloud Workspace.");
+          return null;
+        }
+        const data = await res.json();
+        const comp = data.component as CloudComponentSummary | undefined;
+        if (!comp) return null;
+
+        const localId = `cloud-${comp.slug}`;
+        const now = new Date(comp.updatedAt).getTime() || Date.now();
+        const nextComp: UserComponent = {
+          id: localId,
+          name: comp.title,
+          description: comp.description || "",
+          category: comp.category || "Custom",
+          componentType: normalizeComponentType(comp.componentType),
+          tags: comp.tags || [],
+          version: `v${data.version || comp.latestVersion}`,
+          isBuiltIn: false,
+          createdAt: now,
+          updatedAt: now,
+          files: {
+            "component.tsx": data.source || "",
+            "default.tsx": data.demoSource || "",
+            "demo.tsx": data.demoSource || "",
+            "index.css": data.cssSource || "",
+          },
+          dependencies: comp.dependencies || [],
+          previewImage: comp.thumbnailUrl ?? undefined,
+          repoSlug: comp.slug,
+          savedInRepo: false,
+          filesLoaded: true,
+        };
+
+        useStudioStore.setState((state) => ({
+          userComponents: {
+            ...state.userComponents,
+            [localId]: nextComp,
+          },
+        }));
+
+        return localId;
+      } catch {
+        toast.error("Failed to load component source from Cloud Workspace.");
         return null;
       }
-      const data = await res.json();
-      const comp = data.component as CloudComponentSummary | undefined;
-      if (!comp) return null;
-
-      const localId = `cloud-${comp.slug}`;
-      const now = new Date(comp.updatedAt).getTime() || Date.now();
-      const nextComp: UserComponent = {
-        id: localId,
-        name: comp.title,
-        description: comp.description || "",
-        category: comp.category || "Custom",
-        componentType: normalizeComponentType(comp.componentType),
-        tags: comp.tags || [],
-        version: `v${data.version || comp.latestVersion}`,
-        isBuiltIn: false,
-        createdAt: now,
-        updatedAt: now,
-        files: {
-          "component.tsx": data.source || "",
-          "default.tsx": data.demoSource || "",
-          "demo.tsx": data.demoSource || "",
-          "index.css": data.cssSource || "",
-        },
-        dependencies: comp.dependencies || [],
-        previewImage: comp.thumbnailUrl ?? undefined,
-        repoSlug: comp.slug,
-        savedInRepo: false,
-        filesLoaded: true,
-      };
-
-      useStudioStore.setState((state) => ({
-        userComponents: {
-          ...state.userComponents,
-          [localId]: nextComp,
-        },
-      }));
-
-      return localId;
     },
     [tenantSnapshot.activeWorkspace?.id]
   );
@@ -867,7 +923,7 @@ export function ComponentHub({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
-            <SoundToggle className="hidden sm:inline-flex" iconClassName="size-3.5" />
+            <SoundToggle className="inline-flex" iconClassName="size-3.5" />
 
             <Button
               variant="default"
@@ -985,6 +1041,25 @@ export function ComponentHub({
                 </div>
               )}
 
+              {searchQuery.trim().length > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <span className="font-sans text-xs text-muted-foreground">
+                    Search:
+                  </span>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setSearchQuery("")}
+                    aria-label={`Clear search filter ${searchQuery.trim()}`}
+                    className="h-7 rounded-md px-2 font-sans text-xs gap-1.5 max-w-[200px]"
+                  >
+                    <span className="truncate">{searchQuery.trim()}</span>
+                    <X className="size-3 shrink-0" aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
+
               {selectedTag && (() => {
                 const SelectedTagIcon = getTagIcon(selectedTag);
                 return (
@@ -1020,7 +1095,50 @@ export function ComponentHub({
           </div>
 
           <section aria-label="Component cards grid">
-            {filteredComponents.length > 0 ? (
+            {showCloudOnly && cloudError && (
+              <div
+                role="alert"
+                className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+              >
+                <span className="font-sans">{cloudError}</span>
+                {tenantSnapshot.activeWorkspace?.id && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      tenantSnapshot.activeWorkspace?.id &&
+                      loadCloudComponents(tenantSnapshot.activeWorkspace.id)
+                    }
+                    className="gap-1.5 text-foreground"
+                  >
+                    <RefreshCw className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    <span>Retry</span>
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {showCloudOnly && isLoadingCloudComponents && filteredComponents.length === 0 ? (
+              <div
+                role="status"
+                aria-label="Loading Cloud Workspace components"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+              >
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="overflow-hidden rounded-xl border border-border bg-card"
+                  >
+                    <div className="aspect-[16/10] w-full animate-pulse bg-muted" />
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+                      <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+                      <div className="h-3.5 w-8 animate-pulse rounded bg-muted" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : filteredComponents.length > 0 ? (
               <div>
                 {renderCardGrid(filteredComponents.slice(0, visibleComponentCount), true)}
                 {visibleComponentCount < filteredComponents.length && (

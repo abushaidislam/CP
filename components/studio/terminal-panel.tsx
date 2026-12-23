@@ -28,6 +28,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export function TerminalPanel() {
   const {
@@ -365,10 +366,17 @@ export function TerminalPanel() {
     }
   };
 
-  const handleCopyLog = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1800);
+  const handleCopyLog = async (id: string, text: string) => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      toast.error("Failed to copy log entry.");
+    }
   };
 
   if (!isTerminalOpen) return null;
@@ -406,7 +414,7 @@ export function TerminalPanel() {
       </div>
 
       {/* Terminal Header & Filter Tabs */}
-      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-2.5 sm:px-3 pt-1 overflow-hidden">
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-2.5 sm:px-3 pt-1 overflow-hidden">
         {/* Left: Terminal Title & Filters */}
         <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
           <div className="flex items-center gap-1.5 text-foreground font-semibold text-xs font-sans mr-0.5 sm:mr-1 shrink-0">
@@ -519,9 +527,9 @@ export function TerminalPanel() {
                   });
                 }}
                 className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted"
+                aria-label="Commands help"
               >
-                <HelpCircle className="size-3.5" />
-                <span className="sr-only">Commands Help</span>
+                <HelpCircle className="size-3.5" aria-hidden="true" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" className="font-sans text-xs">
@@ -536,10 +544,10 @@ export function TerminalPanel() {
                 variant="ghost"
                 size="icon-sm"
                 onClick={clearTerminalLogs}
+                aria-label="Clear logs"
                 className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted"
               >
-                <Trash2 className="size-3.5" />
-                <span className="sr-only">Clear logs</span>
+                <Trash2 className="size-3.5" aria-hidden="true" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" className="font-sans text-xs">
@@ -553,10 +561,10 @@ export function TerminalPanel() {
               variant="ghost"
               size="icon-sm"
               onClick={toggleTerminal}
+              aria-label="Close terminal"
               className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted"
             >
-              <ChevronDown className="size-3.5" />
-              <span className="sr-only">Close terminal</span>
+              <ChevronDown className="size-3.5" aria-hidden="true" />
             </Button>
           </AppTooltip>
         </div>
@@ -660,16 +668,16 @@ export function TerminalPanel() {
                 <AppTooltip label="Copy log entry" side="left">
                   <Button
                     variant="ghost"
-                    size="icon"
+                    size="icon-sm"
+                    aria-label="Copy log entry"
                     onClick={() => handleCopyLog(log.id, log.message)}
-                    className="size-5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-0 text-muted-foreground hover:text-foreground hover:bg-muted select-none cursor-pointer"
+                    className="size-7 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-0 text-muted-foreground hover:text-foreground hover:bg-muted select-none cursor-pointer"
                   >
                     {copiedId === log.id ? (
-                      <Check className="size-3 text-emerald-500 dark:text-emerald-400" />
+                      <Check className="size-3.5 text-emerald-500 dark:text-emerald-400" aria-hidden="true" />
                     ) : (
-                      <Copy className="size-3" />
+                      <Copy className="size-3.5" aria-hidden="true" />
                     )}
-                    <span className="sr-only">Copy log entry</span>
                   </Button>
                 </AppTooltip>
               </div>
@@ -705,9 +713,9 @@ export function TerminalPanel() {
             variant="ghost"
             size="icon-sm"
             aria-label="Execute command"
-            className="size-6 text-muted-foreground hover:text-foreground hover:bg-muted"
+            className="size-7 text-muted-foreground hover:text-foreground hover:bg-muted"
           >
-            <CornerDownLeft className="size-3" />
+            <CornerDownLeft className="size-3.5" aria-hidden="true" />
           </Button>
         </AppTooltip>
       </form>

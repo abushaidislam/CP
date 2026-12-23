@@ -12,7 +12,11 @@ export default function LoginPage() {
   const router = useRouter();
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col justify-between font-sans">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-screen bg-background text-foreground flex flex-col justify-between font-sans focus:outline-none"
+    >
       <header className="h-14 max-w-5xl w-full mx-auto flex items-center justify-between px-4 sm:px-6">
         <Button
           asChild
@@ -26,7 +30,7 @@ export default function LoginPage() {
           </Link>
         </Button>
 
-        <ThemeToggle className="size-8 rounded-md border-0 bg-transparent shadow-none text-muted-foreground hover:bg-accent hover:text-foreground" />
+        <ThemeToggle />
       </header>
 
       <section className="w-full max-w-[420px] mx-auto my-8 px-4 sm:px-0">

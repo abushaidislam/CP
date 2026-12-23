@@ -208,8 +208,8 @@
   --chart-5: oklch(0.645 0.246 16.439);
   --sidebar: oklch(0.13 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
   --sidebar-accent: oklch(0.23 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 9%);
@@ -240,7 +240,9 @@
 
   .animate-shimmer::after,
   .animate-collapsible-down,
-  .animate-collapsible-up {
+  .animate-collapsible-up,
+  .animate-accordion-down,
+  .animate-accordion-up {
     animation: none !important;
   }
 
@@ -464,6 +466,36 @@ html.theme-switching *::after {
 
 .animate-collapsible-up {
   animation: collapsible-up var(--duration-fast) var(--ease-smooth-out);
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+.animate-accordion-down {
+  animation: accordion-down var(--duration-fast) var(--ease-smooth-out);
+}
+
+.animate-accordion-up {
+  animation: accordion-up var(--duration-fast) var(--ease-smooth-out);
 }
 
 /* Directional Shimmer Wave for Skeleton states */

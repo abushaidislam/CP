@@ -57,7 +57,7 @@ export default function SettingsWorkspacesPage() {
       />
 
       {/* Workspaces List Card */}
-      <Card className="shadow-none">
+      <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <div className="space-y-1">
@@ -70,8 +70,11 @@ export default function SettingsWorkspacesPage() {
               </CardDescription>
             </div>
             {activeOrg && (
-              <Badge variant="eyebrow">
-                <span className="font-mono">@{activeOrg.slug}</span>
+              <Badge
+                variant="secondary"
+                className="font-mono normal-case text-xs"
+              >
+                @{activeOrg.slug}
               </Badge>
             )}
           </div>
@@ -145,7 +148,7 @@ export default function SettingsWorkspacesPage() {
                           size="sm"
                           disabled={isMutating}
                           onClick={() => switchWorkspace(ws.id)}
-                          className="h-8 rounded-md px-3 font-sans text-xs shadow-none"
+                          className="h-8 rounded-md px-3 font-sans text-xs"
                         >
                           Switch workspace
                         </Button>
@@ -165,8 +168,8 @@ export default function SettingsWorkspacesPage() {
       </Card>
 
       {/* Create Workspace Card */}
-      <Card className="shadow-none">
-        <form onSubmit={handleCreateWorkspace}>
+      <Card>
+        <form onSubmit={handleCreateWorkspace} className="flex flex-col gap-6">
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-1">
@@ -271,14 +274,14 @@ export default function SettingsWorkspacesPage() {
             )}
           </CardContent>
 
-          <CardFooter className="mt-6 border-t justify-end">
+          <CardFooter className="border-t justify-end">
             <Button
               type="submit"
               size="sm"
               disabled={
                 !canAdminOrg || isMutating || newWsName.trim().length < 2
               }
-              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5"
             >
               <Plus className="size-3.5" aria-hidden="true" />
               <span>Create workspace</span>

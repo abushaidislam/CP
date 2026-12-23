@@ -28,7 +28,6 @@ import {
   RefreshCw,
   UploadCloud,
   Sparkles,
-  Code,
   Rocket,
   Cloud,
 } from "lucide-react";
@@ -224,12 +223,12 @@ export function RepoSyncModal() {
   const [bundleStatus, setBundleStatus] = useState<BundleStatus | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
-  // Cloud Workspace Publish state
-  const [cloudTitle, setCloudTitle] = useState("");
-  const [cloudSlug, setCloudSlug] = useState("");
+  // Cloud Workspace Publish state (null = inherit active component default; "" = user cleared input)
+  const [cloudTitle, setCloudTitle] = useState<string | null>(null);
+  const [cloudSlug, setCloudSlug] = useState<string | null>(null);
   const [cloudVersion, setCloudVersion] = useState("1.0.0");
-  const [cloudCategory, setCloudCategory] = useState("");
-  const [cloudDescription, setCloudDescription] = useState("");
+  const [cloudCategory, setCloudCategory] = useState<string | null>(null);
+  const [cloudDescription, setCloudDescription] = useState<string | null>(null);
   const [cloudIncludeThumb, setCloudIncludeThumb] = useState(true);
   const [cloudVersions, setCloudVersions] = useState<
     CloudComponentVersionSummary[]
@@ -241,6 +240,7 @@ export function RepoSyncModal() {
   );
   const [cloudPublishResult, setCloudPublishResult] =
     useState<CloudPublishResultInfo | null>(null);
+  const cloudVersionFetchSeqRef = React.useRef(0);
 
   useEffect(() => {
     if (isOpen) {
@@ -254,12 +254,12 @@ export function RepoSyncModal() {
     }
   }, [isOpen, isPublishModalOpen, hydrateFromProjectRepo]);
 
-  const effectiveCloudTitle = cloudTitle.trim() || repoComponentName;
-  const effectiveCloudSlug = toCleanSlug(cloudSlug.trim() || repoSlug);
+  const effectiveCloudTitle = (cloudTitle ?? "").trim() || repoComponentName;
+  const effectiveCloudSlug = toCleanSlug((cloudSlug ?? "").trim() || repoSlug);
   const effectiveCloudCategory =
-    cloudCategory.trim() || activeComponent?.category || "Custom";
+    (cloudCategory ?? "").trim() || activeComponent?.category || "Custom";
   const effectiveCloudDescription =
-    cloudDescription.trim() || activeComponent?.description || "";
+    (cloudDescription ?? "").trim() || activeComponent?.description || "";
   const cloudSecurityScan = useMemo(
     () => scanComponentSourceSecurity(files["component.tsx"] || ""),
     [files]
@@ -267,17 +267,20 @@ export function RepoSyncModal() {
 
   const loadCloudComponentVersions = React.useCallback(
     async (workspaceId: string, slug: string) => {
+      const seq = ++cloudVersionFetchSeqRef.current;
       setIsLoadingCloudVersions(true);
       try {
         const res = await fetch(
           `/api/v1/workspaces/${workspaceId}/registries/${encodeURIComponent(slug)}`,
           { method: "GET", cache: "no-store", credentials: "same-origin" }
         );
+        if (seq !== cloudVersionFetchSeqRef.current) return;
         if (!res.ok) {
           setCloudVersions([]);
           return;
         }
         const data = await res.json();
+        if (seq !== cloudVersionFetchSeqRef.current) return;
         const versions = Array.isArray(data.versions)
           ? (data.versions as CloudComponentVersionSummary[])
           : [];
@@ -291,9 +294,13 @@ export function RepoSyncModal() {
           setCloudVersion("1.0.0");
         }
       } catch {
-        setCloudVersions([]);
+        if (seq === cloudVersionFetchSeqRef.current) {
+          setCloudVersions([]);
+        }
       } finally {
-        setIsLoadingCloudVersions(false);
+        if (seq === cloudVersionFetchSeqRef.current) {
+          setIsLoadingCloudVersions(false);
+        }
       }
     },
     []
@@ -429,6 +436,7 @@ export function RepoSyncModal() {
 
   // Reset per-component modal inputs whenever active component changes
   useEffect(() => {
+    cloudVersionFetchSeqRef.current += 1;
     setCustomTitle("");
     setCustomSlug("");
     setCustomDescription("");
@@ -445,6 +453,14 @@ export function RepoSyncModal() {
     setPublishResult(null);
     setPublishError(null);
     setFallbackJob(null);
+    setCloudTitle(null);
+    setCloudSlug(null);
+    setCloudCategory(null);
+    setCloudDescription(null);
+    setCloudVersion("1.0.0");
+    setCloudVersions([]);
+    setCloudPublishError(null);
+    setCloudPublishResult(null);
   }, [currentTemplateId]);
 
   // Clear stale save banner/button state whenever the component becomes dirty again
@@ -556,8 +572,23 @@ export function RepoSyncModal() {
     cliFormat,
   ]);
 
-  const handleCopyFile = (key: string, content: string) => {
-    navigator.clipboard?.writeText(content);
+  const copyTextToClipboard = async (text: string): Promise<boolean> => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        toast.error("Clipboard is unavailable in this browser context.");
+        return false;
+      }
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      toast.error("Failed to copy to clipboard. Please copy manually.");
+      return false;
+    }
+  };
+
+  const handleCopyFile = async (key: string, content: string) => {
+    const ok = await copyTextToClipboard(content);
+    if (!ok) return;
     setCopiedFileKey(key);
     setTimeout(() => setCopiedFileKey(null), 1800);
   };
@@ -598,15 +629,17 @@ export function RepoSyncModal() {
     confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
   };
 
-  const handleCopyPublishCli = () => {
-    navigator.clipboard?.writeText(publishCommand);
+  const handleCopyPublishCli = async () => {
+    const ok = await copyTextToClipboard(publishCommand);
+    if (!ok) return;
     setCopiedPublishCli(true);
     setTimeout(() => setCopiedPublishCli(false), 2000);
     confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
   };
 
-  const handleCopySetupCli = () => {
-    navigator.clipboard?.writeText("npm i -g @21st-dev/cli && 21st login");
+  const handleCopySetupCli = async () => {
+    const ok = await copyTextToClipboard("npm i -g @21st-dev/cli && 21st login");
+    if (!ok) return;
     setCopiedSetupCli(true);
     setTimeout(() => setCopiedSetupCli(false), 2000);
   };
@@ -625,9 +658,10 @@ export function RepoSyncModal() {
     }
   };
 
-  const handleCopyFallbackCmd = () => {
+  const handleCopyFallbackCmd = async () => {
     if (!fallbackJob) return;
-    navigator.clipboard?.writeText(fallbackJob.command);
+    const ok = await copyTextToClipboard(fallbackJob.command);
+    if (!ok) return;
     setCopiedFallbackCmd(true);
     setTimeout(() => setCopiedFallbackCmd(false), 2000);
   };
@@ -797,9 +831,11 @@ export function RepoSyncModal() {
         expiresAt: data.expiresAt || Date.now() + 600_000,
         distributed: Boolean(data.distributed),
       });
-      navigator.clipboard?.writeText(cmd);
-      setCopiedFallbackCmd(true);
-      setTimeout(() => setCopiedFallbackCmd(false), 2000);
+      const copied = await copyTextToClipboard(cmd);
+      if (copied) {
+        setCopiedFallbackCmd(true);
+        setTimeout(() => setCopiedFallbackCmd(false), 2000);
+      }
     } catch (err) {
       setPublishError(
         err instanceof Error ? err.message : "Failed to create publish job."
@@ -1042,6 +1078,15 @@ export function RepoSyncModal() {
         fileInputRef.current.value = "";
       }
     };
+    reader.onerror = () => {
+      setBundleStatus({
+        type: "error",
+        message: "Failed to read the selected JSON backup file.",
+      });
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    };
     reader.readAsText(file);
   };
 
@@ -1261,15 +1306,15 @@ export function RepoSyncModal() {
               tenantSnapshot={tenantSnapshot}
               isTenantLoading={isTenantLoading}
               onOpenAuth={() => setIsCloudAuthOpen(true)}
-              title={cloudTitle || repoComponentName}
+              title={cloudTitle ?? repoComponentName}
               onTitleChange={setCloudTitle}
-              slug={cloudSlug || repoSlug}
+              slug={cloudSlug ?? repoSlug}
               onSlugChange={setCloudSlug}
               version={cloudVersion}
               onVersionChange={setCloudVersion}
-              category={cloudCategory || activeComponent?.category || "Custom"}
+              category={cloudCategory ?? (activeComponent?.category || "Custom")}
               onCategoryChange={setCloudCategory}
-              description={cloudDescription || activeComponent?.description || ""}
+              description={cloudDescription ?? (activeComponent?.description || "")}
               onDescriptionChange={setCloudDescription}
               includeThumbnail={cloudIncludeThumb}
               onIncludeThumbnailChange={setCloudIncludeThumb}
@@ -1367,12 +1412,12 @@ export function RepoSyncModal() {
                   size="sm"
                   disabled={
                     isPublishingCloud ||
-                    !cloudSecurityScan.passed ||
                     (tenantSnapshot.authenticated &&
-                      !hasRequiredRole(
-                        tenantSnapshot.activeOrganization?.role,
-                        "editor"
-                      ))
+                      (!cloudSecurityScan.passed ||
+                        !hasRequiredRole(
+                          tenantSnapshot.activeOrganization?.role,
+                          "editor"
+                        )))
                   }
                   onClick={handlePublishToCloud}
                   className="rounded-md h-8 gap-1.5 px-4 font-medium text-xs font-sans"
@@ -1416,9 +1461,9 @@ export function RepoSyncModal() {
                   className="rounded-md h-8 gap-1.5 text-xs font-sans shrink-0"
                 >
                   {isSyncing ? (
-                    <Loader2 className="size-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" strokeWidth={1.5} aria-hidden="true" />
                   ) : (
-                    <Layers className="size-3.5 text-primary" />
+                    <Layers className="size-3.5 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                   )}
                   <span>{syncAllLabel}</span>
                 </Button>
@@ -1443,12 +1488,12 @@ export function RepoSyncModal() {
                 >
                   {isSyncing ? (
                     <>
-                      <RefreshCw className="size-3.5 animate-spin" />
+                      <RefreshCw className="size-3.5 animate-spin" strokeWidth={1.5} aria-hidden="true" />
                       <span>Saving to Repo...</span>
                     </>
                   ) : actionResult?.type === "single" ? (
                     <>
-                      <Check className="size-3.5 text-emerald-400" />
+                      <Check className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                       <span>
                         {actionResult.pushedToGithub
                           ? "Saved & Pushed to GitHub"
@@ -1457,7 +1502,7 @@ export function RepoSyncModal() {
                     </>
                   ) : (
                     <>
-                      <GitCommit className="size-3.5" />
+                      <GitCommit className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                       <span>
                         {pushToGithub
                           ? "Save to Repo & Push to GitHub"

@@ -66,7 +66,7 @@ export default function SettingsOverviewPage() {
               asChild
               variant="outline"
               size="sm"
-              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5"
             >
               <Link href="/settings/profile">
                 <User className="size-3.5" aria-hidden="true" />
@@ -77,7 +77,7 @@ export default function SettingsOverviewPage() {
               asChild
               variant="outline"
               size="sm"
-              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5"
             >
               <Link href="/settings/workspaces">
                 <FolderKanban className="size-3.5" aria-hidden="true" />
@@ -89,7 +89,7 @@ export default function SettingsOverviewPage() {
       />
 
       {/* Active Organization Overview Card */}
-      <Card className="shadow-none">
+      <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-1">
@@ -103,8 +103,11 @@ export default function SettingsOverviewPage() {
             </div>
             {activeOrg && (
               <div className="flex items-center gap-1.5">
-                <Badge variant="eyebrow">
-                  <span className="font-mono">@{activeOrg.slug}</span>
+                <Badge
+                  variant="secondary"
+                  className="font-mono normal-case text-xs"
+                >
+                  @{activeOrg.slug}
                 </Badge>
                 <Badge variant="secondary" className="capitalize text-xs">
                   {activeOrg.planTier}
@@ -204,7 +207,7 @@ export default function SettingsOverviewPage() {
 
       {/* Switch Organizations Card */}
       {snapshot.organizations.length > 0 && (
-        <Card className="shadow-none">
+        <Card>
           <CardHeader>
             <CardTitle className="font-sans text-base">
               Your Organizations
@@ -263,7 +266,7 @@ export default function SettingsOverviewPage() {
                         size="sm"
                         disabled={isMutating}
                         onClick={() => switchOrganization(org.id)}
-                        className="h-8 rounded-md px-3 font-sans text-xs shadow-none"
+                        className="h-8 rounded-md px-3 font-sans text-xs"
                       >
                         Switch
                       </Button>
@@ -277,8 +280,8 @@ export default function SettingsOverviewPage() {
       )}
 
       {/* Create Organization Card */}
-      <Card className="shadow-none">
-        <form onSubmit={handleCreateOrg}>
+      <Card>
+        <form onSubmit={handleCreateOrg} className="flex flex-col gap-6">
           <CardHeader>
             <CardTitle className="font-sans text-base">
               Create New Organization
@@ -320,12 +323,12 @@ export default function SettingsOverviewPage() {
               />
             </div>
           </CardContent>
-          <CardFooter className="mt-6 border-t justify-end">
+          <CardFooter className="border-t justify-end">
             <Button
               type="submit"
               size="sm"
               disabled={isMutating || newOrgName.trim().length < 2}
-              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5"
             >
               <Plus className="size-3.5" aria-hidden="true" />
               <span>Create organization</span>

@@ -1,9 +1,20 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SettingsPageHeader } from "@/components/settings/settings-shell";
 import { useSettingsTenant } from "@/components/settings/tenant-session-provider";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,7 +39,12 @@ import {
   type OrganizationMember,
   type OrganizationRole,
 } from "@/lib/auth/types";
-import { Loader2, Trash2, UserPlus } from "lucide-react";
+import { AlertCircle, Loader2, Trash2, UserPlus } from "lucide-react";
+
+type ConfirmTarget =
+  | { kind: "member"; id: string; label: string }
+  | { kind: "invite"; id: string; label: string }
+  | null;
 
 export default function SettingsMembersPage() {
   const { snapshot } = useSettingsTenant();
@@ -38,64 +54,117 @@ export default function SettingsMembersPage() {
   const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [invites, setInvites] = useState<OrganizationInvite[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
+  const [membersError, setMembersError] = useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] =
     useState<Exclude<OrganizationRole, "owner">>("editor");
   const [memberActionId, setMemberActionId] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null);
+
+  const requestIdRef = useRef(0);
+  const fetchAbortRef = useRef<AbortController | null>(null);
+  const activeOrgIdRef = useRef<string | null>(activeOrg?.id ?? null);
+
+  useEffect(() => {
+    activeOrgIdRef.current = activeOrg?.id ?? null;
+  }, [activeOrg?.id]);
 
   const loadMembers = useCallback(async (orgId: string) => {
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+    const reqId = ++requestIdRef.current;
+
     setMembersLoading(true);
+    setMembersError(null);
     try {
       const res = await fetch(`/api/v1/orgs/${orgId}/members`, {
         method: "GET",
         cache: "no-store",
         credentials: "same-origin",
+        signal: controller.signal,
       });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.success) {
-        setMembers(Array.isArray(data.members) ? data.members : []);
-        setInvites(Array.isArray(data.invites) ? data.invites : []);
+      const data = await res.json().catch(() => null);
+      if (controller.signal.aborted || reqId !== requestIdRef.current) return;
+      if (!res.ok || !data?.success) {
+        const message =
+          data?.error || `Failed to load members (HTTP ${res.status}).`;
+        setMembersError(message);
+        toast.error(message);
+        return;
       }
-    } catch {
-      // Ignore transient fetch errors
+      setMembers(Array.isArray(data.members) ? data.members : []);
+      setInvites(Array.isArray(data.invites) ? data.invites : []);
+    } catch (err) {
+      if (
+        controller.signal.aborted ||
+        reqId !== requestIdRef.current ||
+        (err instanceof DOMException && err.name === "AbortError")
+      ) {
+        return;
+      }
+      const message = "Network error while loading members.";
+      setMembersError(message);
+      toast.error(message);
     } finally {
-      setMembersLoading(false);
+      if (!controller.signal.aborted && reqId === requestIdRef.current) {
+        setMembersLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    if (activeOrg?.id) {
-      loadMembers(activeOrg.id);
+    fetchAbortRef.current?.abort();
+    requestIdRef.current += 1;
+    setMembers([]);
+    setInvites([]);
+    setMembersError(null);
+    setInviteEmail("");
+    setMemberActionId(null);
+    setConfirmTarget(null);
+
+    if (!activeOrg?.id) {
+      setMembersLoading(false);
+      return;
     }
+
+    loadMembers(activeOrg.id);
+    return () => {
+      fetchAbortRef.current?.abort();
+    };
   }, [activeOrg?.id, loadMembers]);
 
   const handleInviteMember = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeOrg) return;
+    const orgId = activeOrg.id;
     const cleanEmail = inviteEmail.trim().toLowerCase();
     if (!cleanEmail) return;
 
     setMemberActionId("invite");
     try {
-      const res = await fetch(`/api/v1/orgs/${activeOrg.id}/members`, {
+      const res = await fetch(`/api/v1/orgs/${orgId}/members`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({ email: cleanEmail, role: inviteRole }),
       });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        toast.error(data.error || "Failed to send invite.");
+      const data = await res.json().catch(() => null);
+      if (activeOrgIdRef.current !== orgId) return;
+      if (!res.ok || !data?.success) {
+        toast.error(data?.error || "Failed to send invite.");
         return;
       }
       toast.success(`Invited ${cleanEmail} as ${inviteRole}.`);
       setInviteEmail("");
-      await loadMembers(activeOrg.id);
+      await loadMembers(orgId);
     } catch {
+      if (activeOrgIdRef.current !== orgId) return;
       toast.error("Network error while sending invite.");
     } finally {
-      setMemberActionId(null);
+      if (activeOrgIdRef.current === orgId) {
+        setMemberActionId(null);
+      }
     }
   };
 
@@ -104,25 +173,30 @@ export default function SettingsMembersPage() {
     role: OrganizationRole
   ) => {
     if (!activeOrg) return;
+    const orgId = activeOrg.id;
     setMemberActionId(membershipId);
     try {
-      const res = await fetch(`/api/v1/orgs/${activeOrg.id}/members`, {
+      const res = await fetch(`/api/v1/orgs/${orgId}/members`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({ membershipId, role }),
       });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        toast.error(data.error || "Failed to update role.");
+      const data = await res.json().catch(() => null);
+      if (activeOrgIdRef.current !== orgId) return;
+      if (!res.ok || !data?.success) {
+        toast.error(data?.error || "Failed to update role.");
         return;
       }
       toast.success("Member role updated.");
-      await loadMembers(activeOrg.id);
+      await loadMembers(orgId);
     } catch {
+      if (activeOrgIdRef.current !== orgId) return;
       toast.error("Network error while updating role.");
     } finally {
-      setMemberActionId(null);
+      if (activeOrgIdRef.current === orgId) {
+        setMemberActionId(null);
+      }
     }
   };
 
@@ -131,28 +205,37 @@ export default function SettingsMembersPage() {
     inviteId?: string;
   }) => {
     if (!activeOrg) return;
+    const orgId = activeOrg.id;
     const query = opts.inviteId
       ? `inviteId=${encodeURIComponent(opts.inviteId)}`
       : `membershipId=${encodeURIComponent(opts.membershipId || "")}`;
     setMemberActionId(opts.inviteId || opts.membershipId || null);
     try {
-      const res = await fetch(`/api/v1/orgs/${activeOrg.id}/members?${query}`, {
+      const res = await fetch(`/api/v1/orgs/${orgId}/members?${query}`, {
         method: "DELETE",
         credentials: "same-origin",
       });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        toast.error(data.error || "Failed to update membership.");
+      const data = await res.json().catch(() => null);
+      if (activeOrgIdRef.current !== orgId) return;
+      if (!res.ok || !data?.success) {
+        toast.error(data?.error || "Failed to update membership.");
         return;
       }
       toast.success(opts.inviteId ? "Invite revoked." : "Member removed.");
-      await loadMembers(activeOrg.id);
+      setConfirmTarget(null);
+      await loadMembers(orgId);
     } catch {
+      if (activeOrgIdRef.current !== orgId) return;
       toast.error("Network error while updating membership.");
     } finally {
-      setMemberActionId(null);
+      if (activeOrgIdRef.current === orgId) {
+        setMemberActionId(null);
+      }
     }
   };
+
+  const isConfirmingDelete =
+    confirmTarget !== null && memberActionId === confirmTarget.id;
 
   return (
     <>
@@ -161,8 +244,30 @@ export default function SettingsMembersPage() {
         description={`Invite teammates and control role permissions in ${activeOrg?.name || "your organization"}.`}
       />
 
+      {membersError && (
+        <Alert variant="destructive">
+          <AlertCircle aria-hidden="true" />
+          <AlertTitle className="font-sans">Failed to load members</AlertTitle>
+          <AlertDescription className="flex w-full flex-col gap-3 font-sans sm:flex-row sm:items-center sm:justify-between">
+            <span>{membersError}</span>
+            {activeOrg && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={membersLoading}
+                onClick={() => loadMembers(activeOrg.id)}
+                className="font-sans text-xs shrink-0"
+              >
+                Retry
+              </Button>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
       {canAdminOrg && (
-        <Card className="shadow-none">
+        <Card>
           <CardHeader>
             <CardTitle className="font-sans text-base">
               Invite Teammate
@@ -204,7 +309,7 @@ export default function SettingsMembersPage() {
                 type="submit"
                 size="sm"
                 disabled={memberActionId === "invite" || !inviteEmail.trim()}
-                className="h-9 rounded-md px-3.5 font-sans text-xs gap-1.5 shadow-none shrink-0"
+                className="h-9 rounded-md px-3.5 font-sans text-xs gap-1.5 shrink-0"
               >
                 {memberActionId === "invite" ? (
                   <Loader2
@@ -222,7 +327,7 @@ export default function SettingsMembersPage() {
       )}
 
       {/* Team Members Card */}
-      <Card className="shadow-none">
+      <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <div className="space-y-1">
@@ -244,11 +349,11 @@ export default function SettingsMembersPage() {
         </CardHeader>
 
         <CardContent>
-          {members.length === 0 && !membersLoading ? (
+          {members.length === 0 && !membersLoading && !membersError ? (
             <div className="rounded-lg border border-dashed border-border px-4 py-8 text-center font-sans text-xs text-muted-foreground">
               No members found for this organization.
             </div>
-          ) : (
+          ) : members.length === 0 ? null : (
             <div className="divide-y divide-border rounded-lg border border-border bg-background overflow-hidden">
               {members.map((member) => {
                 const isSelf = member.userId === snapshot.user?.id;
@@ -339,15 +444,18 @@ export default function SettingsMembersPage() {
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-sm"
+                          size="icon"
                           disabled={memberActionId === member.id}
                           onClick={() =>
-                            handleDeleteMemberOrInvite({
-                              membershipId: member.id,
+                            setConfirmTarget({
+                              kind: "member",
+                              id: member.id,
+                              label:
+                                member.fullName || member.email || "this member",
                             })
                           }
                           aria-label={`Remove ${member.fullName || member.email || "member"}`}
-                          className="size-8 rounded-md text-muted-foreground hover:text-destructive"
+                          className="rounded-md text-muted-foreground hover:text-destructive"
                         >
                           <Trash2 className="size-3.5" aria-hidden="true" />
                         </Button>
@@ -363,7 +471,7 @@ export default function SettingsMembersPage() {
 
       {/* Pending Invites Card */}
       {invites.length > 0 && (
-        <Card className="shadow-none">
+        <Card>
           <CardHeader>
             <CardTitle className="font-sans text-base">
               Pending Invites ({invites.length})
@@ -393,7 +501,11 @@ export default function SettingsMembersPage() {
                     size="sm"
                     disabled={memberActionId === inv.id}
                     onClick={() =>
-                      handleDeleteMemberOrInvite({ inviteId: inv.id })
+                      setConfirmTarget({
+                        kind: "invite",
+                        id: inv.id,
+                        label: inv.email,
+                      })
                     }
                     className="h-8 rounded-md px-2.5 font-sans text-xs text-muted-foreground hover:text-destructive"
                   >
@@ -405,6 +517,65 @@ export default function SettingsMembersPage() {
           </CardContent>
         </Card>
       )}
+
+      <AlertDialog
+        open={confirmTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !isConfirmingDelete) {
+            setConfirmTarget(null);
+          }
+        }}
+      >
+        <AlertDialogContent className="font-sans">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-sans">
+              {confirmTarget?.kind === "invite"
+                ? "Revoke invitation?"
+                : "Remove member?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="font-sans">
+              {confirmTarget?.kind === "invite"
+                ? `Revoke the pending invitation for ${confirmTarget.label}? They will no longer be able to join ${activeOrg?.name || "this organization"} with this invite.`
+                : `Remove ${confirmTarget?.label || "this member"} from ${activeOrg?.name || "this organization"}? They will lose access to all workspaces and registries immediately.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={isConfirmingDelete}
+              className="font-sans text-xs"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={isConfirmingDelete}
+              onClick={(e) => {
+                e.preventDefault();
+                if (!confirmTarget) return;
+                if (confirmTarget.kind === "invite") {
+                  void handleDeleteMemberOrInvite({
+                    inviteId: confirmTarget.id,
+                  });
+                } else {
+                  void handleDeleteMemberOrInvite({
+                    membershipId: confirmTarget.id,
+                  });
+                }
+              }}
+              className="font-sans text-xs gap-1.5"
+            >
+              {isConfirmingDelete && (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              )}
+              <span>
+                {confirmTarget?.kind === "invite"
+                  ? "Revoke invite"
+                  : "Remove member"}
+              </span>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

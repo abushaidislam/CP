@@ -31,6 +31,23 @@ import {
   getUsablePreviewSrc,
 } from "./quick-preview-shared";
 
+function resolveAutoPreviewTheme(): PreviewTheme {
+  if (typeof document !== "undefined") {
+    const root = document.documentElement;
+    if (root.classList.contains("dark")) return "dark";
+    if (root.classList.contains("light")) return "light";
+  }
+  if (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function"
+  ) {
+    return window.matchMedia("(prefers-color-scheme: light)").matches
+      ? "light"
+      : "dark";
+  }
+  return "dark";
+}
+
 const stageSlideVariants = {
   enter: (direction: number) => ({
     x: direction > 0 ? 56 : -56,
@@ -129,25 +146,35 @@ export function QuickPreviewStage({
             className="h-6 px-2 rounded-md text-xs font-semibold text-foreground hover:bg-muted gap-1"
           >
             <span>{formatOptionLabel(stageThemeSelect)}</span>
-            <ChevronDown className="size-3.5 text-muted-foreground" />
+            <ChevronDown
+              className="size-3.5 text-muted-foreground"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
-          className="w-36 rounded-md border-border bg-popover text-popover-foreground font-sans"
+          className="w-36 rounded-lg border-border bg-popover text-popover-foreground font-sans"
         >
           {(["auto", "dark", "light"] as const).map((opt) => (
             <DropdownMenuItem
               key={opt}
               onClick={() => {
                 onSelectStageTheme(opt);
-                onChangePreviewTheme(opt === "light" ? "light" : "dark");
+                onChangePreviewTheme(
+                  opt === "auto" ? resolveAutoPreviewTheme() : opt
+                );
               }}
-              className="flex items-center justify-between rounded-md text-xs cursor-pointer"
+              className="flex items-center justify-between rounded-md text-[13px] cursor-pointer"
             >
               <span>{formatOptionLabel(opt)}</span>
               {stageThemeSelect === opt && (
-                <Check className="size-3.5 text-primary" />
+                <Check
+                  className="size-3.5 text-primary"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               )}
             </DropdownMenuItem>
           ))}
@@ -157,7 +184,7 @@ export function QuickPreviewStage({
   ) : null;
 
   return (
-    <div className="relative w-full flex-1 min-h-0 flex items-center justify-center overflow-x-hidden px-3 sm:px-5 lg:px-14 xl:px-20 2xl:px-24 py-1">
+    <div className="relative w-full flex-1 min-h-0 flex flex-col md:flex-row items-center justify-center overflow-x-hidden px-3 sm:px-5 lg:px-14 xl:px-20 2xl:px-24 py-1 gap-2 md:gap-0">
       {/* Left Peeking Adjacent Component Card */}
       {prevComponent && (
         <QuickPreviewTooltip
@@ -205,14 +232,18 @@ export function QuickPreviewStage({
               aria-label={`Previous component: ${prevComponent.name}`}
               className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft
+                className="size-4"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
             </Button>
           </QuickPreviewTooltip>
         )}
       </div>
 
       {/* Dominant Center Stage Frame */}
-      <div className="relative w-full max-w-[1280px] h-[clamp(460px,calc(100dvh-9.75rem),860px)] min-w-0">
+      <div className="relative w-full max-w-[1280px] h-[clamp(380px,calc(100dvh-12.5rem),860px)] md:h-[clamp(460px,calc(100dvh-9.75rem),860px)] min-w-0">
         <AnimatePresence mode="popLayout" initial={false} custom={navDirection}>
           <motion.div
             key={component.id}
@@ -246,7 +277,11 @@ export function QuickPreviewStage({
                   className="rounded-md gap-1.5 font-sans h-7 text-xs shrink-0"
                   onClick={onRetryPreview}
                 >
-                  <RotateCcw className="size-3.5" />
+                  <RotateCcw
+                    className="size-3.5"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span>Retry Preview</span>
                 </Button>
               </div>
@@ -278,7 +313,11 @@ export function QuickPreviewStage({
                         className="pointer-events-auto h-7 rounded-md font-sans text-xs gap-1.5"
                         onClick={onRetryPreview}
                       >
-                        <RotateCcw className="size-3" />
+                        <RotateCcw
+                          className="size-3"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
                         <span>Retry Preview</span>
                       </Button>
                     )}
@@ -319,6 +358,54 @@ export function QuickPreviewStage({
         </AnimatePresence>
       </div>
 
+      {/* Mobile / Tablet Previous & Next Navigation */}
+      {(prevComponent || nextComponent) && (
+        <div className="flex md:hidden items-center justify-between gap-2 w-full shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!prevComponent}
+            onClick={() =>
+              prevComponent && onNavigateComponent(prevComponent.id, -1)
+            }
+            aria-label={
+              prevComponent
+                ? `Previous component: ${prevComponent.name}`
+                : "No previous component"
+            }
+            className="h-8 px-2.5 rounded-md border-border/80 bg-card/80 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted gap-1"
+          >
+            <ChevronLeft
+              className="size-4"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span>Previous</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!nextComponent}
+            onClick={() =>
+              nextComponent && onNavigateComponent(nextComponent.id, 1)
+            }
+            aria-label={
+              nextComponent
+                ? `Next component: ${nextComponent.name}`
+                : "No next component"
+            }
+            className="h-8 px-2.5 rounded-md border-border/80 bg-card/80 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted gap-1"
+          >
+            <span>Next</span>
+            <ChevronRight
+              className="size-4"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          </Button>
+        </div>
+      )}
+
       {/* Right Carousel Chevron */}
       <div className="hidden md:flex items-center justify-center w-8 lg:w-10 shrink-0 ml-1.5 lg:ml-2.5">
         {nextComponent && (
@@ -334,7 +421,11 @@ export function QuickPreviewStage({
               aria-label={`Next component: ${nextComponent.name}`}
               className="studio-icon-btn size-8 rounded-md border-border/80 bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted"
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight
+                className="size-4"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
             </Button>
           </QuickPreviewTooltip>
         )}

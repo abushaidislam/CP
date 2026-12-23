@@ -79,40 +79,55 @@ export function SecurityShieldModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
-  const fetchSessionStatus = useCallback(async () => {
-    setIsLoadingStatus(true);
-    try {
-      const headers: Record<string, string> = {
-        "X-Studio-Client": "component-studio",
-      };
-      const currentToken = useStudioStore.getState().ownerSessionToken;
-      if (currentToken) {
-        headers["X-Studio-Owner-Token"] = currentToken;
-      }
-      const res = await fetch("/api/auth/session", {
-        method: "GET",
-        headers,
-        cache: "no-store",
-        credentials: "same-origin",
-      });
-      if (res.ok) {
-        const data = await res.json();
+  const fetchSessionStatus = useCallback(
+    async (options?: { surfaceErrors?: boolean }) => {
+      const surfaceErrors = Boolean(options?.surfaceErrors);
+      setIsLoadingStatus(true);
+      try {
+        const headers: Record<string, string> = {
+          "X-Studio-Client": "component-studio",
+        };
+        const currentToken = useStudioStore.getState().ownerSessionToken;
+        if (currentToken) {
+          headers["X-Studio-Owner-Token"] = currentToken;
+        }
+        const res = await fetch("/api/auth/session", {
+          method: "GET",
+          headers,
+          cache: "no-store",
+          credentials: "same-origin",
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (surfaceErrors) {
+            setErrorMsg(
+              data.error ||
+                `Unable to load security session status (HTTP ${res.status}).`
+            );
+          }
+          return;
+        }
         setSecurityTelemetry(data);
+      } catch {
+        if (surfaceErrors) {
+          setErrorMsg("Network error while checking security session status.");
+        }
+      } finally {
+        setIsLoadingStatus(false);
       }
-    } catch {
-      // Ignore network fetch errors during background sync
-    } finally {
-      setIsLoadingStatus(false);
+    },
+    [setSecurityTelemetry]
+  );
+
+  const hasFetchedOnMountRef = React.useRef(false);
+  useEffect(() => {
+    if (!hasFetchedOnMountRef.current) {
+      hasFetchedOnMountRef.current = true;
+      void fetchSessionStatus({ surfaceErrors: isOpen });
+      return;
     }
-  }, [setSecurityTelemetry]);
-
-  useEffect(() => {
-    fetchSessionStatus();
-  }, [fetchSessionStatus]);
-
-  useEffect(() => {
     if (isOpen) {
-      fetchSessionStatus();
+      void fetchSessionStatus({ surfaceErrors: true });
     }
   }, [isOpen, fetchSessionStatus]);
 
@@ -142,10 +157,11 @@ export function SecurityShieldModal({
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
         setErrorMsg(
-          data.error || "Invalid owner passcode. Please check your credentials."
+          data.error ||
+            `Invalid owner passcode or request failed (HTTP ${res.status}).`
         );
         return;
       }
@@ -174,15 +190,19 @@ export function SecurityShieldModal({
           ...(ownerSessionToken ? { "X-Studio-Owner-Token": ownerSessionToken } : {}),
         },
       });
-      if (res.ok) {
-        const data = await res.json();
-        setSecurityTelemetry(data);
-        setStatusNotice(
-          "Owner session locked. Workspace is now in Read-Only Visitor Mode."
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(
+          data.error || `Failed to lock session (HTTP ${res.status}).`
         );
+        return;
       }
+      setSecurityTelemetry(data);
+      setStatusNotice(
+        "Owner session locked. Workspace is now in Read-Only Visitor Mode."
+      );
     } catch {
-      setErrorMsg("Failed to lock session.");
+      setErrorMsg("Network error while locking session. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -191,6 +211,7 @@ export function SecurityShieldModal({
   const handleUpdateDailyLimit = async (newLimit: number) => {
     setIsSubmitting(true);
     setErrorMsg(null);
+    setStatusNotice(null);
     try {
       const res = await fetch("/api/auth/session", {
         method: "POST",
@@ -205,13 +226,17 @@ export function SecurityShieldModal({
           dailyLimit: newLimit,
         }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setSecurityTelemetry(data);
-        setStatusNotice(`Daily AI credit cap updated to ${newLimit} requests/day.`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(
+          data.error || `Failed to update daily credit cap (HTTP ${res.status}).`
+        );
+        return;
       }
+      setSecurityTelemetry(data);
+      setStatusNotice(`Daily AI credit cap updated to ${newLimit} requests/day.`);
     } catch {
-      setErrorMsg("Failed to update daily credit cap.");
+      setErrorMsg("Network error while updating daily credit cap.");
     } finally {
       setIsSubmitting(false);
     }
@@ -220,6 +245,7 @@ export function SecurityShieldModal({
   const handleResetQuotaCounter = async () => {
     setIsSubmitting(true);
     setErrorMsg(null);
+    setStatusNotice(null);
     try {
       const res = await fetch("/api/auth/session", {
         method: "POST",
@@ -234,13 +260,17 @@ export function SecurityShieldModal({
           resetQuota: true,
         }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setSecurityTelemetry(data);
-        setStatusNotice("Daily AI request counter reset to 0.");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(
+          data.error || `Failed to reset daily counter (HTTP ${res.status}).`
+        );
+        return;
       }
+      setSecurityTelemetry(data);
+      setStatusNotice("Daily AI request counter reset to 0.");
     } catch {
-      setErrorMsg("Failed to reset daily counter.");
+      setErrorMsg("Network error while resetting daily counter.");
     } finally {
       setIsSubmitting(false);
     }
@@ -264,7 +294,7 @@ export function SecurityShieldModal({
         <DialogHeader className="border-b border-border px-6 py-4 pr-12 gap-1.5 shrink-0 bg-card">
           <div className="flex flex-wrap items-center gap-2">
             <DialogTitle className="font-sans font-semibold text-base tracking-tight text-foreground flex items-center gap-2 text-balance">
-              <ShieldCheck className="size-4 text-primary shrink-0" strokeWidth={1.5} />
+              <ShieldCheck className="size-4 text-primary shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>API Credit &amp; Access Protection</span>
             </DialogTitle>
             <Badge
@@ -290,7 +320,7 @@ export function SecurityShieldModal({
               role="alert"
               className="flex items-start gap-2.5 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive font-sans"
             >
-              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+              <AlertTriangle className="size-4 shrink-0 mt-0.5" strokeWidth={1.5} aria-hidden="true" />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -301,7 +331,7 @@ export function SecurityShieldModal({
               aria-live="polite"
               className="flex items-start gap-2.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400 font-sans"
             >
-              <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
+              <CheckCircle2 className="size-4 shrink-0 mt-0.5" strokeWidth={1.5} aria-hidden="true" />
               <span>{statusNotice}</span>
             </div>
           )}
@@ -314,7 +344,7 @@ export function SecurityShieldModal({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Lock className="size-4 text-amber-500 shrink-0" />
+                  <Lock className="size-4 text-amber-500 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   <h3 className="font-sans text-xs sm:text-sm font-semibold text-foreground">
                     {requiresSetup
                       ? "Set Your Personal Owner Passcode"
@@ -322,7 +352,7 @@ export function SecurityShieldModal({
                   </h3>
                 </div>
                 {isLoadingStatus && (
-                  <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+                  <Loader2 className="size-3.5 animate-spin text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                 )}
               </div>
 
@@ -412,7 +442,7 @@ export function SecurityShieldModal({
           ) : (
             <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <Unlock className="size-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <Unlock className="size-4 text-emerald-500 shrink-0 mt-0.5" strokeWidth={1.5} aria-hidden="true" />
                 <div>
                   <h3 className="font-sans text-xs sm:text-sm font-semibold text-foreground">
                     Owner Session Unlocked
@@ -442,7 +472,7 @@ export function SecurityShieldModal({
           <div className="rounded-md border border-border bg-background/60 p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Activity className="size-4 text-primary shrink-0" />
+                <Activity className="size-4 text-primary shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <h3 className="font-sans text-xs sm:text-sm font-semibold text-foreground">
                   Daily AI Credit Quota Guard
                 </h3>

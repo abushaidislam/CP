@@ -173,6 +173,7 @@ export function HubSidebar({
               <SidebarMenuItem>
                 <SidebarMenuButton
                   isActive={isLibraryActive}
+                  aria-current={isLibraryActive ? "page" : undefined}
                   tooltip={`Component Library (${totalCount})`}
                   onClick={() => {
                     onSelectTag(null);

@@ -33,7 +33,9 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { copyToClipboard } from "@/lib/clipboard";
 import {
   AppTooltip,
   Tooltip,
@@ -246,7 +248,7 @@ export function Reasoning({
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-mono text-[9px] font-medium uppercase tracking-wider text-muted-foreground shrink-0">
+                <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground shrink-0">
                   {isStreaming ? "AI WORK PIPELINE" : "AI EXECUTION TRACE"}
                 </span>
                 <span className="text-border select-none">·</span>
@@ -270,7 +272,7 @@ export function Reasoning({
             <Badge
               variant="outline"
               className={cn(
-                "rounded-md px-1.5 py-0 text-[9px] font-sans tabular-nums border-border/80",
+                "rounded-md px-1.5 py-0 text-[10px] font-sans tabular-nums border-border/80",
                 isStreaming
                   ? "bg-primary/10 text-primary border-primary/30"
                   : "bg-background/80 text-muted-foreground"
@@ -333,22 +335,32 @@ export function Reasoning({
         {/* Compact Step Pills Strip when Collapsed */}
         {!isOpen && displaySteps.length > 0 && (
           <div
+            role="button"
+            tabIndex={0}
+            aria-expanded={isOpen}
             onClick={() => setIsOpen(true)}
-            className="flex flex-wrap items-center gap-1 px-3 py-1.5 border-t border-border/50 bg-background/40 cursor-pointer hover:bg-muted/20 transition-colors"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setIsOpen(true);
+              }
+            }}
+            className="flex flex-wrap items-center gap-1 px-3 py-1.5 border-t border-border/50 bg-background/40 cursor-pointer hover:bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 transition-colors"
           >
             {displaySteps.map((st, idx) => (
-              <span
+              <Badge
                 key={idx}
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-border/60 bg-card/80 text-[10px] text-muted-foreground font-sans"
+                variant="outline"
+                className="rounded-sm gap-1 px-1.5 py-0.5 bg-card text-[10px] font-normal text-muted-foreground font-sans"
               >
-                <Check className="size-2.5 text-emerald-500 shrink-0" />
-                <span className="font-mono text-[9px] text-muted-foreground/70">
+                <Check className="size-2.5 text-emerald-500 shrink-0" aria-hidden="true" />
+                <span className="font-mono text-[10px] text-muted-foreground/70">
                   0{idx + 1}
                 </span>
                 <span className="truncate max-w-[140px] text-foreground/85">
                   {st.title}
                 </span>
-              </span>
+              </Badge>
             ))}
           </div>
         )}
@@ -418,14 +430,15 @@ export function Reasoning({
                           {st.detail && (
                             <Badge
                               variant="outline"
-                              className="rounded-md px-1.5 py-0 text-[9px] font-mono font-normal text-muted-foreground bg-muted/30 border-border/70"
+                              className="rounded-md px-1.5 py-0 text-[10px] font-mono font-normal text-muted-foreground bg-muted/30 border-border/70"
                             >
                               {st.detail}
                             </Badge>
                           )}
-                          <span
+                          <Badge
+                            variant="outline"
                             className={cn(
-                              "inline-flex items-center gap-1 px-1.5 py-0 text-[9px] font-sans font-medium uppercase tracking-wider border",
+                              "rounded-sm px-1.5 py-0 text-[10px] font-sans font-medium uppercase tracking-wider",
                               isRunning
                                 ? "border-primary/40 bg-primary/10 text-primary"
                                 : isDone
@@ -434,7 +447,7 @@ export function Reasoning({
                             )}
                           >
                             {isRunning ? "WORKING" : isDone ? "DONE" : "QUEUED"}
-                          </span>
+                          </Badge>
                         </div>
                       </div>
 
@@ -449,23 +462,25 @@ export function Reasoning({
                       {!isPending && stepItems.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1 pt-1">
                           {stepItems.map((itemText, itemIdx) => (
-                            <span
+                            <Badge
                               key={itemIdx}
+                              variant="outline"
                               className={cn(
-                                "inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-sans border",
+                                "rounded-sm gap-1 px-1.5 py-0.5 text-[10px] font-normal font-sans",
                                 isRunning
                                   ? "border-primary/30 bg-primary/5 text-foreground/90"
-                                  : "border-border/70 bg-card/80 text-muted-foreground"
+                                  : "border-border/70 bg-card text-muted-foreground"
                               )}
                             >
                               <span
+                                aria-hidden="true"
                                 className={cn(
                                   "size-1 rounded-full shrink-0",
                                   isRunning ? "bg-primary animate-ping" : "bg-emerald-500"
                                 )}
                               />
                               <span>{itemText}</span>
-                            </span>
+                            </Badge>
                           ))}
                         </div>
                       )}
@@ -753,23 +768,33 @@ export function ChangeApprovalCard({
           return (
             <div
               key={fname}
+              role="button"
+              tabIndex={0}
+              aria-expanded={isSelected}
               onClick={() => {
                 setSelectedFile(fname);
                 if (!isExpanded) setIsExpanded(true);
               }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setSelectedFile(fname);
+                  if (!isExpanded) setIsExpanded(true);
+                }
+              }}
               className={cn(
-                "flex items-center justify-between px-3 py-1.5 text-xs cursor-pointer transition-colors hover:bg-muted/40",
+                "flex items-center justify-between px-3 py-1.5 text-xs cursor-pointer transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40",
                 isSelected && "bg-muted/50"
               )}
             >
               <div className="flex items-center gap-2 min-w-0">
-                <FileCode className="size-3.5 text-muted-foreground shrink-0" />
+                <FileCode className="size-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
                 <span className="font-mono text-[11px] font-medium text-foreground truncate">
                   {fname}
                 </span>
                 <Badge
                   variant="secondary"
-                  className="rounded-md text-[9px] py-0 px-1.5 font-normal font-sans"
+                  className="rounded-md text-[10px] py-0 px-1.5 font-normal font-sans"
                 >
                   {approvalStatus === "approved" ? "Applied" : "Modified"}
                 </Badge>
@@ -795,7 +820,7 @@ export function ChangeApprovalCard({
                 <Badge
                   key={dep}
                   variant="outline"
-                  className="rounded-md text-[9px] py-0 px-1.5 font-mono text-foreground border-border/70"
+                  className="rounded-md text-[10px] py-0 px-1.5 font-mono text-foreground border-border/70"
                 >
                   {dep}
                 </Badge>
@@ -997,9 +1022,9 @@ export function ChangeApprovalCard({
                     variant="outline"
                     size="sm"
                     onClick={onSaveCheckpoint}
-                    className="h-6.5 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans shrink-0"
+                    className="h-7 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans shrink-0"
                   >
-                    <BookmarkPlus className="size-3" />
+                    <BookmarkPlus className="size-3" aria-hidden="true" />
                     <span className="hidden @[380px]:inline">Checkpoint</span>
                   </Button>
                 )}
@@ -1007,9 +1032,9 @@ export function ChangeApprovalCard({
                   variant="outline"
                   size="sm"
                   onClick={() => setConfirmRevert(true)}
-                  className="h-6.5 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans shrink-0"
+                  className="h-7 px-2 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans shrink-0"
                 >
-                  <RotateCcw className="size-3" />
+                  <RotateCcw className="size-3" aria-hidden="true" />
                   <span>Revert</span>
                 </Button>
               </div>
@@ -1027,9 +1052,9 @@ export function ChangeApprovalCard({
               variant="outline"
               size="sm"
               onClick={onApprove}
-              className="h-6.5 px-2.5 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans shrink-0"
+              className="h-7 px-2.5 text-[11px] font-medium text-muted-foreground hover:text-foreground gap-1 rounded-md font-sans shrink-0"
             >
-              <Code2 className="size-3" />
+              <Code2 className="size-3" aria-hidden="true" />
               <span>Approve Anyway</span>
             </Button>
           </>
@@ -1084,7 +1109,7 @@ export function Suggestion({
       variant={variant}
       size="sm"
       className={cn(
-        "h-6.5 shrink-0 gap-1.5 rounded-md px-2.5 text-[11px] font-medium border-border/60 hover:border-border hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-[color,background-color,border-color] duration-150 select-none",
+        "h-7 shrink-0 gap-1.5 rounded-md px-2.5 text-[11px] font-medium border-border/60 hover:border-border hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-[color,background-color,border-color] duration-150 select-none",
         className
       )}
       {...props}
@@ -1290,12 +1315,12 @@ export function AttachCodeDialog({
           {/* Title and Language Selection */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="space-y-1">
-              <label
+              <Label
                 htmlFor="attach-snippet-title"
                 className="text-[11px] font-medium text-foreground/80 font-sans"
               >
                 Snippet Name / File
-              </label>
+              </Label>
               <Input
                 id="attach-snippet-title"
                 value={title}
@@ -1306,18 +1331,18 @@ export function AttachCodeDialog({
             </div>
 
             <div className="space-y-1">
-              <label
+              <Label
                 id="attach-snippet-lang-label"
                 className="text-[11px] font-medium text-foreground/80 font-sans"
               >
                 Syntax / Language
-              </label>
+              </Label>
               <div
                 role="group"
                 aria-labelledby="attach-snippet-lang-label"
                 className="flex flex-wrap gap-1"
               >
-                {COMMON_LANGUAGES.slice(0, 4).map((lang) => (
+                {COMMON_LANGUAGES.map((lang) => (
                   <Button
                     key={lang.id}
                     type="button"
@@ -1337,12 +1362,12 @@ export function AttachCodeDialog({
           {/* Code Textarea */}
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <label
+              <Label
                 htmlFor="attach-snippet-code"
                 className="text-[11px] font-medium text-foreground/80 font-sans"
               >
                 Code Content
-              </label>
+              </Label>
               <div className="flex items-center gap-1.5 text-[10px]">
                 {currentDemoCode && (
                   <Button
@@ -1475,8 +1500,9 @@ export function CodePreviewDialog({
   const [copied, setCopied] = React.useState(false);
   if (!snippet) return null;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(snippet.code);
+  const handleCopy = async () => {
+    const ok = await copyToClipboard(snippet.code);
+    if (!ok) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -1812,7 +1838,7 @@ export function PromptInput({
       {isSlashPaletteVisible && (
         <div className="border-b border-border bg-card/95 p-1.5 animate-in fade-in slide-in-from-bottom-1 duration-[var(--duration-fast)] ease-[var(--ease-smooth-out)] max-h-52 overflow-y-auto font-sans">
           <div className="flex items-center justify-between px-2 py-1 text-[10px] text-muted-foreground">
-            <span className="font-mono uppercase tracking-wider text-[9px] font-medium">
+            <span className="font-mono uppercase tracking-wider text-[10px] font-medium">
               COPILOT SLASH COMMANDS
             </span>
             <span className="font-sans text-[10px]">↑↓ Navigate · Enter to run</span>
@@ -1850,12 +1876,15 @@ export function PromptInput({
       {/* Top Context Strip: Active File & Model / UI Skill Controls */}
       <div className="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 border-b border-border/60 bg-muted/25 select-none">
         <div className="flex items-center gap-1.5 min-w-0">
-          <div className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-border/70 bg-background/80 text-[10px] text-muted-foreground font-sans shrink-0">
-            <FileCode className="size-3 text-primary/80 shrink-0" />
+          <Badge
+            variant="outline"
+            className="rounded-md gap-1 px-1.5 py-0.5 bg-background text-[10px] font-normal text-muted-foreground font-sans shrink-0"
+          >
+            <FileCode className="size-3 text-muted-foreground shrink-0" aria-hidden="true" />
             <span className="font-mono text-[10px] text-foreground font-medium">
               component.tsx
             </span>
-          </div>
+          </Badge>
           {hasAttachments && (
             <Badge
               variant="secondary"
@@ -1902,8 +1931,16 @@ export function PromptInput({
 
               <AppTooltip label={img.name} side="top">
                 <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onPreviewImage?.(img)}
-                  className="min-w-0 flex-1 cursor-pointer"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onPreviewImage?.(img);
+                    }
+                  }}
+                  className="min-w-0 flex-1 cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   <div className="text-[11px] font-medium text-foreground truncate font-sans leading-tight">
                     {img.name}
@@ -1944,18 +1981,26 @@ export function PromptInput({
             >
               <AppTooltip label={snip.title} side="top">
                 <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onPreviewCodeSnippet?.(snip)}
-                  className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onPreviewCodeSnippet?.(snip);
+                    }
+                  }}
+                  className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   <div className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-border/70 bg-muted/50">
-                    <Code2 className="size-3 text-muted-foreground" />
+                    <Code2 className="size-3 text-muted-foreground" aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-[11px] font-medium text-foreground truncate font-sans leading-tight">
                       {snip.title}
                     </div>
                     <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-sans mt-0.5">
-                      <span className="uppercase font-mono text-[9px]">{snip.language}</span>
+                      <span className="uppercase font-mono text-[10px]">{snip.language}</span>
                       <span>·</span>
                       <span className="tabular-nums">{snip.code.split("\n").length} lines</span>
                     </div>
@@ -2013,9 +2058,9 @@ export function PromptInput({
                 variant={showSlashMenu ? "secondary" : "outline"}
                 size="sm"
                 onClick={() => setShowSlashMenu((prev) => !prev)}
-                className="h-6.5 gap-1 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
+                className="h-7 gap-1 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
               >
-                <Slash className="size-3 shrink-0" />
+                <Slash className="size-3 shrink-0" aria-hidden="true" />
                 <span className="hidden @[380px]:inline">Commands</span>
               </Button>
             </TooltipTrigger>
@@ -2036,9 +2081,9 @@ export function PromptInput({
                 variant="outline"
                 size="sm"
                 onClick={onAttachImageClick}
-                className="h-6.5 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
+                className="h-7 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
               >
-                <ImagePlus className="size-3.5 shrink-0" />
+                <ImagePlus className="size-3.5 shrink-0" aria-hidden="true" />
                 <span>Image</span>
               </Button>
             </AppTooltip>
@@ -2053,9 +2098,9 @@ export function PromptInput({
                   variant="outline"
                   size="sm"
                   onClick={onAttachCodeClick}
-                  className="h-6.5 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
+                  className="h-7 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
                 >
-                  <Code2 className="size-3.5 shrink-0" />
+                  <Code2 className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="hidden @[360px]:inline">Code</span>
                 </Button>
               </TooltipTrigger>
@@ -2075,13 +2120,13 @@ export function PromptInput({
                   size="sm"
                   onClick={onOpenRegistryRefsClick}
                   className={cn(
-                    "h-6.5 gap-1.5 px-2 text-[11px] font-normal font-sans rounded-md shrink-0 transition-colors",
+                    "h-7 gap-1.5 px-2 text-[11px] font-normal font-sans rounded-md shrink-0 transition-colors",
                     registryRefActive
                       ? "border-primary/45 bg-primary/10 text-foreground hover:bg-primary/15"
                       : "text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70"
                   )}
                 >
-                  <Layers className="size-3.5 shrink-0" />
+                  <Layers className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="hidden @[340px]:inline">
                     {registryRefLabel || "Refs"}
                   </span>
@@ -2096,7 +2141,7 @@ export function PromptInput({
 
         <div className="flex items-center gap-2 shrink-0 ml-auto">
           <span className="text-[10px] text-muted-foreground/70 hidden @[420px]:inline-flex items-center gap-1 font-sans">
-            <kbd className="px-1 py-0.5 rounded-sm bg-muted font-mono text-[9px] border border-border/60">
+            <kbd className="px-1 py-0.5 rounded-sm bg-muted font-mono text-[10px] border border-border/60">
               Enter
             </kbd>
             <span>to send</span>
@@ -2109,9 +2154,9 @@ export function PromptInput({
                 variant="destructive"
                 size="sm"
                 onClick={onStop}
-                className="h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium shadow-none"
+                className="h-7 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium shadow-none"
               >
-                <Square className="size-3 fill-current shrink-0" />
+                <Square className="size-3 fill-current shrink-0" aria-hidden="true" />
                 <span>Stop</span>
               </Button>
             </AppTooltip>
@@ -2130,7 +2175,7 @@ export function PromptInput({
                 onClick={onSubmit}
                 disabled={!canSubmit}
                 className={cn(
-                  "h-6.5 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium transition-[color,background-color,opacity] duration-150 shadow-none",
+                  "h-7 px-2.5 gap-1 rounded-md shrink-0 font-sans text-[11px] font-medium transition-[color,background-color,opacity] duration-150 shadow-none",
                   canSubmit
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
                     : "opacity-45"
@@ -2138,13 +2183,13 @@ export function PromptInput({
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="size-3.5 animate-spin shrink-0" />
+                    <Loader2 className="size-3.5 animate-spin shrink-0" aria-hidden="true" />
                     <span className="hidden @[320px]:inline">Working</span>
                   </>
                 ) : (
                   <>
                     <span className="hidden @[320px]:inline">Send</span>
-                    <ArrowUp className="size-3.5 stroke-[2.2] shrink-0" />
+                    <ArrowUp className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   </>
                 )}
                 <span className="sr-only">Send prompt</span>

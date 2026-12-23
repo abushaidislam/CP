@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import {
   SidebarProvider,
   Sidebar,
@@ -227,9 +228,86 @@ export function DesignSystemShowcase() {
   const { isDark, toggleTheme } = useAppTheme();
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [commandDialogOpen, setCommandDialogOpen] = useState(false);
+  const [demoDialogOpen, setDemoDialogOpen] = useState(false);
+  const [inspectedCard, setInspectedCard] = useState(false);
+  const [verifiedRunCount, setVerifiedRunCount] = useState(0);
   const [switchChecked, setSwitchChecked] = useState(true);
   const [checkboxChecked, setCheckboxChecked] = useState(true);
   const [selectedFramework, setSelectedFramework] = useState("nextjs");
+
+  useEffect(() => {
+    const sectionIds = [...NAV_GROUPS[0].items, ...NAV_GROUPS[1].items].map(
+      (item) => item.id
+    );
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0 || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-80px 0px -65% 0px", threshold: 0.05 }
+    );
+
+    for (const el of elements) {
+      observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+      const key = e.key.toLowerCase();
+      if (key === "k") {
+        e.preventDefault();
+        setCommandDialogOpen((prev) => !prev);
+      } else if (key === "o") {
+        e.preventDefault();
+        setDemoDialogOpen((prev) => !prev);
+      } else if (key === "f") {
+        const input = document.getElementById("ds-input") as HTMLInputElement | null;
+        if (input) {
+          e.preventDefault();
+          input.scrollIntoView({ behavior: "smooth", block: "center" });
+          input.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const handleExportPayload = async () => {
+    const payload = JSON.stringify(
+      {
+        version: appVersionLabel,
+        theme: isDark ? "dark" : "light",
+        radii: RADIUS_TOKENS.map((r) => r.name),
+        colors: CORE_COLOR_TOKENS.map((c) => c.cssVar),
+      },
+      null,
+      2
+    );
+    try {
+      if (!navigator?.clipboard?.writeText) {
+        throw new Error("Clipboard unavailable");
+      }
+      await navigator.clipboard.writeText(payload);
+      toast.success("Exported token payload to clipboard.");
+    } catch {
+      toast.error("Failed to copy token payload to clipboard.");
+    }
+  };
 
   const scrollToSection = (id: string) => {
     setActiveSection(id);
@@ -259,7 +337,7 @@ export function DesignSystemShowcase() {
         <SidebarContent>
           {NAV_GROUPS.map((group) => (
             <SidebarGroup key={group.label}>
-              <SidebarGroupLabel className="font-sans">
+              <SidebarGroupLabel className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 {group.label}
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -274,7 +352,7 @@ export function DesignSystemShowcase() {
                           onClick={() => scrollToSection(item.id)}
                           className="font-sans text-[13px]"
                         >
-                          <Icon className="size-4" />
+                          <Icon className="size-4" aria-hidden="true" />
                           <span>{item.label}</span>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -291,7 +369,7 @@ export function DesignSystemShowcase() {
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Back to Hub" className="font-sans text-[13px]">
                 <Link href="/">
-                  <ArrowLeft className="size-4" />
+                  <ArrowLeft className="size-4" aria-hidden="true" />
                   <span>Back to Component Hub</span>
                 </Link>
               </SidebarMenuButton>
@@ -326,12 +404,16 @@ export function DesignSystemShowcase() {
             <Badge variant="outline" className="hidden sm:inline-flex font-sans text-xs">
               {isDark ? "Dark Mode" : "Light Mode"}
             </Badge>
-            <ThemeToggle className="size-8 rounded-md border-0 bg-transparent shadow-none text-muted-foreground hover:bg-accent hover:text-foreground" />
+            <ThemeToggle />
           </div>
         </header>
 
         {/* Main Showcase Content */}
-        <main className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 py-8 sm:px-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 py-8 sm:px-8 focus:outline-none"
+        >
           {/* 1. Overview */}
           <section id="overview" className="scroll-mt-20 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -349,7 +431,7 @@ export function DesignSystemShowcase() {
               <Card className="w-full sm:w-auto">
                 <CardContent className="flex items-center justify-between gap-4 p-4">
                   <div className="flex items-center gap-2.5">
-                    <SunMoon className="size-4 text-muted-foreground" />
+                    <SunMoon className="size-4 text-muted-foreground" aria-hidden="true" />
                     <div>
                       <p className="text-[13px] font-medium text-foreground">Theme Mode</p>
                       <p className="text-xs text-muted-foreground">
@@ -573,10 +655,10 @@ export function DesignSystemShowcase() {
                     <Button size="default">Default (h-9)</Button>
                     <Button size="lg">Large (h-10)</Button>
                     <Button size="icon" variant="ghost" aria-label="Icon button">
-                      <Check />
+                      <Check aria-hidden="true" />
                     </Button>
                     <Button size="icon-sm" variant="ghost" aria-label="Small icon button">
-                      <Info />
+                      <Info aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
@@ -603,11 +685,28 @@ export function DesignSystemShowcase() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="text-sm text-muted-foreground">
-                  Supports structured header, body, and footer slots with unified rounded-xl framing and subtle shadow depth.
+                  {inspectedCard
+                    ? "Token inspection active: rounded-xl, border-border, bg-card, shadow-xs."
+                    : "Supports structured header, body, and footer slots with unified rounded-xl framing and subtle shadow depth."}
                 </CardContent>
                 <CardFooter className="justify-between">
                   <Badge variant="secondary">v1.0</Badge>
-                  <Button size="sm" variant="outline">Inspect</Button>
+                  <Button
+                    size="sm"
+                    variant={inspectedCard ? "secondary" : "outline"}
+                    aria-pressed={inspectedCard}
+                    onClick={() => {
+                      const next = !inspectedCard;
+                      setInspectedCard(next);
+                      toast.success(
+                        next
+                          ? "Showing card token breakdown."
+                          : "Closed card token breakdown."
+                      );
+                    }}
+                  >
+                    {inspectedCard ? "Hide tokens" : "Inspect"}
+                  </Button>
                 </CardFooter>
               </Card>
 
@@ -619,13 +718,25 @@ export function DesignSystemShowcase() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">TypeScript Check</span>
-                  <Badge variant="outline" className="text-emerald-600 dark:text-emerald-400 border-emerald-500/40">
-                    0 Errors
-                  </Badge>
+                  <span className="text-muted-foreground">
+                    TypeScript Check{verifiedRunCount > 0 ? ` (run #${verifiedRunCount})` : ""}
+                  </span>
+                  <Badge variant="success">0 Errors</Badge>
                 </CardContent>
                 <CardFooter>
-                  <Button size="sm" className="w-full">Run Verification</Button>
+                  <Button
+                    size="sm"
+                    className="w-full"
+                    onClick={() => {
+                      const next = verifiedRunCount + 1;
+                      setVerifiedRunCount(next);
+                      toast.success(
+                        `Verification run #${next} passed with 0 errors.`
+                      );
+                    }}
+                  >
+                    Run Verification
+                  </Button>
                 </CardFooter>
               </Card>
             </div>
@@ -708,7 +819,7 @@ export function DesignSystemShowcase() {
                 <h2 className="text-lg font-semibold tracking-tight text-foreground">Command</h2>
               </div>
               <Button variant="outline" size="sm" onClick={() => setCommandDialogOpen(true)}>
-                <Search className="size-3.5" />
+                <Search className="size-3.5" aria-hidden="true" />
                 <span>Open CommandDialog</span>
               </Button>
             </div>
@@ -825,7 +936,7 @@ export function DesignSystemShowcase() {
 
             <Card>
               <CardContent className="flex flex-wrap items-center gap-3 p-5">
-                <Dialog>
+                <Dialog open={demoDialogOpen} onOpenChange={setDemoDialogOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline" size="sm">Open Dialog</Button>
                   </DialogTrigger>
@@ -837,7 +948,15 @@ export function DesignSystemShowcase() {
                       </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                      <Button size="sm">Confirm</Button>
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setDemoDialogOpen(false);
+                          toast.success("Dialog action confirmed.");
+                        }}
+                      >
+                        Confirm
+                      </Button>
                     </DialogFooter>
                   </DialogContent>
                 </Dialog>
@@ -887,14 +1006,26 @@ export function DesignSystemShowcase() {
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm">
                       <span>DropdownMenu</span>
-                      <ChevronDown className="size-3.5" />
+                      <ChevronDown className="size-3.5" aria-hidden="true" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start">
                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem>Duplicate</DropdownMenuItem>
-                    <DropdownMenuItem>Export Payload</DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        toast.success("Duplicated specimen item.");
+                      }}
+                    >
+                      Duplicate
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        void handleExportPayload();
+                      }}
+                    >
+                      Export Payload
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
 

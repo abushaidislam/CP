@@ -184,12 +184,12 @@ export function RepoSyncTab({
           >
             {downloadedAll ? (
               <>
-                <Check className="size-3 text-emerald-500" />
+                <Check className="size-3 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} aria-hidden="true" />
                 <span>Downloaded!</span>
               </>
             ) : (
               <>
-                <FolderDown className="size-3 text-primary" />
+                <FolderDown className="size-3 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                 <span>Download All</span>
               </>
             )}
@@ -198,9 +198,9 @@ export function RepoSyncTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {/* component.tsx */}
-          <div className="flex items-center justify-between rounded-md border border-border/80 bg-background px-3 py-2">
+          <div className="flex items-center justify-between rounded-lg border border-border/80 bg-background px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
-              <FileCode2 className="size-3.5 text-sky-500 shrink-0" strokeWidth={1.5} />
+              <FileCode2 className="size-3.5 text-muted-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span className="font-mono text-[11px] text-foreground truncate">
                 component.tsx
               </span>
@@ -217,9 +217,9 @@ export function RepoSyncTab({
                 className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 {copiedFileKey === "component.tsx" ? (
-                  <Check className="size-3 text-emerald-500" />
+                  <Check className="size-3 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} aria-hidden="true" />
                 ) : (
-                  <Copy className="size-3" />
+                  <Copy className="size-3" strokeWidth={1.5} aria-hidden="true" />
                 )}
               </Button>
               <Button
@@ -229,15 +229,15 @@ export function RepoSyncTab({
                 aria-label="Download component.tsx"
                 className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
-                <Download className="size-3" />
+                <Download className="size-3" strokeWidth={1.5} aria-hidden="true" />
               </Button>
             </div>
           </div>
 
           {/* default.tsx */}
-          <div className="flex items-center justify-between rounded-md border border-border/80 bg-background px-3 py-2">
+          <div className="flex items-center justify-between rounded-lg border border-border/80 bg-background px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
-              <FileCode2 className="size-3.5 text-violet-500 shrink-0" strokeWidth={1.5} />
+              <FileCode2 className="size-3.5 text-muted-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span className="font-mono text-[11px] text-foreground truncate">
                 default.tsx
               </span>
@@ -255,9 +255,9 @@ export function RepoSyncTab({
                 className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 {copiedFileKey === "default.tsx" ? (
-                  <Check className="size-3 text-emerald-500" />
+                  <Check className="size-3 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} aria-hidden="true" />
                 ) : (
-                  <Copy className="size-3" />
+                  <Copy className="size-3" strokeWidth={1.5} aria-hidden="true" />
                 )}
               </Button>
               <Button
@@ -270,15 +270,15 @@ export function RepoSyncTab({
                 aria-label="Download default.tsx"
                 className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
-                <Download className="size-3" />
+                <Download className="size-3" strokeWidth={1.5} aria-hidden="true" />
               </Button>
             </div>
           </div>
 
           {/* index.css */}
-          <div className="flex items-center justify-between rounded-md border border-border/80 bg-background px-3 py-2">
+          <div className="flex items-center justify-between rounded-lg border border-border/80 bg-background px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
-              <FileCode2 className="size-3.5 text-emerald-500 shrink-0" strokeWidth={1.5} />
+              <FileCode2 className="size-3.5 text-muted-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span className="font-mono text-[11px] text-foreground truncate">
                 index.css
               </span>
@@ -296,9 +296,9 @@ export function RepoSyncTab({
                 className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
                 {copiedFileKey === "index.css" ? (
-                  <Check className="size-3 text-emerald-500" />
+                  <Check className="size-3 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} aria-hidden="true" />
                 ) : (
-                  <Copy className="size-3" />
+                  <Copy className="size-3" strokeWidth={1.5} aria-hidden="true" />
                 )}
               </Button>
               <Button
@@ -309,15 +309,15 @@ export function RepoSyncTab({
                 aria-label="Download index.css"
                 className="size-7 rounded-md text-muted-foreground hover:text-foreground"
               >
-                <Download className="size-3" />
+                <Download className="size-3" strokeWidth={1.5} aria-hidden="true" />
               </Button>
             </div>
           </div>
 
           {/* manifest.json & preview.png */}
-          <div className="flex items-center justify-between rounded-md border border-border/80 bg-background px-3 py-2">
+          <div className="flex items-center justify-between rounded-lg border border-border/80 bg-background px-3 py-2">
             <div className="flex items-center gap-2 min-w-0">
-              <FileJson className="size-3.5 text-amber-500 shrink-0" strokeWidth={1.5} />
+              <FileJson className="size-3.5 text-muted-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span className="font-mono text-[11px] text-foreground truncate">
                 manifest.json + preview.png
               </span>
@@ -338,6 +338,7 @@ export function RepoSyncTab({
               ref={fileInputRef}
               type="file"
               accept=".json,application/json"
+              aria-label="Import workspace backup JSON file"
               onChange={onImportWorkspaceJsonFile}
               className="hidden"
             />
@@ -350,9 +351,9 @@ export function RepoSyncTab({
               className="rounded-md h-7 px-2.5 text-[11px] font-sans gap-1"
             >
               {isExportingBundle ? (
-                <Loader2 className="size-3 animate-spin text-primary" />
+                <Loader2 className="size-3 animate-spin text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <Download className="size-3 text-primary" />
+                <Download className="size-3 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               )}
               <span>
                 {isExportingBundle
@@ -367,24 +368,25 @@ export function RepoSyncTab({
               onClick={() => fileInputRef.current?.click()}
               className="rounded-md h-7 px-2.5 text-[11px] font-sans gap-1"
             >
-              <UploadCloud className="size-3 text-sky-500" />
+              <UploadCloud className="size-3 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               <span>Import Backup .json</span>
             </Button>
           </div>
         </div>
         {bundleStatus && (
           <div
+            role={bundleStatus.type === "error" ? "alert" : "status"}
             className={cn(
               "flex items-start gap-1.5 text-[11px] font-sans pt-0.5",
               bundleStatus.type === "error"
-                ? "text-rose-500"
-                : "text-emerald-500"
+                ? "text-destructive"
+                : "text-emerald-600 dark:text-emerald-400"
             )}
           >
             {bundleStatus.type === "error" ? (
-              <AlertCircle className="size-3.5 shrink-0 mt-0.5" />
+              <AlertCircle className="size-3.5 shrink-0 mt-0.5" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="size-3.5 shrink-0 mt-0.5" />
+              <CheckCircle2 className="size-3.5 shrink-0 mt-0.5" strokeWidth={1.5} aria-hidden="true" />
             )}
             <span className="min-w-0 break-words">{bundleStatus.message}</span>
           </div>
@@ -401,14 +403,15 @@ export function RepoSyncTab({
             variant="ghost"
             size="sm"
             type="button"
+            aria-expanded={showAdvancedGit}
             onClick={onToggleAdvancedGit}
             className="h-7 px-2 text-[11px] font-sans text-muted-foreground hover:text-foreground rounded-md gap-1 shrink-0"
           >
             <span>{showAdvancedGit ? "Hide Options" : "Configure"}</span>
             {showAdvancedGit ? (
-              <ChevronUp className="size-3" />
+              <ChevronUp className="size-3" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <ChevronDown className="size-3" />
+              <ChevronDown className="size-3" strokeWidth={1.5} aria-hidden="true" />
             )}
           </Button>
         </div>
@@ -516,8 +519,11 @@ export function RepoSyncTab({
 
       {/* 4. Live Status / Error / Success Banner */}
       {lastRepoSyncError && (
-        <div className="flex items-start gap-2 rounded-md border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-500 font-sans">
-          <AlertCircle className="size-4 shrink-0 mt-0.5" />
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-destructive/35 bg-destructive/10 p-3 text-xs text-destructive font-sans"
+        >
+          <AlertCircle className="size-4 shrink-0 mt-0.5" strokeWidth={1.5} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold">Repository Sync Error</div>
             <div className="text-[11px] opacity-90 break-words mt-0.5">
@@ -528,9 +534,12 @@ export function RepoSyncTab({
       )}
 
       {actionResult && !lastRepoSyncError && (
-        <div className="flex items-start justify-between gap-3 rounded-md border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400 font-sans">
+        <div
+          role="status"
+          className="flex items-start justify-between gap-3 rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400 font-sans"
+        >
           <div className="flex items-start gap-2 min-w-0">
-            <CheckCircle2 className="size-4 shrink-0 mt-0.5 text-emerald-500" />
+            <CheckCircle2 className="size-4 shrink-0 mt-0.5 text-emerald-500" strokeWidth={1.5} aria-hidden="true" />
             <div className="space-y-0.5 min-w-0">
               <div className="font-semibold">
                 {actionResult.type === "single"

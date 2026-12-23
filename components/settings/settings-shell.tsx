@@ -185,9 +185,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                   align="end"
                   className="w-64 rounded-lg p-1.5 font-sans"
                 >
-                  <DropdownMenuLabel className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground px-2 py-1">
-                    Organizations
-                  </DropdownMenuLabel>
+                  <DropdownMenuLabel>Organizations</DropdownMenuLabel>
                   {snapshot.organizations.map((org) => {
                     const isCurrent = org.id === activeOrg.id;
                     return (
@@ -215,9 +213,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
                   {snapshot.workspaces.length > 0 && (
                     <>
                       <DropdownMenuSeparator />
-                      <DropdownMenuLabel className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground px-2 py-1">
-                        Workspaces
-                      </DropdownMenuLabel>
+                      <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
                       {snapshot.workspaces.map((ws) => {
                         const isCurrent = ws.id === activeWs?.id;
                         return (
@@ -274,7 +270,7 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
               </Button>
             )}
 
-            <ThemeToggle className="size-8 rounded-md border-0 bg-transparent shadow-none text-muted-foreground hover:bg-accent hover:text-foreground" />
+            <ThemeToggle />
           </div>
         </div>
 
@@ -455,7 +451,11 @@ export function SettingsShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* Right Portal Content */}
-        <main className="min-w-0 flex-1 max-w-4xl">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 max-w-4xl focus:outline-none"
+        >
           {isLoading ? (
             <div className="space-y-6">
               <div className="space-y-2 border-b border-border pb-5">

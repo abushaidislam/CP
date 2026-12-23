@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import type { UsageLedgerEventSummary } from "@/app/api/v1/orgs/[orgId]/usage/route";
 import { AiUsageCard } from "@/components/account/ai-usage-card";
 import { SettingsPageHeader } from "@/components/settings/settings-shell";
 import { useSettingsTenant } from "@/components/settings/tenant-session-provider";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { AiMonthlyQuotaSummary } from "@/lib/security/ai-quota";
-import { Loader2, RefreshCw } from "lucide-react";
+import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 
 const ACTION_LABELS: Record<string, string> = {
   ai_gen_lite: "Flash Lite synthesis",
@@ -58,37 +60,79 @@ export default function SettingsUsagePage() {
   } | null>(null);
   const [usageEvents, setUsageEvents] = useState<UsageLedgerEventSummary[]>([]);
   const [usageLoading, setUsageLoading] = useState(false);
+  const [usageError, setUsageError] = useState<string | null>(null);
+
+  const requestIdRef = useRef(0);
+  const fetchAbortRef = useRef<AbortController | null>(null);
 
   const loadUsage = useCallback(async (orgId: string) => {
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+    const reqId = ++requestIdRef.current;
+
     setUsageLoading(true);
+    setUsageError(null);
     try {
       const res = await fetch(`/api/v1/orgs/${orgId}/usage`, {
         method: "GET",
         cache: "no-store",
         credentials: "same-origin",
+        signal: controller.signal,
       });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.success) {
-        setUsageQuota(data.quota ?? null);
-        setUsageRateLimits(data.rateLimits ?? null);
-        setUsageEvents(
-          Array.isArray(data.recentEvents) ? data.recentEvents : []
-        );
+      const data = await res.json().catch(() => null);
+      if (controller.signal.aborted || reqId !== requestIdRef.current) return;
+      if (!res.ok || !data?.success) {
+        const message =
+          data?.error || `Failed to load usage metrics (HTTP ${res.status}).`;
+        setUsageError(message);
+        toast.error(message);
+        return;
       }
-    } catch {
-      // Ignore transient fetch errors
+      setUsageQuota(data.quota ?? null);
+      setUsageRateLimits(data.rateLimits ?? null);
+      setUsageEvents(
+        Array.isArray(data.recentEvents) ? data.recentEvents : []
+      );
+    } catch (err) {
+      if (
+        controller.signal.aborted ||
+        reqId !== requestIdRef.current ||
+        (err instanceof DOMException && err.name === "AbortError")
+      ) {
+        return;
+      }
+      const message = "Network error while loading usage metrics.";
+      setUsageError(message);
+      toast.error(message);
     } finally {
-      setUsageLoading(false);
+      if (!controller.signal.aborted && reqId === requestIdRef.current) {
+        setUsageLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    if (!activeOrg?.id) return;
-    loadUsage(activeOrg.id);
-    const onFocus = () => loadUsage(activeOrg.id);
+    fetchAbortRef.current?.abort();
+    requestIdRef.current += 1;
+    setUsageQuota(null);
+    setUsageRateLimits(null);
+    setUsageEvents([]);
+    setUsageError(null);
+
+    if (!activeOrg?.id) {
+      setUsageLoading(false);
+      return;
+    }
+
+    const orgId = activeOrg.id;
+    loadUsage(orgId);
+    const onFocus = () => loadUsage(orgId);
     window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      fetchAbortRef.current?.abort();
+    };
   }, [activeOrg?.id, loadUsage]);
 
   return (
@@ -104,7 +148,7 @@ export default function SettingsUsagePage() {
               size="sm"
               disabled={usageLoading}
               onClick={() => loadUsage(activeOrg.id)}
-              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+              className="h-8 rounded-md px-3 font-sans text-xs gap-1.5"
             >
               {usageLoading ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -117,8 +161,32 @@ export default function SettingsUsagePage() {
         }
       />
 
+      {usageError && (
+        <Alert variant="destructive">
+          <AlertCircle aria-hidden="true" />
+          <AlertTitle className="font-sans">
+            Failed to load usage metrics
+          </AlertTitle>
+          <AlertDescription className="flex w-full flex-col gap-3 font-sans sm:flex-row sm:items-center sm:justify-between">
+            <span>{usageError}</span>
+            {activeOrg && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={usageLoading}
+                onClick={() => loadUsage(activeOrg.id)}
+                className="font-sans text-xs shrink-0"
+              >
+                Retry
+              </Button>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Monthly Quota Meter */}
-      <Card className="shadow-none">
+      <Card>
         <CardContent>
           <AiUsageCard
             quota={usageQuota}
@@ -133,7 +201,7 @@ export default function SettingsUsagePage() {
       {/* Rate Limits Breakdown */}
       {usageRateLimits && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Card className="py-4 shadow-none">
+          <Card className="py-4">
             <CardHeader className="pb-1">
               <CardDescription className="font-mono text-[10px] uppercase tracking-wider">
                 AI Generation Limit
@@ -144,7 +212,7 @@ export default function SettingsUsagePage() {
             </CardHeader>
           </Card>
 
-          <Card className="py-4 shadow-none">
+          <Card className="py-4">
             <CardHeader className="pb-1">
               <CardDescription className="font-mono text-[10px] uppercase tracking-wider">
                 MCP Tools Limit
@@ -155,7 +223,7 @@ export default function SettingsUsagePage() {
             </CardHeader>
           </Card>
 
-          <Card className="py-4 shadow-none">
+          <Card className="py-4">
             <CardHeader className="pb-1">
               <CardDescription className="font-mono text-[10px] uppercase tracking-wider">
                 Registry API Limit
@@ -169,7 +237,7 @@ export default function SettingsUsagePage() {
       )}
 
       {/* Full Usage Ledger Table */}
-      <Card className="shadow-none">
+      <Card>
         <CardHeader>
           <CardTitle className="font-sans text-base">
             Recent Usage Ledger
@@ -179,11 +247,11 @@ export default function SettingsUsagePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {usageEvents.length === 0 ? (
+          {usageEvents.length === 0 && !usageLoading && !usageError ? (
             <div className="rounded-lg border border-dashed border-border px-4 py-8 text-center font-sans text-xs text-muted-foreground">
               No usage events recorded in this billing cycle yet.
             </div>
-          ) : (
+          ) : usageEvents.length === 0 ? null : (
             <div className="rounded-lg border border-border overflow-hidden">
               <Table>
                 <TableHeader>

@@ -11,16 +11,15 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 import {
   Check,
   Copy,
-  Cpu,
   Globe,
   Sparkles,
   Terminal,
   RefreshCw,
   Server,
-  ExternalLink,
 } from "lucide-react";
 
 interface McpConnectDialogProps {
@@ -32,21 +31,36 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
   const [testStatus, setTestStatus] = React.useState<"idle" | "testing" | "success" | "error">("idle");
   const [testResult, setTestResult] = React.useState<string | null>(null);
-  const [origin, setOrigin] = React.useState("https://cp.flinkeo.online");
+  const [origin, setOrigin] = React.useState("");
+  const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
     if (typeof window !== "undefined" && window.location.origin) {
       setOrigin(window.location.origin);
     }
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
   }, []);
 
-  const mcpUrl = `${origin}/api/mcp`;
-  const geminiFuncUrl = `${origin}/api/mcp?format=gemini`;
+  const mcpUrl = origin ? `${origin}/api/mcp` : "/api/mcp";
+  const geminiFuncUrl = origin
+    ? `${origin}/api/mcp?format=gemini`
+    : "/api/mcp?format=gemini";
 
-  const copyToClipboard = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
+  const copyToClipboard = async (text: string, key: string) => {
+    try {
+      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+        toast.error("Clipboard is unavailable in this browser.");
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedKey(null), 2000);
+    } catch {
+      toast.error("Failed to copy to clipboard.");
+    }
   };
 
   const handleTestConnection = async () => {
@@ -87,7 +101,7 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
       mcpServers: {
         "component-studio": {
           command: "bun",
-          args: ["run", "C:\\Users\\ASUS\\Desktop\\CP\\scripts\\mcp-server.ts"],
+          args: ["run", "<path-to-repo>/scripts/mcp-server.ts"],
         },
       },
     },
@@ -146,7 +160,11 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
           <TabsContent value="gemini" className="flex flex-col gap-3 font-sans">
             <div className="flex flex-col gap-1.5">
               <span className="font-sans text-xs font-medium text-foreground flex items-center gap-1.5">
-                <Globe className="size-3.5 text-sky-400" />
+                <Globe
+                  className="size-3.5 text-muted-foreground"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 Gemini Custom App &amp; Web Connector Endpoint
               </span>
               <p className="font-sans text-xs text-muted-foreground">
@@ -166,36 +184,61 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               >
                 {copiedKey === "gemini-url" ? (
                   <>
-                    <Check className="size-3.5 text-emerald-500" />
+                    <Check
+                      className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                     Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5" />
+                    <Copy
+                      className="size-3.5"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                     Copy URL
                   </>
                 )}
               </Button>
             </div>
 
-            <div className="flex flex-col gap-1.5 bg-muted/20 border border-border/80 p-3">
-              <span className="font-sans text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <div className="flex flex-col gap-1.5 rounded-md bg-muted/20 border border-border/80 p-3">
+              <span className="font-mono text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 Gemini Native Functions Endpoint
               </span>
               <p className="font-sans text-xs text-muted-foreground">
-                If your Gemini client requests declarations formatted specifically for <code className="font-mono bg-muted/50 px-1">@google/genai</code> function calling, use:
+                If your Gemini client requests declarations formatted specifically for <code className="font-mono bg-muted/50 px-1 rounded">@google/genai</code> function calling, use:
               </p>
               <div className="flex items-center justify-between gap-2 mt-1">
-                <code className="font-mono text-xs text-primary truncate select-all">
+                <code className="font-mono text-xs text-foreground truncate select-all">
                   {geminiFuncUrl}
                 </code>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => copyToClipboard(geminiFuncUrl, "gemini-func-url")}
-                  className="font-sans text-xs h-6 px-2 gap-1 text-muted-foreground hover:text-foreground"
+                  aria-label={
+                    copiedKey === "gemini-func-url"
+                      ? "Copied Gemini native functions endpoint"
+                      : "Copy Gemini native functions endpoint"
+                  }
+                  className="font-sans text-xs h-6 px-2 gap-1 text-muted-foreground hover:text-foreground shrink-0"
                 >
-                  {copiedKey === "gemini-func-url" ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
+                  {copiedKey === "gemini-func-url" ? (
+                    <Check
+                      className="size-3 text-emerald-600 dark:text-emerald-400"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Copy
+                      className="size-3"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                  )}
                 </Button>
               </div>
             </div>
@@ -205,7 +248,11 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
           <TabsContent value="antigravity" className="flex flex-col gap-3 font-sans">
             <div className="flex flex-col gap-1.5">
               <span className="font-sans text-xs font-medium text-foreground flex items-center gap-1.5">
-                <Sparkles className="size-3.5 text-primary" />
+                <Sparkles
+                  className="size-3.5 text-muted-foreground"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 Google Antigravity MCP Configuration
               </span>
               <p className="font-sans text-xs text-muted-foreground">
@@ -222,12 +269,20 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               >
                 {copiedKey === "antigravity-cfg" ? (
                   <>
-                    <Check className="size-3.5 text-emerald-500" />
+                    <Check
+                      className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                     Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5" />
+                    <Copy
+                      className="size-3.5"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                     Copy JSON
                   </>
                 )}
@@ -242,11 +297,15 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
           <TabsContent value="claude" className="flex flex-col gap-3 font-sans">
             <div className="flex flex-col gap-1.5">
               <span className="font-sans text-xs font-medium text-foreground flex items-center gap-1.5">
-                <Terminal className="size-3.5 text-amber-500" />
+                <Terminal
+                  className="size-3.5 text-muted-foreground"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 Claude Desktop Configuration
               </span>
               <p className="font-sans text-xs text-muted-foreground">
-                Add this to <code className="font-mono bg-muted/50 px-1">%APPDATA%\Claude\claude_desktop_config.json</code>:
+                Add this to <code className="font-mono bg-muted/50 px-1 rounded">%APPDATA%\Claude\claude_desktop_config.json</code> and replace <code className="font-mono bg-muted/50 px-1 rounded">&lt;path-to-repo&gt;</code> with your local repository path:
               </p>
             </div>
 
@@ -259,12 +318,20 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               >
                 {copiedKey === "claude-cfg" ? (
                   <>
-                    <Check className="size-3.5 text-emerald-500" />
+                    <Check
+                      className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                     Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5" />
+                    <Copy
+                      className="size-3.5"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                     Copy JSON
                   </>
                 )}
@@ -279,11 +346,15 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
           <TabsContent value="cursor" className="flex flex-col gap-3 font-sans">
             <div className="flex flex-col gap-1.5">
               <span className="font-sans text-xs font-medium text-foreground flex items-center gap-1.5">
-                <Server className="size-3.5 text-purple-400" />
+                <Server
+                  className="size-3.5 text-muted-foreground"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
                 Cursor MCP Configuration
               </span>
               <p className="font-sans text-xs text-muted-foreground">
-                Add this to <code className="font-mono bg-muted/50 px-1">.cursor/mcp.json</code> or Settings &gt; Features &gt; MCP:
+                Add this to <code className="font-mono bg-muted/50 px-1 rounded">.cursor/mcp.json</code> or Settings &gt; Features &gt; MCP:
               </p>
             </div>
 
@@ -296,12 +367,20 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               >
                 {copiedKey === "cursor-cfg" ? (
                   <>
-                    <Check className="size-3.5 text-emerald-500" />
+                    <Check
+                      className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                     Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5" />
+                    <Copy
+                      className="size-3.5"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                     Copy JSON
                   </>
                 )}
@@ -321,12 +400,12 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
                 MCP Health &amp; Discovery Test
               </span>
               {testStatus === "success" && (
-                <Badge variant="secondary" className="font-sans text-[10px] rounded-md bg-emerald-500/10 text-emerald-500">
+                <Badge variant="success" className="font-sans text-[11px] rounded-sm">
                   Healthy
                 </Badge>
               )}
               {testStatus === "error" && (
-                <Badge variant="destructive" className="font-sans text-[10px] rounded-md">
+                <Badge variant="destructive" className="font-sans text-[11px] rounded-sm">
                   Failed
                 </Badge>
               )}
@@ -338,7 +417,11 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
               onClick={handleTestConnection}
               className="font-sans text-xs rounded-md h-7 gap-1.5"
             >
-              <RefreshCw className={testStatus === "testing" ? "size-3 animate-spin" : "size-3"} />
+              <RefreshCw
+                className={testStatus === "testing" ? "size-3 animate-spin" : "size-3"}
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
               {testStatus === "testing" ? "Testing..." : "Test Endpoint"}
             </Button>
           </div>
@@ -347,7 +430,7 @@ export function McpConnectDialog({ open, onOpenChange }: McpConnectDialogProps) 
             <div
               className={`font-mono text-[11px] p-2.5 border rounded-md ${
                 testStatus === "success"
-                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
                   : "bg-destructive/10 border-destructive/30 text-destructive"
               }`}
             >

@@ -10,8 +10,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Keyboard } from "lucide-react";
 
 export interface KeyboardShortcutsDialogProps {
   open?: boolean;
@@ -32,6 +30,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     items: [
       { keys: ["Tab"], description: "Move focus to next interactive control (or Skip to Main Content)" },
       { keys: ["Shift", "Tab"], description: "Move focus to previous interactive control" },
+      { keys: ["Ctrl / ⌘", "K"], description: "Open Command Palette to search components and actions" },
       { keys: ["?"], description: "Open Keyboard Shortcuts reference dialog" },
       { keys: ["Esc"], description: "Close active modal, drawer, or dropdown menu" },
     ],
@@ -40,7 +39,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     category: "Studio Workspace & Editor",
     items: [
       { keys: ["Ctrl / ⌘", "S"], description: "Save version checkpoint snapshot" },
-      { keys: ["Ctrl / ⌘", "Shift", "S"], description: "Save active component to project repository" },
+      { keys: ["Ctrl / ⌘", "Shift", "S"], description: "Save active component directly to project repository" },
       { keys: ["Shift", "Alt", "F"], description: "Format active file with Prettier" },
       { keys: ["Ctrl / ⌘", "Shift", "E"], description: "Toggle 16:9 Video Capture side panel" },
       { keys: ["Ctrl / ⌘", "I"], description: "Toggle AI Copilot Assistant drawer" },
@@ -107,8 +106,8 @@ export function KeyboardShortcutsDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-lg w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-xl border border-border bg-card">
-        <DialogHeader className="border-b border-border px-6 py-4 pr-12 shrink-0 bg-card">
+      <DialogContent className="sm:max-w-lg w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0 rounded-xl border border-border bg-popover shadow-xl">
+        <DialogHeader className="border-b border-border px-6 py-4 pr-12 shrink-0 bg-popover">
           <DialogTitle className="text-base font-semibold font-sans text-balance">
             Keyboard Shortcuts &amp; Accessibility
           </DialogTitle>
@@ -123,7 +122,7 @@ export function KeyboardShortcutsDialog({
               <h3 className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                 {group.category}
               </h3>
-              <div className="divide-y divide-border rounded-md overflow-hidden border border-border bg-background">
+              <div className="divide-y divide-border rounded-lg overflow-hidden border border-border bg-background">
                 {group.items.map((item) => (
                   <div
                     key={item.description}
@@ -147,9 +146,9 @@ export function KeyboardShortcutsDialog({
           ))}
         </div>
 
-        <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-between border-t border-border px-6 py-3.5 bg-card/95 ">
+        <DialogFooter className="studio-toolbar-surface sticky bottom-0 z-10 flex items-center justify-between border-t border-border px-6 py-3.5 bg-popover/95">
           <span className="text-[11px] text-muted-foreground font-sans">
-            Press <kbd className="px-1 py-0.5 font-mono text-[10px] bg-muted border border-border">?</kbd> anytime outside inputs to toggle this guide
+            Press <kbd className="px-1 py-0.5 rounded-sm font-mono text-[10px] bg-muted border border-border">?</kbd> anytime outside inputs to toggle this guide
           </span>
           <Button
             type="button"

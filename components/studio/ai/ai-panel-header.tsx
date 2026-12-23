@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import type { AiChatRole, StudioState } from "@/lib/store/studio-store";
 import type { AiDepthMode, RegistryReferenceMode } from "@/lib/ai/types";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import {
   Check,
@@ -99,6 +109,8 @@ export function AiPanelHeader({
   onClosePanel,
   onOpenSecurityModal,
 }: AiPanelHeaderProps) {
+  const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+
   return (
     <>
       {/* Top Header - Editorial, Clean & Polished */}
@@ -315,10 +327,11 @@ export function AiPanelHeader({
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-1.5">
                     <Play
+                      aria-hidden="true"
                       className={cn(
                         "size-3.5",
                         autoApplyAiChanges
-                          ? "text-emerald-500"
+                          ? "text-foreground"
                           : "text-muted-foreground"
                       )}
                     />
@@ -329,15 +342,14 @@ export function AiPanelHeader({
                       variant="secondary"
                       className={cn(
                         "rounded-md text-[10px] py-0.5 px-1.5 leading-none font-normal font-sans",
-                        autoApplyAiChanges &&
-                          "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        autoApplyAiChanges && "bg-accent text-foreground"
                       )}
                     >
                       {autoApplyAiChanges ? "On" : "Manual"}
                     </Badge>
                   </div>
                   {autoApplyAiChanges && (
-                    <Check className="size-3.5 text-emerald-500" />
+                    <Check className="size-3.5 text-foreground" aria-hidden="true" />
                   )}
                 </div>
                 <span className="text-xs text-muted-foreground leading-snug">
@@ -352,9 +364,9 @@ export function AiPanelHeader({
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-1.5">
                     {preserveDesignSkill ? (
-                      <Lock className="size-3.5 text-emerald-500" />
+                      <Lock className="size-3.5 text-foreground" aria-hidden="true" />
                     ) : (
-                      <Unlock className="size-3.5 text-muted-foreground" />
+                      <Unlock className="size-3.5 text-muted-foreground" aria-hidden="true" />
                     )}
                     <span className="font-medium text-[13px] text-foreground">
                       Preserve UI & Design Lock
@@ -363,15 +375,14 @@ export function AiPanelHeader({
                       variant="secondary"
                       className={cn(
                         "rounded-md text-[10px] py-0.5 px-1.5 leading-none font-normal font-sans",
-                        preserveDesignSkill &&
-                          "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        preserveDesignSkill && "bg-accent text-foreground"
                       )}
                     >
                       {preserveDesignSkill ? "Active" : "Off"}
                     </Badge>
                   </div>
                   {preserveDesignSkill && (
-                    <Check className="size-3.5 text-emerald-500" />
+                    <Check className="size-3.5 text-foreground" aria-hidden="true" />
                   )}
                 </div>
                 <span className="text-xs text-muted-foreground leading-snug">
@@ -401,18 +412,19 @@ export function AiPanelHeader({
                 )}
               >
                 <span
+                  aria-hidden="true"
                   className={cn(
                     "size-1.5 rounded-full shrink-0",
-                    allPassed ? "bg-emerald-500" : "bg-amber-500"
+                    allPassed ? "bg-muted-foreground" : "bg-amber-500"
                   )}
                 />
                 <span className="tabular-nums">
                   {passedCount}/{totalChecksCount}
                 </span>
                 {showGuidelinesDrawer ? (
-                  <ChevronUp className="size-3 text-muted-foreground shrink-0" />
+                  <ChevronUp className="size-3 text-muted-foreground shrink-0" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="size-3 text-muted-foreground shrink-0" />
+                  <ChevronDown className="size-3 text-muted-foreground shrink-0" aria-hidden="true" />
                 )}
               </Button>
             </TooltipTrigger>
@@ -427,11 +439,11 @@ export function AiPanelHeader({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                onClick={onClearChat}
+                aria-label="Clear chat history"
+                onClick={() => setIsClearDialogOpen(true)}
                 className="studio-icon-btn size-7 text-muted-foreground hover:text-foreground rounded-md"
               >
-                <Trash2 className="size-3.5" />
-                <span className="sr-only">Clear chat history</span>
+                <Trash2 className="size-3.5" aria-hidden="true" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom">Clear conversation</TooltipContent>
@@ -442,11 +454,11 @@ export function AiPanelHeader({
             <Button
               variant="ghost"
               size="icon-sm"
+              aria-label="Close Copilot panel"
               onClick={onClosePanel}
               className="studio-icon-btn size-7 text-muted-foreground hover:text-foreground rounded-md"
             >
-              <PanelRightClose className="size-3.5" />
-              <span className="sr-only">Close Copilot panel</span>
+              <PanelRightClose className="size-3.5" aria-hidden="true" />
             </Button>
           </AppTooltip>
         </div>
@@ -457,15 +469,15 @@ export function AiPanelHeader({
         className={cn(
           "flex flex-wrap items-center justify-between gap-2 border-b border-border px-2.5 @[420px]:px-3 py-1.5 text-xs font-sans select-none",
           isOwnerAuthenticated
-            ? "bg-emerald-500/5 text-foreground"
+            ? "bg-background text-foreground"
             : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
         )}
       >
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           {isOwnerAuthenticated ? (
-            <ShieldCheck className="size-3.5 text-emerald-500 shrink-0" />
+            <ShieldCheck className="size-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
           ) : (
-            <Lock className="size-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <Lock className="size-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
           )}
           <span className="truncate font-medium">
             {isOwnerAuthenticated
@@ -492,6 +504,31 @@ export function AiPanelHeader({
           </Button>
         </div>
       </div>
+
+      {/* Clear Chat Confirmation Dialog */}
+      <AlertDialog open={isClearDialogOpen} onOpenChange={setIsClearDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Clear conversation history?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently removes all Copilot messages for this session.
+              Your component code will not be affected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                onClearChat();
+                setIsClearDialogOpen(false);
+              }}
+            >
+              Clear Chat
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

@@ -55,7 +55,7 @@ export default function SettingsProfilePage() {
 
       {/* Pending Organization Invitations */}
       {snapshot.pendingInvitesForUser.length > 0 && (
-        <Card className="border-sky-500/30 bg-sky-500/5 shadow-none">
+        <Card className="border-sky-500/30 bg-sky-500/5">
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <div className="space-y-1">
@@ -95,7 +95,7 @@ export default function SettingsProfilePage() {
                   size="sm"
                   disabled={isMutating}
                   onClick={() => acceptInvite(inv.id)}
-                  className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+                  className="h-8 rounded-md px-3 font-sans text-xs gap-1.5"
                 >
                   <Check className="size-3.5" aria-hidden="true" />
                   <span>Accept invite</span>
@@ -107,8 +107,8 @@ export default function SettingsProfilePage() {
       )}
 
       {/* Personal Identity Card */}
-      <Card className="shadow-none">
-        <form onSubmit={handleSaveProfile}>
+      <Card>
+        <form onSubmit={handleSaveProfile} className="flex flex-col gap-6">
           <CardHeader>
             <CardTitle className="font-sans text-base">
               Personal Details
@@ -173,7 +173,7 @@ export default function SettingsProfilePage() {
               </div>
             </div>
           </CardContent>
-          <CardFooter className="mt-6 border-t justify-between gap-2">
+          <CardFooter className="border-t justify-between gap-2">
             <span className="font-sans text-xs text-muted-foreground">
               Account ID:{" "}
               <span className="font-mono text-foreground">
@@ -184,7 +184,7 @@ export default function SettingsProfilePage() {
               type="submit"
               size="sm"
               disabled={isMutating}
-              className="h-8 rounded-md px-3 font-sans text-xs shadow-none"
+              className="h-8 rounded-md px-3 font-sans text-xs"
             >
               Save profile
             </Button>
@@ -193,7 +193,7 @@ export default function SettingsProfilePage() {
       </Card>
 
       {/* Session Card */}
-      <Card className="shadow-none">
+      <Card>
         <CardHeader>
           <CardTitle className="font-sans text-base">Session</CardTitle>
           <CardDescription className="font-sans text-xs">
@@ -207,7 +207,7 @@ export default function SettingsProfilePage() {
             size="sm"
             disabled={isMutating}
             onClick={signOut}
-            className="h-8 rounded-md px-3 font-sans text-xs gap-1.5 shadow-none"
+            className="h-8 rounded-md px-3 font-sans text-xs gap-1.5"
           >
             <LogOut className="size-3.5" aria-hidden="true" />
             <span>Sign out</span>

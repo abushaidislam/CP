@@ -88,8 +88,18 @@ export function QuickPreviewHeader({
   }, []);
 
   const handleCopyCli = async () => {
-    const cli = `npx shadcn@latest add ${cliSlug}`;
-    await copyTextToClipboard(cli);
+    const origin =
+      typeof window !== "undefined" && window.location.origin
+        ? window.location.origin
+        : "";
+    const cli = origin
+      ? `npx shadcn@latest add ${origin}/api/registry/${cliSlug}`
+      : `npx shadcn@latest add /api/registry/${cliSlug}`;
+    const copied = await copyTextToClipboard(cli);
+    if (!copied) {
+      toast.error("Failed to copy CLI command to clipboard.");
+      return;
+    }
     setCopiedCli(true);
     toast.success(
       <>
@@ -149,8 +159,7 @@ export function QuickPreviewHeader({
               rel="noopener noreferrer"
               aria-label="Open preview in new tab"
             >
-              <ExternalLink className="size-4" />
-              <span className="sr-only">Open in new tab</span>
+              <ExternalLink className="size-4" aria-hidden="true" />
             </a>
           </Button>
         </QuickPreviewTooltip>
@@ -164,11 +173,10 @@ export function QuickPreviewHeader({
             aria-label="Copy CLI link"
           >
             {copiedCli ? (
-              <Check className="size-4 text-emerald-500" />
+              <Check className="size-4 text-emerald-500" aria-hidden="true" />
             ) : (
-              <Link2 className="size-4" />
+              <Link2 className="size-4" aria-hidden="true" />
             )}
-            <span className="sr-only">Copy CLI link</span>
           </Button>
         </QuickPreviewTooltip>
 
@@ -187,13 +195,10 @@ export function QuickPreviewHeader({
             aria-label={previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
           >
             {previewTheme === "dark" ? (
-              <Sun className="size-4" />
+              <Sun className="size-4" aria-hidden="true" />
             ) : (
-              <Moon className="size-4" />
+              <Moon className="size-4" aria-hidden="true" />
             )}
-            <span className="sr-only">
-              {previewTheme === "dark" ? "Light Mode" : "Dark Mode"}
-            </span>
           </Button>
         </QuickPreviewTooltip>
 
@@ -205,8 +210,7 @@ export function QuickPreviewHeader({
             onClick={onResetPreview}
             aria-label="Reset Preview"
           >
-            <RotateCcw className="size-4" />
-            <span className="sr-only">Reset Preview</span>
+            <RotateCcw className="size-4" aria-hidden="true" />
           </Button>
         </QuickPreviewTooltip>
 
@@ -226,7 +230,7 @@ export function QuickPreviewHeader({
             aria-label={showControls ? "Hide Controls" : "Show Controls"}
             aria-pressed={showControls}
           >
-            <SlidersHorizontal className="size-4" />
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
             {hasInteractiveControls && !showControls && (
               <Badge
                 variant="default"
@@ -259,7 +263,7 @@ export function QuickPreviewHeader({
                 className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 aria-label="More options"
               >
-                <MoreVertical className="size-4" />
+                <MoreVertical className="size-4" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
           </QuickPreviewTooltip>
@@ -275,14 +279,14 @@ export function QuickPreviewHeader({
               }}
               className="rounded-md text-[13px] cursor-pointer gap-2"
             >
-              <Pencil className="size-3.5 text-muted-foreground" />
+              <Pencil className="size-3.5 text-muted-foreground" aria-hidden="true" />
               <span>Edit component details</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={onOpenStudio}
               className="rounded-md text-[13px] cursor-pointer gap-2"
             >
-              <ExternalLink className="size-3.5 text-muted-foreground" />
+              <ExternalLink className="size-3.5 text-muted-foreground" aria-hidden="true" />
               <span>Open in Studio</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -297,7 +301,7 @@ export function QuickPreviewHeader({
               className="studio-icon-btn size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
               aria-label="Close preview"
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
             </Button>
           </DialogClose>
         </QuickPreviewTooltip>

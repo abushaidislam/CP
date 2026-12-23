@@ -59,7 +59,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background shadow-lg transition-[transform,opacity] ease-[var(--ease-smooth-out)] data-[state=closed]:animate-out data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:animate-in data-[state=open]:duration-[var(--duration-fast)]",
+          "fixed z-50 flex flex-col gap-4 border-border bg-popover shadow-xl transition-[transform,opacity] ease-[var(--ease-smooth-out)] data-[state=closed]:animate-out data-[state=closed]:duration-[var(--duration-quick)] data-[state=open]:animate-in data-[state=open]:duration-[var(--duration-fast)]",
           side === "right" &&
             "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
           side === "left" &&
@@ -74,7 +74,7 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[var(--duration-quick)] ease-smooth-out hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none cursor-pointer after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2">
+          <SheetPrimitive.Close className="absolute top-4 right-4 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[var(--duration-quick)] ease-smooth-out hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none cursor-pointer after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2">
             <X className="size-4" strokeWidth={1.5} />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>

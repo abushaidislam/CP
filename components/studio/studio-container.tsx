@@ -52,6 +52,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
     toggleAiPanel,
     setAiPanelOpen,
     layoutMode,
+    setLayoutMode,
     isTerminalOpen,
     isHistorySheetOpen,
     isSaveCheckpointDialogOpen,
@@ -72,6 +73,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
       toggleAiPanel: state.toggleAiPanel,
       setAiPanelOpen: state.setAiPanelOpen,
       layoutMode: state.layoutMode,
+      setLayoutMode: state.setLayoutMode,
       isTerminalOpen: state.isTerminalOpen,
       isHistorySheetOpen: state.isHistorySheetOpen,
       isSaveCheckpointDialogOpen: state.isSaveCheckpointDialogOpen,
@@ -161,7 +163,11 @@ export function StudioContainer(props: StudioContainerProps = {}) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "i") {
         e.preventDefault();
+        const nextOpen = !useStudioStore.getState().isAiPanelOpen;
         toggleAiPanel();
+        setMobileTab((prev) =>
+          nextOpen ? "ai" : prev === "ai" ? "preview" : prev
+        );
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "e") {
@@ -194,12 +200,20 @@ export function StudioContainer(props: StudioContainerProps = {}) {
     const handleCaptureRequest = () => {
       setMobileTab("preview");
     };
+    const handleSetMobileTab = (e: Event) => {
+      const tab = (e as CustomEvent<{ tab?: "editor" | "preview" | "ai" }>).detail?.tab;
+      if (tab === "editor" || tab === "preview" || tab === "ai") {
+        setMobileTab(tab);
+      }
+    };
     window.addEventListener("studio:request-preview-capture", handleCaptureRequest);
+    window.addEventListener("studio:set-mobile-tab", handleSetMobileTab);
     return () => {
       window.removeEventListener(
         "studio:request-preview-capture",
         handleCaptureRequest
       );
+      window.removeEventListener("studio:set-mobile-tab", handleSetMobileTab);
     };
   }, []);
 
@@ -219,6 +233,7 @@ export function StudioContainer(props: StudioContainerProps = {}) {
               setAiPanelOpen(true);
             } else {
               setAiPanelOpen(false);
+              setLayoutMode(next);
             }
           }}
           className="w-full"

@@ -135,13 +135,27 @@ export function EditComponentDialog({
   const componentTypeRef = useRef<ComponentType>(initialType);
   const tagsRef = useRef<string[]>(initialTags);
   const tagInputRef = useRef("");
+  const currentCompRef = useRef(currentComp);
+  currentCompRef.current = currentComp;
+  const prevInitRef = useRef<{ isOpen: boolean; componentId: string }>({
+    isOpen: false,
+    componentId: "",
+  });
 
   useEffect(() => {
-    if (isOpen && currentComp) {
-      const nextName = currentComp.name || "";
-      const nextDesc = currentComp.description || "";
-      const nextType = resolveInitialComponentType(currentComp);
-      const nextTags = resolveInitialTags(currentComp, nextType);
+    const prev = prevInitRef.current;
+    const justOpened = isOpen && !prev.isOpen;
+    const changedComponentWhileOpen =
+      isOpen && prev.componentId !== effectiveComponentId;
+
+    prevInitRef.current = { isOpen, componentId: effectiveComponentId };
+
+    if ((justOpened || changedComponentWhileOpen) && currentCompRef.current) {
+      const comp = currentCompRef.current;
+      const nextName = comp.name || "";
+      const nextDesc = comp.description || "";
+      const nextType = resolveInitialComponentType(comp);
+      const nextTags = resolveInitialTags(comp, nextType);
 
       nameRef.current = nextName;
       descriptionRef.current = nextDesc;
@@ -162,7 +176,7 @@ export function EditComponentDialog({
       }, 50);
       return () => clearTimeout(t);
     }
-  }, [isOpen, effectiveComponentId, currentComp]);
+  }, [isOpen, effectiveComponentId]);
 
   const handleClose = () => {
     if (isControlled) {
@@ -235,6 +249,7 @@ export function EditComponentDialog({
 
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault?.();
+    if (!currentComp) return;
     const trimmedName = (nameRef.current ?? name).trim();
     if (!trimmedName) {
       setError("Component title/name is required.");
@@ -510,6 +525,7 @@ export function EditComponentDialog({
               type="submit"
               variant="default"
               size="sm"
+              disabled={!currentComp}
               onClick={handleSubmit}
               className="h-8 font-sans text-xs rounded-md gap-1.5"
             >

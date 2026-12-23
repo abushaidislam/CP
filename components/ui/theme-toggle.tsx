@@ -55,17 +55,16 @@ export function ThemeToggle({ className, iconClassName }: ThemeToggleProps) {
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           onClick={(e) => toggleTheme(e)}
           aria-label={label}
           className={cn(
-            "size-8 rounded-md border-border/80 bg-card/70 text-muted-foreground hover:text-foreground",
+            "size-8 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground",
             className
           )}
         >
           <DarkSideIcon isDark={isDark} className={iconClassName} />
-          <span className="sr-only">Toggle theme</span>
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="font-sans text-xs">

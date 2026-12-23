@@ -104,30 +104,32 @@ mock.module(import.meta.resolve("@/components/ui/dropdown-menu"), () => ({
       {children}
     </div>
   ),
-  DropdownMenuItem: ({ children, onClick, className, disabled }: any) => {
-    const extractText = (node: any): string => {
-      if (!node) return "";
-      if (typeof node === "string") return node;
-      if (typeof node === "number") return String(node);
-      if (Array.isArray(node)) return node.map(extractText).join(" ");
-      if (node.props && node.props.children) return extractText(node.props.children);
-      return "";
-    };
-    const text = extractText(children).trim();
-    if (onClick) {
-      buttonClickMap.set(`menu:${text}`, onClick);
-    }
-    return (
-      <div
-        role="menuitem"
-        data-disabled={disabled}
-        onClick={onClick}
-        className={className}
-      >
-        {children}
-      </div>
-    );
-  },
+    DropdownMenuItem: ({ children, onClick, onSelect, className, disabled, variant }: any) => {
+      const extractText = (node: any): string => {
+        if (!node) return "";
+        if (typeof node === "string") return node;
+        if (typeof node === "number") return String(node);
+        if (Array.isArray(node)) return node.map(extractText).join(" ");
+        if (node.props && node.props.children) return extractText(node.props.children);
+        return "";
+      };
+      const text = extractText(children).trim();
+      const handler = onClick || onSelect;
+      if (handler) {
+        buttonClickMap.set(`menu:${text}`, handler);
+      }
+      return (
+        <div
+          role="menuitem"
+          data-disabled={disabled}
+          data-variant={variant}
+          onClick={handler}
+          className={className}
+        >
+          {children}
+        </div>
+      );
+    },
   DropdownMenuGroup: ({ children }: any) => <div>{children}</div>,
   DropdownMenuSub: ({ children }: any) => <div>{children}</div>,
   DropdownMenuSubTrigger: ({ children }: any) => <div>{children}</div>,
@@ -227,6 +229,63 @@ mock.module(import.meta.resolve("@/components/ui/tooltip"), () => ({
   ),
 }));
 
+mock.module(import.meta.resolve("@/components/ui/alert-dialog"), () => ({
+  AlertDialog: ({ open, children }: any) =>
+    open ? <div data-testid="alert-dialog-root">{children}</div> : null,
+  AlertDialogTrigger: ({ children }: any) => <>{children}</>,
+  AlertDialogPortal: ({ children }: any) => <>{children}</>,
+  AlertDialogOverlay: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+  AlertDialogContent: ({ children, className }: any) => (
+    <div className={className} data-testid="alert-dialog-content">
+      {children}
+    </div>
+  ),
+  AlertDialogHeader: ({ children, className }: any) => <div className={className}>{children}</div>,
+  AlertDialogTitle: ({ children, className }: any) => <h2 className={className}>{children}</h2>,
+  AlertDialogDescription: ({ children, className }: any) => <p className={className}>{children}</p>,
+  AlertDialogFooter: ({ children, className }: any) => <div className={className}>{children}</div>,
+  AlertDialogAction: ({ children, onClick, disabled, className }: any) => {
+    const label = typeof children === "string" ? children : "";
+    if (onClick && label) {
+      buttonClickMap.set(`alert:${label}`, onClick);
+    }
+    return (
+      <button type="button" onClick={onClick} disabled={disabled} className={className}>
+        {children}
+      </button>
+    );
+  },
+  AlertDialogCancel: ({ children, disabled, className }: any) => (
+    <button type="button" disabled={disabled} className={className}>
+      {children}
+    </button>
+  ),
+}));
+
+let mockTenantSnapshot: any = {
+  authenticated: false,
+  configured: false,
+  user: null,
+  activeOrganization: null,
+  activeWorkspace: null,
+  organizations: [],
+  workspaces: [],
+  pendingInvitesForUser: [],
+};
+
+mock.module(import.meta.resolve("@/lib/hooks/use-tenant-session"), () => ({
+  useTenantSession: () => ({
+    snapshot: mockTenantSnapshot,
+    isLoading: false,
+    isMutating: false,
+    refresh: async () => {},
+    switchOrganization: async () => {},
+    switchWorkspace: async () => {},
+    acceptInvite: async () => {},
+    signOut: async () => {},
+  }),
+}));
+
 // Wrap useStudioStore hook
 const actualStore = await import("@/lib/store/studio-store");
 const storeWrapper = Object.assign(
@@ -252,6 +311,16 @@ describe("ComponentCard & ComponentHub", () => {
     buttonClickMap.clear();
     lastInputOnChange = null;
     lastInputValue = undefined;
+    mockTenantSnapshot = {
+      authenticated: false,
+      configured: false,
+      user: null,
+      activeOrganization: null,
+      activeWorkspace: null,
+      organizations: [],
+      workspaces: [],
+      pendingInvitesForUser: [],
+    };
 
     // Reset store state with mock components
     const sampleFiles = {
@@ -496,6 +565,55 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).not.toContain("framer-motion");
       expect(html).not.toContain("<button");
     });
+
+    it("should render subtle actions menu with Open in Studio, Duplicate, Filter by tag, and Delete AlertDialog when callbacks are provided", () => {
+      let openedId = "";
+      let duplicatedId = "";
+      let clickedTag = "";
+      let deletedId = "";
+      const compWithTags: UserComponent = {
+        ...mockComponent,
+        tags: ["card", "interactive"],
+      };
+
+      const html = renderToString(
+        <ComponentCard
+          component={compWithTags}
+          activeTag="card"
+          isDeleteDialogOpen={true}
+          onOpenStudio={(id) => {
+            openedId = id;
+          }}
+          onDuplicate={(id) => {
+            duplicatedId = id;
+          }}
+          onTagClick={(tag) => {
+            clickedTag = tag;
+          }}
+          onDelete={(id) => {
+            deletedId = id;
+          }}
+        />
+      );
+
+      expect(html).toContain('aria-label="Actions for Interactive Hologram Card"');
+      expect(html).toContain("Open in Studio");
+      expect(html).toContain("Duplicate");
+      expect(html).toContain("Filter by tag");
+      expect(html).toContain("Delete");
+      expect(html).toContain("Delete component?");
+      expect(html).toContain('data-testid="alert-dialog-content"');
+
+      buttonClickMap.get("menu:Open in Studio")?.({ stopPropagation: () => {} });
+      buttonClickMap.get("menu:Duplicate")?.({ stopPropagation: () => {} });
+      buttonClickMap.get("menu:interactive")?.({ stopPropagation: () => {} });
+      buttonClickMap.get("alert:Delete")?.({ stopPropagation: () => {} });
+
+      expect(openedId).toBe(compWithTags.id);
+      expect(duplicatedId).toBe(compWithTags.id);
+      expect(clickedTag).toBe("interactive");
+      expect(deletedId).toBe(compWithTags.id);
+    });
   });
 
   describe("ComponentHub", () => {
@@ -735,10 +853,53 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).not.toContain("Ink Orbit 3D Hero");
       expect(html).not.toContain("Spotlight Card");
     });
+
+    it("should keep SoundToggle visible on mobile and render clearable Search chip when initialSearchQuery is set", () => {
+      const html = renderToString(<ComponentHub initialSearchQuery="card" />);
+      expect(html).toContain("Search:");
+      expect(html).toContain('aria-label="Clear search filter card"');
+      expect(html).toMatch(/<button[^>]*inline-flex[^>]*aria-label="[^"]*sound[^"]*"/i);
+      expect(html).not.toContain('hidden sm:inline-flex');
+    });
+
+    it("should render Cloud Workspace button and compute typeCounts from cloud components when toggled", () => {
+      mockTenantSnapshot = {
+        authenticated: true,
+        configured: true,
+        user: { id: "u1", email: "dev@acme.test", fullName: "Dev" },
+        activeOrganization: { id: "o1", name: "Acme", slug: "acme", planTier: "pro", role: "owner", customDomain: null },
+        activeWorkspace: { id: "ws1", organizationId: "o1", name: "Cloud WS", slug: "cloud-ws", isClientPortal: false, portalPublicRead: false, customDomain: null, defaultBranch: "main" },
+        organizations: [],
+        workspaces: [],
+        pendingInvitesForUser: [],
+      };
+
+      const initialHtml = renderToString(<ComponentHub />);
+      expect(initialHtml).toContain("Cloud Workspace");
+      // Local All Types count is 5
+      expect(initialHtml).toMatch(/aria-pressed="true"[^>]*>[\s\S]*?All Types[\s\S]*?>5</);
+    });
+
+    it("should set aria-current=page on active Component Library link in HubSidebar", () => {
+      const html = renderToString(
+        <SidebarProvider>
+          <HubSidebar
+            quickViews={["All", "Newest", "Recent Work"]}
+            selectedQuickView="All"
+            quickViewCounts={{ All: 5, Newest: 5, "Recent Work": 2 }}
+            onSelectQuickView={() => {}}
+            tags={[]}
+            selectedTag={null}
+            onSelectTag={() => {}}
+          />
+        </SidebarProvider>
+      );
+      expect(html).toContain('aria-current="page"');
+    });
   });
 
   describe("CommandPaletteDialog", () => {
-    it("should display componentType badge, up to 5 tags, and include type and tags in search keywords", () => {
+    it("should display componentType badge, up to 5 tags, include type and tags in search keywords, and avoid hardcoded flinkeo domain", () => {
       const html = renderToString(
         <CommandPaletteDialog open={true} onOpenChange={() => {}} />
       );
@@ -750,6 +911,7 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).toContain("useScrollProgress");
       expect(html).toContain("Hook");
       expect(html).toContain("framer-motion");
+      expect(html).not.toContain("cp.flinkeo.online");
     });
   });
 });

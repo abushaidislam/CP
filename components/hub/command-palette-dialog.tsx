@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { AppTooltip } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { useStudioStore } from "@/lib/store/studio-store";
+import { toast } from "sonner";
 import {
   generateComponentTags,
   inferComponentType,
@@ -67,7 +68,7 @@ export function CommandPaletteDialog({
 
   const [query, setQuery] = useState("");
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
-  const [origin, setOrigin] = useState("https://cp.flinkeo.online");
+  const [origin, setOrigin] = useState("");
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -96,13 +97,24 @@ export function CommandPaletteDialog({
     router.push(`/studio/${slug || compId}`);
   };
 
-  const handleCopyShadcnCli = (e: React.MouseEvent, slug: string) => {
+  const handleCopyShadcnCli = async (e: React.MouseEvent, slug: string) => {
     e.stopPropagation();
-    const cmd = `npx shadcn@latest add ${origin}/api/registry/${slug}`;
-    navigator.clipboard?.writeText(cmd);
-    setCopiedSlug(slug);
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => setCopiedSlug(null), 2000);
+    const base =
+      origin || (typeof window !== "undefined" ? window.location.origin : "");
+    const registryUrl = base ? `${base}/api/registry/${slug}` : `/api/registry/${slug}`;
+    const cmd = `npx shadcn@latest add ${registryUrl}`;
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(cmd);
+      setCopiedSlug(slug);
+      toast.success("Copied shadcn CLI command.");
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedSlug(null), 2000);
+    } catch {
+      toast.error("Failed to copy CLI command to clipboard.");
+    }
   };
 
   return (
@@ -117,11 +129,11 @@ export function CommandPaletteDialog({
         value={query}
         onValueChange={setQuery}
         placeholder="Search components by name, slug, type, or tags..."
-        className="text-xs font-sans"
+        className="text-[13px] font-sans"
       />
 
       <CommandList className="max-h-[60vh]">
-        <CommandEmpty className="py-10 px-4 text-center font-sans text-xs text-muted-foreground">
+        <CommandEmpty className="py-10 px-4 text-center font-sans text-[13px] text-muted-foreground">
           No components matched &ldquo;{query}&rdquo;.
         </CommandEmpty>
 
@@ -133,9 +145,9 @@ export function CommandPaletteDialog({
                 onOpenChange(false);
                 onOpenMcpConnect();
               }}
-              className="gap-2 text-xs font-sans cursor-pointer"
+              className="gap-2 text-[13px] font-sans cursor-pointer"
             >
-              <Cpu className="size-3.5 text-primary" />
+              <Cpu className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               <span>MCP Connector</span>
             </CommandItem>
           )}
@@ -146,9 +158,9 @@ export function CommandPaletteDialog({
                 onOpenChange(false);
                 onOpenCreateComponent();
               }}
-              className="gap-2 text-xs font-sans cursor-pointer"
+              className="gap-2 text-[13px] font-sans cursor-pointer"
             >
-              <Plus className="size-3.5" />
+              <Plus className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               <span>New Component</span>
             </CommandItem>
           )}
@@ -158,9 +170,9 @@ export function CommandPaletteDialog({
               onOpenChange(false);
               router.push("/");
             }}
-            className="gap-2 text-xs font-sans cursor-pointer"
+            className="gap-2 text-[13px] font-sans cursor-pointer"
           >
-            <Layers className="size-3.5" />
+            <Layers className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <span>Component Hub</span>
           </CommandItem>
           <CommandItem
@@ -169,9 +181,9 @@ export function CommandPaletteDialog({
               onOpenChange(false);
               router.push("/settings");
             }}
-            className="gap-2 text-xs font-sans cursor-pointer"
+            className="gap-2 text-[13px] font-sans cursor-pointer"
           >
-            <Settings className="size-3.5" />
+            <Settings className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <span>Workspace &amp; Organization Settings</span>
           </CommandItem>
           <CommandItem
@@ -180,9 +192,9 @@ export function CommandPaletteDialog({
               onOpenChange(false);
               router.push("/settings/profile");
             }}
-            className="gap-2 text-xs font-sans cursor-pointer"
+            className="gap-2 text-[13px] font-sans cursor-pointer"
           >
-            <User className="size-3.5" />
+            <User className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <span>Account Profile</span>
           </CommandItem>
           <CommandItem
@@ -191,9 +203,9 @@ export function CommandPaletteDialog({
               onOpenChange(false);
               router.push("/settings/workspaces");
             }}
-            className="gap-2 text-xs font-sans cursor-pointer"
+            className="gap-2 text-[13px] font-sans cursor-pointer"
           >
-            <FolderKanban className="size-3.5" />
+            <FolderKanban className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <span>Workspaces &amp; Client Portals</span>
           </CommandItem>
           <CommandItem
@@ -202,9 +214,9 @@ export function CommandPaletteDialog({
               onOpenChange(false);
               router.push("/settings/members");
             }}
-            className="gap-2 text-xs font-sans cursor-pointer"
+            className="gap-2 text-[13px] font-sans cursor-pointer"
           >
-            <Users className="size-3.5" />
+            <Users className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <span>Team Members &amp; Roles</span>
           </CommandItem>
           <CommandItem
@@ -213,9 +225,9 @@ export function CommandPaletteDialog({
               onOpenChange(false);
               router.push("/settings/usage");
             }}
-            className="gap-2 text-xs font-sans cursor-pointer"
+            className="gap-2 text-[13px] font-sans cursor-pointer"
           >
-            <Activity className="size-3.5" />
+            <Activity className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <span>AI Usage &amp; Credits</span>
           </CommandItem>
           <CommandItem
@@ -224,9 +236,9 @@ export function CommandPaletteDialog({
               onOpenChange(false);
               router.push("/settings/api-keys");
             }}
-            className="gap-2 text-xs font-sans cursor-pointer"
+            className="gap-2 text-[13px] font-sans cursor-pointer"
           >
-            <KeyRound className="size-3.5" />
+            <KeyRound className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <span>Scoped API Keys</span>
           </CommandItem>
         </CommandGroup>
@@ -308,7 +320,7 @@ export function CommandPaletteDialog({
                   <AppTooltip
                     label={
                       <span className="font-mono text-[10px]">
-                        Copy npx shadcn@latest add {origin}/api/registry/{slug}
+                        Copy npx shadcn@latest add {origin ? `${origin}/api/registry/${slug}` : `/api/registry/${slug}`}
                       </span>
                     }
                     side="left"

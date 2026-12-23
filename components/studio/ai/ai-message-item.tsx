@@ -140,14 +140,17 @@ export function AiMessageItem({
                     label={`${img.name} (Click to zoom)`}
                     side="top"
                   >
-                    <div
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      aria-label={`Zoom ${img.name}`}
                       onClick={() =>
                         onPreviewImage({
                           url: img.dataUrl,
                           name: img.name,
                         })
                       }
-                      className="group relative cursor-pointer overflow-hidden rounded-lg border border-border/70 bg-muted/60 transition-shadow hover:ring-2 hover:ring-foreground/40"
+                      className="group relative h-auto p-0 cursor-pointer overflow-hidden rounded-lg border border-border/70 bg-muted/60 transition-shadow hover:ring-2 hover:ring-foreground/40"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -156,9 +159,9 @@ export function AiMessageItem({
                         className="size-16 object-cover rounded outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 transition-transform group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <Eye className="size-3.5 text-white drop-shadow" />
+                        <Eye className="size-3.5 text-white drop-shadow" strokeWidth={1.5} aria-hidden="true" />
                       </div>
-                    </div>
+                    </Button>
                   </AppTooltip>
                 ))}
               </div>
@@ -168,19 +171,21 @@ export function AiMessageItem({
             {userSnippets.length > 0 && (
               <div className="space-y-1 w-full">
                 {userSnippets.map((snip) => (
-                  <div
+                  <Button
                     key={snip.id}
+                    type="button"
+                    variant="ghost"
                     onClick={() => onPreviewSnippet(snip)}
-                    className="flex items-center justify-between gap-2 p-1.5 px-2 rounded-md border border-border/70 bg-muted/70 hover:bg-muted cursor-pointer transition-colors text-left"
+                    className="w-full h-auto flex items-center justify-between gap-2 p-1.5 px-2 rounded-md border border-border/70 bg-muted/70 hover:bg-muted cursor-pointer transition-colors text-left whitespace-normal font-sans"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Code2 className="size-3 text-foreground/75 shrink-0" />
+                      <Code2 className="size-3 text-foreground/75 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                       <span className="text-xs font-medium text-foreground truncate font-sans">
                         {snip.title}
                       </span>
                       <Badge
                         variant="outline"
-                        className="text-[9px] py-0 px-1 font-sans font-normal"
+                        className="text-[10px] py-0 px-1 font-sans font-normal"
                       >
                         {snip.language.toUpperCase()}
                       </Badge>
@@ -188,7 +193,7 @@ export function AiMessageItem({
                     <span className="text-[10px] text-muted-foreground shrink-0 font-sans">
                       {snip.code.split("\n").length}L • View
                     </span>
-                  </div>
+                  </Button>
                 ))}
               </div>
             )}
@@ -227,22 +232,22 @@ export function AiMessageItem({
           <span className="text-[10px] text-muted-foreground/50">•</span>
           <Badge
             variant="outline"
-            className="rounded-md text-[9px] py-0 px-1.5 font-normal text-muted-foreground font-mono border-border/70 bg-background/60"
+            className="rounded-md text-[10px] py-0 px-1.5 font-normal text-muted-foreground font-mono border-border/70 bg-background/60"
           >
             {(msg.modelUsed || aiModel).replace("gemini-", "")}
           </Badge>
           {typeof msg.complianceScore === "number" && (
             <Badge
               variant="outline"
-              className="rounded-md text-[9px] py-0 px-1.5 font-normal text-muted-foreground font-sans border-border/70 bg-background/60 tabular-nums"
+              className="rounded-md text-[10px] py-0 px-1.5 font-normal text-muted-foreground font-sans border-border/70 bg-background/60 tabular-nums"
             >
               Score {msg.complianceScore}/100
             </Badge>
           )}
           {hasCodeChanges && (
             <Badge
-              variant="outline"
-              className="rounded-md text-[9px] py-0 px-1.5 font-medium text-emerald-600 dark:text-emerald-400 font-sans border-emerald-500/30 bg-emerald-500/10"
+              variant="success"
+              className="rounded-md text-[10px] py-0 px-1.5 font-medium font-sans"
             >
               {resolvedStatus === "approved"
                 ? "Applied to Canvas"
@@ -264,10 +269,10 @@ export function AiMessageItem({
 
         {/* Registry Visual References Grounding Strip (shown when selectively consulted) */}
         {hasRegistryRefs && msg.registryReferences && (
-          <div className="w-full my-1.5 border border-border/80 bg-card/50 p-2.5 space-y-2 font-sans">
+          <div className="w-full my-1.5 rounded-lg border border-border/80 bg-card/50 p-2.5 space-y-2 font-sans">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5 min-w-0">
-                <Layers className="size-3 text-muted-foreground shrink-0" />
+                <Layers className="size-3 text-muted-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                   REGISTRY VISUAL REFERENCES
                 </span>
@@ -287,7 +292,7 @@ export function AiMessageItem({
               {msg.registryReferences.map((ref) => (
                 <div
                   key={ref.slug}
-                  className="flex items-center gap-2 border border-border/70 bg-background/70 p-1.5 min-w-0"
+                  className="flex items-center gap-2 rounded-md border border-border/70 bg-background/70 p-1.5 min-w-0"
                 >
                   {ref.previewUrl ? (
                     <AppTooltip
@@ -316,8 +321,8 @@ export function AiMessageItem({
                       </Button>
                     </AppTooltip>
                   ) : (
-                    <div className="size-11 border border-border/70 bg-muted/50 flex items-center justify-center shrink-0">
-                      <Code2 className="size-3.5 text-muted-foreground" />
+                    <div className="size-11 rounded-md border border-border/70 bg-muted/50 flex items-center justify-center shrink-0">
+                      <Code2 className="size-3.5 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
                     </div>
                   )}
 
@@ -347,7 +352,7 @@ export function AiMessageItem({
           className={cn(
             "w-full mt-1 rounded-md border px-3 py-2.5",
             msg.isError
-              ? "border-rose-500/40 bg-rose-500/5"
+              ? "border-destructive/40 bg-destructive/5"
               : "border-border/60 bg-card/30"
           )}
         >
@@ -355,11 +360,12 @@ export function AiMessageItem({
 
           {/* Collapsible Architecture & Design Blueprint */}
           {hasBlueprintContent && msg.blueprint && (
-            <div className="mt-3 border border-border/70 bg-background/60 font-sans">
+            <div className="mt-3 rounded-lg border border-border/70 bg-background/60 overflow-hidden font-sans">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
+                aria-expanded={showBlueprint}
                 onClick={() => setShowBlueprint((prev) => !prev)}
                 className="w-full h-8 px-2.5 justify-between rounded-md text-xs font-medium text-foreground hover:bg-muted/40"
               >
@@ -449,7 +455,7 @@ export function AiMessageItem({
 
           {/* Real Post-Generation Compile & Compliance Verification Strip */}
           {msg.verification && hasCodeChanges && (
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border border-border/70 bg-muted/20 px-2.5 py-1.5 text-[11px] font-sans">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/70 bg-muted/20 px-2.5 py-1.5 text-[11px] font-sans">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 {msg.verification.compileValid ? (
                   <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
@@ -541,7 +547,7 @@ export function AiMessageItem({
                   <Suggestion
                     key={`${msg.id}-sug-${sIdx}`}
                     icon={
-                      <Sparkles className="size-2.5 text-primary shrink-0" />
+                      <Sparkles className="size-2.5 text-muted-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     }
                     onClick={() => onSubmitFollowUp(suggestion)}
                     className="rounded-md text-[11px] h-6 px-2 bg-card/50 hover:bg-card"
@@ -559,10 +565,10 @@ export function AiMessageItem({
           <div className="flex items-center gap-0.5">
             {checkpointSavedId === msg.id && (
               <Badge
-                variant="secondary"
-                className="rounded-md text-[9px] py-0 px-1.5 font-sans text-emerald-500 bg-emerald-500/10"
+                variant="success"
+                className="rounded-md text-[10px] py-0 px-1.5 font-sans"
               >
-                <BookmarkCheck className="size-2.5 mr-1" />
+                <BookmarkCheck className="size-2.5 mr-1" strokeWidth={1.5} aria-hidden="true" />
                 Checkpoint Saved
               </Badge>
             )}
@@ -607,7 +613,7 @@ export function AiMessageItem({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => onDeleteMessage(msg.id)}
-                  className="size-6 rounded-md text-muted-foreground hover:text-rose-500"
+                  className="size-6 rounded-md text-muted-foreground hover:text-destructive"
                 >
                   <Trash2 className="size-3" />
                   <span className="sr-only">Delete message</span>

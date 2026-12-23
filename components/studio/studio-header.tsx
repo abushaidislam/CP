@@ -12,6 +12,11 @@ import { Separator } from "@/components/ui/separator";
 import { AppLogo } from "@/components/ui/app-logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SoundToggle } from "@/components/ui/sound-toggle";
+import {
+  isSoundEnabled,
+  subscribeSoundPreference,
+  toggleSoundEnabled,
+} from "@/lib/sound/studio-sounds";
 import { useAppTheme } from "@/lib/hooks/use-app-theme";
 import {
   AppTooltip,
@@ -61,6 +66,8 @@ import {
   X,
   Package,
   Palette,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -102,6 +109,8 @@ export function StudioHeader() {
     setCreateComponentDialogOpen,
     setEditComponentDialogOpen,
     setDependencyModalOpen,
+    isCompiling,
+    compilerError,
   } = useStudioStore(
     useShallow((state) => ({
       currentTemplateId: state.currentTemplateId,
@@ -133,6 +142,8 @@ export function StudioHeader() {
       setCreateComponentDialogOpen: state.setCreateComponentDialogOpen,
       setEditComponentDialogOpen: state.setEditComponentDialogOpen,
       setDependencyModalOpen: state.setDependencyModalOpen,
+      isCompiling: state.isCompiling,
+      compilerError: state.compilerError,
     }))
   );
 
@@ -148,13 +159,21 @@ export function StudioHeader() {
   const [renameVariantDraft, setRenameVariantDraft] = useState("");
   const [templateSearchQuery, setTemplateSearchQuery] = useState("");
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState("All");
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const captureTimeoutRef = React.useRef<NodeJS.Timeout | number | null>(null);
+
+  React.useEffect(() => {
+    setSoundEnabled(isSoundEnabled());
+    return subscribeSoundPreference(setSoundEnabled);
+  }, []);
 
   const activeComp = userComponents?.[currentTemplateId];
   const activeSlug = activeComp
     ? activeComp.repoSlug || activeComp.id
     : currentTemplateId;
-  useMcpLiveSync(activeSlug);
+  const { lastSyncedEvent } = useMcpLiveSync(activeSlug);
+  const isCaptureBlocked =
+    isCapturing || capturedSuccess || isCompiling || Boolean(compilerError);
 
   React.useEffect(() => {
     let successTimer: NodeJS.Timeout | number | undefined;
@@ -310,7 +329,13 @@ export function StudioHeader() {
           <div className="flex items-center gap-0.5 min-w-0">
             <DropdownMenu
               open={isTemplateMenuOpen}
-              onOpenChange={setIsTemplateMenuOpen}
+              onOpenChange={(open) => {
+                setIsTemplateMenuOpen(open);
+                if (!open) {
+                  setTemplateSearchQuery("");
+                  setSelectedCategoryFilter("All");
+                }
+              }}
             >
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -418,27 +443,21 @@ export function StudioHeader() {
                       return (
                         <div
                           key={comp.id}
-                          role="button"
-                          tabIndex={0}
                           className={cn(
-                            "group relative flex items-start justify-between gap-2 p-2 rounded-md hover:bg-accent transition-colors cursor-pointer select-none font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                            "group relative flex items-start justify-between gap-1 rounded-md p-1 hover:bg-accent transition-colors font-sans",
                             isActive && "bg-accent"
                           )}
-                          onClick={() => {
-                            setIsTemplateMenuOpen(false);
-                            loadComponent(comp.id);
-                            router?.push?.(`/studio/${comp.id}`);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
+                        >
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => {
                               setIsTemplateMenuOpen(false);
                               loadComponent(comp.id);
                               router?.push?.(`/studio/${comp.id}`);
-                            }
-                          }}
-                        >
-                          <div className="flex flex-col min-w-0 flex-1 gap-0.5">
+                            }}
+                            className="h-auto min-w-0 flex-1 flex-col items-start justify-start gap-0.5 whitespace-normal rounded-md px-1.5 py-1 text-left font-normal hover:bg-transparent"
+                          >
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span
                                 className={cn(
@@ -472,27 +491,26 @@ export function StudioHeader() {
                                 No description provided
                               </span>
                             )}
-                          </div>
+                          </Button>
 
                           {/* Quick Edit Action Button for each component */}
-                          <div className="flex items-center shrink-0 opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center shrink-0 pt-0.5 opacity-80 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                             <AppTooltip
                               label={`Edit ${comp.name} title, description & category`}
                               side="left"
                             >
                               <Button
+                                type="button"
                                 variant="ghost"
                                 size="icon-sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  e.preventDefault();
+                                onClick={() => {
                                   setIsTemplateMenuOpen(false);
                                   setEditComponentDialogOpen(true, comp.id);
                                 }}
                                 aria-label={`Edit ${comp.name}`}
                                 className="size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-background"
                               >
-                                <Pencil className="size-3.5" />
+                                <Pencil className="size-3.5" aria-hidden="true" />
                               </Button>
                             </AppTooltip>
                           </div>
@@ -1013,13 +1031,13 @@ export function StudioHeader() {
               variant="default"
               size="sm"
               onClick={() => setRepoSyncModalOpen?.(true)}
-              aria-label="Project Repo Sync, Export & Publish (Ctrl+Shift+S)"
+              aria-label="Publish, Export & Repo Sync"
               className="relative h-8 gap-1.5 px-2 sm:px-3 text-[13px] font-medium font-sans shrink-0"
             >
               {repoSyncStatus === "syncing" ? (
-                <Loader2 className="size-3.5 animate-spin shrink-0" />
+                <Loader2 className="size-3.5 animate-spin shrink-0" aria-hidden="true" />
               ) : (
-                <FolderGit2 className="size-3.5 shrink-0" />
+                <FolderGit2 className="size-3.5 shrink-0" aria-hidden="true" />
               )}
               <span className="sr-only sm:not-sr-only">Publish</span>
               <span
@@ -1034,14 +1052,13 @@ export function StudioHeader() {
                     : "hidden"
                 )}
               />
-              <span className="sr-only">Project Repo Sync &amp; Publish</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" className="font-sans text-xs">
             {userComponents?.[currentTemplateId]?.savedInRepo &&
             repoSyncStatus !== "dirty"
-              ? "Saved in Project Repo • Click to Export, Sync GitHub or Publish"
-              : "Project Repo Sync, Export & Publish (Ctrl+Shift+S)"}
+              ? "Saved in Project Repo • Publish, Export & Repo Sync"
+              : "Publish, Export & Repo Sync"}
           </TooltipContent>
         </Tooltip>
 
@@ -1075,18 +1092,26 @@ export function StudioHeader() {
               {/* Capture Snapshot */}
               <DropdownMenuItem
                 onClick={handleCapturePreview}
-                disabled={isCapturing || capturedSuccess}
+                disabled={isCaptureBlocked}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5"
               >
                 {capturedSuccess ? (
-                  <Check className="size-3.5 text-emerald-500" />
+                  <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
                 ) : isCapturing ? (
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Camera className="size-3.5" />
+                  <Camera className="size-3.5" aria-hidden="true" />
                 )}
                 <span className="flex-1">
-                  {capturedSuccess ? "Snapshot Saved!" : isCapturing ? "Capturing..." : "Capture Preview"}
+                  {capturedSuccess
+                    ? "Snapshot Saved!"
+                    : isCapturing
+                    ? "Capturing..."
+                    : compilerError
+                    ? "Fix Error to Capture"
+                    : isCompiling
+                    ? "Waiting for Preview..."
+                    : "Capture Preview"}
                 </span>
               </DropdownMenuItem>
 
@@ -1095,16 +1120,30 @@ export function StudioHeader() {
                 onClick={() => setDependencyModalOpen(true)}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5"
               >
-                <Package className="size-3.5" />
+                <Package className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">Dependencies</span>
               </DropdownMenuItem>
 
-              {/* Save to Project Repo */}
+              {/* Direct Save to Project Repo (Ctrl+Shift+S) */}
+              <DropdownMenuItem
+                onClick={() =>
+                  saveComponentToProjectRepo?.({ componentId: currentTemplateId })
+                }
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5"
+              >
+                <BookmarkPlus className="size-3.5" aria-hidden="true" />
+                <span className="flex-1">Save to Project Repo</span>
+                <kbd className="px-1.5 py-0.5 rounded-md bg-muted text-[10px] font-mono text-muted-foreground">
+                  Ctrl+Shift+S
+                </kbd>
+              </DropdownMenuItem>
+
+              {/* Repo Sync & Publish Modal */}
               <DropdownMenuItem
                 onClick={() => setRepoSyncModalOpen?.(true)}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5"
               >
-                <FolderGit2 className="size-3.5" />
+                <FolderGit2 className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">Repo Sync &amp; Publish</span>
                 <Badge
                   variant="secondary"
@@ -1128,14 +1167,16 @@ export function StudioHeader() {
                 onClick={() => setIsMcpConnectOpen(true)}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5"
               >
-                <Cpu className="size-3.5" />
+                <Cpu className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">Connect AI via MCP</span>
-                <Badge
-                  variant="secondary"
-                  className="h-5 rounded-md px-1.5 text-[11px] font-sans font-normal text-muted-foreground"
-                >
-                  Active
-                </Badge>
+                {lastSyncedEvent && (
+                  <Badge
+                    variant="secondary"
+                    className="h-5 rounded-md px-1.5 text-[11px] font-sans font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                  >
+                    Synced
+                  </Badge>
+                )}
               </DropdownMenuItem>
 
               {/* Security Shield */}
@@ -1144,9 +1185,9 @@ export function StudioHeader() {
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5"
               >
                 {isOwnerAuthenticated ? (
-                  <ShieldCheck className="size-3.5" />
+                  <ShieldCheck className="size-3.5" aria-hidden="true" />
                 ) : (
-                  <Lock className="size-3.5" />
+                  <Lock className="size-3.5" aria-hidden="true" />
                 )}
                 <span className="flex-1">Security Shield</span>
                 <Badge
@@ -1173,27 +1214,44 @@ export function StudioHeader() {
                 }}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5"
               >
-                <Video className="size-3.5" />
+                <Video className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">
                   {isRecordingModalOpen
                     ? "Close Video Capture Panel"
                     : "Video Capture Side Panel"}
                 </span>
                 <kbd className="px-1.5 py-0.5 rounded-md bg-muted text-[10px] font-mono text-muted-foreground">
-                  ⇧E
+                  Ctrl+Shift+E
                 </kbd>
               </DropdownMenuItem>
 
-              {/* Variant Actions (< xs screens where header variant selector is hidden) */}
+              {/* Variant Switcher & Create (< xs screens where header variant selector is hidden) */}
+              <DropdownMenuSeparator className="xs:hidden" />
+              <DropdownMenuLabel className="text-[11px] uppercase font-medium text-muted-foreground tracking-wider font-sans xs:hidden">
+                Variants
+              </DropdownMenuLabel>
+              {templateVariants.map((v) => {
+                const isActiveVariant = v.id === activeVariant.id;
+                return (
+                  <DropdownMenuItem
+                    key={v.id}
+                    onClick={() => switchVariant(v.id)}
+                    className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5 xs:hidden"
+                  >
+                    <GitBranch className="size-3.5" aria-hidden="true" />
+                    <span className="flex-1 truncate">{v.name}</span>
+                    {isActiveVariant && (
+                      <Check className="size-3.5 text-foreground" aria-hidden="true" />
+                    )}
+                  </DropdownMenuItem>
+                );
+              })}
               <DropdownMenuItem
                 onClick={() => setCreateVariantDialogOpen(true)}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5 xs:hidden"
               >
-                <GitBranch className="size-3.5" />
-                <span className="flex-1 truncate">Variant: {activeVariant.name}</span>
-                <Badge variant="outline" className="h-5 rounded-md px-1.5 text-[11px] font-sans">
-                  New
-                </Badge>
+                <Plus className="size-3.5" aria-hidden="true" />
+                <span className="flex-1">Create Variant...</span>
               </DropdownMenuItem>
 
               {/* Version History */}
@@ -1201,7 +1259,7 @@ export function StudioHeader() {
                 onClick={() => setHistorySheetOpen(!isHistorySheetOpen)}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5 sm:hidden"
               >
-                <History className="size-3.5" />
+                <History className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">Version History</span>
                 {checkpointCount > 0 && (
                   <Badge variant="secondary" className="h-5 rounded-md px-1.5 text-[11px] font-sans tabular-nums">
@@ -1215,7 +1273,7 @@ export function StudioHeader() {
                 onClick={toggleTerminal}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5 md:hidden"
               >
-                <Terminal className="size-3.5" />
+                <Terminal className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">Terminal</span>
                 {errorCount > 0 ? (
                   <Badge variant="destructive" className="h-5 rounded-md px-1.5 text-[11px] font-sans font-semibold tabular-nums">
@@ -1230,10 +1288,18 @@ export function StudioHeader() {
 
               {/* Copilot Assistant */}
               <DropdownMenuItem
-                onClick={toggleAiPanel}
+                onClick={() => {
+                  const nextOpen = !isAiPanelOpen;
+                  toggleAiPanel();
+                  window.dispatchEvent(
+                    new CustomEvent("studio:set-mobile-tab", {
+                      detail: { tab: nextOpen ? "ai" : "preview" },
+                    })
+                  );
+                }}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5 md:hidden"
               >
-                <Sparkles className="size-3.5" />
+                <Sparkles className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">AI Copilot</span>
                 <kbd className="px-1.5 py-0.5 rounded-md bg-muted text-[10px] font-mono text-muted-foreground">
                   Ctrl+I
@@ -1246,30 +1312,63 @@ export function StudioHeader() {
                 Layout View
               </DropdownMenuLabel>
               <DropdownMenuItem
-                onClick={() => setLayoutMode("editor")}
+                onClick={() => {
+                  setLayoutMode("editor");
+                  window.dispatchEvent(
+                    new CustomEvent("studio:set-mobile-tab", {
+                      detail: { tab: "editor" },
+                    })
+                  );
+                }}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5 md:hidden"
               >
-                <Code2 className="size-3.5" />
+                <Code2 className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">Code Editor</span>
-                {layoutMode === "editor" && <Check className="size-3.5 text-foreground" />}
+                {layoutMode === "editor" && (
+                  <Check className="size-3.5 text-foreground" aria-hidden="true" />
+                )}
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => setLayoutMode("preview")}
+                onClick={() => {
+                  setLayoutMode("preview");
+                  window.dispatchEvent(
+                    new CustomEvent("studio:set-mobile-tab", {
+                      detail: { tab: "preview" },
+                    })
+                  );
+                }}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5 md:hidden"
               >
-                <Eye className="size-3.5" />
+                <Eye className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">Live Preview</span>
-                {layoutMode === "preview" && <Check className="size-3.5 text-foreground" />}
+                {layoutMode === "preview" && (
+                  <Check className="size-3.5 text-foreground" aria-hidden="true" />
+                )}
               </DropdownMenuItem>
 
               <DropdownMenuSeparator className="sm:hidden" />
 
-              {/* Theme Toggle (< sm screens) */}
+              {/* Sound & Theme Toggles (< sm screens) */}
+              <DropdownMenuItem
+                onClick={() => setSoundEnabled(toggleSoundEnabled())}
+                className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5 sm:hidden"
+              >
+                {soundEnabled ? (
+                  <Volume2 className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <VolumeX className="size-3.5" aria-hidden="true" />
+                )}
+                <span>{soundEnabled ? "Mute Sounds" : "Enable Sounds"}</span>
+              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={(e) => toggleTheme(e)}
                 className="gap-2.5 cursor-pointer rounded-md font-sans text-[13px] py-1.5 sm:hidden"
               >
-                {isDark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
+                {isDark ? (
+                  <Sun className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <Moon className="size-3.5" aria-hidden="true" />
+                )}
                 <span>{isDark ? "Light Mode" : "Dark Mode"}</span>
               </DropdownMenuItem>
 

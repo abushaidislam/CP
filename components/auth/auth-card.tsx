@@ -276,6 +276,7 @@ export function AuthCard({
         value={mode}
         onValueChange={(val) => {
           setMode(val as AuthMode);
+          setShowPassword(false);
           setErrorMessage(null);
           setNoticeMessage(null);
         }}

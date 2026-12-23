@@ -36,6 +36,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export function EditorPanel() {
   const {
@@ -111,6 +122,7 @@ export function EditorPanel() {
   ];
 
   const [copied, setCopied] = useState(false);
+  const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   const effectiveTab = (activeTab === "demo.tsx" ? "default.tsx" : activeTab) as StudioFileName;
 
   const resolveFileContent = (tab: StudioFileName): string => {
@@ -120,21 +132,43 @@ export function EditorPanel() {
     return files[tab] ?? "";
   };
 
-  const handleCopyFor21st = () => {
+  const handleCopyFor21st = async () => {
     const content = resolveFileContent(effectiveTab);
-    if (content) {
-      navigator.clipboard.writeText(content);
+    if (!content) return;
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(content);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Failed to copy code to clipboard.");
     }
   };
 
   const handleFormat = useCallback(async () => {
+    const latestState = useStudioStore.getState();
+    const startTemplateId = latestState.currentTemplateId;
+    const startVariantId =
+      latestState.activeVariantByTemplate?.[startTemplateId] || "default";
+    const tab = latestState.activeTab;
+
+    const isSameTarget = () => {
+      const currentState = useStudioStore.getState();
+      const currentVariantId =
+        currentState.activeVariantByTemplate?.[currentState.currentTemplateId] ||
+        "default";
+      return (
+        currentState.currentTemplateId === startTemplateId &&
+        currentVariantId === startVariantId &&
+        currentState.activeTab === tab
+      );
+    };
+
     try {
       setIsFormatting(true);
       setFormatError(null);
-      const latestState = useStudioStore.getState();
-      const tab = latestState.activeTab;
       const code =
         tab === "default.tsx" || tab === "demo.tsx"
           ? latestState.files["default.tsx"] ?? latestState.files["demo.tsx"] ?? ""
@@ -153,6 +187,10 @@ export function EditorPanel() {
       });
 
       const data = await res.json();
+      if (!isSameTarget()) {
+        toast.info("Format skipped because the active file changed.");
+        return;
+      }
       if (res.ok && data.formatted) {
         updateFile(tab, data.formatted);
         setFormatSuccess(true);
@@ -163,6 +201,9 @@ export function EditorPanel() {
         );
       }
     } catch (err) {
+      if (!isSameTarget()) {
+        return;
+      }
       console.error("Format error", err);
       setFormatError(
         err instanceof Error ? err.message : "Failed to format code."
@@ -299,12 +340,11 @@ export function EditorPanel() {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                onClick={resetCurrentTemplate}
+                onClick={() => setIsResetDialogOpen(true)}
                 aria-label="Reset template"
                 className="studio-icon-btn hidden @[500px]:inline-flex size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
               >
-                <RotateCcw className="size-3.5" />
-                <span className="sr-only">Reset template</span>
+                <RotateCcw className="size-3.5" aria-hidden="true" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="font-sans text-xs">
@@ -320,10 +360,10 @@ export function EditorPanel() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
+                    aria-label="More editor options"
                     className="studio-icon-btn size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
                   >
-                    <MoreHorizontal className="size-3.5" />
-                    <span className="sr-only">More editor options</span>
+                    <MoreHorizontal className="size-3.5" aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
@@ -369,10 +409,10 @@ export function EditorPanel() {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={resetCurrentTemplate}
+                onClick={() => setIsResetDialogOpen(true)}
                 className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
               >
-                <RotateCcw className="size-3.5" />
+                <RotateCcw className="size-3.5" aria-hidden="true" />
                 <span>Reset Starter Blueprint</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -541,6 +581,31 @@ export function EditorPanel() {
           <span>UTF-8</span>
         </div>
       </div>
+
+      {/* Reset Template Confirmation Dialog */}
+      <AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset to starter blueprint?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This replaces all unsaved edits in the current component files with
+              the original starter blueprint. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                resetCurrentTemplate();
+                setIsResetDialogOpen(false);
+              }}
+            >
+              Reset Code
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

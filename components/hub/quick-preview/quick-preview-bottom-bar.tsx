@@ -33,6 +33,50 @@ import {
   resolveComponentFile,
 } from "./quick-preview-shared";
 
+const SAVED_COMPONENTS_STORAGE_KEY = "cp-saved-component-ids";
+
+function readSavedComponentIds(): Record<string, boolean> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(SAVED_COMPONENTS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      const map: Record<string, boolean> = {};
+      for (const id of parsed) {
+        if (typeof id === "string" && id.trim()) {
+          map[id] = true;
+        }
+      }
+      return map;
+    }
+    if (parsed && typeof parsed === "object") {
+      const map: Record<string, boolean> = {};
+      for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+        if (v) map[k] = true;
+      }
+      return map;
+    }
+  } catch {
+    // Ignore storage access or parse errors in SSR / private browsing
+  }
+  return {};
+}
+
+function writeSavedComponentIds(map: Record<string, boolean>): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const ids = Object.keys(map).filter((id) => map[id]);
+    window.localStorage.setItem(
+      SAVED_COMPONENTS_STORAGE_KEY,
+      JSON.stringify(ids)
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export interface QuickPreviewBottomBarProps {
   component: UserComponent;
   demoSource: string;
@@ -67,6 +111,10 @@ export function QuickPreviewBottomBar({
   const copyTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    setSavedIds(readSavedComponentIds());
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
@@ -82,7 +130,18 @@ export function QuickPreviewBottomBar({
 
   const handleToggleSave = () => {
     const nextSaved = !isSaved;
-    setSavedIds((prev) => ({ ...prev, [component.id]: nextSaved }));
+    const nextMap = { ...savedIds };
+    if (nextSaved) {
+      nextMap[component.id] = true;
+    } else {
+      delete nextMap[component.id];
+    }
+    const persisted = writeSavedComponentIds(nextMap);
+    if (!persisted) {
+      toast.error("Could not save bookmark to browser storage.");
+      return;
+    }
+    setSavedIds(nextMap);
     toast.success(
       nextSaved ? (
         <>
@@ -103,27 +162,50 @@ export function QuickPreviewBottomBar({
       hasTuned && demoSource
         ? bakeSettingsIntoDemoCode(demoSource, controlOverrides)
         : compCode || demoSource;
-    await copyTextToClipboard(payload);
-    markCopied();
-    toast.success(
-      hasTuned ? (
-        <>
-          Copied tuned component code with <ToastDashed>active props</ToastDashed>.
-        </>
-      ) : (
-        <>Copied component code to clipboard.</>
-      )
-    );
+    try {
+      const copied = await copyTextToClipboard(payload);
+      if (!copied) {
+        toast.error("Failed to copy code to clipboard.");
+        return;
+      }
+      markCopied();
+      toast.success(
+        hasTuned ? (
+          <>
+            Copied tuned component code with{" "}
+            <ToastDashed>active props</ToastDashed>.
+          </>
+        ) : (
+          <>Copied component code to clipboard.</>
+        )
+      );
+    } catch {
+      toast.error("Failed to copy code to clipboard.");
+    }
   };
 
   const handleCopyCli = async () => {
-    const cli = `npx shadcn@latest add ${cliSlug}`;
-    await copyTextToClipboard(cli);
-    toast.success(
-      <>
-        Copied <ToastCode>shadcn CLI</ToastCode> command.
-      </>
-    );
+    const origin =
+      typeof window !== "undefined" && window.location.origin
+        ? window.location.origin
+        : "";
+    const cli = origin
+      ? `npx shadcn@latest add ${origin}/api/registry/${cliSlug}`
+      : `npx shadcn@latest add /api/registry/${cliSlug}`;
+    try {
+      const copied = await copyTextToClipboard(cli);
+      if (!copied) {
+        toast.error("Failed to copy shadcn CLI command.");
+        return;
+      }
+      toast.success(
+        <>
+          Copied <ToastCode>shadcn CLI</ToastCode> command.
+        </>
+      );
+    } catch {
+      toast.error("Failed to copy shadcn CLI command.");
+    }
   };
 
   return (
@@ -137,7 +219,11 @@ export function QuickPreviewBottomBar({
             onClick={onOpenStudio}
             className="h-8 px-3 rounded-md border-border bg-card/80 hover:bg-muted text-xs font-medium gap-1.5"
           >
-            <Sparkles className="size-3.5" />
+            <Sparkles
+              className="size-3.5"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
             <span>Remix</span>
           </Button>
 
@@ -145,6 +231,7 @@ export function QuickPreviewBottomBar({
             variant="outline"
             size="default"
             onClick={handleToggleSave}
+            aria-pressed={isSaved}
             className="h-8 px-3 rounded-md border-border bg-card/80 hover:bg-muted text-xs font-medium gap-1.5"
           >
             <Bookmark
@@ -152,6 +239,8 @@ export function QuickPreviewBottomBar({
                 "size-3.5",
                 isSaved && "fill-current text-foreground"
               )}
+              strokeWidth={1.5}
+              aria-hidden="true"
             />
             <span>{isSaved ? "Saved" : "Save"}</span>
           </Button>
@@ -165,9 +254,17 @@ export function QuickPreviewBottomBar({
               className="h-8 pl-3.5 pr-3 rounded-none rounded-l-md text-xs font-medium gap-1.5"
             >
               {copiedFloatingCode ? (
-                <Check className="size-3.5" />
+                <Check
+                  className="size-3.5"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               ) : (
-                <Copy className="size-3.5" />
+                <Copy
+                  className="size-3.5"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               )}
               <span>{copiedFloatingCode ? "Copied" : "Copy code"}</span>
             </Button>
@@ -180,53 +277,79 @@ export function QuickPreviewBottomBar({
                   aria-label="More copy options"
                   className="h-8 px-2 rounded-none rounded-r-md border-l border-primary-foreground/20"
                 >
-                  <ChevronDown className="size-3.5" />
+                  <ChevronDown
+                    className="size-3.5"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="w-56 rounded-md border-border bg-popover text-popover-foreground font-sans"
+                className="w-56 rounded-lg border-border bg-popover text-popover-foreground font-sans"
               >
                 <DropdownMenuItem
                   onClick={async () => {
-                    await copyTextToClipboard(
-                      resolveComponentFile(component, "component.tsx")
-                    );
-                    markCopied();
-                    toast.success(
-                      <>
-                        Copied <ToastCode>component.tsx</ToastCode> to clipboard.
-                      </>
-                    );
+                    try {
+                      const copied = await copyTextToClipboard(
+                        resolveComponentFile(component, "component.tsx")
+                      );
+                      if (!copied) {
+                        toast.error("Failed to copy component.tsx to clipboard.");
+                        return;
+                      }
+                      markCopied();
+                      toast.success(
+                        <>
+                          Copied <ToastCode>component.tsx</ToastCode> to
+                          clipboard.
+                        </>
+                      );
+                    } catch {
+                      toast.error("Failed to copy component.tsx to clipboard.");
+                    }
                   }}
-                  className="rounded-md text-xs cursor-pointer gap-2"
+                  className="rounded-md text-[13px] cursor-pointer gap-2"
                 >
-                  <Copy className="size-3.5 text-muted-foreground" />
+                  <Copy
+                    className="size-3.5 text-muted-foreground"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span>Copy component.tsx</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => {
-                    onCopyBakedDemo();
-                    markCopied();
-                  }}
-                  className="rounded-md text-xs cursor-pointer gap-2"
+                  onClick={onCopyBakedDemo}
+                  className="rounded-md text-[13px] cursor-pointer gap-2"
                 >
-                  <SlidersHorizontal className="size-3.5 text-muted-foreground" />
+                  <SlidersHorizontal
+                    className="size-3.5 text-muted-foreground"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span>Copy default.tsx (baked controls)</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={handleCopyCli}
-                  className="rounded-md text-xs cursor-pointer gap-2"
+                  className="rounded-md text-[13px] cursor-pointer gap-2"
                 >
-                  <Link2 className="size-3.5 text-muted-foreground" />
+                  <Link2
+                    className="size-3.5 text-muted-foreground"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span>Copy npx shadcn CLI</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={onOpenStudio}
-                  className="rounded-md text-xs cursor-pointer gap-2"
+                  className="rounded-md text-[13px] cursor-pointer gap-2"
                 >
-                  <ExternalLink className="size-3.5 text-muted-foreground" />
+                  <ExternalLink
+                    className="size-3.5 text-muted-foreground"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span>Open in Studio</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -243,12 +366,16 @@ export function QuickPreviewBottomBar({
             className="h-7 px-3 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 gap-1"
           >
             <span>See similar</span>
-            <ChevronDown className="size-3.5" />
+            <ChevronDown
+              className="size-3.5"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
           </Button>
         )}
       </div>
 
-      {/* Screen-reader accessible tag filters */}
+      {/* Screen-reader accessible tag filters (non-focusable to avoid hidden tab stops) */}
       {resolvedTags.length > 0 && (
         <div className="sr-only" aria-label="Component tags">
           {resolvedTags.slice(0, MAX_TAGS_PER_COMPONENT).map((tag) =>
@@ -258,6 +385,7 @@ export function QuickPreviewBottomBar({
                 type="button"
                 variant="ghost"
                 size="sm"
+                tabIndex={-1}
                 onClick={() => onSelectTag(tag)}
                 aria-label={`Filter by tag ${tag}`}
               >
