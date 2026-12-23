@@ -1,38 +1,34 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-23T16:51:48.967Z",
+  "updatedAt": "2026-12-23T17:00:54.185Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "calm-productivity-hero",
-      "slug": "calm-productivity-hero",
-      "name": "CalmProductivityHero",
-      "description": "Minimalist SaaS productivity hero featuring an interactive 3D tear-off calendar headline tile, a crisp pill navbar, and three pinned paper note cards with curled corners, live task progress, a working Pomodoro ring timer, and interactive tool integrations.",
-      "category": "Hero",
-      "componentType": "Block",
+      "id": "comp-1793435462316-79g3w",
+      "slug": "praxd",
+      "name": "praxd",
+      "description": "Llogo",
+      "category": "Custom",
+      "componentType": "UI",
       "tags": [
-        "hero",
-        "productivity",
-        "framer-motion",
-        "pomodoro",
-        "saas"
+        "animation",
+        "tailwind",
+        "hover",
+        "glow",
+        "gradient"
       ],
-      "version": "v2",
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1798044668316,
-      "lastRepoSyncAt": 1798044707692,
-      "path": "registry/components/calm-productivity-hero",
+      "updatedAt": 1798045250124,
+      "lastRepoSyncAt": 1798045253918,
+      "path": "registry/components/praxd",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
+      "dependencies": []
     }
   ]
 }

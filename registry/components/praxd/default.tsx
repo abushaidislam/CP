@@ -1,13 +1,22 @@
-import { PdLogo } from './PdLogo';
+"use client";
 
-export default function Header() {
+import React from "react";
+import PdLogo from "../components/ui/component";
+
+const settings = {
+  noiseIntensity: 10,
+  blurAmount: 10,
+};
+
+export default function Demo(props: Partial<typeof settings>) {
+  const s = { ...settings, ...props };
+
   return (
-    <div className="flex items-center justify-center p-8 bg-neutral-950">
-      {/* Default megethos */}
-      <PdLogo size={128} />
-
-      {/* Me Tailwind CSS styling */}
-      <PdLogo size={48} className="hover:opacity-90 transition-opacity" />
+    <div className="min-h-full w-full flex items-center justify-center p-6 font-sans">
+      <PdLogo
+        noiseIntensity={s.noiseIntensity}
+        blurAmount={s.blurAmount}
+      />
     </div>
   );
 }
