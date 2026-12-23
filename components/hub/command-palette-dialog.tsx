@@ -10,10 +10,10 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
+  CommandShortcut,
 } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
 import { AppTooltip } from "@/components/ui/tooltip";
-import { Badge } from "@/components/ui/badge";
 import { useStudioStore } from "@/lib/store/studio-store";
 import { toast } from "sonner";
 import {
@@ -25,18 +25,23 @@ import {
 } from "@/lib/registry/taxonomy";
 import {
   Activity,
-  ArrowRight,
+  Blocks,
   Check,
+  Component,
   Cpu,
   FolderKanban,
   KeyRound,
+  Layers,
+  MousePointerClick,
   Plus,
   Settings,
   Terminal,
-  Layers,
   User,
   Users,
+  Wand2,
 } from "lucide-react";
+
+const RECENT_LIMIT = 6;
 
 function toClientSlug(nameOrId: string, fallbackId?: string): string {
   const raw = (nameOrId || fallbackId || "component")
@@ -47,6 +52,19 @@ function toClientSlug(nameOrId: string, fallbackId?: string): string {
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
   return raw || "custom-component";
+}
+
+function renderTypeIcon(type: string) {
+  switch (type) {
+    case "Block":
+      return <Blocks className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />;
+    case "Button":
+      return <MousePointerClick className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />;
+    case "Effect":
+      return <Wand2 className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />;
+    default:
+      return <Component className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />;
+  }
 }
 
 export interface CommandPaletteDialogProps {
@@ -88,8 +106,14 @@ export function CommandPaletteDialog({
 
   const allComponents = useMemo(() => {
     const list = Object.values(userComponents || {});
-    return list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    return list.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
   }, [userComponents]);
+
+  const isSearching = query.trim().length > 0;
+  const visibleComponents = useMemo(
+    () => (isSearching ? allComponents : allComponents.slice(0, RECENT_LIMIT)),
+    [allComponents, isSearching]
+  );
 
   const handleOpenInStudio = (compId: string, slug: string) => {
     loadComponent(compId);
@@ -109,7 +133,7 @@ export function CommandPaletteDialog({
       }
       await navigator.clipboard.writeText(cmd);
       setCopiedSlug(slug);
-      toast.success("Copied shadcn CLI command.");
+      toast.success("Copied install command.");
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopiedSlug(null), 2000);
     } catch {
@@ -121,247 +145,249 @@ export function CommandPaletteDialog({
     <CommandDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Quick Command & Registry Search"
-      description="Use ↑↓ and Enter to jump to any component in Studio, or copy its one-click shadcn CLI install command."
-      className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden flex flex-col font-sans p-0 gap-0"
+      title="Command Palette"
+      description="Search components, run quick actions, or jump to settings."
+      className="w-[calc(100vw-2rem)] max-w-lg max-h-[85vh] overflow-hidden flex flex-col font-sans"
     >
       <CommandInput
         value={query}
         onValueChange={setQuery}
-        placeholder="Search components by name, slug, type, or tags..."
-        className="text-[13px] font-sans"
+        placeholder="Type a command or search components..."
+        className="font-sans"
       />
 
-      <CommandList className="max-h-[60vh]">
-        <CommandEmpty className="py-10 px-4 text-center font-sans text-[13px] text-muted-foreground">
-          No components matched &ldquo;{query}&rdquo;.
+      <CommandList className="max-h-[380px] py-1">
+        <CommandEmpty className="py-10 px-4 text-center font-sans text-sm text-muted-foreground">
+          No results for &ldquo;{query}&rdquo;.
         </CommandEmpty>
 
-        <CommandGroup heading="Quick Actions">
-          {onOpenMcpConnect && (
-            <CommandItem
-              value="mcp connector"
-              onSelect={() => {
-                onOpenChange(false);
-                onOpenMcpConnect();
-              }}
-              className="gap-2 text-[13px] font-sans cursor-pointer"
+        {(onOpenCreateComponent || onOpenMcpConnect) && (
+          <>
+            <CommandGroup heading="Actions">
+              {onOpenCreateComponent && (
+                <CommandItem
+                  value="new component create"
+                  onSelect={() => {
+                    onOpenChange(false);
+                    onOpenCreateComponent();
+                  }}
+                  className="cursor-pointer font-sans"
+                >
+                  <Plus className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                  <span>New component</span>
+                  <CommandShortcut>Create</CommandShortcut>
+                </CommandItem>
+              )}
+              {onOpenMcpConnect && (
+                <CommandItem
+                  value="mcp connector connect ai"
+                  onSelect={() => {
+                    onOpenChange(false);
+                    onOpenMcpConnect();
+                  }}
+                  className="cursor-pointer font-sans"
+                >
+                  <Cpu className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Connect MCP</span>
+                  <CommandShortcut>AI</CommandShortcut>
+                </CommandItem>
+              )}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+
+        {visibleComponents.length > 0 && (
+          <>
+            <CommandGroup
+              heading={
+                isSearching
+                  ? `Components (${allComponents.length})`
+                  : "Recent components"
+              }
             >
-              <Cpu className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-              <span>MCP Connector</span>
-            </CommandItem>
-          )}
-          {onOpenCreateComponent && (
-            <CommandItem
-              value="new component create"
-              onSelect={() => {
-                onOpenChange(false);
-                onOpenCreateComponent();
-              }}
-              className="gap-2 text-[13px] font-sans cursor-pointer"
-            >
-              <Plus className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-              <span>New Component</span>
-            </CommandItem>
-          )}
+              {visibleComponents.map((comp) => {
+                const slug = comp.repoSlug || toClientSlug(comp.name, comp.id);
+                const isCopied = copiedSlug === slug;
+                const resolvedType = comp.componentType
+                  ? normalizeComponentType(comp.componentType)
+                  : inferComponentType({
+                      name: comp.name,
+                      description: comp.description,
+                      category: comp.category,
+                      code: comp.files?.["component.tsx"],
+                      tags: comp.tags,
+                    });
+                const resolvedTags =
+                  comp.tags && comp.tags.length > 0
+                    ? normalizeTags(comp.tags, MAX_TAGS_PER_COMPONENT)
+                    : generateComponentTags({
+                        name: comp.name,
+                        description: comp.description,
+                        category: comp.category,
+                        componentType: resolvedType,
+                        dependencies: comp.dependencies,
+                        code: comp.files?.["component.tsx"],
+                      });
+
+                return (
+                  <CommandItem
+                    key={comp.id}
+                    value={`${comp.name} ${slug} ${resolvedType} ${resolvedTags.join(" ")} ${comp.category || ""}`}
+                    keywords={[
+                      comp.name,
+                      slug,
+                      resolvedType,
+                      ...resolvedTags,
+                      comp.category || "",
+                      comp.description || "",
+                    ]}
+                    onSelect={() => handleOpenInStudio(comp.id, slug)}
+                    className="group/item flex items-center gap-2.5 cursor-pointer font-sans"
+                  >
+                    {renderTypeIcon(resolvedType)}
+                    <span className="min-w-0 flex-1 truncate font-sans text-[13px] font-medium text-foreground">
+                      {comp.name}
+                    </span>
+                    <span className="shrink-0 font-sans text-xs text-muted-foreground">
+                      {resolvedType}
+                    </span>
+                    <AppTooltip
+                      label={isCopied ? "Copied CLI command" : "Copy shadcn CLI command"}
+                      side="left"
+                    >
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Copy shadcn CLI command for ${comp.name}`}
+                        onClick={(e) => handleCopyShadcnCli(e, slug)}
+                        className="size-6 shrink-0 rounded-md text-muted-foreground opacity-70 hover:bg-background hover:text-foreground hover:opacity-100 sm:opacity-0 sm:group-hover/item:opacity-100 sm:group-data-[selected=true]/item:opacity-100 focus-visible:opacity-100"
+                      >
+                        {isCopied ? (
+                          <Check className="size-3.5 text-emerald-500" strokeWidth={1.5} aria-hidden="true" />
+                        ) : (
+                          <Terminal className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                        )}
+                      </Button>
+                    </AppTooltip>
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+
+        <CommandGroup heading="Navigation">
           <CommandItem
-            value="component hub home"
+            value="component hub library home"
             onSelect={() => {
               onOpenChange(false);
               router.push("/");
             }}
-            className="gap-2 text-[13px] font-sans cursor-pointer"
+            className="cursor-pointer font-sans"
           >
             <Layers className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <span>Component Hub</span>
+            <span>Component library</span>
           </CommandItem>
           <CommandItem
-            value="workspace organization settings portal"
+            value="workspace organization settings"
             onSelect={() => {
               onOpenChange(false);
               router.push("/settings");
             }}
-            className="gap-2 text-[13px] font-sans cursor-pointer"
+            className="cursor-pointer font-sans"
           >
             <Settings className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <span>Workspace &amp; Organization Settings</span>
+            <span>Settings</span>
           </CommandItem>
           <CommandItem
-            value="account profile settings"
+            value="account profile"
             onSelect={() => {
               onOpenChange(false);
               router.push("/settings/profile");
             }}
-            className="gap-2 text-[13px] font-sans cursor-pointer"
+            className="cursor-pointer font-sans"
           >
             <User className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <span>Account Profile</span>
+            <span>Profile</span>
           </CommandItem>
           <CommandItem
-            value="workspaces client portals switch"
+            value="workspaces portals"
             onSelect={() => {
               onOpenChange(false);
               router.push("/settings/workspaces");
             }}
-            className="gap-2 text-[13px] font-sans cursor-pointer"
+            className="cursor-pointer font-sans"
           >
             <FolderKanban className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <span>Workspaces &amp; Client Portals</span>
+            <span>Workspaces</span>
           </CommandItem>
           <CommandItem
-            value="team members roles invite"
+            value="team members roles"
             onSelect={() => {
               onOpenChange(false);
               router.push("/settings/members");
             }}
-            className="gap-2 text-[13px] font-sans cursor-pointer"
+            className="cursor-pointer font-sans"
           >
             <Users className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <span>Team Members &amp; Roles</span>
+            <span>Members</span>
           </CommandItem>
           <CommandItem
-            value="ai usage credits billing ledger"
-            onSelect={() => {
-              onOpenChange(false);
-              router.push("/settings/usage");
-            }}
-            className="gap-2 text-[13px] font-sans cursor-pointer"
-          >
-            <Activity className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <span>AI Usage &amp; Credits</span>
-          </CommandItem>
-          <CommandItem
-            value="api keys tokens cli mcp"
+            value="api keys tokens"
             onSelect={() => {
               onOpenChange(false);
               router.push("/settings/api-keys");
             }}
-            className="gap-2 text-[13px] font-sans cursor-pointer"
+            className="cursor-pointer font-sans"
           >
             <KeyRound className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <span>Scoped API Keys</span>
+            <span>API keys</span>
+          </CommandItem>
+          <CommandItem
+            value="ai usage credits"
+            onSelect={() => {
+              onOpenChange(false);
+              router.push("/settings/usage");
+            }}
+            className="cursor-pointer font-sans"
+          >
+            <Activity className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <span>Usage</span>
           </CommandItem>
         </CommandGroup>
-
-        <CommandSeparator />
-
-        <CommandGroup heading={`Components (${allComponents.length})`}>
-          {allComponents.map((comp) => {
-            const slug = comp.repoSlug || toClientSlug(comp.name, comp.id);
-            const isCopied = copiedSlug === slug;
-            const resolvedType = comp.componentType
-              ? normalizeComponentType(comp.componentType)
-              : inferComponentType({
-                  name: comp.name,
-                  description: comp.description,
-                  category: comp.category,
-                  code: comp.files?.["component.tsx"],
-                  tags: comp.tags,
-                });
-            const resolvedTags =
-              comp.tags && comp.tags.length > 0
-                ? normalizeTags(comp.tags, MAX_TAGS_PER_COMPONENT)
-                : generateComponentTags({
-                    name: comp.name,
-                    description: comp.description,
-                    category: comp.category,
-                    componentType: resolvedType,
-                    dependencies: comp.dependencies,
-                    code: comp.files?.["component.tsx"],
-                  });
-
-            return (
-              <CommandItem
-                key={comp.id}
-                value={`${comp.name} ${slug} ${resolvedType} ${resolvedTags.join(" ")} ${comp.category || ""}`}
-                keywords={[
-                  comp.name,
-                  slug,
-                  resolvedType,
-                  ...resolvedTags,
-                  comp.category || "",
-                  comp.description || "",
-                ]}
-                onSelect={() => handleOpenInStudio(comp.id, slug)}
-                className="flex items-center justify-between gap-3 py-2.5 cursor-pointer"
-              >
-                <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-sans text-xs font-medium text-foreground truncate">
-                      {comp.name}
-                    </span>
-                    <Badge
-                      variant="secondary"
-                      className="font-sans text-[10px] rounded-md px-1.5 py-0 h-4 shrink-0"
-                    >
-                      {resolvedType}
-                    </Badge>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                    <span className="font-mono text-[11px] text-muted-foreground truncate">
-                      {slug}
-                    </span>
-                    {resolvedTags.slice(0, MAX_TAGS_PER_COMPONENT).map((tag) => (
-                      <Badge
-                        key={tag}
-                        variant="outline"
-                        className="font-sans text-[10px] rounded-md px-1.5 py-0 h-4 text-muted-foreground"
-                      >
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                <div
-                  className="flex items-center gap-1.5 shrink-0"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <AppTooltip
-                    label={
-                      <span className="font-mono text-[10px]">
-                        Copy npx shadcn@latest add {origin ? `${origin}/api/registry/${slug}` : `/api/registry/${slug}`}
-                      </span>
-                    }
-                    side="left"
-                    align="end"
-                  >
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => handleCopyShadcnCli(e, slug)}
-                      className="h-7 px-2 text-[11px] font-sans rounded-md gap-1.5"
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="size-3 text-emerald-500" />
-                          <span>Copied CLI</span>
-                        </>
-                      ) : (
-                        <>
-                          <Terminal className="size-3 text-muted-foreground" />
-                          <span>shadcn CLI</span>
-                        </>
-                      )}
-                    </Button>
-                  </AppTooltip>
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    onClick={() => handleOpenInStudio(comp.id, slug)}
-                    className="h-7 px-2.5 text-[11px] font-sans rounded-md gap-1"
-                  >
-                    <span>Open</span>
-                    <ArrowRight className="size-3" />
-                  </Button>
-                </div>
-              </CommandItem>
-            );
-          })}
-        </CommandGroup>
       </CommandList>
+
+      {/* Minimal Keyboard Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-border bg-muted/30 px-3.5 py-2 text-xs text-muted-foreground font-sans">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1">
+            <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px] leading-none">
+              ↑↓
+            </kbd>
+            <span>Navigate</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px] leading-none">
+              ↵
+            </kbd>
+            <span>Open</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <kbd className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px] leading-none">
+              Esc
+            </kbd>
+            <span>Close</span>
+          </span>
+        </div>
+        {!isSearching && allComponents.length > RECENT_LIMIT && (
+          <span className="tabular-nums text-[11px]">
+            {RECENT_LIMIT} of {allComponents.length} · Type to search all
+          </span>
+        )}
+      </div>
     </CommandDialog>
   );
 }

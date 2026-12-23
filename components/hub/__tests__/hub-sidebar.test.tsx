@@ -82,11 +82,9 @@ describe("HubSidebar", () => {
     expect(html).toContain('href="/studio"');
     expect(html).toContain("Studio Editor");
 
-    // Views excludes duplicate `All` item
-    const viewsSection = html.slice(html.indexOf("Views"), html.indexOf("Tags"));
-    expect(viewsSection).toContain("Newest");
-    expect(viewsSection).toContain("Recent Work");
-    expect(viewsSection).not.toContain(">All<");
+    // Views section removed in favor of toolbar Sort & Date Range dropdowns
+    expect(html).not.toContain(">Views<");
+    expect(html).not.toContain("Recent Work");
 
     // Tags shows collapsible header + count and caps initial tags at 10
     expect(html).toContain('aria-expanded="true"');

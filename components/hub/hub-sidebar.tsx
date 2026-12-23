@@ -8,7 +8,6 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -24,13 +23,10 @@ import { cn } from "@/lib/utils";
 import {
   ChevronDown,
   ChevronRight,
-  Clock,
   Code2,
   Layers,
-  LayoutGrid,
   Palette,
   Search,
-  Sparkles,
   X,
 } from "lucide-react";
 import { getTagIcon } from "@/lib/registry/tag-icons";
@@ -60,17 +56,8 @@ export interface HubSidebarProps {
 
 const DEFAULT_VISIBLE_TAGS = 10;
 
-const QUICK_VIEW_ICONS: Record<
-  QuickViewType,
-  React.ComponentType<{ className?: string; strokeWidth?: number }>
-> = {
-  All: LayoutGrid,
-  Newest: Sparkles,
-  "Recent Work": Clock,
-};
-
 export function HubSidebar({
-  quickViews,
+  quickViews: _quickViews,
   selectedQuickView,
   quickViewCounts,
   onSelectQuickView,
@@ -80,17 +67,11 @@ export function HubSidebar({
   onOpenCommandPalette,
   workspaceSwitcher,
 }: HubSidebarProps) {
+  void _quickViews;
   const appVersionLabel = useAppVersionLabel();
   const [tagFilter, setTagFilter] = useState("");
   const [showAllTags, setShowAllTags] = useState(false);
   const [isTagsOpen, setIsTagsOpen] = useState(true);
-
-  // `Component Library` in Navigation already represents `All`; keep Views
-  // strictly for curated smart views so `All` is never duplicated.
-  const secondaryViews = useMemo(
-    () => quickViews.filter((view) => view !== "All"),
-    [quickViews]
-  );
 
   const visibleTags = useMemo(() => {
     const query = tagFilter.trim().toLowerCase();
@@ -215,49 +196,6 @@ export function HubSidebar({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        {/* Smart Views (Newest, Recent Work) */}
-        {secondaryViews.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel className="font-sans">Views</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {secondaryViews.map((view) => {
-                  const isActive =
-                    selectedQuickView === view && selectedTag === null;
-                  const count = quickViewCounts[view];
-                  const Icon = QUICK_VIEW_ICONS[view];
-
-                  return (
-                    <SidebarMenuItem key={view}>
-                      <SidebarMenuButton
-                        isActive={isActive}
-                        tooltip={view}
-                        onClick={() => onSelectQuickView(view)}
-                        aria-pressed={isActive}
-                        className="font-sans text-[13px]"
-                      >
-                        <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                        <span className="truncate font-sans">{view}</span>
-                        <span
-                          suppressHydrationWarning
-                          className={cn(
-                            "ml-auto text-xs font-sans tabular-nums group-data-[collapsible=icon]:hidden",
-                            isActive
-                              ? "font-medium text-foreground"
-                              : "text-muted-foreground"
-                          )}
-                        >
-                          {count}
-                        </span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
 
         {/* Collapsible Tags */}
         <SidebarGroup>

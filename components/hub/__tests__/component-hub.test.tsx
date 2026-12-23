@@ -656,11 +656,8 @@ describe("ComponentCard & ComponentHub", () => {
 
       expect(html).toContain("Search...");
       expect(html).toContain("⌘K");
-      // Quick views at top of sidebar
-      expect(html).toContain("Views");
-      expect(html).toContain("All");
-      expect(html).toContain("Newest");
-      expect(html).toContain("Recent Work");
+      // Redundant sidebar Views section removed (handled by Sort & Date Range dropdowns)
+      expect(html).not.toContain(">Views<");
 
       // Dynamic Tags section in sidebar
       expect(html).toContain("Tags");
@@ -896,6 +893,48 @@ describe("ComponentCard & ComponentHub", () => {
       );
       expect(html).toContain('aria-current="page"');
     });
+
+    it("should render Date range filter and Sort dropdowns with presets, custom range, and date grouping", () => {
+      const html = renderToString(<ComponentHub />);
+
+      expect(html).toContain('aria-label="Filter by date range: All time"');
+      expect(html).toContain("Last 7 days");
+      expect(html).toContain("Last 30 days");
+      expect(html).toContain("Last 90 days");
+      expect(html).toContain("Custom range");
+      expect(html).toContain('aria-label="Sort components: Recently updated"');
+      expect(html).toContain("Newest created");
+      expect(html).toContain("Oldest first");
+      expect(html).toContain("Name (A to Z)");
+      expect(html).toContain("Name (Z to A)");
+      expect(html).toContain("Group by date");
+    });
+
+    it("should show only the version in ComponentCard footer without timestamps", () => {
+      const html = renderToString(
+        <ComponentCard
+          component={{
+            id: "dated-comp",
+            name: "Dated Card",
+            description: "Test card",
+            category: "Cards",
+            version: "v2",
+            createdAt: Date.now() - 2 * 60 * 60 * 1000,
+            updatedAt: Date.now() - 2 * 60 * 60 * 1000,
+            files: {
+              "component.tsx": "",
+              "default.tsx": "",
+              "demo.tsx": "",
+              "index.css": "",
+            },
+            dependencies: [],
+          }}
+        />
+      );
+
+      expect(html).toContain(">v2<");
+      expect(html).not.toContain("v2 ·");
+    });
   });
 
   describe("CommandPaletteDialog", () => {
@@ -904,13 +943,15 @@ describe("ComponentCard & ComponentHub", () => {
         <CommandPaletteDialog open={true} onOpenChange={() => {}} />
       );
 
-      expect(html).toContain("Search components by name, slug, type, or tags...");
+      expect(html).toContain("Type a command or search components...");
+      expect(html).toContain("Recent components");
       expect(html).toContain("Sample Hero");
       expect(html).toContain("Block");
       expect(html).toContain("spotlight");
       expect(html).toContain("useScrollProgress");
       expect(html).toContain("Hook");
       expect(html).toContain("framer-motion");
+      expect(html).toContain("Navigate");
       expect(html).not.toContain("cp.flinkeo.online");
     });
   });

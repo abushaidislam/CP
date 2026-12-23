@@ -19,6 +19,16 @@ import { EditComponentDialog } from "./edit-component-dialog";
 import { QuickPreviewModal } from "./quick-preview-modal";
 import { HubSidebar } from "./hub-sidebar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import {
   SidebarInset,
@@ -35,6 +45,10 @@ import {
   FolderSearch,
   RotateCcw,
   ArrowLeft,
+  ArrowUpDown,
+  Calendar,
+  CalendarRange,
+  Check,
   X,
   Cloud,
   RefreshCw,
@@ -66,6 +80,21 @@ import {
   type ComponentType,
 } from "@/lib/registry/taxonomy";
 import { getTagIcon } from "@/lib/registry/tag-icons";
+import {
+  DATE_RANGE_PRESETS,
+  SORT_OPTIONS,
+  formatDateRangeLabel,
+  getDateFieldForSort,
+  groupComponentsByDate,
+  isValidSortOption,
+  matchesDateRange,
+  resolveDateRangeBounds,
+  sortComponents,
+  type ComponentSortOption,
+  type DateRangePreset,
+} from "@/lib/registry/component-sorting";
+
+const SORT_PREFS_STORAGE_KEY = "cp-hub-sort-prefs";
 
 export type QuickViewType = "All" | "Newest" | "Recent Work";
 export type CategoryType =
@@ -181,6 +210,19 @@ export function ComponentHub({
   const [selectedLegacyCategory, setSelectedLegacyCategory] = useState<string | null>(() =>
     resolveInitialLegacyCategory(initialCategory)
   );
+  const [sortBy, setSortBy] = useState<ComponentSortOption>(() => {
+    if (initialCategory === "Recent Work") return "recent";
+    if (initialCategory === "Newest") return "newest";
+    return "recent";
+  });
+  const [groupByDate, setGroupByDate] = useState(false);
+  const [dateRangePreset, setDateRangePreset] = useState<DateRangePreset>("all");
+  const [customDateFrom, setCustomDateFrom] = useState("");
+  const [customDateTo, setCustomDateTo] = useState("");
+  const [draftDateFrom, setDraftDateFrom] = useState("");
+  const [draftDateTo, setDraftDateTo] = useState("");
+  const [dateRangeError, setDateRangeError] = useState<string | null>(null);
+  const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
   const [visibleComponentCount, setVisibleComponentCount] = useState(COMPONENTS_PER_BATCH);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
@@ -290,6 +332,40 @@ export function ComponentHub({
     setHasHydratedSummaries(true);
   }, [hydrateFromProjectRepo, initialSummaries, seedRepoSummaries]);
 
+  // Restore saved sorting & grouping preference post-mount to keep SSR deterministic.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SORT_PREFS_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        sortBy?: unknown;
+        groupByDate?: unknown;
+      };
+      if (isValidSortOption(parsed.sortBy)) {
+        setSortBy(parsed.sortBy);
+      }
+      if (typeof parsed.groupByDate === "boolean") {
+        setGroupByDate(parsed.groupByDate);
+      }
+    } catch {
+      // Ignore storage access errors in private/restricted browsers
+    }
+  }, []);
+
+  const persistSortPrefs = useCallback(
+    (nextSort: ComponentSortOption, nextGroupByDate: boolean) => {
+      try {
+        window.localStorage.setItem(
+          SORT_PREFS_STORAGE_KEY,
+          JSON.stringify({ sortBy: nextSort, groupByDate: nextGroupByDate })
+        );
+      } catch {
+        // Ignore storage write errors
+      }
+    },
+    []
+  );
+
   // When initialSummaries is passed from SSR (app/page.tsx), use deterministic initial store state
   // on both server and initial client hydration pass so persisted localStorage state never causes a hydration mismatch.
   const isServerSeededInitialPass =
@@ -362,20 +438,6 @@ export function ComponentHub({
     return effectiveRecentComponentIds.filter((id) => existingIds.has(id)).length;
   }, [allComponents, effectiveRecentComponentIds]);
 
-  // All sorts alphabetically by name; Newest sorts strictly by creation/update date descending.
-  const sortedAllComponents = useMemo(
-    () => [...allComponents].sort((a, b) => a.name.localeCompare(b.name)),
-    [allComponents]
-  );
-
-  const newestComponents = useMemo(
-    () =>
-      [...allComponents].sort(
-        (a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0)
-      ),
-    [allComponents]
-  );
-
   const resolvedTaxonomyById = useMemo(() => {
     const map = new Map<string, { type: ComponentType; tags: string[] }>();
     for (const c of allComponents) {
@@ -426,6 +488,19 @@ export function ComponentHub({
     [allComponents.length, recentCount]
   );
 
+  const dateRangeBounds = useMemo(
+    () => resolveDateRangeBounds(dateRangePreset, customDateFrom, customDateTo),
+    [dateRangePreset, customDateFrom, customDateTo]
+  );
+
+  const activeDateField = useMemo<"updated" | "created">(
+    () =>
+      selectedQuickView === "Recent Work"
+        ? "updated"
+        : getDateFieldForSort(sortBy),
+    [selectedQuickView, sortBy]
+  );
+
   // Base filtered list before applying the structural Type filter bar
   const componentsBeforeTypeFilter = useMemo(() => {
     let list: UserComponent[] = [];
@@ -435,10 +510,8 @@ export function ComponentHub({
       list = effectiveRecentComponentIds
         .map((id) => compMap[id])
         .filter((c): c is UserComponent => Boolean(c));
-    } else if (selectedQuickView === "Newest") {
-      list = newestComponents;
     } else {
-      list = sortedAllComponents;
+      list = allComponents;
     }
 
     if (selectedLegacyCategory) {
@@ -482,16 +555,25 @@ export function ComponentHub({
       });
     }
 
-    return list;
+    if (dateRangePreset !== "all") {
+      list = list.filter((c) =>
+        matchesDateRange(c, dateRangeBounds, activeDateField)
+      );
+    }
+
+    return sortComponents(list, sortBy);
   }, [
     effectiveUserComponents,
-    sortedAllComponents,
-    newestComponents,
+    allComponents,
     effectiveRecentComponentIds,
     selectedQuickView,
     selectedLegacyCategory,
     selectedTag,
     searchQuery,
+    dateRangePreset,
+    dateRangeBounds,
+    activeDateField,
+    sortBy,
     resolvedTaxonomyById,
   ]);
 
@@ -541,8 +623,21 @@ export function ComponentHub({
           (c.tags || []).some((t) => t.toLowerCase().includes(q))
       );
     }
-    return list;
-  }, [cloudUserComponents, selectedTag, searchQuery]);
+    if (dateRangePreset !== "all") {
+      list = list.filter((c) =>
+        matchesDateRange(c, dateRangeBounds, activeDateField)
+      );
+    }
+    return sortComponents(list, sortBy);
+  }, [
+    cloudUserComponents,
+    selectedTag,
+    searchQuery,
+    dateRangePreset,
+    dateRangeBounds,
+    activeDateField,
+    sortBy,
+  ]);
 
   const typeCounts = useMemo<Record<ComponentType | "All", number>>(() => {
     const source = showCloudOnly ? cloudBaseComponents : componentsBeforeTypeFilter;
@@ -601,6 +696,10 @@ export function ComponentHub({
     selectedType,
     selectedLegacyCategory,
     searchQuery,
+    sortBy,
+    dateRangePreset,
+    customDateFrom,
+    customDateTo,
   ]);
 
   useEffect(() => {
@@ -767,10 +866,76 @@ export function ComponentHub({
     [deleteUserComponent]
   );
 
-  const handleSelectQuickView = useCallback((view: QuickViewType) => {
-    setSelectedQuickView(view);
-    setSelectedTag(null);
-    setSelectedLegacyCategory(null);
+  const handleSelectQuickView = useCallback(
+    (view: QuickViewType) => {
+      setSelectedQuickView(view);
+      setSelectedTag(null);
+      setSelectedLegacyCategory(null);
+      if (view === "Recent Work") {
+        setSortBy("recent");
+        persistSortPrefs("recent", groupByDate);
+      } else if (view === "Newest") {
+        setSortBy("newest");
+        persistSortPrefs("newest", groupByDate);
+      }
+    },
+    [groupByDate, persistSortPrefs]
+  );
+
+  const handleSelectSort = useCallback(
+    (nextSort: ComponentSortOption) => {
+      setSortBy(nextSort);
+      persistSortPrefs(nextSort, groupByDate);
+    },
+    [groupByDate, persistSortPrefs]
+  );
+
+  const handleToggleGroupByDate = useCallback(() => {
+    setGroupByDate((prev) => {
+      const next = !prev;
+      persistSortPrefs(sortBy, next);
+      return next;
+    });
+  }, [sortBy, persistSortPrefs]);
+
+  const handleSelectDatePreset = useCallback((preset: DateRangePreset) => {
+    setDateRangePreset(preset);
+    setDateRangeError(null);
+    if (preset !== "custom") {
+      setCustomDateFrom("");
+      setCustomDateTo("");
+      setDraftDateFrom("");
+      setDraftDateTo("");
+      setIsDateMenuOpen(false);
+    }
+  }, []);
+
+  const handleApplyCustomDateRange = useCallback(() => {
+    const trimmedFrom = draftDateFrom.trim();
+    const trimmedTo = draftDateTo.trim();
+    if (!trimmedFrom && !trimmedTo) {
+      handleSelectDatePreset("all");
+      return;
+    }
+    const bounds = resolveDateRangeBounds("custom", trimmedFrom, trimmedTo);
+    if (!bounds.valid) {
+      setDateRangeError("Start date must be on or before end date.");
+      return;
+    }
+    setDateRangeError(null);
+    setCustomDateFrom(trimmedFrom);
+    setCustomDateTo(trimmedTo);
+    setDateRangePreset("custom");
+    setIsDateMenuOpen(false);
+  }, [draftDateFrom, draftDateTo, handleSelectDatePreset]);
+
+  const handleClearDateRange = useCallback(() => {
+    setDateRangePreset("all");
+    setCustomDateFrom("");
+    setCustomDateTo("");
+    setDraftDateFrom("");
+    setDraftDateTo("");
+    setDateRangeError(null);
   }, []);
 
   const handleSelectTag = useCallback((tag: string | null) => {
@@ -803,7 +968,8 @@ export function ComponentHub({
     setSelectedType("All");
     setSelectedLegacyCategory(null);
     setShowCloudOnly(false);
-  }, []);
+    handleClearDateRange();
+  }, [handleClearDateRange]);
 
   const hasActiveFilter =
     showCloudOnly ||
@@ -811,7 +977,16 @@ export function ComponentHub({
     selectedTag !== null ||
     selectedType !== "All" ||
     selectedLegacyCategory !== null ||
+    dateRangePreset !== "all" ||
     searchQuery.trim().length > 0;
+
+  const activeSortMeta =
+    SORT_OPTIONS.find((item) => item.id === sortBy) || SORT_OPTIONS[0];
+  const activeDateRangeLabel = formatDateRangeLabel(
+    dateRangePreset,
+    customDateFrom,
+    customDateTo
+  );
 
   const headerTitle = showCloudOnly
     ? tenantSnapshot.activeWorkspace?.name || "Cloud Workspace"
@@ -857,6 +1032,16 @@ export function ComponentHub({
       </div>
     </div>
   );
+
+  const visibleComponents = useMemo(
+    () => filteredComponents.slice(0, visibleComponentCount),
+    [filteredComponents, visibleComponentCount]
+  );
+
+  const groupedVisibleComponents = useMemo(() => {
+    if (!groupByDate) return null;
+    return groupComponentsByDate(visibleComponents, sortBy);
+  }, [groupByDate, visibleComponents, sortBy]);
 
   return (
     <SidebarProvider className="bg-background text-foreground font-sans selection:bg-primary/20 selection:text-foreground">
@@ -998,7 +1183,180 @@ export function ComponentHub({
               })}
             </div>
 
-            <div className="flex items-center gap-1.5 pb-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 pb-1.5">
+              {/* Date Range Filter Dropdown */}
+              <DropdownMenu
+                open={isDateMenuOpen}
+                onOpenChange={(open) => {
+                  setIsDateMenuOpen(open);
+                  if (open) {
+                    setDraftDateFrom(customDateFrom);
+                    setDraftDateTo(customDateTo);
+                    setDateRangeError(null);
+                  }
+                }}
+              >
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant={dateRangePreset !== "all" ? "secondary" : "ghost"}
+                    size="sm"
+                    aria-label={`Filter by date range: ${activeDateRangeLabel}`}
+                    className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5 text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
+                  >
+                    <Calendar className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <span className="tabular-nums">{activeDateRangeLabel}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-64 rounded-lg border border-border bg-popover p-1.5 font-sans shadow-lg"
+                >
+                  <DropdownMenuLabel className="px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Date range
+                  </DropdownMenuLabel>
+                  {DATE_RANGE_PRESETS.map((preset) => {
+                    const isActive = dateRangePreset === preset.id;
+                    return (
+                      <DropdownMenuItem
+                        key={preset.id}
+                        onClick={() => handleSelectDatePreset(preset.id)}
+                        className="flex items-center justify-between gap-2 rounded-md text-[13px] cursor-pointer"
+                      >
+                        <span>{preset.label}</span>
+                        {isActive && (
+                          <Check className="size-3.5 shrink-0 text-foreground" strokeWidth={1.5} aria-hidden="true" />
+                        )}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                  <DropdownMenuSeparator className="my-1.5" />
+                  <div
+                    className="space-y-2 px-1.5 py-1"
+                    onKeyDown={(e) => e.stopPropagation()}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                      Custom range
+                    </p>
+                    <div className="grid grid-cols-1 gap-2">
+                      <div className="space-y-1">
+                        <Label htmlFor="hub-date-from" className="text-xs text-muted-foreground">
+                          From
+                        </Label>
+                        <Input
+                          id="hub-date-from"
+                          type="date"
+                          value={draftDateFrom}
+                          onChange={(e) => {
+                            setDraftDateFrom(e.target.value);
+                            if (dateRangeError) setDateRangeError(null);
+                          }}
+                          className="h-8 text-xs tabular-nums"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="hub-date-to" className="text-xs text-muted-foreground">
+                          To
+                        </Label>
+                        <Input
+                          id="hub-date-to"
+                          type="date"
+                          value={draftDateTo}
+                          onChange={(e) => {
+                            setDraftDateTo(e.target.value);
+                            if (dateRangeError) setDateRangeError(null);
+                          }}
+                          className="h-8 text-xs tabular-nums"
+                        />
+                      </div>
+                    </div>
+                    {dateRangeError && (
+                      <p role="alert" className="text-xs text-destructive">
+                        {dateRangeError}
+                      </p>
+                    )}
+                    <div className="flex items-center justify-end gap-1.5 pt-0.5">
+                      {(dateRangePreset !== "all" || draftDateFrom || draftDateTo) && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            handleClearDateRange();
+                            setIsDateMenuOpen(false);
+                          }}
+                          className="h-7 px-2 text-xs"
+                        >
+                          Clear
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={handleApplyCustomDateRange}
+                        className="h-7 px-2.5 text-xs"
+                      >
+                        Apply
+                      </Button>
+                    </div>
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {/* Sort & Date Grouping Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Sort components: ${activeSortMeta.label}`}
+                    className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5 text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
+                  >
+                    <ArrowUpDown className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <span>{activeSortMeta.shortLabel}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-52 rounded-lg border border-border bg-popover p-1 font-sans shadow-lg"
+                >
+                  <DropdownMenuLabel className="px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Sort by
+                  </DropdownMenuLabel>
+                  {SORT_OPTIONS.map((option) => {
+                    const isActive = sortBy === option.id;
+                    return (
+                      <DropdownMenuItem
+                        key={option.id}
+                        onClick={() => handleSelectSort(option.id)}
+                        className="flex items-center justify-between gap-2 rounded-md text-[13px] cursor-pointer"
+                      >
+                        <span>{option.label}</span>
+                        {isActive && (
+                          <Check className="size-3.5 shrink-0 text-foreground" strokeWidth={1.5} aria-hidden="true" />
+                        )}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={handleToggleGroupByDate}
+                    className="flex items-center justify-between gap-2 rounded-md text-[13px] cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <CalendarRange className="size-3.5 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                      <span>Group by date</span>
+                    </span>
+                    {groupByDate && (
+                      <Check className="size-3.5 shrink-0 text-foreground" strokeWidth={1.5} aria-hidden="true" />
+                    )}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
               {tenantSnapshot.authenticated && tenantSnapshot.activeWorkspace && (
                 <div className="flex items-center gap-1">
                   <Button
@@ -1056,6 +1414,25 @@ export function ComponentHub({
                   >
                     <span className="truncate">{searchQuery.trim()}</span>
                     <X className="size-3 shrink-0" aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
+
+              {dateRangePreset !== "all" && (
+                <div className="flex items-center gap-1.5">
+                  <span className="font-sans text-xs text-muted-foreground">
+                    Date:
+                  </span>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleClearDateRange}
+                    aria-label={`Clear date filter ${activeDateRangeLabel}`}
+                    className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
+                  >
+                    <span className="tabular-nums">{activeDateRangeLabel}</span>
+                    <X className="size-3" aria-hidden="true" />
                   </Button>
                 </div>
               )}
@@ -1140,7 +1517,25 @@ export function ComponentHub({
               </div>
             ) : filteredComponents.length > 0 ? (
               <div>
-                {renderCardGrid(filteredComponents.slice(0, visibleComponentCount), true)}
+                {groupedVisibleComponents && hasHydratedSummaries ? (
+                  <div className="space-y-8">
+                    {groupedVisibleComponents.map((group, groupIdx) => (
+                      <div key={group.key} className="space-y-3">
+                        <div className="flex items-center gap-2 border-b border-border pb-2">
+                          <h2 className="font-sans text-sm font-medium text-foreground tracking-tight">
+                            {group.label}
+                          </h2>
+                          <span className="font-sans text-xs text-muted-foreground tabular-nums">
+                            {group.items.length}
+                          </span>
+                        </div>
+                        {renderCardGrid(group.items, groupIdx === 0)}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  renderCardGrid(visibleComponents, true)
+                )}
                 {visibleComponentCount < filteredComponents.length && (
                   <div
                     ref={loadMoreRef}
