@@ -1,32 +1,33 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-23T10:47:33.285Z",
+  "updatedAt": "2026-12-23T16:50:07.629Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "performance-agency-bento",
-      "slug": "performance-agency-bento",
-      "name": "Performance Agency Bento",
-      "description": "Asymmetric 5-card agency performance bento grid featuring an interactive 3D-tilted e-commerce product carousel with live order counter, animated enterprise SLA guarantee envelope with floating metric pills, counter-clockwise orbital architecture hub, glassmorphic UI/UX design inspector with continuous icon marquee and collaborator cursor tags, and an energized lightning hosting medallion.",
-      "category": "Cards",
-      "componentType": "Block",
+      "id": "radial-filament-clock",
+      "slug": "radial-filament-clock",
+      "name": "RadialFilamentClock",
+      "description": "Full 360-degree clockwise radial digital clock where each passing second sprouts a swaying Bezier filament tipped with a slashed-zero monospace label around a centered HH:MM readout.",
+      "category": "Widgets",
+      "componentType": "UI",
       "tags": [
-        "bento-grid",
-        "framer-motion",
+        "clock",
+        "svg",
         "animation",
-        "saas",
-        "interactive"
+        "widget",
+        "minimal"
       ],
-      "version": "v5",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1798020659221,
-      "lastRepoSyncAt": 1798022852107,
-      "path": "registry/components/performance-agency-bento",
+      "updatedAt": 1798044592320,
+      "lastRepoSyncAt": 1798044606909,
+      "path": "registry/components/radial-filament-clock",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion"
