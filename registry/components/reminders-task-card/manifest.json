@@ -1,0 +1,24 @@
+{
+  "id": "cloud-reminders-task-card",
+  "slug": "reminders-task-card",
+  "name": "RemindersTaskCard",
+  "description": "Warm amber-gradient Reminders task card with an overlapping cream checklist sheet, interactive circular check toggles, inline task composer, frosted Done pill filter, and light/dark theme support.",
+  "category": "Cards",
+  "componentType": "UI",
+  "tags": [
+    "card",
+    "framer-motion",
+    "animation",
+    "icons",
+    "hover"
+  ],
+  "isBuiltIn": false,
+  "createdAt": 1798053617983,
+  "updatedAt": 1798053617983,
+  "lastRepoSyncAt": 1798053661193,
+  "dependencies": [
+    "framer-motion",
+    "lucide-react"
+  ],
+  "previewImage": "https://mnjgohqodkrufvmicwhs.supabase.co/storage/v1/object/public/component-thumbnails/thumbnails/eb38446d-65ca-4693-9ec2-89b6775df7a8/047c05ab-85a4-4f31-b989-8632e2fa2efb/1.0.0.png"
+}

@@ -1,34 +1,37 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-23T17:00:54.185Z",
+  "updatedAt": "2026-12-23T19:21:01.481Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "comp-1793435462316-79g3w",
-      "slug": "praxd",
-      "name": "praxd",
-      "description": "Llogo",
-      "category": "Custom",
+      "id": "cloud-reminders-task-card",
+      "slug": "reminders-task-card",
+      "name": "RemindersTaskCard",
+      "description": "Warm amber-gradient Reminders task card with an overlapping cream checklist sheet, interactive circular check toggles, inline task composer, frosted Done pill filter, and light/dark theme support.",
+      "category": "Cards",
       "componentType": "UI",
       "tags": [
+        "card",
+        "framer-motion",
         "animation",
-        "tailwind",
-        "hover",
-        "glow",
-        "gradient"
+        "icons",
+        "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1798045250124,
-      "lastRepoSyncAt": 1798045253918,
-      "path": "registry/components/praxd",
+      "updatedAt": 1798053617983,
+      "lastRepoSyncAt": 1798053661193,
+      "path": "registry/components/reminders-task-card",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
         "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
     }
   ]
 }
