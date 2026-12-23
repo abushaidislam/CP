@@ -8,9 +8,12 @@ mock.module("next/navigation", () => ({
   usePathname: () => mockedPathname,
 }));
 
-const { AppUpdateBanner, AppUpdatePill, AppUpdateNotifier } = await import(
-  "../app-update-notifier"
-);
+const {
+  AppUpdateBanner,
+  AppUpdatePill,
+  AppUpdateSidebarCard,
+  AppUpdateNotifier,
+} = await import("../app-update-notifier");
 
 describe("AppUpdateBanner", () => {
   it("renders centered release modal with preview window, highlights, and Day/Dark tokens", () => {
@@ -62,8 +65,33 @@ describe("AppUpdateBanner", () => {
   });
 });
 
+describe("AppUpdateSidebarCard", () => {
+  it("renders compact bottom-left sidebar card with version diff, highlights, Update Now, and Details trigger", () => {
+    const html = renderToStaticMarkup(
+      <AppUpdateSidebarCard
+        currentVersion="0.25.2"
+        availableVersion="0.25.3"
+        isSidebarRoute={true}
+        highlights={["Faster studio sync"]}
+        onReload={() => {}}
+        onOpenModal={() => {}}
+        onDismiss={() => {}}
+      />
+    );
+
+    expect(html).toContain("New Version Available");
+    expect(html).toContain("v0.25.2");
+    expect(html).toContain("v0.25.3");
+    expect(html).toContain("Faster studio sync");
+    expect(html).toContain("Update Now");
+    expect(html).toContain("Details");
+    expect(html).toContain("md:left-2.5");
+    expect(html).toContain('aria-label="Dismiss update notification"');
+  });
+});
+
 describe("AppUpdatePill", () => {
-  it("renders non-intrusive bottom-right pill with version badge", () => {
+  it("renders non-intrusive bottom-left pill with version badge", () => {
     const html = renderToStaticMarkup(
       <AppUpdatePill
         availableVersion="0.25.3"
@@ -74,12 +102,13 @@ describe("AppUpdatePill", () => {
 
     expect(html).toContain("Update ready");
     expect(html).toContain("v0.25.3");
+    expect(html).toContain("left-4");
     expect(html).toContain('aria-label="Dismiss update notification"');
   });
 });
 
 describe("AppUpdateNotifier", () => {
-  it("renders showcase modal on Hub and quiet pill on Studio routes when newer version exists", () => {
+  it("renders docked sidebar card on Hub and quiet pill on Studio routes when newer version exists", () => {
     mockedPathname = "/";
     const hubHtml = renderToStaticMarkup(
       <AppUpdateNotifier
@@ -90,6 +119,9 @@ describe("AppUpdateNotifier", () => {
     );
     expect(hubHtml).toContain("New Version Available");
     expect(hubHtml).toContain("Faster studio sync");
+    expect(hubHtml).toContain("Details");
+    expect(hubHtml).toContain("md:left-2.5");
+    expect(hubHtml).not.toContain('role="dialog"');
 
     mockedPathname = "/studio/sample-button";
     const studioHtml = renderToStaticMarkup(

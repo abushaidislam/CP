@@ -6,12 +6,12 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
+  ArrowsClockwise,
   Check,
   Lock,
-  RefreshCw,
-  Sparkles,
+  Sparkle,
   X,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { APP_VERSION } from "@/lib/app-version";
 import {
@@ -32,7 +32,7 @@ const DISMISSED_STORAGE_KEY = "cp-dismissed-update-version";
 const UPDATED_TOAST_STORAGE_KEY = "cp-updated-to-version";
 const UPDATE_CHANNEL_NAME = "cp-app-update-sync";
 
-type UpdateDisplayMode = "modal" | "pill";
+type UpdateDisplayMode = "card" | "modal" | "pill";
 
 type UpdateSyncMessage =
   | { type: "dismiss"; version: string }
@@ -51,6 +51,17 @@ export interface AppUpdateBannerProps {
 
 export interface AppUpdatePillProps {
   availableVersion: string;
+  onOpenModal: () => void;
+  onDismiss: () => void;
+}
+
+export interface AppUpdateSidebarCardProps {
+  currentVersion: string;
+  availableVersion: string;
+  highlights?: string[];
+  isSidebarRoute?: boolean;
+  isReloading?: boolean;
+  onReload: () => void;
   onOpenModal: () => void;
   onDismiss: () => void;
 }
@@ -79,7 +90,7 @@ function UpdatePreviewShowcase({ nextLabel }: { nextLabel: string }) {
           </div>
 
           <div className="flex items-center gap-1 rounded border border-border/60 bg-background/80 px-2.5 py-0.5">
-            <Lock className="size-2 text-muted-foreground" />
+            <Lock className="size-2 text-muted-foreground" weight="regular" />
             <span className="font-mono text-[7px] leading-none text-muted-foreground">
               comp.app/components
             </span>
@@ -292,7 +303,142 @@ function UpdatePreviewShowcase({ nextLabel }: { nextLabel: string }) {
 }
 
 /**
- * Non-intrusive bottom-right pill shown inside active `/studio/*` editing
+ * Compact, non-blocking release notification card docked in the bottom-left
+ * sidebar area (just above the Workspace switcher on Hub) so users are never
+ * interrupted by a full-screen modal.
+ */
+export function AppUpdateSidebarCard({
+  currentVersion,
+  availableVersion,
+  highlights,
+  isSidebarRoute = false,
+  isReloading = false,
+  onReload,
+  onOpenModal,
+  onDismiss,
+}: AppUpdateSidebarCardProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const currentLabel = formatVersionLabel(currentVersion);
+  const nextLabel = formatVersionLabel(availableVersion);
+  const visibleHighlights = Array.isArray(highlights)
+    ? highlights.filter(Boolean).slice(0, 2)
+    : [];
+
+  return (
+    <motion.aside
+      role="status"
+      aria-live="polite"
+      aria-label={`New app version ${nextLabel} available`}
+      initial={
+        prefersReducedMotion
+          ? { opacity: 0 }
+          : { opacity: 0, y: 10, scale: 0.98 }
+      }
+      animate={
+        prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }
+      }
+      exit={
+        prefersReducedMotion
+          ? { opacity: 0 }
+          : { opacity: 0, y: 8, scale: 0.98 }
+      }
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(
+        "fixed z-[60] flex flex-col gap-2.5 rounded-xl border border-border bg-card p-3 font-sans text-card-foreground",
+        "shadow-[0_8px_28px_-6px_rgba(0,0,0,0.14)] dark:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.75)]",
+        isSidebarRoute
+          ? "bottom-4 left-3 right-3 sm:right-auto sm:w-[264px] md:bottom-[70px] md:left-2.5 md:w-[236px]"
+          : "bottom-4 left-3 right-3 sm:right-auto sm:w-[264px]"
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex items-center gap-1.5">
+            <span className="relative flex size-2 shrink-0" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+            </span>
+            <h2 className="truncate font-sans text-[13px] font-semibold tracking-tight text-foreground">
+              New Version Available
+            </h2>
+          </div>
+          <p className="font-sans text-xs text-muted-foreground tabular-nums">
+            {currentLabel} → <span className="font-medium text-foreground">{nextLabel}</span>
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={onDismiss}
+          aria-label="Dismiss update notification"
+          className="-mr-1 -mt-1 size-6 shrink-0 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+        >
+          <X className="size-3.5" weight="regular" aria-hidden="true" />
+        </Button>
+      </div>
+
+      {visibleHighlights.length > 0 && (
+        <ul className="space-y-1 border-t border-border pt-2">
+          {visibleHighlights.map((item) => (
+            <li
+              key={item}
+              className="flex items-start gap-1.5 font-sans text-[11px] leading-snug text-muted-foreground"
+            >
+              <Check
+                className="mt-0.5 size-3 shrink-0 text-emerald-500"
+                weight="bold"
+                aria-hidden="true"
+              />
+              <span className="line-clamp-2">{item}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="flex items-center gap-1.5 pt-0.5">
+        <Button
+          type="button"
+          size="sm"
+          onClick={onReload}
+          disabled={isReloading}
+          className="h-8 flex-1 rounded-md font-sans text-xs font-medium gap-1.5"
+        >
+          {isReloading ? (
+            <>
+              <ArrowsClockwise
+                className="size-3.5 animate-spin"
+                weight="regular"
+                aria-hidden="true"
+              />
+              <span>Updating...</span>
+            </>
+          ) : (
+            <>
+              <span>Update Now</span>
+              <ArrowRight className="size-3.5" weight="regular" aria-hidden="true" />
+            </>
+          )}
+        </Button>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onOpenModal}
+          aria-label="View release details"
+          className="h-8 shrink-0 rounded-md px-2 font-sans text-xs text-muted-foreground hover:text-foreground"
+        >
+          Details
+        </Button>
+      </div>
+    </motion.aside>
+  );
+}
+
+/**
+ * Non-intrusive bottom-left pill shown inside active `/studio/*` editing
  * sessions or after choosing "Remind me later", expanding into the full release
  * showcase on click.
  */
@@ -324,7 +470,7 @@ export function AppUpdatePill({
       }
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "fixed bottom-4 right-4 z-[60] flex items-center gap-1 rounded-full border border-border/90",
+        "fixed bottom-4 left-4 z-[60] flex items-center gap-1 rounded-full border border-border",
         "bg-popover/95 text-popover-foreground backdrop-blur-md p-1 pl-2.5 font-sans",
         "shadow-[0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.72)]"
       )}
@@ -349,6 +495,7 @@ export function AppUpdatePill({
         </Badge>
         <ArrowUpRight
           className="size-3.5 text-muted-foreground"
+          weight="regular"
           aria-hidden="true"
         />
       </Button>
@@ -361,7 +508,7 @@ export function AppUpdatePill({
         aria-label="Dismiss update notification"
         className="size-6 rounded-full text-muted-foreground hover:text-foreground"
       >
-        <X className="size-3" aria-hidden="true" />
+        <X className="size-3" weight="regular" aria-hidden="true" />
       </Button>
     </motion.aside>
   );
@@ -455,7 +602,7 @@ export function AppUpdateBanner({
           aria-label="Dismiss update notification"
           className="absolute right-3.5 top-3.5 z-20 size-7 rounded-full border border-border/80 bg-background/85 text-muted-foreground backdrop-blur-sm hover:bg-muted hover:text-foreground"
         >
-          <X className="size-3.5" aria-hidden="true" />
+          <X className="size-3.5" weight="regular" aria-hidden="true" />
         </Button>
 
         <UpdatePreviewShowcase nextLabel={nextLabel} />
@@ -479,8 +626,9 @@ export function AppUpdateBanner({
           {visibleHighlights.length > 0 && (
             <div className="mt-4 w-full rounded-xl border border-border/75 bg-muted/30 px-3.5 py-2.5 text-left">
               <div className="mb-1.5 flex items-center gap-1.5">
-                <Sparkles
+                <Sparkle
                   className="size-3 text-muted-foreground"
+                  weight="duotone"
                   aria-hidden="true"
                 />
                 <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -495,6 +643,7 @@ export function AppUpdateBanner({
                   >
                     <Check
                       className="mt-0.5 size-3 shrink-0 text-emerald-500"
+                      weight="bold"
                       aria-hidden="true"
                     />
                     <span>{item}</span>
@@ -519,8 +668,9 @@ export function AppUpdateBanner({
             >
               {isReloading ? (
                 <>
-                  <RefreshCw
+                  <ArrowsClockwise
                     className="size-3.5 animate-spin"
+                    weight="regular"
                     aria-hidden="true"
                   />
                   <span>Updating...</span>
@@ -528,7 +678,7 @@ export function AppUpdateBanner({
               ) : (
                 <>
                   <span>Update Now</span>
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                  <ArrowRight className="size-3.5" weight="regular" aria-hidden="true" />
                 </>
               )}
             </Button>
@@ -604,6 +754,7 @@ export function AppUpdateNotifier({
   onReload,
 }: AppUpdateNotifierProps) {
   const pathname = usePathname();
+  const isHubRoute = pathname === "/";
   const isPreviewRoute = pathname?.startsWith("/preview") ?? false;
   const isStudioRoute = pathname?.startsWith("/studio") ?? false;
 
@@ -621,7 +772,7 @@ export function AppUpdateNotifier({
   );
   const [dismissedVersion, setDismissedVersion] = useState<string | null>(null);
   const [displayMode, setDisplayMode] = useState<UpdateDisplayMode>(() =>
-    isStudioRoute ? "pill" : "modal"
+    isStudioRoute ? "pill" : "card"
   );
   const [isReloading, setIsReloading] = useState(false);
   const lastCheckAtRef = useRef<number>(0);
@@ -841,6 +992,18 @@ export function AppUpdateNotifier({
           <AppUpdatePill
             key={`pill-${availableVersion}`}
             availableVersion={availableVersion}
+            onOpenModal={() => setDisplayMode("modal")}
+            onDismiss={handleDismiss}
+          />
+        ) : displayMode === "card" ? (
+          <AppUpdateSidebarCard
+            key={`card-${availableVersion}`}
+            currentVersion={currentVersion}
+            availableVersion={availableVersion}
+            highlights={highlights}
+            isSidebarRoute={isHubRoute}
+            isReloading={isReloading}
+            onReload={handleReload}
             onOpenModal={() => setDisplayMode("modal")}
             onDismiss={handleDismiss}
           />
