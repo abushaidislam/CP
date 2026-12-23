@@ -2084,7 +2084,7 @@ export function PromptInput({
                 className="h-7 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
               >
                 <ImagePlus className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>Image</span>
+                <span className="hidden @[380px]:inline">Image</span>
               </Button>
             </AppTooltip>
           )}
@@ -2101,7 +2101,7 @@ export function PromptInput({
                   className="h-7 gap-1.5 px-2 text-[11px] font-normal text-muted-foreground hover:text-foreground bg-background/70 hover:bg-muted border-border/70 font-sans rounded-md shrink-0"
                 >
                   <Code2 className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="hidden @[360px]:inline">Code</span>
+                  <span className="hidden @[420px]:inline">Code</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top" className="font-sans text-xs">
@@ -2127,7 +2127,7 @@ export function PromptInput({
                   )}
                 >
                   <Layers className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="hidden @[340px]:inline">
+                  <span className="hidden @[420px]:inline">
                     {registryRefLabel || "Refs"}
                   </span>
                 </Button>

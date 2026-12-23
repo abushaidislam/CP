@@ -433,6 +433,32 @@ export function AiPanelHeader({
             </TooltipContent>
           </Tooltip>
 
+          {/* Quiet Security Shield icon when owner is authenticated */}
+          {isOwnerAuthenticated && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Security Shield"
+                  onClick={onOpenSecurityModal}
+                  className="studio-icon-btn relative size-7 text-muted-foreground hover:text-foreground rounded-md"
+                >
+                  <ShieldCheck className="size-3.5" aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-1 top-1 size-1.5 rounded-full bg-emerald-500"
+                  />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {securityTelemetry?.dailyQuota
+                  ? `Owner Session Active · ${securityTelemetry.dailyQuota.remaining}/${securityTelemetry.dailyQuota.limit} left`
+                  : "Owner Session Active · Open Security Shield"}
+              </TooltipContent>
+            </Tooltip>
+          )}
+
           {/* Clear Chat */}
           <Tooltip>
             <TooltipTrigger asChild>
@@ -464,46 +490,28 @@ export function AiPanelHeader({
         </div>
       </div>
 
-      {/* Owner Security & API Credit Protection Status Bar */}
-      <div
-        className={cn(
-          "flex flex-wrap items-center justify-between gap-2 border-b border-border px-2.5 @[420px]:px-3 py-1.5 text-xs font-sans select-none",
-          isOwnerAuthenticated
-            ? "bg-background text-foreground"
-            : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-        )}
-      >
-        <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          {isOwnerAuthenticated ? (
-            <ShieldCheck className="size-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
-          ) : (
-            <Lock className="size-3.5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
-          )}
-          <span className="truncate font-medium">
-            {isOwnerAuthenticated
-              ? "Owner Session Active"
-              : "AI Credits Locked (Read-Only)"}
-          </span>
-          {securityTelemetry?.dailyQuota && (
-            <Badge
-              variant="outline"
-              className="rounded-md text-[10px] py-0 px-1.5 font-sans tabular-nums border-border text-muted-foreground shrink-0"
-            >
-              {securityTelemetry.dailyQuota.remaining}/{securityTelemetry.dailyQuota.limit} left
-            </Badge>
-          )}
-        </div>
-        <div className="flex items-center gap-1 shrink-0">
+      {/* Slim Read-Only Notice (only shown when Owner session is locked) */}
+      {!isOwnerAuthenticated && (
+        <div className="flex items-center justify-between gap-2 border-b border-border bg-amber-500/10 px-2.5 @[420px]:px-3 py-1 text-xs font-sans text-amber-700 dark:text-amber-400 select-none">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <Lock className="size-3 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+            <span className="truncate font-medium">Read-only mode</span>
+            {securityTelemetry?.dailyQuota && (
+              <span className="font-sans text-[11px] tabular-nums opacity-80 shrink-0">
+                {securityTelemetry.dailyQuota.remaining}/{securityTelemetry.dailyQuota.limit}
+              </span>
+            )}
+          </div>
           <Button
             variant="outline"
             size="sm"
             onClick={onOpenSecurityModal}
-            className="h-7 rounded-md px-2.5 text-xs font-sans shrink-0"
+            className="h-6 rounded-md px-2 text-xs font-sans shrink-0"
           >
-            {isOwnerAuthenticated ? "Shield" : "Unlock Owner"}
+            Unlock
           </Button>
         </div>
-      </div>
+      )}
 
       {/* Clear Chat Confirmation Dialog */}
       <AlertDialog open={isClearDialogOpen} onOpenChange={setIsClearDialogOpen}>

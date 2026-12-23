@@ -1124,90 +1124,96 @@ export function ComponentHub({
         </header>
 
         {/* Main Component Cards Grid */}
-        <div className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          {/* Type Filter Bar */}
-          <div
-            role="toolbar"
-            aria-label="Filter components by type"
-            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-6 border-b border-border"
-          >
-            <div className="flex items-center gap-1 overflow-x-auto max-w-full -mb-px">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedType("All")}
-                aria-pressed={selectedType === "All"}
-                className={cn(
-                  "h-9 rounded-none border-b-2 px-3 font-sans text-[13px] font-medium gap-1.5 shrink-0 transition-colors hover:bg-transparent",
-                  selectedType === "All"
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <span>All Types</span>
-                <span
-                  suppressHydrationWarning
-                  className="text-xs font-normal text-muted-foreground tabular-nums"
+        <div className="@container flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {/* Minimal Responsive Filter Bar (@container-aware: 1 row wide, 2 intentional rows medium/mobile) */}
+          <div className="mb-6">
+            <div
+              role="toolbar"
+              aria-label="Filter components by type"
+              className="flex flex-col @[900px]:flex-row @[900px]:items-center @[900px]:justify-between @[900px]:gap-4 @[900px]:border-b @[900px]:border-border"
+            >
+              {/* Tabs track: hairline always sits flush under the tabs on stacked widths */}
+              <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-none border-b border-border @[900px]:border-b-0 -mb-px min-w-0">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedType("All")}
+                  aria-label="All Types"
+                  aria-pressed={selectedType === "All"}
+                  className={cn(
+                    "h-9 rounded-none border-b-2 px-2.5 font-sans text-[13px] font-medium gap-1.5 whitespace-nowrap shrink-0 transition-colors hover:bg-transparent",
+                    selectedType === "All"
+                      ? "border-foreground text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  )}
                 >
-                  {typeCounts.All}
-                </span>
-              </Button>
-
-              {COMPONENT_TYPES.map((type) => {
-                const isActive = selectedType === type;
-                return (
-                  <Button
-                    key={type}
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setSelectedType(isActive ? "All" : type)}
-                    aria-pressed={isActive}
-                    className={cn(
-                      "h-9 rounded-none border-b-2 px-3 font-sans text-[13px] font-medium gap-1.5 shrink-0 transition-colors hover:bg-transparent",
-                      isActive
-                        ? "border-foreground text-foreground"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                    )}
+                  <span>All</span>
+                  <span
+                    suppressHydrationWarning
+                    className="text-xs font-normal text-muted-foreground tabular-nums"
                   >
-                    <span>{type}</span>
-                    <span
-                      suppressHydrationWarning
-                      className="text-xs font-normal text-muted-foreground tabular-nums"
+                    {typeCounts.All}
+                  </span>
+                </Button>
+
+                {COMPONENT_TYPES.map((type) => {
+                  const isActive = selectedType === type;
+                  const count = typeCounts[type];
+                  return (
+                    <Button
+                      key={type}
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSelectedType(isActive ? "All" : type)}
+                      aria-pressed={isActive}
+                      className={cn(
+                        "h-9 rounded-none border-b-2 px-2.5 font-sans text-[13px] font-medium gap-1.5 whitespace-nowrap shrink-0 transition-colors hover:bg-transparent",
+                        isActive
+                          ? "border-foreground text-foreground"
+                          : "border-transparent text-muted-foreground hover:text-foreground",
+                        count === 0 && !isActive && "opacity-45 hover:opacity-80"
+                      )}
                     >
-                      {typeCounts[type]}
-                    </span>
-                  </Button>
-                );
-              })}
-            </div>
+                      <span>{type}</span>
+                      <span
+                        suppressHydrationWarning
+                        className="text-xs font-normal text-muted-foreground tabular-nums"
+                      >
+                        {count}
+                      </span>
+                    </Button>
+                  );
+                })}
+              </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 pb-1.5">
-              {/* Date Range Filter Dropdown */}
-              <DropdownMenu
-                open={isDateMenuOpen}
-                onOpenChange={(open) => {
-                  setIsDateMenuOpen(open);
-                  if (open) {
-                    setDraftDateFrom(customDateFrom);
-                    setDraftDateTo(customDateTo);
-                    setDateRangeError(null);
-                  }
-                }}
-              >
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant={dateRangePreset !== "all" ? "secondary" : "ghost"}
-                    size="sm"
-                    aria-label={`Filter by date range: ${activeDateRangeLabel}`}
-                    className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5 text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
-                  >
-                    <CalendarBlank className="size-4 shrink-0" weight={dateRangePreset !== "all" ? "fill" : "regular"} aria-hidden="true" />
-                    <span className="tabular-nums">{activeDateRangeLabel}</span>
-                  </Button>
-                </DropdownMenuTrigger>
+              {/* Right-aligned compact controls cluster (Date, Sort, Cloud) */}
+              <div className="flex items-center justify-end gap-1 pt-2 @[900px]:pt-0 @[900px]:pb-1 shrink-0">
+                {/* Date Range Filter Dropdown */}
+                <DropdownMenu
+                  open={isDateMenuOpen}
+                  onOpenChange={(open) => {
+                    setIsDateMenuOpen(open);
+                    if (open) {
+                      setDraftDateFrom(customDateFrom);
+                      setDraftDateTo(customDateTo);
+                      setDateRangeError(null);
+                    }
+                  }}
+                >
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant={dateRangePreset !== "all" ? "secondary" : "ghost"}
+                      size="sm"
+                      aria-label={`Filter by date range: ${activeDateRangeLabel}`}
+                      className="h-8 rounded-md px-2 @[520px]:px-2.5 font-sans text-xs gap-1.5 whitespace-nowrap shrink-0 text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
+                    >
+                      <CalendarBlank className="size-4 shrink-0" weight={dateRangePreset !== "all" ? "fill" : "regular"} aria-hidden="true" />
+                      <span className="hidden @[520px]:inline tabular-nums">{activeDateRangeLabel}</span>
+                    </Button>
+                  </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
                   className="w-64 rounded-lg border border-border bg-popover p-1.5 font-sans shadow-lg"
@@ -1313,10 +1319,10 @@ export function ComponentHub({
                     variant="ghost"
                     size="sm"
                     aria-label={`Sort components: ${activeSortMeta.label}`}
-                    className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5 text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
+                    className="h-8 rounded-md px-2 @[520px]:px-2.5 font-sans text-xs gap-1.5 whitespace-nowrap shrink-0 text-muted-foreground hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
                   >
                     <ArrowsDownUp className="size-4 shrink-0" weight="regular" aria-hidden="true" />
-                    <span>{activeSortMeta.shortLabel}</span>
+                    <span className="hidden @[520px]:inline">{activeSortMeta.shortLabel}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -1358,17 +1364,18 @@ export function ComponentHub({
               </DropdownMenu>
 
               {tenantSnapshot.authenticated && tenantSnapshot.activeWorkspace && (
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-0.5 shrink-0">
                   <Button
                     type="button"
                     variant={showCloudOnly ? "secondary" : "ghost"}
                     size="sm"
                     onClick={() => setShowCloudOnly((prev) => !prev)}
+                    aria-label="Cloud Workspace"
                     aria-pressed={showCloudOnly}
-                    className="h-8 rounded-md px-2.5 font-sans text-xs gap-1.5"
+                    className="h-8 rounded-md px-2 @[520px]:px-2.5 font-sans text-xs gap-1.5 whitespace-nowrap shrink-0 text-muted-foreground hover:text-foreground"
                   >
-                    <Cloud className="size-4" weight={showCloudOnly ? "fill" : "regular"} aria-hidden="true" />
-                    <span>Cloud Workspace</span>
+                    <Cloud className="size-4 shrink-0" weight={showCloudOnly ? "fill" : "regular"} aria-hidden="true" />
+                    <span className="hidden @[520px]:inline">Cloud</span>
                     <span className="text-xs font-normal text-muted-foreground tabular-nums">
                       {cloudComponents.length}
                     </span>
@@ -1384,14 +1391,14 @@ export function ComponentHub({
                         loadCloudComponents(tenantSnapshot.activeWorkspace.id)
                       }
                       aria-label="Refresh Cloud Workspace components"
-                      className="text-muted-foreground hover:text-foreground"
+                      className="text-muted-foreground hover:text-foreground shrink-0"
                     >
                       <ArrowsClockwise
                         weight="regular"
                         className={
                           isLoadingCloudComponents
-                            ? "size-3.5 animate-spin"
-                            : "size-3.5 icon-motion icon-spin-ccw"
+                            ? "size-4 animate-spin"
+                            : "size-4 icon-motion icon-spin-ccw"
                         }
                         aria-hidden="true"
                       />
@@ -1399,68 +1406,74 @@ export function ComponentHub({
                   )}
                 </div>
               )}
+              </div>
+            </div>
 
-              {searchQuery.trim().length > 0 && (
-                <div className="flex items-center gap-1.5">
-                  <span className="font-sans text-xs text-muted-foreground">
-                    Search:
-                  </span>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setSearchQuery("")}
-                    aria-label={`Clear search filter ${searchQuery.trim()}`}
-                    className="h-7 rounded-md px-2 font-sans text-xs gap-1.5 max-w-[200px]"
-                  >
-                    <span className="truncate">{searchQuery.trim()}</span>
-                    <X className="size-3 shrink-0" weight="regular" aria-hidden="true" />
-                  </Button>
-                </div>
-              )}
-
-              {dateRangePreset !== "all" && (
-                <div className="flex items-center gap-1.5">
-                  <span className="font-sans text-xs text-muted-foreground">
-                    Date:
-                  </span>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleClearDateRange}
-                    aria-label={`Clear date filter ${activeDateRangeLabel}`}
-                    className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
-                  >
-                    <span className="tabular-nums">{activeDateRangeLabel}</span>
-                    <X className="size-3" weight="regular" aria-hidden="true" />
-                  </Button>
-                </div>
-              )}
-
-              {selectedTag && (() => {
-                const SelectedTagIcon = getTagIcon(selectedTag);
-                return (
+            {/* Conditional Active Filter Chips Strip (0px idle clutter) */}
+            {(searchQuery.trim().length > 0 || dateRangePreset !== "all" || selectedTag) && (
+              <div className="flex flex-wrap items-center gap-1.5 mt-3">
+                {searchQuery.trim().length > 0 && (
                   <div className="flex items-center gap-1.5">
                     <span className="font-sans text-xs text-muted-foreground">
-                      Tag:
+                      Search:
                     </span>
                     <Button
                       type="button"
                       variant="secondary"
                       size="sm"
-                      onClick={() => setSelectedTag(null)}
-                      aria-label={`Remove tag filter ${selectedTag}`}
+                      onClick={() => setSearchQuery("")}
+                      aria-label={`Clear search filter ${searchQuery.trim()}`}
+                      className="h-7 rounded-md px-2 font-sans text-xs gap-1.5 max-w-[200px]"
+                    >
+                      <span className="truncate">{searchQuery.trim()}</span>
+                      <X className="size-3 shrink-0" weight="regular" aria-hidden="true" />
+                    </Button>
+                  </div>
+                )}
+
+                {dateRangePreset !== "all" && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-sans text-xs text-muted-foreground">
+                      Date:
+                    </span>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleClearDateRange}
+                      aria-label={`Clear date filter ${activeDateRangeLabel}`}
                       className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
                     >
-                      <SelectedTagIcon className="size-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                      <span>{selectedTag}</span>
+                      <span className="tabular-nums">{activeDateRangeLabel}</span>
                       <X className="size-3" weight="regular" aria-hidden="true" />
                     </Button>
                   </div>
-                );
-              })()}
-            </div>
+                )}
+
+                {selectedTag && (() => {
+                  const SelectedTagIcon = getTagIcon(selectedTag);
+                  return (
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-sans text-xs text-muted-foreground">
+                        Tag:
+                      </span>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setSelectedTag(null)}
+                        aria-label={`Remove tag filter ${selectedTag}`}
+                        className="h-7 rounded-md px-2 font-sans text-xs gap-1.5"
+                      >
+                        <SelectedTagIcon className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                        <span>{selectedTag}</span>
+                        <X className="size-3" weight="regular" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
 
           {/* Screen-reader live region announcing filter/search result count */}

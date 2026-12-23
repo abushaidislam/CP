@@ -50,7 +50,7 @@ const { AppVersionProvider } = await import("@/components/app-version-provider")
 const { HubSidebar } = await import("../hub-sidebar");
 
 describe("HubSidebar", () => {
-  it("renders deduplicated Navigation (with Studio Editor), quick search trigger, collapsible Tags, and footer slot", () => {
+  it("renders pure filter sidebar with quick search trigger, collapsible Tags, brand reset link, and footer slot (no duplicate nav links)", () => {
     const manyTags = Array.from({ length: 14 }, (_, idx) => ({
       tag: `tag-${String(idx + 1).padStart(2, "0")}`,
       count: 20 - idx,
@@ -75,23 +75,28 @@ describe("HubSidebar", () => {
     expect(html).toContain("⌘K");
     expect(html).not.toContain(">Navigation<");
 
-    // Navigation contains Component Library + total count, Design System, and Studio Editor
-    expect(html).toContain("Component Library");
-    expect(html).toContain(">42<");
-    expect(html).toContain('href="/design-system"');
-    expect(html).toContain('href="/studio"');
-    expect(html).toContain("Studio Editor");
+    // Brand logo links home to reset filters
+    expect(html).toContain('href="/"');
+    expect(html).toContain('aria-label="Reset filters and go to Component Library"');
+
+    // Primary nav links moved to WorkspaceSwitcher & CommandPaletteDialog (no duplicate total count)
+    expect(html).not.toContain(">Component Library<");
+    expect(html).not.toContain(">42<");
+    expect(html).not.toContain('href="/design-system"');
+    expect(html).not.toContain('href="/studio"');
+    expect(html).not.toContain(">Studio Editor<");
 
     // Views section removed in favor of toolbar Sort & Date Range dropdowns
     expect(html).not.toContain(">Views<");
     expect(html).not.toContain("Recent Work");
 
-    // Tags shows collapsible header + count and caps initial tags at 10
+    // Tags shows collapsible header + count and renders all tags without a 10-tag cap
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain("tag-01");
     expect(html).toContain("tag-10");
-    expect(html).not.toContain("tag-11");
-    expect(html).toContain("Show all (14)");
+    expect(html).toContain("tag-11");
+    expect(html).toContain("tag-14");
+    expect(html).not.toContain("Show all (14)");
 
     // Bottom footer slot rendered
     expect(html).toContain('data-slot="sidebar-footer"');

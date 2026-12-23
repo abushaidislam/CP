@@ -1142,7 +1142,7 @@ export function AiAssistantPanel({
         role="log"
         aria-live="polite"
         aria-label="Copilot conversation history"
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 @[420px]:p-4 space-y-4 select-text font-sans scroll-smooth"
+        className="sidebar-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 @[420px]:p-4 space-y-4 select-text font-sans scroll-smooth"
       >
         {/* Empty State / Welcome Screen */}
         {aiChatMessages.length === 0 ? (

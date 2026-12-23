@@ -335,7 +335,7 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
     });
   }, [parsedDemoControls]);
 
-  // Auto-open native controls when a template with active 21st.dev settings loads on wide viewports
+  // Auto-open native controls only when the preview pane itself is wide enough (>= 720px)
   useEffect(() => {
     if (
       parsedDemoControls.status === "active" &&
@@ -343,8 +343,11 @@ export function CanvasPreview({ iframeRef }: CanvasPreviewProps) {
       hasAutoOpenedControls !== currentTemplateId
     ) {
       setHasAutoOpenedControls(currentTemplateId);
-      if (typeof window !== "undefined" && window.innerWidth >= 1200) {
+      const paneWidth = containerRef.current?.getBoundingClientRect().width ?? 0;
+      if (paneWidth >= 720) {
         setIsControlsOpen(true);
+      } else {
+        setIsControlsOpen(false);
       }
     }
   }, [

@@ -617,13 +617,16 @@ describe("ComponentCard & ComponentHub", () => {
   });
 
   describe("ComponentHub", () => {
-    it("should render Sidebar shell with brand, version badge, navigation links, and New Component button", () => {
+    it("should render Sidebar shell with brand, version badge, Studio/Design System links in switcher menu, and New Component button", () => {
       const html = renderToString(<ComponentHub />);
 
       expect(html).toContain("Comp");
       expect(html).toContain(APP_VERSION_LABEL);
-      expect(html).toContain("Component Library");
+      expect(html).not.toContain(">Component Library<");
+      expect(html).toContain('href="/design-system"');
+      expect(html).toContain('href="/studio"');
       expect(html).toContain("Design System");
+      expect(html).toContain("Studio Editor");
       expect(html).toContain("New Component");
       expect(html).toContain('data-slot="sidebar-wrapper"');
       expect(html).toContain('data-slot="sidebar-inset"');
@@ -668,8 +671,8 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).toContain("framer-motion");
 
       // Type filter underline tabs above grid with aria-pressed and inline counts
-      expect(html).toContain("All Types");
-      expect(html).toMatch(/aria-pressed="true"[^>]*>[\s\S]*?All Types[\s\S]*?>5</);
+      expect(html).toContain('aria-label="All Types"');
+      expect(html).toMatch(/aria-label="All Types"[^>]*aria-pressed="true"[^>]*>[\s\S]*?>All<[\s\S]*?>5</);
       expect(html).toMatch(/aria-pressed="false"[^>]*>[\s\S]*?UI[\s\S]*?>2</);
       expect(html).toMatch(/aria-pressed="false"[^>]*>[\s\S]*?Block[\s\S]*?>1</);
       expect(html).toMatch(/aria-pressed="false"[^>]*>[\s\S]*?Button[\s\S]*?>1</);
@@ -680,7 +683,7 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).not.toMatch(/aria-pressed="true"[^>]*>[\s\S]*?data-slot="badge"/);
     });
 
-    it("should sort sidebar tags by count descending then alphabetically and render Show all toggle for >10 tags", () => {
+    it("should sort sidebar tags by count descending then alphabetically and render all tags without a 10-tag cap", () => {
       const manyTags = Array.from({ length: 15 }, (_, idx) => ({
         tag: `tag-${String(idx + 1).padStart(2, "0")}`,
         count: idx === 0 ? 10 : idx === 1 ? 10 : 1,
@@ -706,8 +709,9 @@ describe("ComponentCard & ComponentHub", () => {
 
       expect(html).toContain("tag-01");
       expect(html).toContain("tag-10");
-      expect(html).not.toContain("tag-11");
-      expect(html).toContain("Show all (15)");
+      expect(html).toContain("tag-11");
+      expect(html).toContain("tag-15");
+      expect(html).not.toContain("Show all (15)");
 
       // Also verify ComponentHub aggregates and sorts tags by count descending, then alphabetically
       const hubHtml = renderToString(<ComponentHub />);
@@ -874,11 +878,11 @@ describe("ComponentCard & ComponentHub", () => {
 
       const initialHtml = renderToString(<ComponentHub />);
       expect(initialHtml).toContain("Cloud Workspace");
-      // Local All Types count is 5
-      expect(initialHtml).toMatch(/aria-pressed="true"[^>]*>[\s\S]*?All Types[\s\S]*?>5</);
+      // Local All count is 5
+      expect(initialHtml).toMatch(/aria-label="All Types"[^>]*aria-pressed="true"[^>]*>[\s\S]*?>All<[\s\S]*?>5</);
     });
 
-    it("should set aria-current=page on active Component Library link in HubSidebar", () => {
+    it("should render pure filter rail without redundant primary nav links in HubSidebar", () => {
       const html = renderToString(
         <SidebarProvider>
           <HubSidebar
@@ -892,7 +896,10 @@ describe("ComponentCard & ComponentHub", () => {
           />
         </SidebarProvider>
       );
-      expect(html).toContain('aria-current="page"');
+      expect(html).toContain('href="/"');
+      expect(html).not.toContain(">Component Library<");
+      expect(html).not.toContain('href="/studio"');
+      expect(html).not.toContain('href="/design-system"');
     });
 
     it("should render Date range filter and Sort dropdowns with presets, custom range, and date grouping", () => {
@@ -953,7 +960,34 @@ describe("ComponentCard & ComponentHub", () => {
       expect(html).toContain("Hook");
       expect(html).toContain("framer-motion");
       expect(html).toContain("Navigate");
+      expect(html).toContain("Studio editor");
+      expect(html).toContain("Design system");
       expect(html).not.toContain("cp.flinkeo.online");
+    });
+
+    it("should strictly filter and hide non-matching items when searching", () => {
+      const html = renderToString(
+        <CommandPaletteDialog
+          open={true}
+          onOpenChange={() => {}}
+          initialQuery="hero"
+          tags={[
+            { tag: "hero", count: 1 },
+            { tag: "tailwind", count: 2 },
+          ]}
+          onSelectTag={() => {}}
+        />
+      );
+
+      expect(html).toContain("Sample Hero");
+      expect(html).toContain("#hero");
+      expect(html).toContain("Components (1)");
+      expect(html).toContain("1 component");
+      expect(html).not.toContain("Sample Card");
+      expect(html).not.toContain("Sample Button");
+      expect(html).not.toContain("useScrollProgress");
+      expect(html).not.toContain("#tailwind");
+      expect(html).not.toContain("Studio editor");
     });
   });
 });

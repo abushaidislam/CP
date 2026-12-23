@@ -244,10 +244,9 @@
   }
 }
 
-/* ── Subtle Vercel-style Icon Micro-Motion (compositor-only) ───────────── */
+/* ── Subtle Vercel-style Icon Micro-Motion (vector-crisp when idle) ─────── */
 .icon-motion {
   transition: transform var(--duration-fast) var(--ease-smooth-out);
-  will-change: transform;
 }
 button:hover > .icon-nudge-left,
 a:hover > .icon-nudge-left,
@@ -355,7 +354,6 @@ button:hover > .icon-pop,
 
 [data-tooltip-content][data-state="delayed-open"] {
   animation: tooltip-enter var(--tt-in-dur) var(--tt-in-ease) both;
-  will-change: opacity, transform;
 }
 
 [data-tooltip-content][data-state="instant-open"] {
@@ -481,6 +479,59 @@ html.theme-switching *::after {
   background: var(--muted-foreground);
 }
 
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Minimal hover-reveal scrollbar for sidebar rails */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+[data-slot="sidebar"]:hover .sidebar-scroll::-webkit-scrollbar-thumb,
+[data-slot="sidebar"]:focus-within .sidebar-scroll::-webkit-scrollbar-thumb,
+[data-slot="sidebar"][data-resizing="true"] .sidebar-scroll::-webkit-scrollbar-thumb,
+[data-slot="command"]:hover .sidebar-scroll::-webkit-scrollbar-thumb,
+.sidebar-scroll:hover::-webkit-scrollbar-thumb,
+.sidebar-scroll[data-scrolling="true"]::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 34%, transparent);
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 58%, transparent);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  [data-slot="sidebar"]:hover .sidebar-scroll,
+  [data-slot="sidebar"]:focus-within .sidebar-scroll,
+  [data-slot="sidebar"][data-resizing="true"] .sidebar-scroll,
+  [data-slot="command"]:hover .sidebar-scroll,
+  .sidebar-scroll:hover,
+  .sidebar-scroll[data-scrolling="true"] {
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 34%, transparent) transparent;
+  }
+}
+
 /* Radix Collapsible & Accordion Transitions */
 @keyframes collapsible-down {
   from {
@@ -601,13 +652,12 @@ html.theme-switching *::after {
     opacity   var(--icon-swap-dur) var(--icon-swap-ease),
     filter    var(--icon-swap-dur) var(--icon-swap-ease),
     transform var(--icon-swap-dur) var(--icon-swap-ease);
-  will-change: opacity, filter, transform;
 }
 .t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
 .t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
   opacity: 1;
-  filter: blur(0);
-  transform: scale(1);
+  filter: none;
+  transform: none;
 }
 .t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
 .t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
@@ -627,7 +677,7 @@ html.theme-switching *::after {
 .t-skel-skeleton {
   z-index: 1;
   opacity: 1;
-  filter: blur(0);
+  filter: none;
   transition:
     opacity var(--reveal-dur) var(--reveal-ease),
     filter  var(--reveal-dur) var(--reveal-ease);
@@ -647,7 +697,7 @@ html.theme-switching *::after {
 }
 .t-skel.is-revealed .t-skel-content {
   opacity: 1;
-  filter: blur(0);
+  filter: none;
 }
 .t-skel.is-resetting .t-skel-skeleton,
 .t-skel.is-resetting .t-skel-content {
@@ -718,7 +768,7 @@ html.theme-switching *::after {
 .t-acc[data-open="true"] .t-acc-panel-inner,
 .t-acc[data-state="open"] .t-acc-panel-inner {
   opacity: 1;
-  filter: blur(0);
+  filter: none;
   transition:
     opacity var(--acc-expand) var(--acc-ease),
     filter var(--acc-expand) var(--acc-ease);
@@ -755,7 +805,7 @@ html.theme-switching *::after {
 
 /* 27 — Toggle */
 .t-toggle { transition: background-color var(--toggle-track) var(--toggle-ease); }
-.t-toggle-thumb { translate: 0 0; will-change: translate; }
+.t-toggle-thumb { translate: 0 0; }
 .t-toggle[data-on="true"] .t-toggle-thumb,
 .t-toggle[data-state="checked"] .t-toggle-thumb { translate: var(--toggle-travel) 0; }
 .t-toggle.is-init[data-on="true"] .t-toggle-thumb,
@@ -886,8 +936,8 @@ html.theme-switching *::after {
 
 .t-preview-morph[data-open="true"] .t-preview-morph-panel {
   opacity: 1;
-  transform: translateX(0) scale(1);
-  filter: blur(0);
+  transform: none;
+  filter: none;
   pointer-events: auto;
 }
 

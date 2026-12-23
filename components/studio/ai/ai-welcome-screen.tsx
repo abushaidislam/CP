@@ -312,168 +312,106 @@ export function AiWelcomeScreen({
         </div>
       )}
 
-      {/* Container-Responsive Smart Cards Grid (1 col on compact, 2 cols on >= 520px panel width) */}
-      <div className="grid grid-cols-1 @[520px]:grid-cols-2 gap-2 w-full">
-        {/* Smart Card 0: Registry-Grounded Visual Craft */}
+      {/* Minimal Single-Line Starter Rows (clean & scannable at any Copilot width) */}
+      <div className="flex flex-col gap-1.5 w-full">
         <Button
           variant="outline"
+          size="sm"
           onClick={() =>
             onSubmitPrompt(
               "Elevate the visual design, surface depth, typography hierarchy, and interactive polish of component.tsx inspired by the strongest matching visual references in our component registry, and add native const settings demo controls in default.tsx.",
               "chat"
             )
           }
-          className="h-auto w-full @[520px]:col-span-2 flex items-start justify-start gap-2.5 p-3 rounded-lg border-border bg-card/60 hover:bg-card hover:border-foreground/35 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-9 w-full justify-between gap-2 px-3 rounded-lg border-border bg-card/60 hover:bg-card hover:border-foreground/30 text-left font-sans shadow-none group"
         >
-          <div className="size-7 rounded-md bg-muted/60 border border-border flex items-center justify-center text-foreground shrink-0 mt-0.5">
-            <Palette className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-semibold text-foreground transition-colors truncate">
-                Elevate Visual Craft with Registry References
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground shrink-0">
-                MULTIMODAL
-              </span>
-            </div>
-            <div className="text-[11px] font-normal text-muted-foreground leading-normal mt-0.5">
-              Selectively inspects preview images &amp; tokens from registered components to craft a cohesive, production-grade upgrade.
-            </div>
-          </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" strokeWidth={1.5} aria-hidden="true" />
+          <span className="flex items-center gap-2 min-w-0">
+            <Palette className="size-3.5 text-muted-foreground group-hover:text-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span className="truncate text-xs font-medium text-foreground">
+              Upgrade visual craft
+            </span>
+          </span>
+          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0" strokeWidth={1.5} aria-hidden="true" />
         </Button>
 
-        {/* Smart Card 1: Spring Motion & Micro-interactions */}
         <Button
           variant="outline"
+          size="sm"
           onClick={() =>
             onSubmitPrompt(
               "Add smooth Framer Motion spring entry, hover scaling, and tap micro-interactions to component.tsx while keeping the existing UI layout and visual design intact.",
               "chat"
             )
           }
-          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-lg border-border/80 bg-card/50 hover:bg-card hover:border-foreground/35 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-9 w-full justify-between gap-2 px-3 rounded-lg border-border/80 bg-card/40 hover:bg-card hover:border-foreground/30 text-left font-sans shadow-none group"
         >
-          <div className="size-7 rounded-md bg-muted/60 border border-border flex items-center justify-center text-muted-foreground group-hover:text-foreground shrink-0 mt-0.5 transition-colors">
-            <Zap className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-medium text-foreground transition-colors truncate">
-                Spring Motion &amp; Physics
-              </span>
-              <Badge
-                variant="secondary"
-                className="rounded-sm text-[10px] py-0 px-1.5 font-sans font-medium uppercase text-muted-foreground shrink-0"
-              >
-                MOTION
-              </Badge>
-            </div>
-            <div className="text-[11px] font-normal text-muted-foreground leading-normal mt-0.5">
-              Integrate natural Framer Motion gestures &amp; hover springs.
-            </div>
-          </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" strokeWidth={1.5} aria-hidden="true" />
+          <span className="flex items-center gap-2 min-w-0">
+            <Zap className="size-3.5 text-muted-foreground group-hover:text-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span className="truncate text-xs font-medium text-foreground">
+              Add spring motion
+            </span>
+          </span>
+          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0" strokeWidth={1.5} aria-hidden="true" />
         </Button>
 
-        {/* Smart Card 2: Dark & Light Mode Polish */}
         <Button
           variant="outline"
+          size="sm"
           onClick={() =>
             onSubmitPrompt(
               "Add complete dark and light mode support with Tailwind dark: classes while preserving the existing component layout and design structure.",
               "chat"
             )
           }
-          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-lg border-border/80 bg-card/50 hover:bg-card hover:border-foreground/35 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-9 w-full justify-between gap-2 px-3 rounded-lg border-border/80 bg-card/40 hover:bg-card hover:border-foreground/30 text-left font-sans shadow-none group"
         >
-          <div className="size-7 rounded-md bg-muted/60 border border-border flex items-center justify-center text-muted-foreground group-hover:text-foreground shrink-0 mt-0.5 transition-colors">
-            <SunMoon className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-medium text-foreground transition-colors truncate">
-                Dark &amp; Light Theme Polish
-              </span>
-              <Badge
-                variant="secondary"
-                className="rounded-sm text-[10px] py-0 px-1.5 font-sans font-medium uppercase text-muted-foreground shrink-0"
-              >
-                THEMING
-              </Badge>
-            </div>
-            <div className="text-[11px] font-normal text-muted-foreground leading-normal mt-0.5">
-              Verify high-contrast Tailwind dark: tokens &amp; balance.
-            </div>
-          </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" strokeWidth={1.5} aria-hidden="true" />
+          <span className="flex items-center gap-2 min-w-0">
+            <SunMoon className="size-3.5 text-muted-foreground group-hover:text-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span className="truncate text-xs font-medium text-foreground">
+              Polish dark &amp; light theme
+            </span>
+          </span>
+          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0" strokeWidth={1.5} aria-hidden="true" />
         </Button>
 
-        {/* Smart Card 3: A11y & ARIA Standards */}
         <Button
           variant="outline"
+          size="sm"
           onClick={() =>
             onSubmitPrompt(
               "Audit component.tsx for web accessibility (a11y), add ARIA labels, role attributes, and keyboard focus states while keeping the existing UI design and layout 100% unchanged.",
               "chat"
             )
           }
-          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-lg border-border/80 bg-card/50 hover:bg-card hover:border-foreground/35 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-9 w-full justify-between gap-2 px-3 rounded-lg border-border/80 bg-card/40 hover:bg-card hover:border-foreground/30 text-left font-sans shadow-none group"
         >
-          <div className="size-7 rounded-md bg-muted/60 border border-border flex items-center justify-center text-muted-foreground group-hover:text-foreground shrink-0 mt-0.5 transition-colors">
-            <CheckCircle2 className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-medium text-foreground transition-colors truncate">
-                Accessibility &amp; ARIA
-              </span>
-              <Badge
-                variant="secondary"
-                className="rounded-sm text-[10px] py-0 px-1.5 font-sans font-medium uppercase text-muted-foreground shrink-0"
-              >
-                A11Y
-              </Badge>
-            </div>
-            <div className="text-[11px] font-normal text-muted-foreground leading-normal mt-0.5">
-              Ensure keyboard focus rings, roles, and screen-reader tags.
-            </div>
-          </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" strokeWidth={1.5} aria-hidden="true" />
+          <span className="flex items-center gap-2 min-w-0">
+            <CheckCircle2 className="size-3.5 text-muted-foreground group-hover:text-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span className="truncate text-xs font-medium text-foreground">
+              Check accessibility
+            </span>
+          </span>
+          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0" strokeWidth={1.5} aria-hidden="true" />
         </Button>
 
-        {/* Smart Card 4: Architecture & Clean Code */}
         <Button
           variant="outline"
+          size="sm"
           onClick={() =>
             onSubmitPrompt(
               "Refactor component.tsx to extract reusable subcomponents, streamline TypeScript props, and memoize callbacks while keeping the existing UI design, layout, and visual styling 100% unchanged.",
               "chat"
             )
           }
-          className="h-auto w-full flex items-start justify-start gap-2.5 p-3 rounded-lg border-border/80 bg-card/50 hover:bg-card hover:border-foreground/35 transition-[color,background-color,border-color] duration-150 group text-left whitespace-normal font-sans shadow-none"
+          className="h-9 w-full justify-between gap-2 px-3 rounded-lg border-border/80 bg-card/40 hover:bg-card hover:border-foreground/30 text-left font-sans shadow-none group"
         >
-          <div className="size-7 rounded-md bg-muted/60 border border-border flex items-center justify-center text-muted-foreground group-hover:text-foreground shrink-0 mt-0.5 transition-colors">
-            <Layers className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs font-medium text-foreground transition-colors truncate">
-                Architecture &amp; Props
-              </span>
-              <Badge
-                variant="secondary"
-                className="rounded-sm text-[10px] py-0 px-1.5 font-sans font-medium uppercase text-muted-foreground shrink-0"
-              >
-                CLEAN CODE
-              </Badge>
-            </div>
-            <div className="text-[11px] font-normal text-muted-foreground leading-normal mt-0.5">
-              Streamlined props interface, memoized handlers &amp; exports.
-            </div>
-          </div>
-          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0 mt-1" strokeWidth={1.5} aria-hidden="true" />
+          <span className="flex items-center gap-2 min-w-0">
+            <Layers className="size-3.5 text-muted-foreground group-hover:text-foreground shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span className="truncate text-xs font-medium text-foreground">
+              Streamline props &amp; code
+            </span>
+          </span>
+          <ArrowRight className="size-3.5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-[transform,color] shrink-0" strokeWidth={1.5} aria-hidden="true" />
         </Button>
       </div>
     </div>

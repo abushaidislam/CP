@@ -281,6 +281,29 @@ export function EditorPanel() {
 
         {/* Right: Pure Icon-Only Action Controls */}
         <div className="flex items-center gap-1 shrink-0 pl-1 z-10">
+          {/* Copy File Code - Icon-Only */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={handleCopyFor21st}
+                aria-label="Copy for 21st.dev"
+                className="studio-icon-btn size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
+              >
+                {copied ? (
+                  <Check className="size-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
+                <span className="sr-only">{copied ? "Copied!" : "Copy for 21st.dev"}</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="font-sans text-xs">
+              {copied ? "Copied to clipboard!" : "Copy file code for 21st.dev"}
+            </TooltipContent>
+          </Tooltip>
+
           {/* Format (Prettier) - Icon-Only */}
           <AppTooltip
             label="Auto-format code with Prettier"
@@ -458,8 +481,8 @@ export function EditorPanel() {
         )}
       </AnimatePresence>
 
-      {/* 21st.dev Breadcrumb File Path Header (Container-Responsive) */}
-      <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-2.5 @[420px]:px-3 font-mono text-xs text-muted-foreground select-none overflow-hidden">
+      {/* Compact Breadcrumb File Path Header (only on wide editor panes to keep split view clean) */}
+      <div className="hidden @[680px]:flex h-7 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/60 px-3 font-mono text-xs text-muted-foreground select-none overflow-hidden">
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden whitespace-nowrap">
           {effectiveTab === "index.css" ? (
             <span className="font-bold text-muted-foreground shrink-0">#</span>
@@ -478,79 +501,39 @@ export function EditorPanel() {
               <ellipse rx="11" ry="4.2" transform="rotate(120)" />
             </svg>
           )}
-          {/* Full project/sandbox prefix on wide editor containers */}
-          <span className="hidden @[480px]:inline-flex items-center gap-1.5 shrink-0">
-            <span className="opacity-70">project</span>
-            <span className="opacity-40">/</span>
-            <span className="opacity-70">sandbox</span>
-            <span className="opacity-40">/</span>
-          </span>
-          {/* Compact ellipsis root indicator on narrower split widths */}
-          <span className="@[480px]:hidden inline-flex items-center gap-1.5 shrink-0 opacity-50">
-            <span>…</span>
-            <span className="opacity-60">/</span>
-          </span>
-          <span className="hidden @[340px]:inline-flex items-center gap-1.5 shrink-0">
-            <span className="opacity-70">src</span>
-            <span className="opacity-40">/</span>
+          <span className="inline-flex items-center gap-1.5 shrink-0 opacity-70">
+            <span>src</span>
+            <span className="opacity-50">/</span>
           </span>
           {effectiveTab === "component.tsx" && (
             <>
-              <span className="hidden @[410px]:inline-flex items-center gap-1.5 shrink-0">
-                <span className="opacity-70">components</span>
-                <span className="opacity-40">/</span>
-                <span className="opacity-70">ui</span>
-                <span className="opacity-40">/</span>
+              <span className="inline-flex items-center gap-1.5 shrink-0 opacity-70">
+                <span>components</span>
+                <span className="opacity-50">/</span>
+                <span>ui</span>
+                <span className="opacity-50">/</span>
               </span>
-              <span className="font-semibold text-foreground truncate min-w-0">
+              <span className="font-medium text-foreground truncate min-w-0">
                 component.tsx
               </span>
             </>
           )}
           {(effectiveTab === "default.tsx" || effectiveTab === "demo.tsx") && (
             <>
-              <span className="hidden @[380px]:inline-flex items-center gap-1.5 shrink-0">
-                <span className="opacity-70">demos</span>
-                <span className="opacity-40">/</span>
+              <span className="inline-flex items-center gap-1.5 shrink-0 opacity-70">
+                <span>demos</span>
+                <span className="opacity-50">/</span>
               </span>
-              <span className="font-semibold text-foreground truncate min-w-0">
+              <span className="font-medium text-foreground truncate min-w-0">
                 default.tsx
               </span>
             </>
           )}
           {effectiveTab === "index.css" && (
-            <span className="font-semibold text-foreground truncate min-w-0">
+            <span className="font-medium text-foreground truncate min-w-0">
               index.css
             </span>
           )}
-        </div>
-
-        {/* Right: 1-Click Copy for 21st.dev Button & Non-Wrapping Line Count */}
-        <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap pl-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={handleCopyFor21st}
-                aria-label="Copy for 21st.dev"
-                className="studio-icon-btn size-6 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
-              >
-                {copied ? (
-                  <Check className="size-3 text-emerald-500" />
-                ) : (
-                  <Copy className="size-3" />
-                )}
-                <span className="sr-only">{copied ? "Copied!" : "Copy for 21st.dev"}</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="font-sans text-xs">
-              {copied ? "Copied to clipboard!" : "Copy file code for 21st.dev"}
-            </TooltipContent>
-          </Tooltip>
-          <span className="text-[11px] font-sans text-muted-foreground tabular-nums whitespace-nowrap hidden @[300px]:inline">
-            {lineCount} lines
-          </span>
         </div>
       </div>
 

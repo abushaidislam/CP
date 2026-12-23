@@ -23,6 +23,7 @@ import {
   Building2,
   Check,
   ChevronsUpDown,
+  Code2,
   Cpu,
   FolderGit2,
   FolderKanban,
@@ -31,6 +32,7 @@ import {
   LogIn,
   LogOut,
   Moon,
+  Palette,
   Plus,
   Settings,
   ShieldCheck,
@@ -360,8 +362,32 @@ export function WorkspaceSwitcher({
           </>
         )}
 
-        {/* Primary Settings Portal Entry */}
+        {/* Primary Navigation & Settings */}
         <DropdownMenuSeparator />
+        <DropdownMenuItem
+          asChild
+          className="rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer"
+        >
+          <Link href="/studio" className="flex items-center gap-2">
+            <Code2
+              className="size-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span>Studio Editor</span>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          asChild
+          className="rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer"
+        >
+          <Link href="/design-system" className="flex items-center gap-2">
+            <Palette
+              className="size-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span>Design System</span>
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem
           asChild
           className="rounded-md px-2 py-1.5 font-sans text-xs cursor-pointer"

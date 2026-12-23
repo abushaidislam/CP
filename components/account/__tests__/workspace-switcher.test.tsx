@@ -76,6 +76,10 @@ describe("WorkspaceSwitcher", () => {
 
     expect(html).toContain("Personal Sandbox");
     expect(html).toContain("Sign in");
+    expect(html).toContain('href="/studio"');
+    expect(html).toContain("Studio Editor");
+    expect(html).toContain('href="/design-system"');
+    expect(html).toContain("Design System");
     expect(html).toContain("Repo Sync");
     expect(html).toContain("MCP Connect");
     expect(html).toContain("Security Shield");
@@ -173,6 +177,10 @@ describe("WorkspaceSwitcher", () => {
     expect(html).toContain("Beta Agency");
     expect(html).toContain("Switch organization");
     expect(html).toContain("Switch workspace");
+    expect(html).toContain('href="/studio"');
+    expect(html).toContain("Studio Editor");
+    expect(html).toContain('href="/design-system"');
+    expect(html).toContain("Design System");
     expect(html).toContain("Repo Sync");
     expect(html).toContain("MCP Connect");
     expect(html).toContain("Security Shield");
