@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-23T16:50:07.629Z",
+  "updatedAt": "2026-12-23T16:51:48.967Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "radial-filament-clock",
-      "slug": "radial-filament-clock",
-      "name": "RadialFilamentClock",
-      "description": "Full 360-degree clockwise radial digital clock where each passing second sprouts a swaying Bezier filament tipped with a slashed-zero monospace label around a centered HH:MM readout.",
-      "category": "Widgets",
-      "componentType": "UI",
+      "id": "calm-productivity-hero",
+      "slug": "calm-productivity-hero",
+      "name": "CalmProductivityHero",
+      "description": "Minimalist SaaS productivity hero featuring an interactive 3D tear-off calendar headline tile, a crisp pill navbar, and three pinned paper note cards with curled corners, live task progress, a working Pomodoro ring timer, and interactive tool integrations.",
+      "category": "Hero",
+      "componentType": "Block",
       "tags": [
-        "clock",
-        "svg",
-        "animation",
-        "widget",
-        "minimal"
+        "hero",
+        "productivity",
+        "framer-motion",
+        "pomodoro",
+        "saas"
       ],
       "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1798044592320,
-      "lastRepoSyncAt": 1798044606909,
-      "path": "registry/components/radial-filament-clock",
+      "updatedAt": 1798044668316,
+      "lastRepoSyncAt": 1798044707692,
+      "path": "registry/components/calm-productivity-hero",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,7 +30,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     }
   ]
