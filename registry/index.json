@@ -1,8 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-24T05:32:37.185Z",
-  "totalComponents": 181,
+  "updatedAt": "2026-12-24T05:35:46.356Z",
+  "totalComponents": 182,
   "components": [
+    {
+      "id": "export-step-card",
+      "slug": "export-step-card",
+      "name": "ExportStepCard",
+      "description": "Tactile SaaS onboarding step card featuring a layered 3D file-export tray illustration, folded format badge, and interactive circular download orb with Framer Motion spring physics.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "card",
+        "interactive",
+        "svg",
+        "saas"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1798090545214,
+      "lastRepoSyncAt": 1798090545214,
+      "path": "registry/components/export-step-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
     {
       "id": "growth-analytics-bento",
       "slug": "growth-analytics-bento",
@@ -17,6 +45,7 @@
         "interactive",
         "framer-motion"
       ],
+      "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1798090355495,
       "lastRepoSyncAt": 1798090355495,
@@ -24,8 +53,7 @@
       "files": [
         "component.tsx",
         "default.tsx",
-        "manifest.json",
-        "index.css"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
@@ -4912,34 +4940,6 @@
       ]
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "metric-badge",
       "slug": "metric-badge",
       "name": "Live Status Radar Badge",
@@ -4966,6 +4966,32 @@
       "dependencies": [
         "lucide-react"
       ]
+    },
+    {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
     },
     {
       "id": "spotlight-card",
@@ -5028,30 +5054,32 @@
       ]
     },
     {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
       "category": "Heroes",
       "componentType": "Block",
       "tags": [
         "hero",
         "block",
-        "framer-motion",
+        "icons",
         "animation",
         "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/ink-orbit-hero",
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "lucide-react"
+      ]
     }
   ]
 }
