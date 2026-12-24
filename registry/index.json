@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-24T05:39:23.791Z",
+  "updatedAt": "2026-12-24T05:41:36.525Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "workflow-framework-cards",
-      "slug": "workflow-framework-cards",
-      "name": "WorkflowFrameworkCards",
-      "description": "Two-column editorial SaaS feature showcase pairing an interactive 3x3 Designer Framework integration hub (with recessed textured corner slots, Add New slot toggle, and cardinal dashed-frame tool tiles) alongside an Easy Export radial data-flow diagram with concentric rings, source pills, status arc badges, and tactile Framer Motion signal pulses.",
+      "id": "cashback-platform-bento",
+      "slug": "cashback-platform-bento",
+      "name": "CashbackPlatformBento",
+      "description": "Five-card 3-over-2 fintech cashback platform bento showcase featuring an interactive withdraw pill, scrubbable monthly growth spline, live cashback ticker card, frosted recent activity feed with sort and expand controls, and a dot-matrix referral revenue beacon.",
       "category": "Cards",
       "componentType": "Block",
       "tags": [
         "bento-grid",
-        "cards",
-        "saas",
+        "fintech",
+        "framer-motion",
         "interactive",
-        "framer-motion"
+        "cards"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1798090758863,
-      "lastRepoSyncAt": 1798090763076,
-      "path": "registry/components/workflow-framework-cards",
+      "updatedAt": 1798090890405,
+      "lastRepoSyncAt": 1798090895518,
+      "path": "registry/components/cashback-platform-bento",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -30,7 +30,8 @@
         "preview.png"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     }
   ]
