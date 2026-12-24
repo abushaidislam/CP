@@ -1,0 +1,138 @@
+.gab-root {
+  --gab-card-bg: #ffffff;
+  --gab-card-border: #e9e9ef;
+  --gab-stage-bg: linear-gradient(180deg, #fbfbfd 0%, #f4f4f8 100%);
+  --gab-stage-tinted: radial-gradient(circle at 12% 14%, var(--gab-accent-glow) 0%, transparent 56%), linear-gradient(180deg, #fafafd 0%, #f3f3f8 100%);
+  --gab-title: #14141a;
+  --gab-desc: #767684;
+  --gab-pill-bg: #ffffff;
+  --gab-pill-border: #ececf2;
+  --gab-pill-shadow: 0 8px 22px -6px rgba(15, 15, 30, 0.08), 0 1px 2px rgba(15, 15, 30, 0.04);
+  --gab-wire: #e2e2eb;
+  --gab-node-idle: #d5d5e2;
+  --gab-arc-track: #ececf2;
+  --gab-disc-bg: #ffffff;
+  --gab-disc-shadow: 0 10px 26px -8px rgba(15, 15, 30, 0.09), 0 1px 3px rgba(15, 15, 30, 0.04);
+  --gab-disc-border: rgba(236, 236, 242, 0.9);
+  --gab-tab-bar-active: #18181f;
+  --gab-tab-bar-idle: #e2e2ea;
+  --gab-switch-bg: #fafafa;
+  --gab-switch-border: #e6e6ee;
+  --gab-gauge-base: #ffffff;
+  --gab-gauge-empty: #ececf3;
+  --gab-needle-body: #ffffff;
+  --gab-env-top: #f2f2f7;
+  --gab-env-inner: #e9e9f0;
+  --gab-env-side: #f7f7fb;
+  --gab-env-front-top: #ffffff;
+  --gab-env-front-bot: #f4f4f8;
+}
+
+.gab-root[data-theme="dark"],
+.dark .gab-root[data-theme="auto"] {
+  --gab-card-bg: #121217;
+  --gab-card-border: #24242f;
+  --gab-stage-bg: linear-gradient(180deg, #17171f 0%, #111117 100%);
+  --gab-stage-tinted: radial-gradient(circle at 12% 14%, var(--gab-accent-glow) 0%, transparent 58%), linear-gradient(180deg, #181822 0%, #111117 100%);
+  --gab-title: #f4f4f7;
+  --gab-desc: #9898a8;
+  --gab-pill-bg: #1c1c25;
+  --gab-pill-border: #2b2b38;
+  --gab-pill-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --gab-wire: #2b2b38;
+  --gab-node-idle: #3e3e52;
+  --gab-arc-track: #262632;
+  --gab-disc-bg: #1a1a23;
+  --gab-disc-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --gab-disc-border: rgba(48, 48, 64, 0.85);
+  --gab-tab-bar-active: #f4f4f7;
+  --gab-tab-bar-idle: #353546;
+  --gab-switch-bg: #15151d;
+  --gab-switch-border: #2e2e3d;
+  --gab-gauge-base: #191922;
+  --gab-gauge-empty: #272734;
+  --gab-needle-body: #232330;
+  --gab-env-top: #1d1d27;
+  --gab-env-inner: #15151d;
+  --gab-env-side: #21212c;
+  --gab-env-front-top: #262633;
+  --gab-env-front-bot: #1a1a23;
+}
+
+.gab-card {
+  background-color: var(--gab-card-bg);
+  border-color: var(--gab-card-border);
+}
+
+.gab-card-shadow {
+  box-shadow: 0 2px 10px -2px rgba(15, 15, 30, 0.05), 0 1px 2px rgba(15, 15, 30, 0.03);
+}
+
+.gab-stage {
+  background: var(--gab-stage-bg);
+}
+
+.gab-stage-tinted {
+  background: var(--gab-stage-tinted);
+}
+
+.gab-title {
+  color: var(--gab-title);
+}
+
+.gab-desc {
+  color: var(--gab-desc);
+}
+
+.gab-pill,
+.gab-signal-pill,
+.gab-tab-pill {
+  background-color: var(--gab-pill-bg);
+  border-color: var(--gab-pill-border);
+  box-shadow: var(--gab-pill-shadow);
+}
+
+.gab-wire {
+  stroke: var(--gab-wire);
+}
+
+.gab-node-idle {
+  fill: var(--gab-node-idle);
+}
+
+.gab-arc-track {
+  stroke: var(--gab-arc-track);
+}
+
+.gab-disc-outer,
+.gab-disc-mid,
+.gab-disc-inner {
+  background-color: var(--gab-disc-bg);
+  border: 1px solid var(--gab-disc-border);
+  box-shadow: var(--gab-disc-shadow);
+}
+
+.gab-tab-bar-active {
+  background-color: var(--gab-tab-bar-active);
+}
+
+.gab-tab-bar-idle {
+  background-color: var(--gab-tab-bar-idle);
+}
+
+.gab-switch {
+  background-color: var(--gab-switch-bg);
+  border-color: var(--gab-switch-border);
+}
+
+.gab-gauge-base {
+  fill: var(--gab-gauge-base);
+}
+
+.gab-gauge-empty {
+  fill: var(--gab-gauge-empty);
+}
+
+.gab-needle-body {
+  fill: var(--gab-needle-body);
+}

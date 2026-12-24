@@ -1,32 +1,33 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-23T19:21:01.481Z",
+  "updatedAt": "2026-12-24T05:35:52.555Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "cloud-reminders-task-card",
-      "slug": "reminders-task-card",
-      "name": "RemindersTaskCard",
-      "description": "Warm amber-gradient Reminders task card with an overlapping cream checklist sheet, interactive circular check toggles, inline task composer, frosted Done pill filter, and light/dark theme support.",
+      "id": "growth-analytics-bento",
+      "slug": "growth-analytics-bento",
+      "name": "GrowthAnalyticsBento",
+      "description": "A 2x2 SaaS growth analytics bento grid featuring an interactive attribution circuit graph, a stepped ceramic buyer-intent arc radar, a live campaign toggle speedometer gauge, and tilted customer signal cards over an open paper envelope.",
       "category": "Cards",
-      "componentType": "UI",
+      "componentType": "Block",
       "tags": [
-        "card",
-        "framer-motion",
-        "animation",
-        "icons",
-        "hover"
+        "bento-grid",
+        "analytics",
+        "saas",
+        "interactive",
+        "framer-motion"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1798053617983,
-      "lastRepoSyncAt": 1798053661193,
-      "path": "registry/components/reminders-task-card",
+      "updatedAt": 1798090545587,
+      "lastRepoSyncAt": 1798090551836,
+      "path": "registry/components/growth-analytics-bento",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",
