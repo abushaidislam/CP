@@ -1,33 +1,119 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-22T19:45:33.102Z",
-  "totalComponents": 180,
+  "updatedAt": "2026-12-24T05:32:37.185Z",
+  "totalComponents": 181,
   "components": [
     {
-      "id": "performance-agency-bento",
-      "slug": "performance-agency-bento",
-      "name": "Performance Agency Bento",
-      "description": "Asymmetric 5-card agency performance bento grid featuring an interactive 3D-tilted e-commerce product carousel with live order counter, animated enterprise SLA guarantee envelope with floating metric pills, counter-clockwise orbital architecture hub, glassmorphic UI/UX design inspector with continuous icon marquee and collaborator cursor tags, and an energized lightning hosting medallion.",
+      "id": "growth-analytics-bento",
+      "slug": "growth-analytics-bento",
+      "name": "GrowthAnalyticsBento",
+      "description": "A 2x2 SaaS growth analytics bento grid featuring an interactive attribution circuit graph, a stepped ceramic buyer-intent arc radar, a live campaign toggle speedometer gauge, and tilted customer signal cards over an open paper envelope.",
       "category": "Cards",
       "componentType": "Block",
       "tags": [
         "bento-grid",
-        "framer-motion",
-        "animation",
+        "analytics",
         "saas",
-        "interactive"
+        "interactive",
+        "framer-motion"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1797968731806,
-      "lastRepoSyncAt": 1797968731806,
-      "path": "registry/components/performance-agency-bento",
+      "updatedAt": 1798090355495,
+      "lastRepoSyncAt": 1798090355495,
+      "path": "registry/components/growth-analytics-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json",
+        "index.css"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "cloud-reminders-task-card",
+      "slug": "reminders-task-card",
+      "name": "RemindersTaskCard",
+      "description": "Warm amber-gradient Reminders task card with an overlapping cream checklist sheet, interactive circular check toggles, inline task composer, frosted Done pill filter, and light/dark theme support.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1798053617983,
+      "lastRepoSyncAt": 1798053661193,
+      "path": "registry/components/reminders-task-card",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "comp-1793435462316-79g3w",
+      "slug": "praxd",
+      "name": "praxd",
+      "description": "Llogo",
+      "category": "Custom",
+      "componentType": "UI",
+      "tags": [
+        "animation",
+        "tailwind",
+        "hover",
+        "glow",
+        "gradient"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1798045250124,
+      "lastRepoSyncAt": 1798045253918,
+      "path": "registry/components/praxd",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "calm-productivity-hero",
+      "slug": "calm-productivity-hero",
+      "name": "CalmProductivityHero",
+      "description": "Minimalist SaaS productivity hero featuring an interactive 3D tear-off calendar headline tile, a crisp pill navbar, and three pinned paper note cards with curled corners, live task progress, a working Pomodoro ring timer, and interactive tool integrations.",
+      "category": "Hero",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "productivity",
+        "framer-motion",
+        "pomodoro",
+        "saas"
+      ],
+      "version": "v2",
+      "isBuiltIn": false,
+      "updatedAt": 1798044668316,
+      "lastRepoSyncAt": 1798044707692,
+      "path": "registry/components/calm-productivity-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -46,9 +132,37 @@
       ],
       "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1797964462446,
-      "lastRepoSyncAt": 1797964462446,
+      "updatedAt": 1798044592320,
+      "lastRepoSyncAt": 1798044606909,
       "path": "registry/components/radial-filament-clock",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "performance-agency-bento",
+      "slug": "performance-agency-bento",
+      "name": "Performance Agency Bento",
+      "description": "Asymmetric 5-card agency performance bento grid featuring an interactive 3D-tilted e-commerce product carousel with live order counter, animated enterprise SLA guarantee envelope with floating metric pills, counter-clockwise orbital architecture hub, glassmorphic UI/UX design inspector with continuous icon marquee and collaborator cursor tags, and an energized lightning hosting medallion.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "framer-motion",
+        "animation",
+        "saas",
+        "interactive"
+      ],
+      "version": "v5",
+      "isBuiltIn": false,
+      "updatedAt": 1798020659221,
+      "lastRepoSyncAt": 1798022852107,
+      "path": "registry/components/performance-agency-bento",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -67,15 +181,15 @@
       "componentType": "Block",
       "tags": [
         "bento-grid",
-        "framer-motion",
+        "tailwind",
         "developer-tools",
         "saas",
         "interactive"
       ],
-      "version": "v2",
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1797958969848,
-      "lastRepoSyncAt": 1797958969848,
+      "updatedAt": 1798003500208,
+      "lastRepoSyncAt": 1798003500208,
       "path": "registry/components/app-ecosystem-bento",
       "files": [
         "component.tsx",
@@ -83,36 +197,6 @@
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "calm-productivity-hero",
-      "slug": "calm-productivity-hero",
-      "name": "CalmProductivityHero",
-      "description": "Minimalist SaaS productivity hero featuring an interactive 3D tear-off calendar headline tile, a crisp pill navbar, and three pinned paper note cards with curled corners, live task progress, a working Pomodoro ring timer, and interactive tool integrations.",
-      "category": "Hero",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "productivity",
-        "framer-motion",
-        "pomodoro",
-        "saas"
-      ],
-      "version": "v2",
-      "isBuiltIn": false,
-      "updatedAt": 1797958485766,
-      "lastRepoSyncAt": 1797958485766,
-      "path": "registry/components/calm-productivity-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
         "lucide-react"
       ]
     },
@@ -170,35 +254,6 @@
         "manifest.json"
       ],
       "dependencies": []
-    },
-    {
-      "id": "reminders-task-card",
-      "slug": "reminders-task-card",
-      "name": "RemindersTaskCard",
-      "description": "Warm amber-gradient Reminders task card with an overlapping cream checklist sheet, interactive circular check toggles, inline task composer, frosted Done pill filter, and light/dark theme support.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "checklist",
-        "interactive",
-        "framer-motion",
-        "widget"
-      ],
-      "version": "v6",
-      "isBuiltIn": false,
-      "updatedAt": 1797874553909,
-      "lastRepoSyncAt": 1797874553909,
-      "path": "registry/components/reminders-task-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
-      ]
     },
     {
       "id": "interactive-portfolio-launcher",
@@ -4719,32 +4774,6 @@
       "dependencies": []
     },
     {
-      "id": "comp-1793435462316-79g3w",
-      "slug": "praxd",
-      "name": "praxd",
-      "description": "Llogo",
-      "category": "Custom",
-      "componentType": "UI",
-      "tags": [
-        "animation",
-        "tailwind",
-        "hover",
-        "glow",
-        "gradient"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1793456829841,
-      "lastRepoSyncAt": 1794678869031,
-      "path": "registry/components/praxd",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
       "id": "comp-1793104962588-cmj9k",
       "slug": "framer-motion-morph",
       "name": "Framer Motion Morph",
@@ -4883,63 +4912,6 @@
       ]
     },
     {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
-      "tags": [
-        "card",
-        "framer-motion",
-        "animation",
-        "icons",
-        "tailwind"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/spotlight-card",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
-    },
-    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -4996,6 +4968,37 @@
       ]
     },
     {
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "card",
+        "framer-motion",
+        "animation",
+        "icons",
+        "tailwind"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/spotlight-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    {
       "id": "shimmer-button",
       "slug": "shimmer-button",
       "name": "Aurora Shimmer Button",
@@ -5023,6 +5026,32 @@
         "framer-motion",
         "lucide-react"
       ]
+    },
+    {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
     }
   ]
 }
