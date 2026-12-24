@@ -1,34 +1,33 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-24T05:35:46.356Z",
-  "totalComponents": 182,
+  "updatedAt": "2026-12-24T05:36:29.437Z",
+  "totalComponents": 183,
   "components": [
     {
-      "id": "export-step-card",
-      "slug": "export-step-card",
-      "name": "ExportStepCard",
-      "description": "Tactile SaaS onboarding step card featuring a layered 3D file-export tray illustration, folded format badge, and interactive circular download orb with Framer Motion spring physics.",
+      "id": "workflow-framework-cards",
+      "slug": "workflow-framework-cards",
+      "name": "WorkflowFrameworkCards",
+      "description": "Two-column editorial SaaS feature showcase pairing an interactive 3x3 Designer Framework integration hub (with recessed textured corner slots, Add New slot toggle, and cardinal dashed-frame tool tiles) alongside an Easy Export radial data-flow diagram with concentric rings, source pills, status arc badges, and tactile Framer Motion signal pulses.",
       "category": "Cards",
-      "componentType": "UI",
+      "componentType": "Block",
       "tags": [
-        "framer-motion",
-        "card",
+        "bento-grid",
+        "cards",
+        "saas",
         "interactive",
-        "svg",
-        "saas"
+        "framer-motion"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1798090545214,
-      "lastRepoSyncAt": 1798090545214,
-      "path": "registry/components/export-step-card",
+      "updatedAt": 1798090588052,
+      "lastRepoSyncAt": 1798090588052,
+      "path": "registry/components/workflow-framework-cards",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     },
     {
@@ -47,9 +46,38 @@
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1798090355495,
-      "lastRepoSyncAt": 1798090355495,
+      "updatedAt": 1798090545587,
+      "lastRepoSyncAt": 1798090551836,
       "path": "registry/components/growth-analytics-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "export-step-card",
+      "slug": "export-step-card",
+      "name": "ExportStepCard",
+      "description": "Tactile SaaS onboarding step card featuring a layered 3D file-export tray illustration, folded format badge, and interactive circular download orb with Framer Motion spring physics.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "card",
+        "interactive",
+        "svg",
+        "saas"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1798090545214,
+      "lastRepoSyncAt": 1798090545214,
+      "path": "registry/components/export-step-card",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -4940,60 +4968,6 @@
       ]
     },
     {
-      "id": "metric-badge",
-      "slug": "metric-badge",
-      "name": "Live Status Radar Badge",
-      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
-      "category": "Badges",
-      "componentType": "UI",
-      "tags": [
-        "badge",
-        "icons",
-        "animation",
-        "gradient",
-        "glassmorphism"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/metric-badge",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "framer-motion",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/ink-orbit-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": []
-    },
-    {
       "id": "spotlight-card",
       "slug": "spotlight-card",
       "name": "Interactive Spotlight Card",
@@ -5054,6 +5028,32 @@
       ]
     },
     {
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "framer-motion",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1797341915831,
+      "path": "registry/components/ink-orbit-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": []
+    },
+    {
       "id": "aurora-ambient-hero",
       "slug": "aurora-ambient-hero",
       "name": "Aurora Ambient Mesh Hero",
@@ -5072,6 +5072,34 @@
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1795870486318,
       "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "metric-badge",
+      "slug": "metric-badge",
+      "name": "Live Status Radar Badge",
+      "description": "Compact telemetry badge with animated pulsing ping, status tooltip, and gradient border.",
+      "category": "Badges",
+      "componentType": "UI",
+      "tags": [
+        "badge",
+        "icons",
+        "animation",
+        "gradient",
+        "glassmorphism"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/metric-badge",
       "files": [
         "component.tsx",
         "default.tsx",
