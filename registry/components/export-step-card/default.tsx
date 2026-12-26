@@ -9,13 +9,19 @@ import {
 
 const settings = {
   variant: "rim-glow",
-  accent: "indigo",
+  accent: "ember",
   fileLabel: "PPT",
   interactive: true,
 };
 
 const VALID_VARIANTS: ExportCardVariant[] = ["default", "rim-glow"];
-const VALID_ACCENTS: ExportAccent[] = ["indigo", "blue", "violet", "emerald"];
+const VALID_ACCENTS: ExportAccent[] = [
+  "ember",
+  "indigo",
+  "blue",
+  "violet",
+  "emerald",
+];
 
 export default function ExportStepCardDemo(
   props: Partial<typeof settings>
@@ -32,7 +38,7 @@ export default function ExportStepCardDemo(
     config.accent as ExportAccent
   )
     ? (config.accent as ExportAccent)
-    : "indigo";
+    : "ember";
 
   return (
     <div className="flex w-full items-center justify-center p-6">
