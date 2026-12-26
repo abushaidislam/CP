@@ -1,33 +1,32 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-26T07:50:02.570Z",
+  "updatedAt": "2026-12-26T07:51:03.290Z",
   "totalComponents": 1,
   "components": [
     {
       "id": "export-step-card",
       "slug": "export-step-card",
       "name": "ExportStepCard",
-      "description": "Tactile SaaS onboarding step card featuring a layered 3D file-export tray illustration, folded format badge, and interactive circular download orb with Framer Motion spring physics.",
+      "description": "Tactile SaaS onboarding step card featuring a layered 3D file-export tray illustration, folded format badge, interactive circular download orb, and an optical cursor-tracking rim-glow variant with Framer Motion spring physics.",
       "category": "Cards",
       "componentType": "UI",
       "tags": [
         "framer-motion",
         "card",
+        "glow",
         "interactive",
-        "svg",
-        "saas"
+        "svg"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1798271398613,
-      "lastRepoSyncAt": 1798271401844,
+      "updatedAt": 1798271459029,
+      "lastRepoSyncAt": 1798271462534,
       "path": "registry/components/export-step-card",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
