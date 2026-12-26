@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-26T08:56:11.973Z",
+  "updatedAt": "2026-12-26T09:02:47.787Z",
   "totalComponents": 1,
   "components": [
     {
@@ -17,16 +17,17 @@
         "interactive",
         "svg"
       ],
-      "version": "v6",
+      "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1798275367855,
-      "lastRepoSyncAt": 1798275371037,
+      "updatedAt": 1798275763801,
+      "lastRepoSyncAt": 1798275767018,
       "path": "registry/components/export-step-card",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
         "framer-motion",

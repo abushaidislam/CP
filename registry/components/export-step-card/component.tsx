@@ -56,9 +56,6 @@ interface AccentPalette {
   glowHot: string;
   glowMid: string;
   glowDeep: string;
-  glowAmbient: string;
-  rimLabel: string;
-  rimBounce: string;
 }
 
 const ACCENT_PALETTES: Record<ExportAccent, AccentPalette> = {
@@ -71,16 +68,13 @@ const ACCENT_PALETTES: Record<ExportAccent, AccentPalette> = {
     orbFrom: "#FFB35C",
     orbVia: "#F95715",
     orbTo: "#C8230A",
-    orbShadow: "rgba(249, 87, 21, 0.50)",
-    orbBorder: "rgba(255, 240, 214, 0.58)",
+    orbShadow: "rgba(249, 87, 21, 0.44)",
+    orbBorder: "rgba(255, 240, 214, 0.50)",
     ringStroke: "#FFF7E6",
     glowCore: "#FFF4DC",
     glowHot: "#FF9F38",
     glowMid: "#E6320B",
     glowDeep: "#6E0B04",
-    glowAmbient: "rgba(230, 50, 11, 0.34)",
-    rimLabel: "rgba(232, 172, 116, 0.85)",
-    rimBounce: "rgba(255, 159, 56, 0.22)",
   },
   indigo: {
     docStart: "#858DFF",
@@ -91,16 +85,13 @@ const ACCENT_PALETTES: Record<ExportAccent, AccentPalette> = {
     orbFrom: "#9198FF",
     orbVia: "#6D74FF",
     orbTo: "#5A5FF5",
-    orbShadow: "rgba(99, 102, 241, 0.44)",
-    orbBorder: "rgba(255, 255, 255, 0.50)",
+    orbShadow: "rgba(99, 102, 241, 0.40)",
+    orbBorder: "rgba(255, 255, 255, 0.46)",
     ringStroke: "#FFFFFF",
     glowCore: "#EEF0FF",
     glowHot: "#9AA1FF",
     glowMid: "#5B61F6",
     glowDeep: "#1E1B6E",
-    glowAmbient: "rgba(91, 97, 246, 0.34)",
-    rimLabel: "rgba(165, 171, 255, 0.85)",
-    rimBounce: "rgba(154, 161, 255, 0.22)",
   },
   blue: {
     docStart: "#60A5FA",
@@ -111,16 +102,13 @@ const ACCENT_PALETTES: Record<ExportAccent, AccentPalette> = {
     orbFrom: "#74B3FF",
     orbVia: "#3B82F6",
     orbTo: "#2563EB",
-    orbShadow: "rgba(59, 130, 246, 0.44)",
-    orbBorder: "rgba(255, 255, 255, 0.50)",
+    orbShadow: "rgba(59, 130, 246, 0.40)",
+    orbBorder: "rgba(255, 255, 255, 0.46)",
     ringStroke: "#FFFFFF",
     glowCore: "#EBF5FF",
     glowHot: "#7CC0FF",
     glowMid: "#2563EB",
     glowDeep: "#0F2666",
-    glowAmbient: "rgba(37, 99, 235, 0.34)",
-    rimLabel: "rgba(147, 197, 253, 0.85)",
-    rimBounce: "rgba(124, 192, 255, 0.22)",
   },
   violet: {
     docStart: "#A78BFA",
@@ -131,16 +119,13 @@ const ACCENT_PALETTES: Record<ExportAccent, AccentPalette> = {
     orbFrom: "#B79CFF",
     orbVia: "#8B5CF6",
     orbTo: "#7C3AED",
-    orbShadow: "rgba(139, 92, 246, 0.44)",
-    orbBorder: "rgba(255, 255, 255, 0.50)",
+    orbShadow: "rgba(139, 92, 246, 0.40)",
+    orbBorder: "rgba(255, 255, 255, 0.46)",
     ringStroke: "#FFFFFF",
     glowCore: "#F5EEFF",
     glowHot: "#C4A3FF",
     glowMid: "#7C3AED",
     glowDeep: "#2E1065",
-    glowAmbient: "rgba(124, 58, 237, 0.34)",
-    rimLabel: "rgba(196, 181, 253, 0.85)",
-    rimBounce: "rgba(196, 163, 255, 0.22)",
   },
   emerald: {
     docStart: "#34D399",
@@ -151,16 +136,13 @@ const ACCENT_PALETTES: Record<ExportAccent, AccentPalette> = {
     orbFrom: "#4ADEA8",
     orbVia: "#10B981",
     orbTo: "#059669",
-    orbShadow: "rgba(16, 185, 129, 0.42)",
-    orbBorder: "rgba(255, 255, 255, 0.50)",
+    orbShadow: "rgba(16, 185, 129, 0.38)",
+    orbBorder: "rgba(255, 255, 255, 0.46)",
     ringStroke: "#FFFFFF",
     glowCore: "#E8FFF6",
     glowHot: "#5CECB3",
     glowMid: "#059669",
     glowDeep: "#063D2B",
-    glowAmbient: "rgba(5, 150, 105, 0.34)",
-    rimLabel: "rgba(110, 231, 183, 0.85)",
-    rimBounce: "rgba(92, 236, 179, 0.22)",
   },
 };
 
@@ -216,7 +198,7 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
     // Subtle horizontal glow shift following pointer inside the card
     const normalizedX = useMotionValue(0);
     const smoothShift = useSpring(normalizedX, GLOW_SPRING);
-    const glowTranslateX = useTransform(smoothShift, [-0.5, 0.5], [-10, 10]);
+    const glowTranslateX = useTransform(smoothShift, [-0.5, 0.5], [-8, 8]);
 
     const clearTimers = React.useCallback(() => {
       timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -334,22 +316,20 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
     const slotGradId = `${uid}-slot-grad`;
     const trayFrontLightId = `${uid}-tray-front-light`;
     const trayFrontDarkId = `${uid}-tray-front-dark`;
-    const trayRimStrokeId = `${uid}-tray-rim-stroke`;
-    const trayBounceFillId = `${uid}-tray-bounce-fill`;
     const trayHaloLightId = `${uid}-tray-halo-light`;
     const orbShadowGradId = `${uid}-orb-shadow`;
     const slotClipId = `${uid}-slot-clip`;
 
     const isExportActive = status === "exporting" || status === "exported";
 
-    // Contoured U-arc twin-corner bottom rim glow (full-height layer, zero GPU top-edge wrap)
+    // Single focused contoured U-arc bottom rim glow inside the stage
     const stageContouredGlow = React.useMemo(
       () =>
         [
-          `radial-gradient(64% 68% at 4% 103%, ${palette.glowCore} 0%, ${palette.glowHot} 24%, ${palette.glowMid} 50%, ${palette.glowDeep} 74%, transparent 100%)`,
-          `radial-gradient(64% 68% at 96% 103%, ${palette.glowCore} 0%, ${palette.glowHot} 24%, ${palette.glowMid} 50%, ${palette.glowDeep} 74%, transparent 100%)`,
-          `radial-gradient(58% 34% at 50% 105%, ${palette.glowCore} 0%, ${palette.glowHot} 32%, ${palette.glowMid} 62%, transparent 94%)`,
-          `linear-gradient(0deg, ${palette.glowCore} 0%, ${palette.glowHot} 5%, transparent 20%)`,
+          `radial-gradient(62% 58% at 4% 103%, ${palette.glowCore} 0%, ${palette.glowHot} 22%, ${palette.glowMid} 48%, ${palette.glowDeep} 72%, transparent 100%)`,
+          `radial-gradient(62% 58% at 96% 103%, ${palette.glowCore} 0%, ${palette.glowHot} 22%, ${palette.glowMid} 48%, ${palette.glowDeep} 72%, transparent 100%)`,
+          `radial-gradient(56% 28% at 50% 105%, ${palette.glowCore} 0%, ${palette.glowHot} 30%, ${palette.glowMid} 60%, transparent 94%)`,
+          `linear-gradient(0deg, ${palette.glowCore} 0%, ${palette.glowHot} 4%, transparent 17%)`,
         ].join(", "),
       [palette]
     );
@@ -363,11 +343,10 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
         style={
           isRimGlow
             ? {
-                backgroundColor: "#060608",
-                borderColor: "rgba(255, 255, 255, 0.13)",
-                boxShadow: isExportActive
-                  ? `0 24px 68px -14px ${palette.glowAmbient}, inset 0 1px 0 rgba(255, 255, 255, 0.14)`
-                  : `0 20px 56px -20px ${palette.glowAmbient}, inset 0 1px 0 rgba(255, 255, 255, 0.10)`,
+                backgroundColor: "#070709",
+                borderColor: "rgba(255, 255, 255, 0.09)",
+                boxShadow:
+                  "0 20px 48px -20px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
               }
             : undefined
         }
@@ -380,25 +359,13 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
         )}
         {...props}
       >
-        {/* Crisp 1px top specular catchlight on outer rim-glow card */}
-        {isRimGlow && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 top-0 h-px"
-            style={{
-              background: `linear-gradient(90deg, transparent 0%, ${palette.glowHot} 50%, transparent 100%)`,
-              opacity: isExportActive ? 0.85 : 0.45,
-            }}
-          />
-        )}
-
-        {/* Top Illustration Stage */}
+        {/* Top Illustration Stage — single focused light source */}
         <div
           style={
             isRimGlow
               ? {
                   backgroundColor: "#040406",
-                  borderColor: "rgba(255, 255, 255, 0.11)",
+                  borderColor: "rgba(255, 255, 255, 0.08)",
                 }
               : undefined
           }
@@ -420,7 +387,7 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                   transformOrigin: "50% 100%",
                 }}
                 animate={{
-                  opacity: isExportActive ? 1 : isHovered ? 0.96 : 0.9,
+                  opacity: isExportActive ? 1 : isHovered ? 0.94 : 0.86,
                   scaleY: prefersReducedMotion
                     ? 1
                     : isExportActive
@@ -435,7 +402,7 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
               {/* Cached 128x128 static film grain to eliminate 8-bit OLED banding */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-[0.045] mix-blend-overlay"
+                className="pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-overlay"
                 style={{ backgroundImage: STATIC_GRAIN_URI }}
               />
             </>
@@ -521,42 +488,15 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                   y2="162"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor="#26262B" />
-                  <stop offset="52%" stopColor="#151519" />
-                  <stop offset="100%" stopColor="#0C0C10" />
+                  <stop offset="0%" stopColor="#222227" />
+                  <stop offset="55%" stopColor="#131317" />
+                  <stop offset="100%" stopColor="#0B0B0E" />
                 </linearGradient>
 
-                {/* Directional physical bounce-light rim stroke on dark anodized tray */}
-                <linearGradient
-                  id={trayRimStrokeId}
-                  x1="120"
-                  y1="94"
-                  x2="120"
-                  y2="162"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.26" />
-                  <stop offset="52%" stopColor={palette.glowMid} stopOpacity="0.32" />
-                  <stop offset="100%" stopColor={palette.glowHot} stopOpacity="0.72" />
-                </linearGradient>
-
-                {/* Subtle upward bounce light reflecting onto lower tray bevel */}
-                <linearGradient
-                  id={trayBounceFillId}
-                  x1="120"
-                  y1="162"
-                  x2="120"
-                  y2="122"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop offset="0%" stopColor={palette.glowHot} stopOpacity="0.20" />
-                  <stop offset="100%" stopColor={palette.glowMid} stopOpacity="0" />
-                </linearGradient>
-
-                {/* Soft contact shadow cast by floating orb onto tray front */}
+                {/* Soft contact shadow cast by floating orb & tray */}
                 <radialGradient id={orbShadowGradId} cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#000000" stopOpacity="0.48" />
-                  <stop offset="65%" stopColor="#000000" stopOpacity="0.18" />
+                  <stop offset="0%" stopColor="#000000" stopOpacity="0.46" />
+                  <stop offset="65%" stopColor="#000000" stopOpacity="0.16" />
                   <stop offset="100%" stopColor="#000000" stopOpacity="0" />
                 </radialGradient>
 
@@ -566,13 +506,13 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                 </clipPath>
               </defs>
 
-              {/* Soft outer beveled tray collar (light mode only; rim-glow uses clean ground shadow) */}
+              {/* Soft outer beveled tray collar (light mode) or clean ground shadow (rim-glow) */}
               {isRimGlow ? (
                 <ellipse
                   cx="120"
                   cy="165"
-                  rx="62"
-                  ry="10"
+                  rx="60"
+                  ry="9"
                   fill={`url(#${orbShadowGradId})`}
                 />
               ) : (
@@ -610,7 +550,7 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                     height="92"
                     rx="13"
                     fill={isRimGlow ? "#17171C" : undefined}
-                    stroke={isRimGlow ? "rgba(255, 255, 255, 0.16)" : undefined}
+                    stroke={isRimGlow ? "rgba(255, 255, 255, 0.14)" : undefined}
                     className={isRimGlow ? undefined : "fill-card stroke-border"}
                     strokeWidth="1.25"
                   />
@@ -635,7 +575,7 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                   <path
                     d="M 68.75 38 C 68.75 31.7868 73.7868 26.75 80 26.75 L 135.8 26.75 C 138.8 26.75 141.7 27.95 143.8 30.1 L 163.9 50.2 C 166.05 52.3 167.25 55.2 167.25 58.2 L 167.25 106"
                     stroke="#FFFFFF"
-                    strokeOpacity={isRimGlow ? "0.52" : "0.34"}
+                    strokeOpacity={isRimGlow ? "0.44" : "0.34"}
                     strokeWidth="1.2"
                     fill="none"
                   />
@@ -688,21 +628,14 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                 </motion.g>
               </g>
 
-              {/* Front 3D Ceramic / Anodized Tray Face */}
+              {/* Front 3D Matte Anodized / Ceramic Tray Face */}
               {isRimGlow ? (
-                <>
-                  <path
-                    d="M 54 94 L 186 94 L 178.5 149 C 177.5 156.5 171 162 163.5 162 L 76.5 162 C 69 162 62.5 156.5 61.5 149 Z"
-                    fill={`url(#${trayFrontDarkId})`}
-                  />
-                  {/* Upward warm bounce light kissing the lower bevel */}
-                  <path
-                    d="M 54 94 L 186 94 L 178.5 149 C 177.5 156.5 171 162 163.5 162 L 76.5 162 C 69 162 62.5 156.5 61.5 149 Z"
-                    fill={`url(#${trayBounceFillId})`}
-                    stroke={`url(#${trayRimStrokeId})`}
-                    strokeWidth="1.2"
-                  />
-                </>
+                <path
+                  d="M 54 94 L 186 94 L 178.5 149 C 177.5 156.5 171 162 163.5 162 L 76.5 162 C 69 162 62.5 156.5 61.5 149 Z"
+                  fill={`url(#${trayFrontDarkId})`}
+                  stroke="rgba(255, 255, 255, 0.12)"
+                  strokeWidth="1"
+                />
               ) : (
                 <>
                   <path
@@ -722,14 +655,14 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                 </>
               )}
 
-              {/* Crisp specular top rim line on the front tray lip */}
+              {/* Crisp neutral specular top rim line on the front tray lip */}
               <line
                 x1="56"
                 y1="95"
                 x2="184"
                 y2="95"
-                stroke={isRimGlow ? palette.glowCore : "#FFFFFF"}
-                strokeOpacity={isRimGlow ? "0.62" : "0.9"}
+                stroke="#FFFFFF"
+                strokeOpacity={isRimGlow ? "0.22" : "0.9"}
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 className={isRimGlow ? undefined : "dark:opacity-25"}
@@ -742,7 +675,7 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                 rx="30"
                 ry="11"
                 fill={`url(#${orbShadowGradId})`}
-                opacity={isRimGlow ? 0.72 : 0.22}
+                opacity={isRimGlow ? 0.65 : 0.22}
               />
             </svg>
 
@@ -753,8 +686,8 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                 <motion.span
                   key={pulseKey}
                   aria-hidden="true"
-                  initial={{ scale: 1, opacity: 0.72 }}
-                  animate={{ scale: 1.62, opacity: 0 }}
+                  initial={{ scale: 1, opacity: 0.68 }}
+                  animate={{ scale: 1.6, opacity: 0 }}
                   transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                   style={{ borderColor: palette.glowCore }}
                   className="pointer-events-none absolute inset-0 rounded-full border-2"
@@ -787,7 +720,7 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                 style={{
                   background: `linear-gradient(155deg, ${palette.orbFrom} 0%, ${palette.orbVia} 52%, ${palette.orbTo} 100%)`,
                   boxShadow: isRimGlow
-                    ? `0 0 0 1px ${palette.orbBorder}, 0 14px 32px -2px ${palette.orbShadow}, inset 0 1.5px 1.5px ${palette.orbBorder}`
+                    ? `0 0 0 1px ${palette.orbBorder}, 0 12px 28px -2px ${palette.orbShadow}, inset 0 1.5px 1.5px ${palette.orbBorder}`
                     : `0 12px 24px -4px ${palette.orbShadow}, inset 0 1.5px 1px ${palette.orbBorder}`,
                 }}
                 className={cn(
@@ -886,24 +819,8 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
           </div>
         </div>
 
-        {/* Subtle ambient reflection below stage into clean obsidian copy area */}
-        {isRimGlow && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none mx-auto -mt-px h-5 w-4/5"
-            style={{
-              background: `radial-gradient(50% 100% at 50% 0%, ${palette.rimBounce} 0%, transparent 100%)`,
-            }}
-          />
-        )}
-
-        {/* Bottom Text Block — minimal, clean editorial typography */}
-        <div
-          className={cn(
-            "relative z-10 px-4 pb-5 text-center",
-            isRimGlow ? "pt-1" : "pt-5"
-          )}
-        >
+        {/* Bottom Text Block — calm, minimal monochrome typography */}
+        <div className="relative z-10 px-4 pb-5 pt-5 text-center">
           <div className="flex h-4 items-center justify-center">
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
@@ -916,7 +833,9 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
                   prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -3 }
                 }
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                style={isRimGlow ? { color: palette.rimLabel } : undefined}
+                style={
+                  isRimGlow ? { color: "rgba(255, 255, 255, 0.42)" } : undefined
+                }
                 className={cn(
                   "text-xs font-medium uppercase tracking-widest tabular-nums",
                   !isRimGlow && "text-muted-foreground"
@@ -936,7 +855,7 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
           </h3>
           <p
             style={
-              isRimGlow ? { color: "rgba(255, 255, 255, 0.58)" } : undefined
+              isRimGlow ? { color: "rgba(255, 255, 255, 0.54)" } : undefined
             }
             className={cn(
               "mx-auto mt-1.5 max-w-[238px] text-xs leading-relaxed",
@@ -954,4 +873,4 @@ const ExportStepCard = React.forwardRef<HTMLElement, ExportStepCardProps>(
 ExportStepCard.displayName = "ExportStepCard";
 
 export { ExportStepCard, ExportStepCard as component, ExportStepCard as Component };
-export default ExportStepCard; 
+export default ExportStepCard;
