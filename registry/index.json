@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-26T09:02:47.787Z",
+  "updatedAt": "2026-12-26T09:04:31.702Z",
   "totalComponents": 1,
   "components": [
     {
@@ -19,15 +19,14 @@
       ],
       "version": "v7",
       "isBuiltIn": false,
-      "updatedAt": 1798275763801,
-      "lastRepoSyncAt": 1798275767018,
+      "updatedAt": 1798275867203,
+      "lastRepoSyncAt": 1798275870789,
       "path": "registry/components/export-step-card",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
         "framer-motion",
