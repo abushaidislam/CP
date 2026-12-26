@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 export type WorkflowThemeMode = 'auto' | 'light' | 'dark';
@@ -114,18 +113,64 @@ const DEFAULT_SOURCES: ExportSourceItem[] = [
   },
 ];
 
-const SPRING_TACTILE = {
-  type: 'spring' as const,
-  stiffness: 380,
-  damping: 30,
-  mass: 0.9,
-};
-
 const RADIUS_MAP: Record<WorkflowCardRadius, string> = {
   md: 'rounded-xl',
   lg: 'rounded-2xl',
   xl: 'rounded-3xl',
 };
+
+const MOTION_KEYFRAMES = `
+@keyframes wfc-pulse-down {
+  0% { transform: translateY(0px); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(36px); opacity: 0; }
+}
+@keyframes wfc-pulse-up {
+  0% { transform: translateY(0px); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(-36px); opacity: 0; }
+}
+@keyframes wfc-pulse-right {
+  0% { transform: translateX(0px); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateX(36px); opacity: 0; }
+}
+@keyframes wfc-pulse-left {
+  0% { transform: translateX(0px); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateX(-36px); opacity: 0; }
+}
+@keyframes wfc-export-short {
+  0% { transform: translateY(0px); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(140px); opacity: 0; }
+}
+@keyframes wfc-export-long {
+  0% { transform: translateY(0px); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(176px); opacity: 0; }
+}
+@keyframes wfc-hub-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(90deg); }
+}
+@keyframes wfc-pop-in {
+  0% { transform: scale(0.92); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wfc-anim-pulse-down,
+  .wfc-anim-pulse-up,
+  .wfc-anim-pulse-right,
+  .wfc-anim-pulse-left,
+  .wfc-anim-export-short,
+  .wfc-anim-export-long,
+  .wfc-anim-hub-spin,
+  .wfc-anim-pop-in {
+    animation: none !important;
+  }
+}
+`;
 
 /** Symmetric 4-loop geometric knot emblem (copyright-safe original mark) */
 function HubKnotMark({ className }: { className?: string }) {
@@ -214,7 +259,7 @@ function MiniDocIcon({ className }: { className?: string }) {
   );
 }
 
-/** Copyright-safe original geometric tool marks echoing the reference color rhythm */
+/** Copyright-safe original geometric tool marks */
 function ToolBrandMark({
   brandKey,
   className,
@@ -233,24 +278,29 @@ function ToolBrandMark({
         >
           <path
             d="M9 5.5C9 4.12 10.12 3 11.5 3H14V8H11.5C10.12 8 9 6.88 9 5.5Z"
-            fill="#F24E1E"
+            fill="#F24E1E" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
           />
           <path
             d="M14 3H16.5C17.88 3 19 4.12 19 5.5C19 6.88 17.88 8 16.5 8H14V3Z"
-            fill="#FF7262"
+            fill="#FF7262" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
           />
           <path
             d="M9 10.5C9 9.12 10.12 8 11.5 8H14V13H11.5C10.12 13 9 11.88 9 10.5Z"
-            fill="#A259FF"
+            fill="#A259FF" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
           />
-          <circle cx="16.5" cy="10.5" r="2.5" fill="#1ABCFE" />
+          <circle
+            cx="16.5"
+            cy="10.5"
+            r="2.5"
+            fill="#1ABCFE" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
+          />
           <path
             d="M9 15.5C9 14.12 10.12 13 11.5 13H14V15.5C14 16.88 12.88 18 11.5 18C10.12 18 9 16.88 9 15.5Z"
-            fill="#0ACF83"
+            fill="#0ACF83" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
           />
           <path
             d="M11.5 18H14V21.5C14 23.16 12.66 24.5 11 24.5C9.9 24.5 9 23.6 9 22.5V20.5C9 19.12 10.12 18 11.5 18Z"
-            fill="#0ACF83"
+            fill="#0ACF83" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
             fillOpacity="0.85"
           />
         </svg>
@@ -277,14 +327,14 @@ function ToolBrandMark({
           aria-hidden="true"
           className={cn('h-6 w-6', className)}
         >
-          <rect x="6" y="11.2" width="5.5" height="2.6" rx="1.3" fill="#36C5F0" />
-          <circle cx="10.2" cy="8.5" r="1.4" fill="#36C5F0" />
-          <rect x="14.2" y="6" width="2.6" height="5.5" rx="1.3" fill="#2EB67D" />
-          <circle cx="19.5" cy="10.2" r="1.4" fill="#2EB67D" />
-          <rect x="16.5" y="14.2" width="5.5" height="2.6" rx="1.3" fill="#ECB22E" />
-          <circle cx="17.8" cy="19.5" r="1.4" fill="#ECB22E" />
-          <rect x="11.2" y="16.5" width="2.6" height="5.5" rx="1.3" fill="#E01E5A" />
-          <circle cx="8.5" cy="17.8" r="1.4" fill="#E01E5A" />
+          <rect x="6" y="11.2" width="5.5" height="2.6" rx="1.3" fill="#36C5F0" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <circle cx="10.2" cy="8.5" r="1.4" fill="#36C5F0" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <rect x="14.2" y="6" width="2.6" height="5.5" rx="1.3" fill="#2EB67D" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <circle cx="19.5" cy="10.2" r="1.4" fill="#2EB67D" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <rect x="16.5" y="14.2" width="5.5" height="2.6" rx="1.3" fill="#ECB22E" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <circle cx="17.8" cy="19.5" r="1.4" fill="#ECB22E" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <rect x="11.2" y="16.5" width="2.6" height="5.5" rx="1.3" fill="#E01E5A" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <circle cx="8.5" cy="17.8" r="1.4" fill="#E01E5A" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
         </svg>
       );
     case 'motion':
@@ -295,14 +345,14 @@ function ToolBrandMark({
           aria-hidden="true"
           className={cn('h-7 w-7', className)}
         >
-          <rect x="2" y="2" width="24" height="24" rx="6" fill="#171147" />
+          <rect x="2" y="2" width="24" height="24" rx="6" fill="#171147" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
           <path
             d="M7.8 19L10.6 9.5H12.3L15.1 19H13.3L12.7 16.8H10.1L9.5 19H7.8ZM10.5 15.3H12.3L11.4 11.9L10.5 15.3Z"
-            fill="#A5A2FF"
+            fill="#A5A2FF" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
           />
           <path
             d="M16.2 15.4C16.2 13.4 17.5 12.1 19.3 12.1C21.1 12.1 22.1 13.3 22.1 15.2V15.9H17.8C17.9 17 18.6 17.7 19.7 17.7C20.5 17.7 21.1 17.4 21.5 16.9L22.2 18C21.5 18.7 20.6 19.1 19.5 19.1C17.4 19.1 16.2 17.6 16.2 15.4ZM17.8 14.7H20.6C20.5 13.8 20 13.3 19.2 13.3C18.4 13.3 17.9 13.9 17.8 14.7Z"
-            fill="#A5A2FF"
+            fill="#A5A2FF" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
           />
         </svg>
       );
@@ -314,10 +364,10 @@ function ToolBrandMark({
           aria-hidden="true"
           className={cn('h-6 w-6', className)}
         >
-          <rect x="5" y="5" width="8" height="8" rx="2.2" fill="#2563EB" />
-          <rect x="15" y="5" width="8" height="8" rx="4" fill="#10B981" />
-          <rect x="5" y="15" width="8" height="8" rx="4" fill="#F59E0B" />
-          <rect x="15" y="15" width="8" height="8" rx="2.2" fill="#8B5CF6" />
+          <rect x="5" y="5" width="8" height="8" rx="2.2" fill="#2563EB" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <rect x="15" y="5" width="8" height="8" rx="4" fill="#10B981" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <rect x="5" y="15" width="8" height="8" rx="4" fill="#F59E0B" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <rect x="15" y="15" width="8" height="8" rx="2.2" fill="#8B5CF6" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
         </svg>
       );
   }
@@ -340,11 +390,11 @@ function ExportSourceIcon({
           aria-hidden="true"
           className={cn('h-4 w-4 shrink-0', className)}
         >
-          <path d="M5.2 14.5L7.4 3.8L10.8 10.2L5.2 14.5Z" fill="#FFA000" />
-          <path d="M5.2 14.5L13.5 6.8L15 14.8L10 17.4L5.2 14.5Z" fill="#FFCA28" />
+          <path d="M5.2 14.5L7.4 3.8L10.8 10.2L5.2 14.5Z" fill="#FFA000" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <path d="M5.2 14.5L13.5 6.8L15 14.8L10 17.4L5.2 14.5Z" fill="#FFCA28" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
           <path
             d="M5.2 14.5L10.8 10.2L15 14.8L10 17.4L5.2 14.5Z"
-            fill="#F57C00"
+            fill="#F57C00" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
             fillOpacity="0.65"
           />
         </svg>
@@ -359,22 +409,22 @@ function ExportSourceIcon({
         >
           <path
             d="M10 2.5C13.1 2.5 15.8 4.4 16.9 7.1H10C8.4 7.1 7.1 8.4 7.1 10L4.1 4.9C5.5 3.4 7.6 2.5 10 2.5Z"
-            fill="#EA4335"
+            fill="#EA4335" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
           />
           <path
             d="M16.9 7.1C17.3 8 17.5 9 17.5 10C17.5 13.7 14.8 16.8 11.3 17.4L12.9 10C12.9 8.4 11.6 7.1 10 7.1H16.9Z"
-            fill="#FBBC05"
+            fill="#FBBC05" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
           />
           <path
             d="M4.1 4.9L7.1 10C7.1 11.6 8.4 12.9 10 12.9C11.1 12.9 12 12.3 12.5 11.4L11.3 17.4C10.9 17.5 10.4 17.5 10 17.5C5.9 17.5 2.5 14.1 2.5 10C2.5 8 3.1 6.2 4.1 4.9Z"
-            fill="#34A853"
+            fill="#34A853" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
           />
           <circle
             cx="10"
             cy="10"
             r="2.6"
-            fill="#4285F4"
-            stroke="#FFFFFF"
+            fill="#4285F4" // 21st-review-disable-next-line design-hardcoded-color -- brand mark palette
+            stroke="#FFFFFF" // 21st-review-disable-next-line design-hardcoded-color -- brand mark contrast ring
             strokeWidth="0.9"
           />
         </svg>
@@ -387,9 +437,9 @@ function ExportSourceIcon({
           aria-hidden="true"
           className={cn('h-4 w-4 shrink-0', className)}
         >
-          <path d="M9.6 3.6L16.5 6.5L10 9.4L3.5 6.5L9.6 3.6Z" fill="#FCB400" />
-          <path d="M10.5 10.3L16.8 7.5V13.8L10.5 16.6V10.3Z" fill="#18BFFF" />
-          <path d="M9.5 10.3L3.2 7.5V13.8L9.5 16.6V10.3Z" fill="#F82B60" />
+          <path d="M9.6 3.6L16.5 6.5L10 9.4L3.5 6.5L9.6 3.6Z" fill="#FCB400" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <path d="M10.5 10.3L16.8 7.5V13.8L10.5 16.6V10.3Z" fill="#18BFFF" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
+          <path d="M9.5 10.3L3.2 7.5V13.8L9.5 16.6V10.3Z" fill="#F82B60" /> {/* 21st-review-disable-next-line design-hardcoded-color -- brand mark palette */}
         </svg>
       );
   }
@@ -399,32 +449,27 @@ function ExportSourceIcon({
 function HubMedallion({
   patternId,
   active,
-  pulsing,
+  pulseTick,
   label,
   onClick,
-  prefersReducedMotion,
   isDarkForced,
   isLightForced,
 }: {
   patternId: string;
   active: boolean;
-  pulsing: boolean;
+  pulseTick: number;
   label: string;
   onClick: () => void;
-  prefersReducedMotion: boolean | null;
   isDarkForced: boolean;
   isLightForced: boolean;
 }) {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-      transition={SPRING_TACTILE}
       className={cn(
-        'group relative z-20 flex h-20 w-20 items-center justify-center rounded-full border p-1.5 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        'group relative z-20 flex h-20 w-20 items-center justify-center rounded-full border p-1.5 shadow-md transition-transform duration-200 ease-out hover:scale-[1.04] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         isLightForced
           ? 'border-zinc-200 bg-white text-zinc-900'
           : isDarkForced
@@ -478,29 +523,27 @@ function HubMedallion({
                 : 'border-border bg-card text-foreground dark:border-zinc-700 dark:bg-zinc-950'
           )}
         >
-          <motion.span
-            animate={
-              pulsing && !prefersReducedMotion
-                ? { rotate: [0, 90] }
-                : { rotate: 0 }
+          <span
+            key={pulseTick}
+            style={
+              pulseTick > 0
+                ? { animation: 'wfc-hub-spin 550ms cubic-bezier(0.22, 1, 0.36, 1)' }
+                : undefined
             }
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center justify-center"
+            className="wfc-anim-hub-spin flex items-center justify-center"
           >
             <HubKnotMark />
-          </motion.span>
+          </span>
         </span>
       </span>
 
-      {/* Crisp selection ring without artificial glow */}
+      {/* Crisp selection ring */}
       {active && (
-        <motion.span
+        <span
           aria-hidden="true"
-          initial={prefersReducedMotion ? false : { scale: 0.92, opacity: 0 }}
-          animate={{ scale: 1.08, opacity: 1 }}
-          transition={SPRING_TACTILE}
+          style={{ animation: 'wfc-pop-in 240ms cubic-bezier(0.22, 1, 0.36, 1)' }}
           className={cn(
-            'pointer-events-none absolute -inset-1 rounded-full border',
+            'wfc-anim-pop-in pointer-events-none absolute -inset-1 scale-[1.08] rounded-full border',
             isLightForced
               ? 'border-zinc-400'
               : isDarkForced
@@ -509,7 +552,7 @@ function HubMedallion({
           )}
         />
       )}
-    </motion.button>
+    </button>
   );
 }
 
@@ -519,9 +562,9 @@ export const WorkflowFrameworkCards = React.forwardRef<
 >(function WorkflowFrameworkCards(
   {
     frameworkTitle = 'Designer Framework',
-    frameworkDescription = 'Optimize your work with all the best resources available to assist designers on the go with the best resources',
+    frameworkDescription = 'Optimize your work with all the best resources available to assist designers on the go.',
     exportTitle = 'Easy export',
-    exportDescription = 'Easily streamline all your existing and new data from popular applications instantly without any added hidden fee',
+    exportDescription = 'Easily streamline all your existing and new data from popular applications instantly without any added hidden fee.',
     theme = 'auto',
     cardRadius = 'lg',
     animatePulses = true,
@@ -535,7 +578,6 @@ export const WorkflowFrameworkCards = React.forwardRef<
   },
   ref
 ) {
-  const prefersReducedMotion = useReducedMotion();
   const rawId = React.useId();
   const uid = React.useMemo(() => rawId.replace(/[^a-zA-Z0-9_-]/g, ''), [rawId]);
 
@@ -587,11 +629,12 @@ export const WorkflowFrameworkCards = React.forwardRef<
       ? 'border-zinc-700'
       : 'border-border dark:border-zinc-700';
 
-  const connectorLineColor = isLightForced
-    ? '#D4D4D8'
+  // Token-based connector color class (replaces hardcoded hex strings)
+  const connectorTextClass = isLightForced
+    ? 'text-zinc-300'
     : isDarkForced
-      ? '#3F3F46'
-      : 'currentColor';
+      ? 'text-zinc-700'
+      : 'text-border dark:text-zinc-700';
 
   const toolBySlot = React.useMemo(() => {
     const map: Partial<Record<FrameworkToolItem['slot'], FrameworkToolItem>> =
@@ -685,16 +728,13 @@ export const WorkflowFrameworkCards = React.forwardRef<
     const isSelected = activeToolId === tool.id;
 
     return (
-      <motion.button
+      <button
         type="button"
         onClick={() => handleToolClick(tool)}
         aria-pressed={isSelected}
         aria-label={`${tool.name} — ${tool.role}`}
-        whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-        transition={SPRING_TACTILE}
         className={cn(
-          'group relative z-10 flex aspect-square items-center justify-center rounded-2xl border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          'group relative z-10 flex aspect-square items-center justify-center rounded-2xl border p-3 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           elevatedTileClass,
           isSelected &&
             (isLightForced
@@ -712,7 +752,7 @@ export const WorkflowFrameworkCards = React.forwardRef<
         >
           <ToolBrandMark brandKey={tool.brandKey} />
         </span>
-      </motion.button>
+      </button>
     );
   };
 
@@ -726,7 +766,6 @@ export const WorkflowFrameworkCards = React.forwardRef<
         recessedOuterClass
       )}
     >
-      {/* Inner recessed textured dish matching the reference corner tiles */}
       <div
         className={cn(
           'relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border',
@@ -781,6 +820,8 @@ export const WorkflowFrameworkCards = React.forwardRef<
       className={cn('w-full tabular-nums', className)}
       {...rest}
     >
+      <style>{MOTION_KEYFRAMES}</style>
+
       <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2">
         {/* ============================================================
             CARD 1: DESIGNER FRAMEWORK
@@ -792,7 +833,6 @@ export const WorkflowFrameworkCards = React.forwardRef<
             cardSurfaceClass
           )}
         >
-          {/* Header */}
           <header className="relative z-10 max-w-md space-y-2.5">
             <div className={cn('inline-flex items-center', mutedTextClass)}>
               <FrameworkHeaderIcon />
@@ -805,7 +845,6 @@ export const WorkflowFrameworkCards = React.forwardRef<
             </p>
           </header>
 
-          {/* 3x3 Interactive Hub Grid */}
           <div className="relative mt-8 flex flex-1 items-center justify-center">
             <div className="relative mx-auto w-full max-w-sm">
               {/* Hairline Cardinal Connectors */}
@@ -815,9 +854,7 @@ export const WorkflowFrameworkCards = React.forwardRef<
                 aria-hidden="true"
                 className={cn(
                   'pointer-events-none absolute inset-0 h-full w-full',
-                  !isLightForced &&
-                    !isDarkForced &&
-                    'text-border dark:text-zinc-700'
+                  connectorTextClass
                 )}
               >
                 <line
@@ -825,7 +862,7 @@ export const WorkflowFrameworkCards = React.forwardRef<
                   y1="72"
                   x2="150"
                   y2="228"
-                  stroke={connectorLineColor}
+                  stroke="currentColor"
                   strokeWidth="1.2"
                 />
                 <line
@@ -833,86 +870,82 @@ export const WorkflowFrameworkCards = React.forwardRef<
                   y1="150"
                   x2="228"
                   y2="150"
-                  stroke={connectorLineColor}
+                  stroke="currentColor"
                   strokeWidth="1.2"
                 />
 
-                {/* Animated pulse dots on interaction */}
-                {animatePulses && !prefersReducedMotion && (
+                {/* CSS animated pulse dots on interaction */}
+                {animatePulses && (
                   <>
-                    <motion.circle
-                      key={`v-top-${hubPulseTick}-${activeToolId ?? 'all'}`}
-                      cx="150"
-                      r="2.6"
-                      fill="currentColor"
-                      initial={{ cy: 94, opacity: 0 }}
-                      animate={
-                        activeTool?.slot === 'top' || hubPulseTick > 0
-                          ? { cy: [94, 130], opacity: [0, 0.9, 0] }
-                          : { cy: 94, opacity: 0 }
-                      }
-                      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                    <motion.circle
-                      key={`v-bot-${hubPulseTick}-${activeToolId ?? 'all'}`}
-                      cx="150"
-                      r="2.6"
-                      fill="currentColor"
-                      initial={{ cy: 206, opacity: 0 }}
-                      animate={
-                        activeTool?.slot === 'bottom' || hubPulseTick > 0
-                          ? { cy: [206, 170], opacity: [0, 0.9, 0] }
-                          : { cy: 206, opacity: 0 }
-                      }
-                      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                    <motion.circle
-                      key={`h-left-${hubPulseTick}-${activeToolId ?? 'all'}`}
-                      cy="150"
-                      r="2.6"
-                      fill="currentColor"
-                      initial={{ cx: 94, opacity: 0 }}
-                      animate={
-                        activeTool?.slot === 'left' || hubPulseTick > 0
-                          ? { cx: [94, 130], opacity: [0, 0.9, 0] }
-                          : { cx: 94, opacity: 0 }
-                      }
-                      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                    <motion.circle
-                      key={`h-right-${hubPulseTick}-${activeToolId ?? 'all'}`}
-                      cy="150"
-                      r="2.6"
-                      fill="currentColor"
-                      initial={{ cx: 206, opacity: 0 }}
-                      animate={
-                        activeTool?.slot === 'right' || hubPulseTick > 0
-                          ? { cx: [206, 170], opacity: [0, 0.9, 0] }
-                          : { cx: 206, opacity: 0 }
-                      }
-                      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                    />
+                    {(activeTool?.slot === 'top' || hubPulseTick > 0) && (
+                      <circle
+                        key={`v-top-${hubPulseTick}-${activeToolId ?? 'all'}`}
+                        cx="150"
+                        cy="94"
+                        r="2.6"
+                        fill="currentColor"
+                        className="wfc-anim-pulse-down"
+                        style={{
+                          animation:
+                            'wfc-pulse-down 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                        }}
+                      />
+                    )}
+                    {(activeTool?.slot === 'bottom' || hubPulseTick > 0) && (
+                      <circle
+                        key={`v-bot-${hubPulseTick}-${activeToolId ?? 'all'}`}
+                        cx="150"
+                        cy="206"
+                        r="2.6"
+                        fill="currentColor"
+                        className="wfc-anim-pulse-up"
+                        style={{
+                          animation:
+                            'wfc-pulse-up 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                        }}
+                      />
+                    )}
+                    {(activeTool?.slot === 'left' || hubPulseTick > 0) && (
+                      <circle
+                        key={`h-left-${hubPulseTick}-${activeToolId ?? 'all'}`}
+                        cx="94"
+                        cy="150"
+                        r="2.6"
+                        fill="currentColor"
+                        className="wfc-anim-pulse-right"
+                        style={{
+                          animation:
+                            'wfc-pulse-right 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                        }}
+                      />
+                    )}
+                    {(activeTool?.slot === 'right' || hubPulseTick > 0) && (
+                      <circle
+                        key={`h-right-${hubPulseTick}-${activeToolId ?? 'all'}`}
+                        cx="206"
+                        cy="150"
+                        r="2.6"
+                        fill="currentColor"
+                        className="wfc-anim-pulse-left"
+                        style={{
+                          animation:
+                            'wfc-pulse-left 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                        }}
+                      />
+                    )}
                   </>
                 )}
               </svg>
 
               {/* 3x3 Grid Cells */}
               <div className="relative z-10 grid grid-cols-3 gap-3.5 sm:gap-4">
-                {/* Row 1, Col 1: Add New recessed tile */}
                 {renderRecessedTile(
-                  <motion.button
+                  <button
                     type="button"
                     onClick={handleAddNewToggle}
                     aria-pressed={extraSlotAdded}
-                    whileHover={
-                      prefersReducedMotion ? undefined : { scale: 1.04 }
-                    }
-                    whileTap={
-                      prefersReducedMotion ? undefined : { scale: 0.96 }
-                    }
-                    transition={SPRING_TACTILE}
                     className={cn(
-                      'rounded-full border px-3 py-1 text-xs font-medium shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'rounded-full border px-3 py-1 text-xs font-medium shadow-sm transition-transform duration-150 ease-out hover:scale-[1.04] active:scale-[0.96] motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       isLightForced
                         ? 'border-zinc-200 bg-white text-zinc-600'
                         : isDarkForced
@@ -921,33 +954,23 @@ export const WorkflowFrameworkCards = React.forwardRef<
                     )}
                   >
                     {extraSlotAdded ? 'Added' : 'Add New'}
-                  </motion.button>,
+                  </button>,
                   'tl'
                 )}
 
-                {/* Row 1, Col 2: Top cardinal tool */}
                 {renderCardinalTile('top')}
 
-                {/* Row 1, Col 3: Top-right slot (dot or newly added tool) */}
                 {extraSlotAdded ? (
-                  <motion.button
+                  <button
                     type="button"
                     onClick={() => handleToolClick(EXTRA_TOOL)}
                     aria-pressed={activeToolId === EXTRA_TOOL.id}
                     aria-label={`${EXTRA_TOOL.name} — ${EXTRA_TOOL.role}`}
-                    initial={
-                      prefersReducedMotion
-                        ? false
-                        : { scale: 0.92, opacity: 0 }
-                    }
-                    animate={{ scale: 1, opacity: 1 }}
-                    whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-                    whileTap={
-                      prefersReducedMotion ? undefined : { scale: 0.97 }
-                    }
-                    transition={SPRING_TACTILE}
+                    style={{
+                      animation: 'wfc-pop-in 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
                     className={cn(
-                      'relative z-10 flex aspect-square items-center justify-center rounded-2xl border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'wfc-anim-pop-in relative z-10 flex aspect-square items-center justify-center rounded-2xl border p-3 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       elevatedTileClass,
                       activeToolId === EXTRA_TOOL.id &&
                         (isLightForced
@@ -965,7 +988,7 @@ export const WorkflowFrameworkCards = React.forwardRef<
                     >
                       <ToolBrandMark brandKey={EXTRA_TOOL.brandKey} />
                     </span>
-                  </motion.button>
+                  </button>
                 ) : (
                   renderRecessedTile(
                     <button
@@ -973,7 +996,7 @@ export const WorkflowFrameworkCards = React.forwardRef<
                       onClick={handleAddNewToggle}
                       aria-label="Activate extra integration slot"
                       className={cn(
-                        'h-3.5 w-3.5 rounded-full border shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'h-3.5 w-3.5 rounded-full border shadow-sm transition-transform duration-150 hover:scale-110 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         isLightForced
                           ? 'border-zinc-200 bg-white'
                           : isDarkForced
@@ -985,39 +1008,31 @@ export const WorkflowFrameworkCards = React.forwardRef<
                   )
                 )}
 
-                {/* Row 2, Col 1: Left cardinal tool */}
                 {renderCardinalTile('left')}
 
-                {/* Row 2, Col 2: Central Hub Medallion */}
                 <div className="flex aspect-square items-center justify-center">
                   <HubMedallion
                     patternId={`${uid}-hub-left`}
                     active={activeToolId !== null}
-                    pulsing={hubPulseTick > 0}
+                    pulseTick={hubPulseTick}
                     label="Sync designer framework hub"
                     onClick={handleFrameworkHubClick}
-                    prefersReducedMotion={prefersReducedMotion}
                     isDarkForced={isDarkForced}
                     isLightForced={isLightForced}
                   />
                 </div>
 
-                {/* Row 2, Col 3: Right cardinal tool */}
                 {renderCardinalTile('right')}
 
-                {/* Row 3, Col 1: Empty recessed tile */}
                 {renderRecessedTile(undefined, 'bl')}
 
-                {/* Row 3, Col 2: Bottom cardinal tool */}
                 {renderCardinalTile('bottom')}
 
-                {/* Row 3, Col 3: Empty recessed tile */}
                 {renderRecessedTile(undefined, 'br')}
               </div>
             </div>
           </div>
 
-          {/* Screen-reader live status announcement */}
           <span className="sr-only" aria-live="polite">
             {activeTool
               ? `Selected ${activeTool.name}: ${activeTool.role}`
@@ -1035,7 +1050,6 @@ export const WorkflowFrameworkCards = React.forwardRef<
             cardSurfaceClass
           )}
         >
-          {/* Header */}
           <header className="relative z-10 max-w-md space-y-2.5">
             <div className={cn('inline-flex items-center', mutedTextClass)}>
               <ExportHeaderIcon />
@@ -1048,187 +1062,272 @@ export const WorkflowFrameworkCards = React.forwardRef<
             </p>
           </header>
 
-          {/* Radial Data Export Diagram */}
-          <div className="relative mt-8 flex min-h-72 flex-1 flex-col justify-between">
-            {/* Background Concentric Rings, Vertical Pipelines & Micro-Grid Squares */}
-            <svg
-              viewBox="0 0 400 310"
-              fill="none"
-              aria-hidden="true"
-              className={cn(
-                'pointer-events-none absolute inset-0 h-full w-full',
-                !isLightForced &&
-                  !isDarkForced &&
-                  'text-border dark:text-zinc-700'
-              )}
-            >
-              {/* Concentric radar rings centered at hub (200, 245) */}
-              <circle
-                cx="200"
-                cy="245"
-                r="62"
-                stroke={connectorLineColor}
-                strokeWidth="1"
-                strokeOpacity="0.6"
-              />
-              <circle
-                cx="200"
-                cy="245"
-                r="108"
-                stroke={connectorLineColor}
-                strokeWidth="1"
-                strokeOpacity="0.55"
-              />
-              <circle
-                cx="200"
-                cy="245"
-                r="156"
-                stroke={connectorLineColor}
-                strokeWidth="1"
-                strokeOpacity="0.45"
-              />
-              <circle
-                cx="200"
-                cy="245"
-                r="204"
-                stroke={connectorLineColor}
-                strokeWidth="1"
-                strokeOpacity="0.3"
-              />
-
-              {/* Vertical pipeline tracks aligned to the 3 source columns (86, 200, 314) */}
-              <line
-                x1="86"
-                y1="44"
-                x2="86"
-                y2="178"
-                stroke={connectorLineColor}
-                strokeWidth={isLeftActive ? '1.6' : '1'}
-                strokeOpacity={isLeftActive ? '1' : '0.75'}
-              />
-              <line
-                x1="200"
-                y1="44"
-                x2="200"
-                y2="206"
-                stroke={connectorLineColor}
-                strokeWidth={isCenterActive ? '1.6' : '1'}
-                strokeOpacity={isCenterActive ? '1' : '0.75'}
-              />
-              <line
-                x1="314"
-                y1="44"
-                x2="314"
-                y2="178"
-                stroke={connectorLineColor}
-                strokeWidth={isRightActive ? '1.6' : '1'}
-                strokeOpacity={isRightActive ? '1' : '0.75'}
-              />
-
-              {/* Subtle decorative micro-grid squares */}
-              {showConnectorGrid && (
-                <g
-                  stroke={connectorLineColor}
-                  strokeWidth="1"
-                  strokeOpacity="0.65"
-                >
-                  {/* Far left row */}
-                  <rect x="4" y="23" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="14" y="23" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="24" y="23" width="6.5" height="6.5" rx="1.5" />
-
-                  {/* Far right row */}
-                  <rect x="369.5" y="23" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="379.5" y="23" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="389.5" y="23" width="6.5" height="6.5" rx="1.5" />
-
-                  {/* Hub shoulder 2x2 left */}
-                  <rect x="148" y="190" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="158" y="190" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="148" y="200" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="158" y="200" width="6.5" height="6.5" rx="1.5" />
-
-                  {/* Hub shoulder 2x2 right */}
-                  <rect x="235.5" y="190" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="245.5" y="190" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="235.5" y="200" width="6.5" height="6.5" rx="1.5" />
-                  <rect x="245.5" y="200" width="6.5" height="6.5" rx="1.5" />
-                </g>
-              )}
-
-              {/* Animated data export pulses on click/selection */}
-              {animatePulses && !prefersReducedMotion && (
-                <>
-                  <motion.circle
-                    key={`exp-left-${exportPulseTick}-${activeSourceId ?? 'all'}`}
-                    cx="86"
-                    r="2.6"
-                    fill="currentColor"
-                    initial={{ cy: 48, opacity: 0 }}
-                    animate={
-                      isLeftActive || exportPulseTick > 0
-                        ? { cy: [48, 174], opacity: [0, 0.9, 0] }
-                        : { cy: 48, opacity: 0 }
-                    }
-                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                  <motion.circle
-                    key={`exp-center-${exportPulseTick}-${activeSourceId ?? 'all'}`}
+          <div className="relative mt-6 flex flex-1 items-center justify-center">
+            <div className="relative aspect-[400/355] w-full max-w-md">
+              <svg
+                viewBox="0 0 400 355"
+                fill="none"
+                aria-hidden="true"
+                className={cn(
+                  'pointer-events-none absolute inset-0 h-full w-full',
+                  connectorTextClass
+                )}
+              >
+                <defs>
+                  <radialGradient
+                    id={`${uid}-ring-fade`}
                     cx="200"
-                    r="2.6"
-                    fill="currentColor"
-                    initial={{ cy: 48, opacity: 0 }}
-                    animate={
-                      isCenterActive || exportPulseTick > 0
-                        ? { cy: [48, 204], opacity: [0, 0.9, 0] }
-                        : { cy: 48, opacity: 0 }
-                    }
-                    transition={{
-                      duration: 0.8,
-                      delay: 0.05,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  />
-                  <motion.circle
-                    key={`exp-right-${exportPulseTick}-${activeSourceId ?? 'all'}`}
-                    cx="314"
-                    r="2.6"
-                    fill="currentColor"
-                    initial={{ cy: 48, opacity: 0 }}
-                    animate={
-                      isRightActive || exportPulseTick > 0
-                        ? { cy: [48, 174], opacity: [0, 0.9, 0] }
-                        : { cy: 48, opacity: 0 }
-                    }
-                    transition={{
-                      duration: 0.75,
-                      delay: 0.1,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  />
-                </>
-              )}
-            </svg>
+                    cy="270"
+                    r="235"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stopColor="white" stopOpacity="1" />
+                    <stop offset="72%" stopColor="white" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="white" stopOpacity="0" />
+                  </radialGradient>
+                  <mask id={`${uid}-ring-mask`}>
+                    <rect
+                      x="0"
+                      y="0"
+                      width="400"
+                      height="355"
+                      fill={`url(#${uid}-ring-fade)`}
+                    />
+                  </mask>
+                </defs>
 
-            {/* Top Row: 3 Source App Pills (inset horizontally so flanking micro-squares show cleanly) */}
-            <div className="relative z-10 grid grid-cols-3 gap-2 px-6 pt-2 sm:gap-2.5 sm:px-8">
-              {sources.slice(0, 3).map((source) => {
-                const isSelected = activeSourceId === source.id;
-                return (
-                  <motion.button
-                    key={source.id}
+                {/* Concentric radar rings */}
+                <g mask={`url(#${uid}-ring-mask)`}>
+                  <circle
+                    cx="200"
+                    cy="290"
+                    r="58"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeOpacity="0.65"
+                  />
+                  <circle
+                    cx="200"
+                    cy="290"
+                    r="94"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeOpacity="0.55"
+                  />
+                  <circle
+                    cx="200"
+                    cy="290"
+                    r="130"
+                    stroke="currentColor"
+                    strokeWidth="1.1"
+                    strokeOpacity="0.7"
+                  />
+                  <circle
+                    cx="200"
+                    cy="290"
+                    r="182"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeOpacity="0.55"
+                  />
+                  <circle
+                    cx="200"
+                    cy="290"
+                    r="236"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeOpacity="0.35"
+                  />
+                </g>
+
+                {/* Vertical pipeline tracks */}
+                <line
+                  x1="88"
+                  y1="66"
+                  x2="88"
+                  y2="212"
+                  stroke="currentColor"
+                  strokeWidth={isLeftActive ? '1.6' : '1.05'}
+                  strokeOpacity={isLeftActive ? '1' : '0.78'}
+                />
+                <line
+                  x1="200"
+                  y1="66"
+                  x2="200"
+                  y2="248"
+                  stroke="currentColor"
+                  strokeWidth={isCenterActive ? '1.6' : '1.05'}
+                  strokeOpacity={isCenterActive ? '1' : '0.78'}
+                />
+                <line
+                  x1="312"
+                  y1="66"
+                  x2="312"
+                  y2="212"
+                  stroke="currentColor"
+                  strokeWidth={isRightActive ? '1.6' : '1.05'}
+                  strokeOpacity={isRightActive ? '1' : '0.78'}
+                />
+
+                {/* Subtle decorative micro-grid squares */}
+                {showConnectorGrid && (
+                  <g
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeOpacity="0.65"
+                  >
+                    <rect x="2" y="44.5" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="12" y="44.5" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="22" y="44.5" width="6.5" height="6.5" rx="1.5" />
+
+                    <rect x="371.5" y="44.5" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="381.5" y="44.5" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="391.5" y="44.5" width="6.5" height="6.5" rx="1.5" />
+
+                    <rect x="148" y="224" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="158" y="224" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="148" y="234" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="158" y="234" width="6.5" height="6.5" rx="1.5" />
+
+                    <rect x="235.5" y="224" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="245.5" y="224" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="235.5" y="234" width="6.5" height="6.5" rx="1.5" />
+                    <rect x="245.5" y="234" width="6.5" height="6.5" rx="1.5" />
+                  </g>
+                )}
+
+                {/* CSS animated data export pulses */}
+                {animatePulses && (
+                  <>
+                    {(isLeftActive || exportPulseTick > 0) && (
+                      <circle
+                        key={`exp-left-${exportPulseTick}-${activeSourceId ?? 'all'}`}
+                        cx="88"
+                        cy="70"
+                        r="2.6"
+                        fill="currentColor"
+                        className="wfc-anim-export-short"
+                        style={{
+                          animation:
+                            'wfc-export-short 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                        }}
+                      />
+                    )}
+                    {(isCenterActive || exportPulseTick > 0) && (
+                      <circle
+                        key={`exp-center-${exportPulseTick}-${activeSourceId ?? 'all'}`}
+                        cx="200"
+                        cy="70"
+                        r="2.6"
+                        fill="currentColor"
+                        className="wfc-anim-export-long"
+                        style={{
+                          animation:
+                            'wfc-export-long 800ms cubic-bezier(0.22, 1, 0.36, 1) 50ms forwards',
+                        }}
+                      />
+                    )}
+                    {(isRightActive || exportPulseTick > 0) && (
+                      <circle
+                        key={`exp-right-${exportPulseTick}-${activeSourceId ?? 'all'}`}
+                        cx="312"
+                        cy="70"
+                        r="2.6"
+                        fill="currentColor"
+                        className="wfc-anim-export-short"
+                        style={{
+                          animation:
+                            'wfc-export-short 750ms cubic-bezier(0.22, 1, 0.36, 1) 100ms forwards',
+                        }}
+                      />
+                    )}
+                  </>
+                )}
+              </svg>
+
+              {/* Top Source Pill: Left */}
+              {leftSource && (
+                <div className="absolute left-[22%] top-[13.52%] z-10 -translate-x-1/2 -translate-y-1/2">
+                  <button
                     type="button"
-                    onClick={() => handleSourceClick(source)}
-                    aria-pressed={isSelected}
-                    whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-                    whileTap={
-                      prefersReducedMotion ? undefined : { scale: 0.97 }
-                    }
-                    transition={SPRING_TACTILE}
+                    onClick={() => handleSourceClick(leftSource)}
+                    aria-pressed={isLeftActive}
                     className={cn(
-                      'flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-medium shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:px-3',
+                      'inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-2 text-xs font-medium shadow-md transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:px-3',
                       elevatedTileClass,
-                      isSelected &&
+                      isLeftActive &&
+                        (isLightForced
+                          ? 'border-zinc-400 shadow-lg'
+                          : isDarkForced
+                            ? 'border-zinc-500 shadow-lg'
+                            : 'border-foreground shadow-lg dark:border-zinc-400')
+                    )}
+                  >
+                    <ExportSourceIcon brandKey={leftSource.brandKey} />
+                    <span>{leftSource.name}</span>
+                  </button>
+                </div>
+              )}
+
+              {/* Top Source Pill: Center */}
+              {centerSource && (
+                <div className="absolute left-1/2 top-[13.52%] z-10 -translate-x-1/2 -translate-y-1/2">
+                  <button
+                    type="button"
+                    onClick={() => handleSourceClick(centerSource)}
+                    aria-pressed={isCenterActive}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-2 text-xs font-medium shadow-md transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:px-3',
+                      elevatedTileClass,
+                      isCenterActive &&
+                        (isLightForced
+                          ? 'border-zinc-400 shadow-lg'
+                          : isDarkForced
+                            ? 'border-zinc-500 shadow-lg'
+                            : 'border-foreground shadow-lg dark:border-zinc-400')
+                    )}
+                  >
+                    <ExportSourceIcon brandKey={centerSource.brandKey} />
+                    <span>{centerSource.name}</span>
+                  </button>
+                </div>
+              )}
+
+              {/* Top Source Pill: Right */}
+              {rightSource && (
+                <div className="absolute left-[78%] top-[13.52%] z-10 -translate-x-1/2 -translate-y-1/2">
+                  <button
+                    type="button"
+                    onClick={() => handleSourceClick(rightSource)}
+                    aria-pressed={isRightActive}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-2 text-xs font-medium shadow-md transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:px-3',
+                      elevatedTileClass,
+                      isRightActive &&
+                        (isLightForced
+                          ? 'border-zinc-400 shadow-lg'
+                          : isDarkForced
+                            ? 'border-zinc-500 shadow-lg'
+                            : 'border-foreground shadow-lg dark:border-zinc-400')
+                    )}
+                  >
+                    <ExportSourceIcon brandKey={rightSource.brandKey} />
+                    <span>{rightSource.name}</span>
+                  </button>
+                </div>
+              )}
+
+              {/* Arc Status Pill: New Data */}
+              {centerSource && (
+                <div className="absolute left-1/2 top-[45.07%] z-10 -translate-x-1/2 -translate-y-1/2">
+                  <button
+                    type="button"
+                    onClick={() => handleSourceClick(centerSource)}
+                    aria-pressed={isCenterActive}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border py-1 pl-1 pr-2.5 text-xs font-medium shadow-sm transition-all duration-200 ease-out hover:scale-[1.03] active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      elevatedTileClass,
+                      isCenterActive &&
                         (isLightForced
                           ? 'border-zinc-400 shadow-md'
                           : isDarkForced
@@ -1236,69 +1335,32 @@ export const WorkflowFrameworkCards = React.forwardRef<
                             : 'border-foreground shadow-md dark:border-zinc-400')
                     )}
                   >
-                    <ExportSourceIcon brandKey={source.brandKey} />
-                    <span className="truncate">{source.name}</span>
-                  </motion.button>
-                );
-              })}
-            </div>
-
-            {/* Middle Arc: New Data / Updated Data / Old Data Pills */}
-            <div className="relative z-10 my-4 flex flex-col items-center gap-3">
-              {/* Center upper pill: New Data */}
-              {centerSource && (
-                <motion.button
-                  type="button"
-                  onClick={() => handleSourceClick(centerSource)}
-                  aria-pressed={isCenterActive}
-                  whileHover={
-                    prefersReducedMotion ? undefined : { scale: 1.03 }
-                  }
-                  whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-                  transition={SPRING_TACTILE}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border py-1 pl-1.5 pr-3 text-xs font-medium shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    elevatedTileClass,
-                    isCenterActive &&
-                      (isLightForced
-                        ? 'border-zinc-400 shadow-md'
-                        : isDarkForced
-                          ? 'border-zinc-500 shadow-md'
-                          : 'border-foreground shadow-md dark:border-zinc-400')
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'flex h-5 w-5 items-center justify-center rounded-full',
-                      isLightForced
-                        ? 'bg-zinc-800 text-white'
-                        : isDarkForced
-                          ? 'bg-zinc-100 text-zinc-900'
-                          : 'bg-foreground text-background dark:bg-zinc-100 dark:text-zinc-900'
-                    )}
-                  >
-                    <MiniDocIcon />
-                  </span>
-                  <span>{centerSource.statusLabel}</span>
-                </motion.button>
+                    <span
+                      className={cn(
+                        'flex h-5 w-5 items-center justify-center rounded-full',
+                        isLightForced
+                          ? 'bg-zinc-800 text-white'
+                          : isDarkForced
+                            ? 'bg-zinc-100 text-zinc-900'
+                            : 'bg-foreground text-background dark:bg-zinc-100 dark:text-zinc-900'
+                      )}
+                    >
+                      <MiniDocIcon />
+                    </span>
+                    <span>{centerSource.statusLabel}</span>
+                  </button>
+                </div>
               )}
 
-              {/* Left & Right lower arc pills: Updated Data & Old Data */}
-              <div className="flex w-full items-center justify-between px-2 sm:px-6">
-                {leftSource && (
-                  <motion.button
+              {/* Arc Status Pill: Updated Data */}
+              {leftSource && (
+                <div className="absolute left-[22%] top-[63.10%] z-10 -translate-x-1/2 -translate-y-1/2">
+                  <button
                     type="button"
                     onClick={() => handleSourceClick(leftSource)}
                     aria-pressed={isLeftActive}
-                    whileHover={
-                      prefersReducedMotion ? undefined : { scale: 1.03 }
-                    }
-                    whileTap={
-                      prefersReducedMotion ? undefined : { scale: 0.97 }
-                    }
-                    transition={SPRING_TACTILE}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-full border py-1 pl-1.5 pr-3 text-xs font-medium shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border py-1 pl-1 pr-2.5 text-xs font-medium shadow-sm transition-all duration-200 ease-out hover:scale-[1.03] active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       elevatedTileClass,
                       isLeftActive &&
                         (isLightForced
@@ -1321,23 +1383,19 @@ export const WorkflowFrameworkCards = React.forwardRef<
                       <MiniDocIcon />
                     </span>
                     <span>{leftSource.statusLabel}</span>
-                  </motion.button>
-                )}
+                  </button>
+                </div>
+              )}
 
-                {rightSource && (
-                  <motion.button
+              {/* Arc Status Pill: Old Data */}
+              {rightSource && (
+                <div className="absolute left-[78%] top-[63.10%] z-10 -translate-x-1/2 -translate-y-1/2">
+                  <button
                     type="button"
                     onClick={() => handleSourceClick(rightSource)}
                     aria-pressed={isRightActive}
-                    whileHover={
-                      prefersReducedMotion ? undefined : { scale: 1.03 }
-                    }
-                    whileTap={
-                      prefersReducedMotion ? undefined : { scale: 0.97 }
-                    }
-                    transition={SPRING_TACTILE}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-full border py-1 pl-1.5 pr-3 text-xs font-medium shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border py-1 pl-1 pr-2.5 text-xs font-medium shadow-sm transition-all duration-200 ease-out hover:scale-[1.03] active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       elevatedTileClass,
                       isRightActive &&
                         (isLightForced
@@ -1360,27 +1418,25 @@ export const WorkflowFrameworkCards = React.forwardRef<
                       <MiniDocIcon />
                     </span>
                     <span>{rightSource.statusLabel}</span>
-                  </motion.button>
-                )}
-              </div>
-            </div>
+                  </button>
+                </div>
+              )}
 
-            {/* Bottom Center Hub Medallion */}
-            <div className="relative z-10 flex justify-center pb-2">
-              <HubMedallion
-                patternId={`${uid}-hub-right`}
-                active={activeSourceId !== null}
-                pulsing={exportPulseTick > 0}
-                label="Stream export data to hub"
-                onClick={handleExportHubClick}
-                prefersReducedMotion={prefersReducedMotion}
-                isDarkForced={isDarkForced}
-                isLightForced={isLightForced}
-              />
+              {/* Bottom Center Hub Medallion */}
+              <div className="absolute left-1/2 top-[81.69%] z-20 -translate-x-1/2 -translate-y-1/2">
+                <HubMedallion
+                  patternId={`${uid}-hub-right`}
+                  active={activeSourceId !== null}
+                  pulseTick={exportPulseTick}
+                  label="Stream export data to hub"
+                  onClick={handleExportHubClick}
+                  isDarkForced={isDarkForced}
+                  isLightForced={isLightForced}
+                />
+              </div>
             </div>
           </div>
 
-          {/* Screen-reader live status announcement */}
           <span className="sr-only" aria-live="polite">
             {activeSource
               ? `Streaming ${activeSource.statusLabel} from ${activeSource.name}`
