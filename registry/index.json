@@ -1,26 +1,26 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-24T05:36:29.437Z",
-  "totalComponents": 183,
+  "updatedAt": "2026-12-26T18:10:43.218Z",
+  "totalComponents": 185,
   "components": [
     {
-      "id": "workflow-framework-cards",
-      "slug": "workflow-framework-cards",
-      "name": "WorkflowFrameworkCards",
-      "description": "Two-column editorial SaaS feature showcase pairing an interactive 3x3 Designer Framework integration hub (with recessed textured corner slots, Add New slot toggle, and cardinal dashed-frame tool tiles) alongside an Easy Export radial data-flow diagram with concentric rings, source pills, status arc badges, and tactile Framer Motion signal pulses.",
+      "id": "tearable-boarding-pass",
+      "slug": "tearable-boarding-pass",
+      "name": "TearableBoardingPass",
+      "description": "Interactive boarding pass card with a draggable perforated seat stub, progressive top-down serrated tear physics, elastic spring-back, gravity drop-off, Web Audio tear feedback, and click or timed reattachment.",
       "category": "Cards",
-      "componentType": "Block",
+      "componentType": "UI",
       "tags": [
-        "bento-grid",
-        "cards",
-        "saas",
+        "card",
         "interactive",
-        "framer-motion"
+        "framer-motion",
+        "tactile",
+        "svg"
       ],
       "isBuiltIn": false,
-      "updatedAt": 1798090588052,
-      "lastRepoSyncAt": 1798090588052,
-      "path": "registry/components/workflow-framework-cards",
+      "updatedAt": 1798308641968,
+      "lastRepoSyncAt": 1798308641968,
+      "path": "registry/components/tearable-boarding-pass",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -28,6 +28,35 @@
       ],
       "dependencies": [
         "framer-motion"
+      ]
+    },
+    {
+      "id": "export-step-card",
+      "slug": "export-step-card",
+      "name": "ExportStepCard",
+      "description": "Tactile SaaS onboarding step card featuring a layered 3D file-export tray illustration, folded format badge, interactive circular download orb, and a contoured U-arc bottom rim-glow variant with Framer Motion spring physics.",
+      "category": "Cards",
+      "componentType": "UI",
+      "tags": [
+        "framer-motion",
+        "card",
+        "glow",
+        "interactive",
+        "svg"
+      ],
+      "version": "v7",
+      "isBuiltIn": false,
+      "updatedAt": 1798275867203,
+      "lastRepoSyncAt": 1798275870789,
+      "path": "registry/components/export-step-card",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
       ]
     },
     {
@@ -44,10 +73,10 @@
         "interactive",
         "framer-motion"
       ],
-      "version": "v1",
+      "version": "v3",
       "isBuiltIn": false,
-      "updatedAt": 1798090545587,
-      "lastRepoSyncAt": 1798090551836,
+      "updatedAt": 1798091160196,
+      "lastRepoSyncAt": 1798091160196,
       "path": "registry/components/growth-analytics-bento",
       "files": [
         "component.tsx",
@@ -60,24 +89,24 @@
       ]
     },
     {
-      "id": "export-step-card",
-      "slug": "export-step-card",
-      "name": "ExportStepCard",
-      "description": "Tactile SaaS onboarding step card featuring a layered 3D file-export tray illustration, folded format badge, and interactive circular download orb with Framer Motion spring physics.",
+      "id": "cashback-platform-bento",
+      "slug": "cashback-platform-bento",
+      "name": "CashbackPlatformBento",
+      "description": "Five-card 3-over-2 fintech cashback platform bento showcase featuring an interactive withdraw pill, scrubbable monthly growth spline, live cashback ticker card, frosted recent activity feed with sort and expand controls, and a dot-matrix referral revenue beacon.",
       "category": "Cards",
-      "componentType": "UI",
+      "componentType": "Block",
       "tags": [
+        "bento-grid",
+        "fintech",
         "framer-motion",
-        "card",
         "interactive",
-        "svg",
-        "saas"
+        "cards"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1798090545214,
-      "lastRepoSyncAt": 1798090545214,
-      "path": "registry/components/export-step-card",
+      "updatedAt": 1798090890405,
+      "lastRepoSyncAt": 1798090895518,
+      "path": "registry/components/cashback-platform-bento",
       "files": [
         "component.tsx",
         "default.tsx",
@@ -86,6 +115,34 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
+      ]
+    },
+    {
+      "id": "workflow-framework-cards",
+      "slug": "workflow-framework-cards",
+      "name": "WorkflowFrameworkCards",
+      "description": "Two-column editorial SaaS feature showcase pairing an interactive 3x3 Designer Framework integration hub (with recessed textured corner slots, Add New slot toggle, and cardinal dashed-frame tool tiles) alongside an Easy Export radial data-flow diagram with concentric rings, source pills, status arc badges, and tactile Framer Motion signal pulses.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "cards",
+        "saas",
+        "interactive",
+        "framer-motion"
+      ],
+      "version": "v2",
+      "isBuiltIn": false,
+      "updatedAt": 1798090812000,
+      "lastRepoSyncAt": 1798090812000,
+      "path": "registry/components/workflow-framework-cards",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
       ]
     },
     {
@@ -4968,35 +5025,30 @@
       ]
     },
     {
-      "id": "spotlight-card",
-      "slug": "spotlight-card",
-      "name": "Interactive Spotlight Card",
-      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
-      "category": "Cards",
-      "componentType": "UI",
+      "id": "ink-orbit-hero",
+      "slug": "ink-orbit-hero",
+      "name": "Ink Orbit 3D Hero",
+      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
+      "category": "Heroes",
+      "componentType": "Block",
       "tags": [
-        "card",
+        "hero",
+        "block",
         "framer-motion",
         "animation",
-        "icons",
-        "tailwind"
+        "hover"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/spotlight-card",
+      "path": "registry/components/ink-orbit-hero",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react",
-        "clsx",
-        "tailwind-merge"
-      ]
+      "dependencies": []
     },
     {
       "id": "shimmer-button",
@@ -5028,30 +5080,35 @@
       ]
     },
     {
-      "id": "ink-orbit-hero",
-      "slug": "ink-orbit-hero",
-      "name": "Ink Orbit 3D Hero",
-      "description": "Generative 3D ink sculpture hero with interactive canvas physics, phrase blur cycling, and live workflow demo dialog.",
-      "category": "Heroes",
-      "componentType": "Block",
+      "id": "spotlight-card",
+      "slug": "spotlight-card",
+      "name": "Interactive Spotlight Card",
+      "description": "A high-performance modern card with dynamic pointer-following radial glow, border gradient, and micro-interactions.",
+      "category": "Cards",
+      "componentType": "UI",
       "tags": [
-        "hero",
-        "block",
+        "card",
         "framer-motion",
         "animation",
-        "hover"
+        "icons",
+        "tailwind"
       ],
       "version": "v1",
       "isBuiltIn": false,
       "updatedAt": 1700000000000,
       "lastRepoSyncAt": 1797341915831,
-      "path": "registry/components/ink-orbit-hero",
+      "path": "registry/components/spotlight-card",
       "files": [
         "component.tsx",
         "default.tsx",
         "manifest.json"
       ],
-      "dependencies": []
+      "dependencies": [
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge"
+      ]
     },
     {
       "id": "aurora-ambient-hero",
