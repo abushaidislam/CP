@@ -1,27 +1,27 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-24T05:41:36.525Z",
+  "updatedAt": "2026-12-26T07:50:02.570Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "cashback-platform-bento",
-      "slug": "cashback-platform-bento",
-      "name": "CashbackPlatformBento",
-      "description": "Five-card 3-over-2 fintech cashback platform bento showcase featuring an interactive withdraw pill, scrubbable monthly growth spline, live cashback ticker card, frosted recent activity feed with sort and expand controls, and a dot-matrix referral revenue beacon.",
+      "id": "export-step-card",
+      "slug": "export-step-card",
+      "name": "ExportStepCard",
+      "description": "Tactile SaaS onboarding step card featuring a layered 3D file-export tray illustration, folded format badge, and interactive circular download orb with Framer Motion spring physics.",
       "category": "Cards",
-      "componentType": "Block",
+      "componentType": "UI",
       "tags": [
-        "bento-grid",
-        "fintech",
         "framer-motion",
+        "card",
         "interactive",
-        "cards"
+        "svg",
+        "saas"
       ],
       "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1798090890405,
-      "lastRepoSyncAt": 1798090895518,
-      "path": "registry/components/cashback-platform-bento",
+      "updatedAt": 1798271398613,
+      "lastRepoSyncAt": 1798271401844,
+      "path": "registry/components/export-step-card",
       "files": [
         "component.tsx",
         "default.tsx",
