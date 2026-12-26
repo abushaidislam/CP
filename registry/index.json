@@ -1,36 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-26T09:04:31.702Z",
+  "updatedAt": "2026-12-26T18:14:22.601Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "export-step-card",
-      "slug": "export-step-card",
-      "name": "ExportStepCard",
-      "description": "Tactile SaaS onboarding step card featuring a layered 3D file-export tray illustration, folded format badge, interactive circular download orb, and a contoured U-arc bottom rim-glow variant with Framer Motion spring physics.",
+      "id": "tearable-boarding-pass",
+      "slug": "tearable-boarding-pass",
+      "name": "TearableBoardingPass",
+      "description": "Interactive boarding pass card with a draggable perforated seat stub, progressive top-down serrated tear physics, elastic spring-back, gravity drop-off, Web Audio tear feedback, and click or timed reattachment.",
       "category": "Cards",
       "componentType": "UI",
       "tags": [
-        "framer-motion",
         "card",
-        "glow",
         "interactive",
+        "framer-motion",
+        "tactile",
         "svg"
       ],
-      "version": "v7",
+      "version": "v1",
       "isBuiltIn": false,
-      "updatedAt": 1798275867203,
-      "lastRepoSyncAt": 1798275870789,
-      "path": "registry/components/export-step-card",
+      "updatedAt": 1798308857867,
+      "lastRepoSyncAt": 1798308861835,
+      "path": "registry/components/tearable-boarding-pass",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json"
+        "manifest.json",
+        "preview.png"
       ],
       "dependencies": [
-        "framer-motion",
-        "lucide-react"
+        "framer-motion"
       ]
     }
   ]
