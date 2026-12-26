@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-26T21:28:21.343Z",
+  "updatedAt": "2026-12-26T21:29:50.482Z",
   "totalComponents": 1,
   "components": [
     {
@@ -19,8 +19,8 @@
       ],
       "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1798320496716,
-      "lastRepoSyncAt": 1798320500593,
+      "updatedAt": 1798320586391,
+      "lastRepoSyncAt": 1798320590133,
       "path": "registry/components/workflow-framework-cards",
       "files": [
         "component.tsx",
