@@ -1,36 +1,36 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-26T18:14:22.601Z",
+  "updatedAt": "2026-12-26T21:15:20.322Z",
   "totalComponents": 1,
   "components": [
     {
-      "id": "tearable-boarding-pass",
-      "slug": "tearable-boarding-pass",
-      "name": "TearableBoardingPass",
-      "description": "Interactive boarding pass card with a draggable perforated seat stub, progressive top-down serrated tear physics, elastic spring-back, gravity drop-off, Web Audio tear feedback, and click or timed reattachment.",
-      "category": "Cards",
+      "id": "mechanical-drum-stepper",
+      "slug": "mechanical-drum-stepper",
+      "name": "Mechanical Drum Stepper",
+      "description": "Tactile mechanical quantity stepper inside a frosted glass Add To Cart capsule featuring rotating anodized orange knurled end-caps, a 3D cylindrical drum aperture, and a vertical matte paper number strip driven by an underdamped spring.",
+      "category": "Interactive",
       "componentType": "UI",
       "tags": [
-        "card",
-        "interactive",
-        "framer-motion",
         "tactile",
-        "svg"
+        "odometer",
+        "framer-motion",
+        "glassmorphism",
+        "interactive"
       ],
-      "version": "v1",
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1798308857867,
-      "lastRepoSyncAt": 1798308861835,
-      "path": "registry/components/tearable-boarding-pass",
+      "updatedAt": 1798319715093,
+      "lastRepoSyncAt": 1798319719790,
+      "path": "registry/components/mechanical-drum-stepper",
       "files": [
         "component.tsx",
         "default.tsx",
         "index.css",
-        "manifest.json",
-        "preview.png"
+        "manifest.json"
       ],
       "dependencies": [
-        "framer-motion"
+        "framer-motion",
+        "lucide-react"
       ]
     }
   ]
