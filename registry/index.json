@@ -1,8 +1,176 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-26T18:24:01.295Z",
-  "totalComponents": 186,
+  "updatedAt": "2026-12-30T12:30:45.817Z",
+  "totalComponents": 187,
   "components": [
+    {
+      "id": "ship-order-button",
+      "slug": "ship-order-button",
+      "name": "Ship Order Button",
+      "description": "Animated e-commerce Ship Order pill CTA button with a 9-stage top-down delivery truck choreography—opening hinged rear doors, loading a kraft cardboard box, illuminating yellow headlight beams along a dashed road line, driving off-frame, and resolving to a lime-green Order Shipped confirmation.",
+      "category": "Buttons",
+      "componentType": "Button",
+      "tags": [
+        "button",
+        "cta",
+        "framer-motion",
+        "animation",
+        "interactive"
+      ],
+      "isBuiltIn": false,
+      "updatedAt": 1798633844525,
+      "lastRepoSyncAt": 1798633844525,
+      "path": "registry/components/ship-order-button",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "app-ecosystem-bento",
+      "slug": "app-ecosystem-bento",
+      "name": "AppEcosystemBento",
+      "description": "Asymmetric 3-card developer ecosystem bento grid featuring a staggered app-template showcase wall, a machined SDK chip streaming animated data pulses into a copyable code editor, and a hover-reactive developer-connect stage with spring chat-bubble swaps and a gliding collaborator cursor.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "tailwind",
+        "developer-tools",
+        "saas",
+        "interactive"
+      ],
+      "version": "v4",
+      "isBuiltIn": false,
+      "updatedAt": 1798632729111,
+      "lastRepoSyncAt": 1798632729111,
+      "path": "registry/components/app-ecosystem-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "performance-agency-bento",
+      "slug": "performance-agency-bento",
+      "name": "Performance Agency Bento",
+      "description": "Asymmetric 5-card agency performance bento grid featuring an interactive 3D-tilted e-commerce product carousel with live order counter, animated enterprise SLA guarantee envelope with floating metric pills, counter-clockwise orbital architecture hub, glassmorphic UI/UX design inspector with continuous icon marquee and collaborator cursor tags, and an energized lightning hosting medallion.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "framer-motion",
+        "animation",
+        "saas",
+        "interactive"
+      ],
+      "version": "v6",
+      "isBuiltIn": false,
+      "updatedAt": 1798632645441,
+      "lastRepoSyncAt": 1798632645441,
+      "path": "registry/components/performance-agency-bento",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "finance-bento-features",
+      "slug": "finance-bento-features",
+      "name": "FinanceBentoFeatures",
+      "description": "A 5-card 3-over-2 fintech bento feature showcase with interactive phone mockups, tilted savings and transaction cards, wealth asset orbits, tax sheet preview, and hoverable expense bar chart.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "fintech",
+        "framer-motion",
+        "cards",
+        "interactive"
+      ],
+      "version": "v3",
+      "isBuiltIn": false,
+      "updatedAt": 1798632478717,
+      "lastRepoSyncAt": 1798632478717,
+      "path": "registry/components/finance-bento-features",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ]
+    },
+    {
+      "id": "protocol-bento-grid",
+      "slug": "protocol-bento-grid",
+      "name": "ProtocolBentoGrid",
+      "description": "Asymmetric 4x3 DeFi protocol feature bento grid with atmospheric prism gradients, bespoke geometric SVG artwork (isometric crystal, radial starburst, diamond lattice, coin emblem, and perspective wireframe), interactive pointer spotlights, and clickable leverage presets.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "defi",
+        "framer-motion",
+        "dark-mode",
+        "tailwind"
+      ],
+      "version": "v3",
+      "isBuiltIn": false,
+      "updatedAt": 1798632391326,
+      "lastRepoSyncAt": 1798632391326,
+      "path": "registry/components/protocol-bento-grid",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
+    {
+      "id": "workflow-framework-cards",
+      "slug": "workflow-framework-cards",
+      "name": "WorkflowFrameworkCards",
+      "description": "Two-column editorial SaaS feature showcase pairing an interactive 3x3 Designer Framework integration hub (with recessed textured corner slots, Add New slot toggle, and cardinal dashed-frame tool tiles) alongside an Easy Export radial data-flow diagram with concentric rings, source pills, status arc badges, and tactile Framer Motion signal pulses.",
+      "category": "Cards",
+      "componentType": "Block",
+      "tags": [
+        "bento-grid",
+        "cards",
+        "saas",
+        "interactive",
+        "framer-motion"
+      ],
+      "version": "v2",
+      "isBuiltIn": false,
+      "updatedAt": 1798320586391,
+      "lastRepoSyncAt": 1798320590133,
+      "path": "registry/components/workflow-framework-cards",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "framer-motion"
+      ]
+    },
     {
       "id": "mechanical-drum-stepper",
       "slug": "mechanical-drum-stepper",
@@ -17,9 +185,10 @@
         "glassmorphism",
         "interactive"
       ],
+      "version": "v2",
       "isBuiltIn": false,
-      "updatedAt": 1798309440095,
-      "lastRepoSyncAt": 1798309440095,
+      "updatedAt": 1798319715093,
+      "lastRepoSyncAt": 1798319719790,
       "path": "registry/components/mechanical-drum-stepper",
       "files": [
         "component.tsx",
@@ -147,34 +316,6 @@
       ]
     },
     {
-      "id": "workflow-framework-cards",
-      "slug": "workflow-framework-cards",
-      "name": "WorkflowFrameworkCards",
-      "description": "Two-column editorial SaaS feature showcase pairing an interactive 3x3 Designer Framework integration hub (with recessed textured corner slots, Add New slot toggle, and cardinal dashed-frame tool tiles) alongside an Easy Export radial data-flow diagram with concentric rings, source pills, status arc badges, and tactile Framer Motion signal pulses.",
-      "category": "Cards",
-      "componentType": "Block",
-      "tags": [
-        "bento-grid",
-        "cards",
-        "saas",
-        "interactive",
-        "framer-motion"
-      ],
-      "version": "v2",
-      "isBuiltIn": false,
-      "updatedAt": 1798090812000,
-      "lastRepoSyncAt": 1798090812000,
-      "path": "registry/components/workflow-framework-cards",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
       "id": "cloud-reminders-task-card",
       "slug": "reminders-task-card",
       "name": "RemindersTaskCard",
@@ -284,91 +425,6 @@
       ],
       "dependencies": [
         "framer-motion"
-      ]
-    },
-    {
-      "id": "performance-agency-bento",
-      "slug": "performance-agency-bento",
-      "name": "Performance Agency Bento",
-      "description": "Asymmetric 5-card agency performance bento grid featuring an interactive 3D-tilted e-commerce product carousel with live order counter, animated enterprise SLA guarantee envelope with floating metric pills, counter-clockwise orbital architecture hub, glassmorphic UI/UX design inspector with continuous icon marquee and collaborator cursor tags, and an energized lightning hosting medallion.",
-      "category": "Cards",
-      "componentType": "Block",
-      "tags": [
-        "bento-grid",
-        "framer-motion",
-        "animation",
-        "saas",
-        "interactive"
-      ],
-      "version": "v5",
-      "isBuiltIn": false,
-      "updatedAt": 1798020659221,
-      "lastRepoSyncAt": 1798022852107,
-      "path": "registry/components/performance-agency-bento",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion"
-      ]
-    },
-    {
-      "id": "app-ecosystem-bento",
-      "slug": "app-ecosystem-bento",
-      "name": "AppEcosystemBento",
-      "description": "Asymmetric 3-card developer ecosystem bento grid featuring a staggered app-template showcase wall, a machined SDK chip streaming animated data pulses into a copyable code editor, and a hover-reactive developer-connect stage with spring chat-bubble swaps and a gliding collaborator cursor.",
-      "category": "Cards",
-      "componentType": "Block",
-      "tags": [
-        "bento-grid",
-        "tailwind",
-        "developer-tools",
-        "saas",
-        "interactive"
-      ],
-      "version": "v3",
-      "isBuiltIn": false,
-      "updatedAt": 1798003500208,
-      "lastRepoSyncAt": 1798003500208,
-      "path": "registry/components/app-ecosystem-bento",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
-      "id": "finance-bento-features",
-      "slug": "finance-bento-features",
-      "name": "FinanceBentoFeatures",
-      "description": "A 5-card 3-over-2 fintech bento feature showcase with interactive phone mockups, tilted savings and transaction cards, wealth asset orbits, tax sheet preview, and hoverable expense bar chart.",
-      "category": "Cards",
-      "componentType": "Block",
-      "tags": [
-        "bento-grid",
-        "fintech",
-        "framer-motion",
-        "cards",
-        "interactive"
-      ],
-      "version": "v2",
-      "isBuiltIn": false,
-      "updatedAt": 1797942991746,
-      "lastRepoSyncAt": 1797942991746,
-      "path": "registry/components/finance-bento-features",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion",
-        "lucide-react"
       ]
     },
     {
@@ -1333,34 +1389,6 @@
       "dependencies": [
         "framer-motion",
         "lucide-react"
-      ]
-    },
-    {
-      "id": "protocol-bento-grid",
-      "slug": "protocol-bento-grid",
-      "name": "ProtocolBentoGrid",
-      "description": "Asymmetric 4x3 DeFi protocol feature bento grid with atmospheric prism gradients, bespoke geometric SVG artwork (isometric crystal, radial starburst, diamond lattice, coin emblem, and perspective wireframe), interactive pointer spotlights, and clickable leverage presets.",
-      "category": "Cards",
-      "componentType": "Block",
-      "tags": [
-        "bento-grid",
-        "defi",
-        "framer-motion",
-        "dark-mode",
-        "tailwind"
-      ],
-      "version": "v2",
-      "isBuiltIn": false,
-      "updatedAt": 1796788574304,
-      "lastRepoSyncAt": 1796788587244,
-      "path": "registry/components/protocol-bento-grid",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "framer-motion"
       ]
     },
     {
@@ -5054,34 +5082,6 @@
       ]
     },
     {
-      "id": "aurora-ambient-hero",
-      "slug": "aurora-ambient-hero",
-      "name": "Aurora Ambient Mesh Hero",
-      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
-      "category": "Heroes",
-      "componentType": "Block",
-      "tags": [
-        "hero",
-        "block",
-        "icons",
-        "animation",
-        "hover"
-      ],
-      "version": "v1",
-      "isBuiltIn": false,
-      "updatedAt": 1700000000000,
-      "lastRepoSyncAt": 1795870486318,
-      "path": "registry/components/aurora-ambient-hero",
-      "files": [
-        "component.tsx",
-        "default.tsx",
-        "manifest.json"
-      ],
-      "dependencies": [
-        "lucide-react"
-      ]
-    },
-    {
       "id": "metric-badge",
       "slug": "metric-badge",
       "name": "Live Status Radar Badge",
@@ -5193,6 +5193,34 @@
         "lucide-react",
         "clsx",
         "tailwind-merge"
+      ]
+    },
+    {
+      "id": "aurora-ambient-hero",
+      "slug": "aurora-ambient-hero",
+      "name": "Aurora Ambient Mesh Hero",
+      "description": "Vibrant ambient blur aurora hero with dual CTA buttons, live headline gradient, and responsive design.",
+      "category": "Heroes",
+      "componentType": "Block",
+      "tags": [
+        "hero",
+        "block",
+        "icons",
+        "animation",
+        "hover"
+      ],
+      "version": "v1",
+      "isBuiltIn": false,
+      "updatedAt": 1700000000000,
+      "lastRepoSyncAt": 1795870486318,
+      "path": "registry/components/aurora-ambient-hero",
+      "files": [
+        "component.tsx",
+        "default.tsx",
+        "manifest.json"
+      ],
+      "dependencies": [
+        "lucide-react"
       ]
     }
   ]
